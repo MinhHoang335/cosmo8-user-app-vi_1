@@ -286,5 +286,33 @@
       window.location.href = order.status === 'awaiting_payment' ? './shop-payment.html?order=' + encodeURIComponent(order.id) : './shop-order.html?order=' + encodeURIComponent(order.id) + '&placed=1';
     }).catch(function (e) { if (window.appLoading) window.appLoading.hide(); btn.disabled = false; if (window.appToast) window.appToast.error(e.message); });
   });
+  /* v1.4.1 — Mua ngay: "Sửa" chỉ sửa món đang mua (phân loại + số lượng) bằng sheet, KHÔNG đi sang giỏ hàng và không đụng giỏ. */
+  (function () {
+    var link = document.getElementById('coEditItems'), note = document.getElementById('coBuyNowNote');
+    if (!co.buyNow || !link) return;
+    note.innerHTML = '<p class="shop-buynow-note">Mua ngay · chỉ thanh toán sản phẩm này. Giỏ hàng của bạn được giữ nguyên.</p>';
+    var bs = document.createElement('section');
+    bs.className = 'sheet co-sheet shop-buy-sheet'; bs.id = 'coBuyNowSheet'; bs.setAttribute('data-cafe-sheet', ''); bs.setAttribute('role', 'dialog'); bs.setAttribute('aria-hidden', 'true'); bs.setAttribute('inert', '');
+    document.querySelector('.device').appendChild(bs);
+    var dv = '', dq = 1;
+    function paint() {
+      var p = S.product(co.buyNow.productId), vs = p.variants || [], avail = S.onlineAvail(p, dv), cov = S.coverage(p, dv), unit = S.salePrice(p, dv).sale;
+      bs.innerHTML = '<div class="sheet-handle"></div>' +
+        '<div class="shop-buy-head">' + thumb(p) + '<div><strong class="shop-price-lg has-sale-price">' + S.priceHtml(p, dv) + '</strong><span class="' + (avail ? 'shop-ok' : 'pm-block') + '">' + (avail ? 'Còn hàng · ' + cov.available + '/' + cov.total + ' cửa hàng có sẵn' : 'Hết hàng phân loại này') + '</span></div><button class="sheet-close" type="button" data-close aria-label="Đóng"><svg viewBox="0 0 24 24"><path d="m18 6-12 12M6 6l12 12"/></svg></button></div>' +
+        '<div class="sheet-body">' + (vs.length ? '<div class="co-sub">Phân loại</div><div class="shop-variant-grid">' + vs.map(function (v) { var ok = S.onlineAvail(p, v.id); return '<button type="button" class="chip' + (v.id === dv ? ' active' : '') + '" data-v="' + esc(v.id) + '"' + (ok ? '' : ' disabled') + '>' + esc(v.name) + (ok ? '' : ' · hết') + '</button>'; }).join('') + '</div>' : '') + '</div>' +
+        '<div class="sheet-footer shop-buy-foot"><div class="shop-qty-row"><span>Số lượng</span><div class="cafe-stepper"><button type="button" data-q="-1"' + (dq <= 1 ? ' disabled' : '') + ' aria-label="Giảm"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><output>' + dq + '</output><button type="button" data-q="1"' + (dq >= 99 ? ' disabled' : '') + ' aria-label="Tăng"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div></div>' +
+        '<button class="btn btn-lg btn-primary btn-block" type="button" data-go' + (avail ? '' : ' disabled') + '>Cập nhật · ' + fmt(unit * dq) + '</button></div>';
+    }
+    link.addEventListener('click', function (e) { e.preventDefault(); dv = co.buyNow.variantId || ''; dq = co.buyNow.qty || 1; paint(); ui.openSheet(bs); });
+    bs.addEventListener('click', function (e) {
+      var v = e.target.closest('[data-v]'); if (v && !v.disabled) { dv = v.getAttribute('data-v'); paint(); return; }
+      var q = e.target.closest('[data-q]'); if (q && !q.disabled) { dq = Math.max(1, Math.min(99, dq + Number(q.getAttribute('data-q')))); paint(); return; }
+      if (e.target.closest('[data-close]')) { ui.closeSheet(bs); return; }
+      if (e.target.closest('[data-go]')) {
+        co.buyNow.variantId = dv; co.buyNow.qty = dq; save();
+        lines = S.checkoutLines(co); ui.closeSheet(bs); render();
+      }
+    });
+  })();
   render();
 })();
