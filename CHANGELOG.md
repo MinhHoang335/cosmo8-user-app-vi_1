@@ -1,5 +1,5 @@
 # COSMO8 User App — Changelog
-
+## Vercel connect
 ## 1.4.0 (02/12/2026)
 **Đặt nước**
 - Đơn thanh toán online mới tạo ở trạng thái **Chờ thanh toán** (chưa gửi quầy). Rời trang thanh toán → đơn giữ nguyên, có nút "Thanh toán tiếp" ở màn đơn & lịch sử; quá hạn (10 phút) tự hủy, trả voucher.
