@@ -287,7 +287,14 @@
   }
   function orders() { sweepExpired(); return read(ORDERS_KEY, []); }
   function getOrder(id) { return (sweeping ? read(ORDERS_KEY, []) : orders()).find(function (o) { return o.id === id; }) || null; }
-  function saveOrder(o) { var all = orders(); var i = all.findIndex(function (x) { return x.id === o.id; }); if (i === -1) all.unshift(o); else all[i] = o; write(ORDERS_KEY, all); return clone(o); }
+  function saveOrder(o) {
+    var all = orders(); var i = all.findIndex(function (x) { return x.id === o.id; });
+    var prevStatus = i === -1 ? null : all[i].status;
+    if (i === -1) all.unshift(o); else all[i] = o; write(ORDERS_KEY, all);
+    /* Thông báo khi trạng thái đơn đổi (đặt thành công, xác nhận, đang giao, đã giao, sẵn sàng, hoàn thành, hủy). */
+    if (window.COSMO8_NOTIFY) { try { window.COSMO8_NOTIFY.orderStatus(o, 'shop', prevStatus, o.shipping && o.shipping.storeName); } catch (e) {} }
+    return clone(o);
+  }
   var FLOW = { delivery: ['placed', 'confirmed', 'shipping', 'delivered', 'done'], pickup: ['placed', 'preparing', 'ready', 'done'] };
   var LABEL = { awaiting_payment: 'Chờ thanh toán', placed: 'Chờ xác nhận', confirmed: 'Chờ lấy hàng', shipping: 'Đang giao', delivered: 'Đã giao', preparing: 'Đang chuẩn bị', ready: 'Sẵn sàng nhận', done: 'Hoàn thành', cancelled: 'Đã hủy' };
   function makeId() { var d = new Date(); return 'MP' + pad(d.getDate()) + pad(d.getMonth() + 1) + '-' + String(Math.floor(10000 + Math.random() * 89999)); }

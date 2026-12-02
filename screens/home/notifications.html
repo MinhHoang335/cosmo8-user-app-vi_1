@@ -28,103 +28,19 @@
       <a href="./home.html?back" data-back class="icon-btn" aria-label="Go back">
         <svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
       </a>
-      <span class="top-bar-title">Notifications</span>
-      <button class="icon-btn" id="markAllRead" type="button" aria-label="Mark all as read">
+      <span class="top-bar-title">Thông báo <span class="notif-count" id="notifCount" hidden></span></span>
+      <button class="icon-btn" id="markAllRead" type="button" aria-label="Đánh dấu tất cả đã đọc">
         <svg viewBox="0 0 24 24"><polyline points="1 12 6 17 15 8"/><polyline points="9 15 10 16 19 7"/></svg>
       </button>
     </div>
 
     <div class="screen-content">
 
-      <section class="notif-group">
-        <h2 class="notif-group-title">Today</h2>
-        <div class="notif-list">
-
-          <button class="notif-item is-unread" data-notification-id="kbeauty-week" data-href="../content/article.html?a=a2" type="button">
-            <span class="notif-icon rose">
-              <svg viewBox="0 0 24 24"><path d="M4 7.5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2.1a2.4 2.4 0 0 0 0 4.8v2.1a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2.1a2.4 2.4 0 0 0 0-4.8z"/><line x1="12" y1="6" x2="12" y2="18"/></svg>
-            </span>
-            <span class="notif-body">
-              <span class="notif-title">K-beauty week is live 🎉</span>
-              <span class="notif-text">15% off every serum this week — in store and in the app.</span>
-              <span class="notif-time">2 hours ago</span>
-            </span>
-            <span class="notif-dot" aria-hidden="true"></span>
-          </button>
-
-          <button class="notif-item is-unread" data-notification-id="points-120" data-href="../loyalty/points.html" type="button">
-            <span class="notif-icon champ">
-              <svg viewBox="0 0 24 24"><polygon points="12 2 15 8.5 22 9.3 17 14 18.2 21 12 17.5 5.8 21 7 14 2 9.3 9 8.5"/></svg>
-            </span>
-            <span class="notif-body">
-              <span class="notif-title">You earned 120 points</span>
-              <span class="notif-text">Thanks for your purchase at COSMO8 Nguyễn Huệ. Your balance is now 1,400 points.</span>
-              <span class="notif-time">4 hours ago</span>
-            </span>
-            <span class="notif-dot" aria-hidden="true"></span>
-          </button>
-
-          <button class="notif-item" data-notification-id="order-rt2607-1180" data-href="../orders/order-history.html?order=RT2607-1180" type="button">
-            <span class="notif-icon ice">
-              <svg viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
-            </span>
-            <span class="notif-body">
-              <span class="notif-title">Order #RT2607-1180 is ready</span>
-              <span class="notif-text">Your almond latte and pastry are ready for pickup at the cafe counter.</span>
-              <span class="notif-time">Today, 08:12</span>
-            </span>
-            <span class="notif-dot" aria-hidden="true"></span>
-          </button>
-
-        </div>
-      </section>
-
-      <section class="notif-group">
-        <h2 class="notif-group-title">Earlier</h2>
-        <div class="notif-list">
-
-          <button class="notif-item" data-notification-id="torriden-restock" data-href="../products/product-detail.html?product=torriden-dive-in-low-molecular-serum" type="button">
-            <span class="notif-icon lav">
-              <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
-            </span>
-            <span class="notif-body">
-              <span class="notif-title">Back in stock</span>
-              <span class="notif-text">Torriden Dive-In Serum from your favorites is available again.</span>
-              <span class="notif-time">Yesterday, 19:40</span>
-            </span>
-            <span class="notif-dot" aria-hidden="true"></span>
-          </button>
-
-          <button class="notif-item" data-notification-id="skincare-workshop" data-href="../content/article.html?a=a1" type="button">
-            <span class="notif-icon champ">
-              <svg viewBox="0 0 24 24"><path d="M12 8V4H8"/><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M2 14h2M20 14h2M15 13v2M9 13v2"/></svg>
-            </span>
-            <span class="notif-body">
-              <span class="notif-title">Skincare workshop this weekend</span>
-              <span class="notif-text">Seats are filling up for the expert-led session on dry-weather routines.</span>
-              <span class="notif-time">2 days ago</span>
-            </span>
-            <span class="notif-dot" aria-hidden="true"></span>
-          </button>
-
-          <button class="notif-item" data-notification-id="membership-tier" data-href="../loyalty/membership.html" type="button">
-            <span class="notif-icon ice">
-              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-            </span>
-            <span class="notif-body">
-              <span class="notif-title">Your membership tier updated</span>
-              <span class="notif-text">Welcome to Silver. Enjoy faster point earning and members-only offers.</span>
-              <span class="notif-time">5 days ago</span>
-            </span>
-            <span class="notif-dot" aria-hidden="true"></span>
-          </button>
-
-        </div>
-      </section>
+      <div id="notifGroups"></div>
 
       <div class="empty-state notif-empty" id="notifEmpty">
-        <div class="empty-state-title">You're all caught up</div>
-        <div class="empty-state-desc">New updates will show up here.</div>
+        <div class="empty-state-title">Bạn đã xem hết thông báo</div>
+        <div class="empty-state-desc">Thông báo mới về điểm thưởng, hạng thành viên và đơn hàng sẽ hiện ở đây.</div>
       </div>
 
     </div>

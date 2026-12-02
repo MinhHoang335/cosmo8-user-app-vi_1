@@ -191,10 +191,14 @@
     points = Math.max(0, Math.floor(points || 0));
     if (!points) return clone(state);
     if (ref && state.transactions.some(function (t) { return t.type === 'EARN' && t.ref === ref; })) return clone(state);
+    var tierBefore = tierOf(state.lifetime || 0);
     state.balance += points;
     if (!/refund/.test(String(ref || ''))) state.lifetime = (state.lifetime || 0) + points;
     state.transactions.unshift(Object.assign({ id: voucherId('tx'), type: 'EARN', points: points, ref: ref || null, createdAt: new Date().toISOString() }, meta || {}));
-    return write(state);
+    var saved = write(state);
+    /* Thông báo: nhận điểm / hoàn điểm và lên hạng (biểu ngữ + mục Thông báo). */
+    if (window.COSMO8_NOTIFY) { try { window.COSMO8_NOTIFY.points(points, state.balance, ref, meta, tierBefore, tierOf(state.lifetime || 0)); } catch (e) {} }
+    return saved;
   }
 
   function spend(points, ref) {

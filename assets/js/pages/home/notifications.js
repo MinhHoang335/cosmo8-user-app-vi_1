@@ -1,56 +1,51 @@
-  /* Tap an item to mark it read; the header check marks everything read.
-     When nothing is unread, remember it so the home bell dot clears too. */
-  (function () {
-    var items = Array.prototype.slice.call(document.querySelectorAll('.notif-item'));
-    var markAll = document.getElementById('markAllRead');
-    var empty = document.getElementById('notifEmpty');
-    var READ_IDS_KEY = 'cosmo8-notif-read-ids';
-    var ALL_READ_KEY = 'cosmo8-notif-read';
+/* Màn Thông báo: đọc từ COSMO8_NOTIFY (điểm thưởng, lên hạng, trạng thái đơn, ưu đãi).
+   Chạm vào thông báo để đánh dấu đã đọc và mở màn liên quan; nút dấu tích đánh dấu tất cả. */
+document.addEventListener('DOMContentLoaded', function () {
+  var N = window.COSMO8_NOTIFY;
+  var groups = document.getElementById('notifGroups');
+  var empty = document.getElementById('notifEmpty');
+  var markAll = document.getElementById('markAllRead');
+  var countEl = document.getElementById('notifCount');
+  if (!N || !groups) return;
 
-    function readIds() {
-      try {
-        var value = JSON.parse(window.localStorage.getItem(READ_IDS_KEY) || '[]');
-        return Array.isArray(value) ? value : [];
-      } catch (e) { return []; }
-    }
-    function saveIds(ids) {
-      try { window.localStorage.setItem(READ_IDS_KEY, JSON.stringify(ids)); } catch (e) {}
-    }
-    function markRead(item, ids) {
-      item.classList.remove('is-unread');
-      var id = item.dataset.notificationId;
-      if (id && ids.indexOf(id) === -1) ids.push(id);
-    }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
-    var read = readIds();
-    var allPreviouslyRead = false;
-    try { allPreviouslyRead = window.localStorage.getItem(ALL_READ_KEY) === '1'; } catch (e) {}
-    items.forEach(function (item) {
-      if (allPreviouslyRead || read.indexOf(item.dataset.notificationId) !== -1) item.classList.remove('is-unread');
-    });
+  function itemHtml(n) {
+    return '<button class="notif-item' + (n.read ? '' : ' is-unread') + '" data-notification-id="' + esc(n.id) + '" data-href="' + esc(n.href) + '" type="button">' +
+      '<span class="notif-icon ' + N.tone(n.type) + '"><svg viewBox="0 0 24 24">' + N.icon(n.type) + '</svg></span>' +
+      '<span class="notif-body">' +
+        '<span class="notif-title">' + esc(n.title) + '</span>' +
+        '<span class="notif-text">' + esc(n.text) + '</span>' +
+        '<span class="notif-time">' + esc(N.when(n.createdAt)) + '</span>' +
+      '</span>' +
+      '<span class="notif-dot" aria-hidden="true"></span>' +
+    '</button>';
+  }
+  function groupHtml(title, items) {
+    if (!items.length) return '';
+    return '<section class="notif-group"><h2 class="notif-group-title">' + title + '</h2><div class="notif-list">' + items.map(itemHtml).join('') + '</div></section>';
+  }
 
-    function persistIfClear() {
-      var anyUnread = items.some(function (i) { return i.classList.contains('is-unread'); });
-      if (!anyUnread) {
-        try { window.localStorage.setItem(ALL_READ_KEY, '1'); } catch (e) {}
-      }
-    }
+  function render() {
+    var all = N.list();
+    var today = all.filter(function (n) { return N.isToday(n.createdAt); });
+    var earlier = all.filter(function (n) { return !N.isToday(n.createdAt); });
+    groups.innerHTML = groupHtml('Hôm nay', today) + groupHtml('Trước đó', earlier);
+    if (empty) empty.style.display = all.length ? 'none' : 'block';
+    var unread = N.unreadCount();
+    if (countEl) { countEl.textContent = N.badgeText(unread); countEl.hidden = unread === 0; }
+    if (markAll) markAll.disabled = unread === 0;
+  }
 
-    items.forEach(function (item) {
-      item.addEventListener('click', function () {
-        markRead(item, read);
-        saveIds(read);
-        persistIfClear();
-        var href = item.getAttribute('data-href');
-        if (href) window.location.href = href;
-      });
-    });
+  groups.addEventListener('click', function (e) {
+    var item = e.target.closest ? e.target.closest('.notif-item') : null;
+    if (!item) return;
+    N.markRead(item.dataset.notificationId);
+    var href = item.getAttribute('data-href');
+    if (href) window.location.href = href;
+  });
+  if (markAll) markAll.addEventListener('click', function () { N.markAllRead(); });
 
-    if (markAll) {
-      markAll.addEventListener('click', function () {
-        items.forEach(function (item) { markRead(item, read); });
-        saveIds(read);
-        persistIfClear();
-      });
-    }
-  })();
+  N.subscribe(render);
+  render();
+});

@@ -948,3 +948,252 @@
   if (!device) return;
   device.addEventListener('scroll', function () { if (device.scrollTop !== 0) device.scrollTop = 0; if (device.scrollLeft !== 0) device.scrollLeft = 0; });
 })();
+
+/* ───────────────────────────────────────────────────────────────
+   THÔNG BÁO (window.COSMO8_NOTIFY)
+   Một nơi duy nhất lưu thông báo trong app: điểm thưởng, lên hạng,
+   trạng thái đơn, ưu đãi. Mỗi thông báo mới sẽ:
+     1) vào mục Thông báo (có chấm / số chưa đọc),
+     2) hiện biểu ngữ tạm thời ở đầu màn hình (tự ẩn sau ~4,5 giây).
+   Số chưa đọc hiển thị trên mọi phần tử có [data-notif-badge]; từ 100 trở lên
+   hiển thị "99+".
+   ─────────────────────────────────────────────────────────────── */
+(function () {
+  if (window.COSMO8_NOTIFY) return;
+  var KEY = 'cosmo8-notifs-v1';
+  var QKEY = 'cosmo8-notif-banner-q';
+  var MAX_ITEMS = 200;
+  var BANNER_MS = 4500;
+
+  var ICONS = {
+    promo:  '<path d="M4 7.5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2.1a2.4 2.4 0 0 0 0 4.8v2.1a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2.1a2.4 2.4 0 0 0 0-4.8z"/><line x1="12" y1="6" x2="12" y2="18"/>',
+    points: '<polygon points="12 2 15 8.5 22 9.3 17 14 18.2 21 12 17.5 5.8 21 7 14 2 9.3 9 8.5"/>',
+    order:  '<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/>',
+    tier:   '<circle cx="12" cy="8" r="6"/><path d="M15.5 13.5 17 22l-5-3-5 3 1.5-8.5"/>',
+    stock:  '<path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',
+    info:   '<circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>'
+  };
+  var TONES = { promo: 'rose', points: 'champ', order: 'ice', tier: 'lav', stock: 'lav', info: 'ice' };
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function fmt(n) { return Number(n || 0).toLocaleString('vi-VN'); }
+  function ago(ms) { return new Date(Date.now() - ms).toISOString(); }
+  var H = 3600e3, D = 24 * H;
+
+  /* Dữ liệu mẫu ban đầu (chỉ nạp một lần cho mỗi thiết bị). */
+  function seed() {
+    return [
+      { id: 'kbeauty-week', type: 'promo', title: 'Tuần lễ K-beauty đã bắt đầu 🎉', text: 'Giảm 15% mọi loại serum trong tuần này, tại cửa hàng và trên app.', href: '../content/article.html?a=a2', createdAt: ago(2 * H), read: false },
+      { id: 'points-120', type: 'points', title: 'Bạn vừa nhận 120 điểm', text: 'Cảm ơn bạn đã mua hàng tại COSMO8 Nguyễn Huệ.', href: '../loyalty/points.html', createdAt: ago(4 * H), read: false },
+      { id: 'order-rt2607-1180', type: 'order', title: 'Đơn #RT2607-1180 đã sẵn sàng', text: 'Đơn của bạn đã sẵn sàng để nhận tại cửa hàng.', href: '../orders/order-history.html?order=RT2607-1180', createdAt: ago(5 * H), read: true },
+      { id: 'torriden-restock', type: 'stock', title: 'Sản phẩm yêu thích đã có hàng lại', text: 'Torriden Dive-In Serum trong danh sách yêu thích của bạn đã có hàng trở lại.', href: '../products/product-detail.html?product=torriden-dive-in-low-molecular-serum', createdAt: ago(1 * D + 3 * H), read: true },
+      { id: 'skincare-workshop', type: 'info', title: 'Workshop chăm da cuối tuần này', text: 'Số chỗ đang gần đầy cho buổi chia sẻ cùng chuyên gia về chăm da mùa hanh khô.', href: '../content/article.html?a=a1', createdAt: ago(2 * D), read: true }
+    ];
+  }
+
+  function load() {
+    var raw = null;
+    try { raw = JSON.parse(window.localStorage.getItem(KEY)); } catch (e) {}
+    if (!raw || !Array.isArray(raw.items)) raw = { seeded: false, items: [] };
+    if (!raw.seeded) { raw.items = seed(); raw.seeded = true; save(raw); }
+    return raw;
+  }
+  function save(data) { try { window.localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} }
+  function queue() { try { var q = JSON.parse(window.sessionStorage.getItem(QKEY) || '[]'); return Array.isArray(q) ? q : []; } catch (e) { return []; } }
+  function saveQueue(q) { try { window.sessionStorage.setItem(QKEY, JSON.stringify(q)); } catch (e) {} }
+
+  var listeners = [];
+  function emit() { listeners.forEach(function (fn) { try { fn(); } catch (e) {} }); paintBadges(); }
+
+  function list() { return load().items.slice().sort(function (a, b) { return Date.parse(b.createdAt) - Date.parse(a.createdAt); }); }
+  function unreadCount() { return load().items.filter(function (i) { return !i.read; }).length; }
+  function badgeText(n) { return n > 99 ? '99+' : String(n); }
+
+  function onNotificationsScreen() { return /notifications(\.html)?$/.test(window.location.pathname); }
+
+  function push(n, opts) {
+    if (!n || !n.id || !n.title) return null;
+    var data = load();
+    if (data.items.some(function (i) { return i.id === n.id; })) return null;
+    var item = {
+      id: n.id, type: ICONS[n.type] ? n.type : 'info', title: n.title, text: n.text || '', href: n.href || '',
+      createdAt: n.createdAt || new Date().toISOString(), read: false
+    };
+    data.items.unshift(item);
+    if (data.items.length > MAX_ITEMS) data.items.length = MAX_ITEMS;
+    save(data);
+    if (!opts || opts.banner !== false) { var q = queue(); q.push(item.id); saveQueue(q); }
+    emit();
+    flush();
+    return item;
+  }
+
+  function markRead(id) {
+    var data = load(), changed = false;
+    data.items.forEach(function (i) { if (i.id === id && !i.read) { i.read = true; changed = true; } });
+    if (changed) { save(data); emit(); }
+  }
+  function markAllRead() {
+    var data = load(), changed = false;
+    data.items.forEach(function (i) { if (!i.read) { i.read = true; changed = true; } });
+    if (changed) { save(data); emit(); }
+  }
+
+  /* Thời gian tương đối: Vừa xong / 5 phút trước / 3 giờ trước / Hôm qua, 19:40 / 2 ngày trước / 25/11. */
+  function when(iso) {
+    var t = Date.parse(iso), diff = Date.now() - t;
+    if (isNaN(t)) return '';
+    var d = new Date(t), p = function (x) { return String(x).padStart(2, '0'); };
+    if (diff < 60e3) return 'Vừa xong';
+    if (diff < H) return Math.floor(diff / 60e3) + ' phút trước';
+    var today = new Date(); today.setHours(0, 0, 0, 0);
+    if (t >= today.getTime()) return Math.floor(diff / H) + ' giờ trước';
+    var yesterday = today.getTime() - D;
+    if (t >= yesterday) return 'Hôm qua, ' + p(d.getHours()) + ':' + p(d.getMinutes());
+    var days = Math.floor((today.getTime() - new Date(d).setHours(0, 0, 0, 0)) / D);
+    if (days < 7) return days + ' ngày trước';
+    return p(d.getDate()) + '/' + p(d.getMonth() + 1);
+  }
+  function isToday(iso) { var t = new Date(); t.setHours(0, 0, 0, 0); return Date.parse(iso) >= t.getTime(); }
+
+  /* ── Huy hiệu số chưa đọc ── */
+  function paintBadges() {
+    var n = unreadCount(), txt = badgeText(n);
+    Array.prototype.forEach.call(document.querySelectorAll('[data-notif-badge]'), function (el) {
+      el.textContent = txt;
+      el.hidden = n === 0;
+      el.classList.toggle('is-wide', txt.length > 1);
+      var parent = el.parentNode;
+      if (parent && parent.getAttribute && parent.hasAttribute('data-notif-bell')) {
+        parent.setAttribute('aria-label', n ? 'Thông báo, ' + txt + ' chưa đọc' : 'Thông báo');
+      }
+    });
+  }
+
+  /* ── Biểu ngữ tạm thời ── */
+  var banner = null, bannerTimer = null, bannerBusy = false;
+  function ensureBanner() {
+    if (banner) return banner;
+    var device = document.querySelector('.device');
+    if (!device) return null;
+    banner = document.createElement('div');
+    banner.className = 'app-banner';
+    banner.setAttribute('role', 'status');
+    banner.setAttribute('aria-live', 'polite');
+    device.appendChild(banner);
+    return banner;
+  }
+  function dropFromQueue(id) { saveQueue(queue().filter(function (x) { return x !== id; })); }
+  function hideBanner(id, done) {
+    if (bannerTimer) { clearTimeout(bannerTimer); bannerTimer = null; }
+    if (!banner) return;
+    banner.classList.remove('is-show');
+    if (id) dropFromQueue(id);
+    setTimeout(function () { bannerBusy = false; if (done) done(); }, 320);
+  }
+  function showBanner(item) {
+    var el = ensureBanner();
+    if (!el) { dropFromQueue(item.id); return; }
+    bannerBusy = true;
+    var tone = TONES[item.type] || 'ice';
+    el.innerHTML =
+      '<button type="button" class="app-banner-main">' +
+        '<span class="app-banner-icon ' + tone + '" aria-hidden="true"><svg viewBox="0 0 24 24">' + (ICONS[item.type] || ICONS.info) + '</svg></span>' +
+        '<span class="app-banner-body"><span class="app-banner-title">' + esc(item.title) + '</span><span class="app-banner-text">' + esc(item.text) + '</span></span>' +
+      '</button>' +
+      '<button type="button" class="app-banner-close" aria-label="Đóng"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>';
+    el.querySelector('.app-banner-main').onclick = function () {
+      markRead(item.id);
+      hideBanner(item.id);
+      if (item.href) window.location.href = item.href;
+    };
+    el.querySelector('.app-banner-close').onclick = function () { hideBanner(item.id, flush); };
+    void el.offsetWidth;
+    el.classList.add('is-show');
+    bannerTimer = setTimeout(function () { hideBanner(item.id, flush); }, BANNER_MS);
+  }
+  function flush() {
+    if (bannerBusy) return;
+    if (onNotificationsScreen()) { saveQueue([]); return; }
+    var q = queue();
+    if (!q.length) return;
+    var items = load().items;
+    while (q.length) {
+      var id = q[0];
+      var item = items.filter(function (i) { return i.id === id; })[0];
+      if (item && !item.read) { showBanner(item); return; }
+      q.shift(); saveQueue(q);
+    }
+  }
+
+  /* ── Sự kiện: trạng thái đơn ── */
+  var CAFE = {
+    placed:    ['Đặt đơn thành công', function (o, w) { return 'Đơn #' + o.id + ' đã gửi tới quầy' + w + '. Cửa hàng sẽ xác nhận trong ít phút.'; }],
+    making:    ['Cửa hàng đang pha chế', function (o) { return 'Đơn #' + o.id + ' đã được xác nhận và đang được thực hiện.'; }],
+    ready:     ['Đồ uống đã sẵn sàng', function (o, w) { return 'Mời bạn nhận đơn #' + o.id + ' tại quầy' + w + '.'; }],
+    done:      ['Đơn đã hoàn thành', function (o) { return 'Đơn #' + o.id + ' đã hoàn tất. Cảm ơn bạn!'; }],
+    cancelled: ['Đơn đã bị hủy', function (o) { return 'Đơn #' + o.id + (o.cancelReason ? ': ' + o.cancelReason : '') + '.'; }]
+  };
+  var SHOP = {
+    placed:    ['Đặt hàng thành công', function (o) { return 'Đơn #' + o.id + ' đã được ghi nhận, đang chờ cửa hàng xác nhận.'; }],
+    confirmed: ['Cửa hàng đã xác nhận đơn', function (o) { return 'Đơn #' + o.id + ' đang chờ đơn vị vận chuyển lấy hàng.'; }],
+    shipping:  ['Đơn đang được giao', function (o) { return 'Đơn #' + o.id + ' đã giao cho đơn vị vận chuyển' + (o.shipping && o.shipping.tracking ? ' · Mã vận đơn ' + o.shipping.tracking : '') + '.'; }],
+    delivered: ['Đơn đã giao tới bạn', function (o) { return 'Đơn #' + o.id + ' đã được giao. Bạn nhớ kiểm tra hàng nhé.'; }],
+    preparing: ['Cửa hàng đang chuẩn bị đơn', function (o) { return 'Đơn #' + o.id + ' đang được chuẩn bị.'; }],
+    ready:     ['Đơn sẵn sàng để nhận', function (o, w) { return 'Mời bạn nhận đơn #' + o.id + (w ? ' tại' + w : ' tại cửa hàng') + '.'; }],
+    done:      ['Đơn đã hoàn thành', function (o) { return 'Đơn #' + o.id + ' đã hoàn tất. Cảm ơn bạn đã mua sắm tại COSMO8.'; }],
+    cancelled: ['Đơn đã bị hủy', function (o) { return 'Đơn #' + o.id + (o.cancelReason ? ': ' + o.cancelReason : '') + '.'; }]
+  };
+  /* channel: 'cafe' | 'shop'. prev = trạng thái trước đó (null nếu là đơn mới). */
+  function orderStatus(order, channel, prev, where) {
+    if (!order || !order.id || order.status === prev) return;
+    var map = channel === 'cafe' ? CAFE : SHOP;
+    var row = map[order.status];
+    if (!row) return;
+    var w = where ? ' ' + where : '';
+    push({
+      id: 'order-' + order.id + '-' + order.status,
+      type: 'order',
+      title: row[0],
+      text: row[1](order, w),
+      href: channel === 'cafe'
+        ? '../cafe/cafe-order-status.html?order=' + encodeURIComponent(order.id) + '&from=history'
+        : '../shop/shop-order.html?order=' + encodeURIComponent(order.id)
+    });
+  }
+
+  /* ── Sự kiện: điểm thưởng và lên hạng ── */
+  function points(pts, balance, ref, meta, before, after) {
+    var refund = /refund/.test(String(ref || ''));
+    push({
+      id: 'points-' + (ref || Date.now()),
+      type: 'points',
+      title: refund ? 'Bạn được hoàn ' + fmt(pts) + ' điểm' : 'Bạn vừa nhận ' + fmt(pts) + ' điểm',
+      text: refund
+        ? 'Điểm đã dùng cho đơn bị hủy đã được hoàn về tài khoản. Số dư hiện tại: ' + fmt(balance) + ' điểm.'
+        : 'Cảm ơn bạn đã mua hàng' + (meta && meta.title ? ' · ' + meta.title : '') + '. Số dư hiện tại: ' + fmt(balance) + ' điểm.',
+      href: '../loyalty/points.html'
+    });
+    if (!refund && before && after && before.key !== after.key && after.min > before.min) {
+      var pct = Math.round((after.multiplier - 1) * 100);
+      push({
+        id: 'tier-' + after.key,
+        type: 'tier',
+        title: 'Chúc mừng! Bạn đã lên hạng ' + after.name,
+        text: pct > 0 ? 'Từ nay mỗi giao dịch được thưởng thêm ' + pct + '% điểm.' : 'Chào mừng bạn đến với hạng ' + after.name + '.',
+        href: '../loyalty/membership-benefits.html'
+      });
+    }
+  }
+
+  window.COSMO8_NOTIFY = {
+    push: push, list: list, unreadCount: unreadCount, badgeText: badgeText, markRead: markRead, markAllRead: markAllRead,
+    when: when, isToday: isToday, icon: function (t) { return ICONS[t] || ICONS.info; }, tone: function (t) { return TONES[t] || 'ice'; },
+    orderStatus: orderStatus, points: points,
+    subscribe: function (fn) { listeners.push(fn); }
+  };
+
+  window.addEventListener('storage', function (e) { if (e.key === KEY) emit(); });
+  function boot() { paintBadges(); setTimeout(flush, 350); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();

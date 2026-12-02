@@ -423,6 +423,7 @@
           o.status = 'cancelled'; o.cancelReason = 'Quá hạn thanh toán'; o.cancelledBy = 'payment'; o.cancelledAt = new Date().toISOString();
           o.voucherReturned = returnVoucher(o.voucher); if (o.pointVoucher) o.voucherReturned = returnVoucher(o.pointVoucher) || o.voucherReturned;
           o.payment.status = 'failed'; o.history = (o.history || []).concat([{ status: 'cancelled', at: o.cancelledAt }]); changed = true;
+          if (window.COSMO8_NOTIFY) { try { window.COSMO8_NOTIFY.orderStatus(o, 'cafe', 'awaiting_payment'); } catch (e) {} }
         }
       });
       if (changed) write(ORDERS_KEY, list);
@@ -434,8 +435,11 @@
     saveOrder: function (order) {
       var orders = this.getOrders();
       var index = orders.findIndex(function (entry) { return entry.id === order.id; });
+      var prevStatus = index === -1 ? null : orders[index].status;
       if (index === -1) orders.unshift(order); else orders[index] = order;
       write(ORDERS_KEY, orders);
+      /* Thông báo khi trạng thái đơn đổi (đã đặt, đang làm, sẵn sàng, hoàn thành, hủy). */
+      if (window.COSMO8_NOTIFY) { try { var st = storeById(order.storeId); window.COSMO8_NOTIFY.orderStatus(order, 'cafe', prevStatus, st && (st.shortName || st.name)); } catch (e) {} }
       return clone(order);
     },
     /* Khôi phục các món của một đơn cũ vào giỏ (Đặt lại). Món đã hết sẽ bị bỏ qua. */

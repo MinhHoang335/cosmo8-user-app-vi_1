@@ -30,11 +30,3 @@
     } catch (e) {}
   })();
 
-  /* Clear the bell's unread dot once the Notifications screen marked all read. */
-  (function () {
-    var dot = document.getElementById('notifBellDot');
-    if (!dot) return;
-    try {
-      if (window.localStorage.getItem('cosmo8-notif-read') === '1') dot.style.display = 'none';
-    } catch (e) {}
-  })();
