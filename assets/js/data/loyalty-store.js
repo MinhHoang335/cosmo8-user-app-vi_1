@@ -9,7 +9,7 @@
      The prototype stands in for that response with one object; every price below
      is derived from it. */
   /* 2026-10-06 (BR-05 LY51a): rate + STEP + CAP — the shape of the published policy
-     (dev policy v4: 100 points = 50,000 VND, step 100, cap 1,000). The redeem tab
+     (dev policy v4: 100 points = 50,000 VND, step 100, cap 5,000). The redeem tab
      builds one card per step up to the cap from these numbers; no reward catalog.
      Prototype-only: ?rate_points= &rate_vnd= &step= &cap= try another policy. */
   var q = new URLSearchParams(window.location.search);
@@ -18,7 +18,7 @@
     rate_points: num('rate_points', 100),
     rate_vnd: num('rate_vnd', 10000),   /* v1.4: chính sách hiện hành 100 điểm = 10.000 ₫ */
     step_points: num('step', 100),
-    cap_points: num('cap', 1000)
+    cap_points: num('cap', 5000)
   };
   /* Kept for older callers: the same rate under its previous names. */
   REDEMPTION.points_per_voucher = REDEMPTION.rate_points;
@@ -178,9 +178,11 @@
     if (!voucher || !voucher.used) return false;
     voucher.used = false;
     delete voucher.usedAt;
-    /* Trả về do hủy đơn: gia hạn thêm RETURN_EXTEND_DAYS ngày tính từ hôm nay (không rút ngắn HSD cũ). */
-    var ext = daysFromNow(RETURN_EXTEND_DAYS);
-    if (!voucher.expiresAt || Date.parse(voucher.expiresAt) < Date.parse(ext)) voucher.expiresAt = ext;
+    /* Trả về do hủy đơn: cộng thật thêm RETURN_EXTEND_DAYS ngày vào HSD hiện tại (nếu đã quá hạn thì tính từ hôm nay). */
+    if (voucher.expiresAt) {
+      var baseMs = Math.max(Date.parse(voucher.expiresAt), Date.now());
+      voucher.expiresAt = new Date(baseMs + RETURN_EXTEND_DAYS * 86400000).toISOString();
+    }
     voucher.returnedAt = new Date().toISOString();
     state.transactions.unshift({ id: voucherId('tx'), type: 'RETURN_VOUCHER', points: 0, voucherId: id, title: 'Voucher được trả về ví (gia hạn ' + RETURN_EXTEND_DAYS + ' ngày)', createdAt: new Date().toISOString() });
     write(state);
@@ -217,6 +219,8 @@
     tiers: function () { return clone(TIERS); },
     tier: function () { return tierOf(read().lifetime || 0); },
     tierOf: tierOf,
+    /* Voucher đặc quyền hạng: chỉ hiện cho khách đang ở đúng hạng đó. */
+    tierAllows: function (v) { return !v || !v.tier || v.tier === tierOf(read().lifetime || 0).key; },
     pointsFor: pointsFor,
     isExpired: isExpired,
     daysLeft: daysLeft,

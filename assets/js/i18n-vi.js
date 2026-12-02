@@ -233,7 +233,7 @@
     'Cannot be combined with selected campaigns unless stated.': 'Không áp dụng đồng thời với một số chương trình, trừ khi có ghi chú.', 'Voucher is valid for one checkout only.': 'Voucher chỉ dùng cho một lần thanh toán.',
     'Show your member code at the counter — the offer applies automatically.': 'Đưa mã thành viên tại quầy — ưu đãi tự động áp dụng.',
     'Show your member code at the counter — the voucher applies automatically.': 'Đưa mã thành viên tại quầy — voucher tự động áp dụng.',
-    'Multiples of 100 points, up to 1,000 points per redemption.': 'Bội số của 100 điểm, tối đa 1.000 điểm mỗi lần đổi.',
+    'Multiples of 100 points, up to 5,000 points per redemption.': 'Bội số của 100 điểm, tối đa 5.000 điểm mỗi lần đổi.',
     'No active vouchers — redeem points on the Promotions page.': 'Chưa có voucher khả dụng — hãy đổi điểm ở trang Ưu đãi.', 'No used vouchers yet.': 'Chưa có voucher đã dùng.',
     'Used at checkout': 'Đã dùng khi thanh toán', 'COSMO8 offer': 'Ưu đãi COSMO8', 'COSMO8 voucher': 'Voucher COSMO8',
     'Available at participating COSMO8 retail and cafe counters.': 'Áp dụng tại các quầy mỹ phẩm và cafe COSMO8 tham gia chương trình.',

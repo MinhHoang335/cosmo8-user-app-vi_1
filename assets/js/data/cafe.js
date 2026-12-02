@@ -111,7 +111,9 @@
     /* ── Voucher riêng của khách (seed cho bản demo) ── */
     personalVouchers: [
       { id: 'pv-birthday', title: 'Quà sinh nhật: tặng 1 đồ uống size M', desc: 'Giảm tối đa 65.000 ₫ — áp dụng cho món nước có giá cao nhất trong đơn.', type: 'free-drink', maxDiscount: 65000, expires: '31/12/2026' },
-      { id: 'pv-gold25', title: 'Hạng Vàng: giảm 25.000 ₫', desc: 'Cho đơn cafe từ 99.000 ₫.', amount: 25000, minSubtotal: 99000, expires: '15/12/2026' },
+      { id: 'pv-gold25', title: 'Hạng Vàng: giảm 25.000 ₫', desc: 'Cho đơn cafe từ 99.000 ₫.', amount: 25000, minSubtotal: 99000, expires: '15/12/2026', tier: 'gold' },
+      /* PLACEHOLDER — giá trị voucher Kim cương cần PM chốt */
+      { id: 'pv-diamond40', title: 'Hạng Kim cương: giảm 40.000 ₫', desc: 'Cho đơn cafe từ 99.000 ₫.', amount: 40000, minSubtotal: 99000, expires: '15/12/2026', tier: 'diamond' },
       { id: 'pv-weekend', title: 'Cuối tuần: giảm 15%', desc: 'Tối đa 40.000 ₫, đơn từ 150.000 ₫.', percent: 15, maxDiscount: 40000, minSubtotal: 150000, expires: '28/12/2026' }
     ],
 

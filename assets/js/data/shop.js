@@ -29,13 +29,15 @@
     shopVouchers: [
       { id: 'sv-skin50', code: 'SKIN50', title: 'Giảm 50.000 ₫', desc: 'Đơn mỹ phẩm từ 400.000 ₫.', amount: 50000, minSubtotal: 400000, expires: '31/12/2026' },
       { id: 'sv-beauty10', code: 'BEAUTY10', title: 'Giảm 10%, tối đa 80.000 ₫', desc: 'Đơn mỹ phẩm từ 300.000 ₫.', percent: 10, maxDiscount: 80000, minSubtotal: 300000, expires: '15/12/2026' },
-      { id: 'sv-gold8', title: 'Hạng Vàng: giảm 8%, tối đa 60.000 ₫', desc: 'Dành riêng hạng Vàng, đơn từ 250.000 ₫.', percent: 8, maxDiscount: 60000, minSubtotal: 250000, expires: '31/12/2026', personal: true }
+      { id: 'sv-gold8', title: 'Hạng Vàng: giảm 8%, tối đa 60.000 ₫', desc: 'Dành riêng hạng Vàng, đơn từ 250.000 ₫.', percent: 8, maxDiscount: 60000, minSubtotal: 250000, expires: '31/12/2026', personal: true, tier: 'gold' },
+      /* PLACEHOLDER — giá trị voucher Kim cương cần PM chốt */
+      { id: 'sv-diamond12', title: 'Hạng Kim cương: giảm 12%, tối đa 100.000 ₫', desc: 'Dành riêng hạng Kim cương, đơn từ 250.000 ₫.', percent: 12, maxDiscount: 100000, minSubtotal: 250000, expires: '31/12/2026', personal: true, tier: 'diamond' }
     ],
     shipVouchers: [
       { id: 'fs30', code: 'FREESHIP30', title: 'Giảm 30.000 ₫ phí vận chuyển', desc: 'Đơn từ 200.000 ₫, giao tiêu chuẩn/tiết kiệm/nhanh.', shipAmount: 30000, minSubtotal: 200000, noExpress: true, expires: '31/12/2026' },
       { id: 'fsx', code: 'HOATOC50', title: 'Giảm 50% phí hỏa tốc, tối đa 25.000 ₫', desc: 'Chỉ áp dụng giao hỏa tốc.', shipPercent: 50, maxDiscount: 25000, expressOnly: true, expires: '31/12/2026' }
     ],
-    /* Điểm: 100 điểm = 50.000 ₫, dùng tối đa 1.000 điểm và không quá 50% giá trị hàng. */
+    /* Điểm: 100 điểm = 50.000 ₫, dùng tối đa 5.000 điểm và không quá 50% giá trị hàng. */
     pointsPerVnd: 10000
   };
 })();

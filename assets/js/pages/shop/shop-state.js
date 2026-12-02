@@ -143,7 +143,7 @@
   }
   function shopVoucherList() {
     var used = usedVouchers();
-    return D.shopVouchers.filter(function (v) { return used.indexOf(v.id) === -1; }).map(function (v) { return Object.assign({ source: 'shop', scope: 'retail', stack: false, scopeLabel: 'Chỉ mỹ phẩm · chọn 1, dùng kèm voucher đổi điểm' }, v); });
+    return D.shopVouchers.filter(function (v) { return used.indexOf(v.id) === -1; }).filter(function (v) { return !window.COSMO8_LOYALTY || window.COSMO8_LOYALTY.tierAllows(v); }).map(function (v) { return Object.assign({ source: 'shop', scope: 'retail', stack: false, scopeLabel: 'Chỉ mỹ phẩm · chọn 1, dùng kèm voucher đổi điểm' }, v); });
   }
   function shipVoucherList() {
     var used = usedVouchers();
@@ -253,7 +253,7 @@
     var goods = Math.max(0, afterShopV - ptVAmount);
     var L = window.COSMO8_LOYALTY;
     var balance = L ? L.getState().balance : 0;
-    var maxPts = Math.min(Math.floor(balance / 100) * 100, 1000);
+    var maxPts = Math.min(Math.floor(balance / 100) * 100, window.COSMO8_LOYALTY.redemption().cap_points);
     while (maxPts > 0 && L.vndForPoints(maxPts) > goods * 0.5) maxPts -= 100;
     var usePts = co.usePoints && maxPts > 0 ? maxPts : 0;
     var ptsVnd = usePts ? L.vndForPoints(usePts) : 0;
@@ -335,7 +335,7 @@
         totals: t,
         payment: t.total <= 0
           ? { method: 'none', label: 'Không cần thanh toán (0 ₫)', online: false, status: 'paid', paidAt: nowIso, zeroTotal: true, expiresAt: null }
-          : { method: method.id, label: method.id === 'cod' ? 'Thanh toán khi nhận hàng' : method.name, online: !!method.online, status: method.online ? 'pending' : 'cod', expiresAt: method.online ? new Date(Date.now() + 15 * 60000).toISOString() : null },
+          : { method: method.id, label: method.id === 'cod' ? 'Thanh toán khi nhận hàng' : method.name, online: !!method.online, status: method.online ? 'pending' : 'cod', expiresAt: method.online ? new Date(Date.now() + 10 * 60000).toISOString() : null },
         pointsCredited: false
       };
       return new Promise(function (resolve) {
@@ -371,6 +371,14 @@
       if (wasPaid) o.payment.status = 'refunding';
       else if (o.payment.status === 'pending') o.payment.status = 'failed';
       o.refundNote = (t.shopVoucher || t.shipVoucher || t.pointVoucher ? 'Voucher đã được trả về ví' + (t.pointVoucher || (t.shopVoucher && t.shopVoucher.source === 'wallet') ? ' (voucher đổi điểm được gia hạn thêm ' + ((window.COSMO8_LOYALTY && window.COSMO8_LOYALTY.policy.returnExtendDays) || 7) + ' ngày)' : '') + '. ' : '') + (t.pointsUsed ? t.pointsUsed + ' điểm đã được hoàn. ' : '');
+      return saveOrder(o);
+    },
+    changePaymentMethod: function (id, methodId) {
+      var o = getOrder(id);
+      if (!o || o.status !== 'awaiting_payment') throw new Error('Đơn không còn ở trạng thái chờ thanh toán.');
+      var m = (window.COSMO8_CAFE_DATA.paymentMethods || []).find(function (x) { return x.id === methodId; });
+      if (!m || !m.online) throw new Error('Phương thức thanh toán không hợp lệ.');
+      o.payment.method = m.id; o.payment.label = m.name;
       return saveOrder(o);
     },
     failPayment: function (id, reason) { return this.cancelOrder(id, reason || 'Thanh toán bị từ chối', 'payment'); },
@@ -417,6 +425,7 @@
     },
     markPaid: function (id, d) { service.markPaid(id, d); },
     fail: function (id, reason) { var o = service.failPayment(id, reason); return { id: o.id, voucherReturned: !!(o.totals.shopVoucher || o.totals.shipVoucher) }; },
+    changeMethod: function (id, methodId) { service.changePaymentMethod(id, methodId); },
     successUrl: function (id) { return './shop-order.html?order=' + encodeURIComponent(id) + '&placed=1'; },
     viewUrl: function (id) { return './shop-order.html?order=' + encodeURIComponent(id); },
     retry: function (id) { service.reorder(getOrder(id)); window.location.href = './shop-checkout.html'; },

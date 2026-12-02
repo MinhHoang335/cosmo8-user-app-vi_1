@@ -5,6 +5,8 @@
   var TRUCK_IC = '<svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h11v10H3zM14 9h4l3 3.5V16h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg>', STAR_IC = '<svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg>', PCT_IC = '<svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5 5 19"/><circle cx="7" cy="7" r="2.2"/><circle cx="17" cy="17" r="2.2"/></svg>';
   var co = S.readCheckout();
   if (!co.shipping) co.shipping = { mode: 'delivery', carrier: 'ghn' };
+  /* Mỹ phẩm chỉ giao tận nơi: chuyển trạng thái 'nhận tại cửa hàng' cũ (nếu còn lưu) sang giao hàng. */
+  if (co.shipping.mode !== 'delivery') { co.shipping = { mode: 'delivery', carrier: co.shipping.carrier || 'ghn' }; S.writeCheckout(co); }
   if (!co.address) co.address = S.defaultAddress();
   if (!co.payment) co.payment = 'vietqr';
   function save() { S.writeCheckout(co); }

@@ -12,6 +12,7 @@
     getOrder: function (id) { return state.getOrder(id); },
     markPaid: function (id, d) { service.markPaid(id, d); },
     fail: function (id, reason) { return service.failPayment(id, reason); },
+    changeMethod: function (id, methodId) { service.changePaymentMethod(id, methodId); },
     successUrl: function (id) { return './cafe-order-status.html?order=' + encodeURIComponent(id) + '&placed=1'; },
     viewUrl: function (id) { return './cafe-order-status.html?order=' + encodeURIComponent(id); },
     retry: function (id) { var n = state.restoreDraftFromOrder(state.getOrder(id)); if (window.appToast) window.appToast.flash('Đã thêm lại ' + n + ' món vào giỏ', 'success'); window.location.href = './cafe-review.html'; },
@@ -46,7 +47,7 @@
       var left = Math.max(0, new Date(order.payment.expiresAt).getTime() - Date.now());
       var m = Math.floor(left / 60000), s = Math.floor(left % 60000 / 1000);
       text.textContent = 'Còn ' + m + ':' + String(s).padStart(2, '0') + ' để thanh toán';
-      if (left <= 0) fail('Quá hạn thanh toán');
+      if (left <= 0) hardFail('Quá hạn thanh toán');
     }
     tick();
     timer = window.setInterval(tick, 1000);
@@ -65,7 +66,7 @@
     panel.innerHTML = '<div class="pay-result"><div class="cafe-status-icon is-done"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><h2>Thanh toán thành công</h2><p>Đơn #' + esc(order.id) + ' đã được gửi tới ' + esc(A.merchant) + '.<br>Đang chuyển sang màn theo dõi đơn…</p></div>';
     window.setTimeout(function () { window.location.replace(A.successUrl(order.id)); }, 1400);
   }
-  function fail(reason) {
+  function hardFail(reason) {
     if (finished) return;
     finished = true;
     window.clearInterval(timer);
@@ -76,6 +77,30 @@
       '<div class="pay-actions"><button class="btn btn-lg btn-primary btn-block" type="button" id="payRetry">Đặt lại đơn này</button><a class="btn btn-lg btn-secondary btn-block" href="' + A.viewUrl(order.id) + '">Xem đơn đã hủy</a></div>';
     document.getElementById('payRetry').addEventListener('click', function () {
       try { A.retry(order.id); } catch (error) { if (window.appToast) window.appToast.error(error.message); }
+    });
+  }
+
+  /* Giao dịch lỗi / khách hủy giao dịch: KHÔNG hủy đơn. Đơn vẫn "Chờ thanh toán" tới hết hạn (10 phút) để thử lại hoặc đổi phương thức. */
+  function fail(reason) {
+    if (finished) return;
+    var until = new Date(order.payment.expiresAt).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+    var others = ((window.COSMO8_CAFE_DATA && window.COSMO8_CAFE_DATA.paymentMethods) || []).filter(function (m) { return m.online && m.id !== method.id; });
+    panel.innerHTML = '<div class="pay-result"><div class="cafe-status-icon is-cancelled"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/><circle cx="12" cy="12" r="9"/></svg></div><h2>Chưa thanh toán được</h2><p>Lý do: <strong>' + esc(reason) + '</strong></p><p>Đơn #' + esc(order.id) + ' vẫn được giữ đến <strong>' + until + '</strong>. Bạn có thể thử lại hoặc đổi phương thức khác.</p></div>' +
+      '<div class="pay-actions"><button class="btn btn-lg btn-primary btn-block" type="button" id="payAgain">Thử lại</button>' +
+      (others.length ? '<button class="btn btn-lg btn-secondary btn-block" type="button" id="payChange">Đổi phương thức</button><div id="payMethodList" hidden style="display:grid;gap:8px">' + others.map(function (m) { return '<button class="btn btn-md btn-secondary btn-block" type="button" data-method="' + esc(m.id) + '">' + esc(m.name) + '</button>'; }).join('') + '</div>' : '') +
+      '<button class="btn btn-lg btn-danger-soft btn-block" type="button" id="payCancel">Hủy đơn</button></div>';
+    document.getElementById('payAgain').addEventListener('click', function () { otpTries = 0; startRenderer(); });
+    var ch = document.getElementById('payChange');
+    if (ch) {
+      var list = document.getElementById('payMethodList');
+      ch.addEventListener('click', function () { list.hidden = !list.hidden; list.style.display = list.hidden ? 'none' : 'grid'; });
+      list.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-method]'); if (!b) return;
+        try { A.changeMethod(order.id, b.getAttribute('data-method')); window.location.reload(); } catch (error) { if (window.appToast) window.appToast.error(error.message); }
+      });
+    }
+    document.getElementById('payCancel').addEventListener('click', function () {
+      ui.confirm({ title: 'Hủy đơn này?', text: 'Đơn #' + order.id + ' sẽ bị hủy, voucher (nếu có) được trả lại.', confirmLabel: 'Hủy đơn', cancelLabel: 'Giữ đơn', danger: true }).then(function (yes) { if (yes) hardFail('Khách hủy đơn'); });
     });
   }
 
@@ -295,6 +320,7 @@
     });
   });
 
+  function startRenderer() { ({ vietqr: renderVietQr, momo: renderWallet, zalopay: renderWallet, shopeepay: renderWallet, applepay: renderApplePay, card: renderCard, atm: renderCard })[method.id](); }
   startTimer();
-  ({ vietqr: renderVietQr, momo: renderWallet, zalopay: renderWallet, shopeepay: renderWallet, applepay: renderApplePay, card: renderCard, atm: renderCard })[method.id]();
+  startRenderer();
 })();

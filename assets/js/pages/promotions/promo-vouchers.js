@@ -14,12 +14,12 @@
       out.push({ id: v.id, scope: 'Mỹ phẩm & Cafe', title: 'Voucher ' + fmt(amount), desc: 'Đổi từ ' + (v.points || 0) + ' điểm · dùng kèm voucher khác' + (v.returnedAt ? ' · đã gia hạn do hủy đơn' : ''), value: Math.round(amount / 1000) + 'K', unit: 'GIẢM', code: 'PT-' + String(v.id).slice(-6).toUpperCase(), expires: d ? String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + d.getFullYear() + (dl != null && dl <= 3 ? ' · còn ' + Math.max(0, dl) + ' ngày' : '') : '', soon: dl != null && dl <= 3 });
     });
     var usedCafe = read('cosmo8-cafe-used-vouchers-v1', []);
-    ((window.COSMO8_CAFE_DATA || {}).personalVouchers || []).filter(function (v) { return usedCafe.indexOf(v.id) === -1; }).forEach(function (v) {
+    ((window.COSMO8_CAFE_DATA || {}).personalVouchers || []).filter(function (v) { return usedCafe.indexOf(v.id) === -1; }).filter(function (v) { return !window.COSMO8_LOYALTY || window.COSMO8_LOYALTY.tierAllows(v); }).forEach(function (v) {
       out.push({ id: v.id, scope: 'Chỉ Cafe', title: v.title, desc: v.desc + ' · chọn 1, dùng kèm voucher đổi điểm', value: v.type === 'free-drink' ? '1' : v.percent ? v.percent + '%' : Math.round(v.amount / 1000) + 'K', unit: v.type === 'free-drink' ? 'LY' : 'GIẢM', code: v.id.replace('pv-', 'CF-').toUpperCase(), expires: v.expires });
     });
     var usedShop = read('cosmo8-shop-used-vouchers-v1', []);
     var SD = window.COSMO8_SHOP_DATA || {};
-    (SD.shopVouchers || []).concat(SD.shipVouchers || []).filter(function (v) { return usedShop.indexOf(v.id) === -1; }).forEach(function (v) {
+    (SD.shopVouchers || []).concat(SD.shipVouchers || []).filter(function (v) { return usedShop.indexOf(v.id) === -1; }).filter(function (v) { return !window.COSMO8_LOYALTY || window.COSMO8_LOYALTY.tierAllows(v); }).forEach(function (v) {
       var ship = !!(v.shipAmount || v.shipPercent);
       out.push({ id: v.id, scope: ship ? 'Vận chuyển mỹ phẩm' : 'Chỉ Mỹ phẩm', title: v.title, desc: v.desc + (ship ? ' · dùng kèm voucher khác' : ' · chọn 1, dùng kèm voucher đổi điểm'), value: ship ? 'SHIP' : v.percent ? v.percent + '%' : Math.round(v.amount / 1000) + 'K', unit: ship ? 'FREE' : 'GIẢM', code: v.code || v.id.toUpperCase(), expires: v.expires, onlineOnly: ship });
     });

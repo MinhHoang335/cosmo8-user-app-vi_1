@@ -13,7 +13,7 @@
   var store = state.storeById(order.storeId);
   var STEPS = [
     { id: 'awaiting_payment', label: 'Chờ thanh toán', detail: 'Đơn chưa gửi tới quầy — hoàn tất thanh toán để đặt' },
-    { id: 'placed', label: 'Đã đặt', detail: 'Đơn đã gửi tới quầy cafe, chờ xác nhận' },
+    { id: 'placed', label: 'Đã đặt', detail: 'Cửa hàng đã nhận đơn, chờ xác nhận' },
     { id: 'making', label: 'Thực hiện món', detail: 'Cửa hàng đã xác nhận và đang pha chế' },
     { id: 'ready', label: 'Sẵn sàng', detail: 'Món đã xong, mời bạn nhận tại quầy' },
     { id: 'done', label: 'Hoàn thành', detail: 'Đã giao món cho bạn' }
@@ -37,6 +37,7 @@
   function badgeClass(status) { return status === 'cancelled' || status === 'awaiting_payment' ? 'is-bad' : status === 'ready' || status === 'done' ? 'is-ok' : 'is-wait'; }
   function message(o) {
     if (o.status === 'awaiting_payment') return 'Đơn chưa được gửi tới quầy. Thanh toán trước ' + new Date(o.payment.expiresAt).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) + ', quá hạn đơn sẽ tự hủy.';
+    if (o.status === 'placed' && o.pickup && o.pickup.mode === 'scheduled' && state.tooEarlyToConfirm(o)) return 'Đã ghi nhận đơn hẹn nhận lúc ' + o.pickup.time + (o.pickup.dateLabel && o.pickup.dateLabel !== 'Hôm nay' ? ' ' + o.pickup.dateLabel.toLowerCase() : '') + '. Cửa hàng sẽ xác nhận gần giờ hẹn (khoảng ' + state.sendLeadMin + ' phút trước), tới lúc đó bạn vẫn hủy được miễn phí.';
     if (o.status === 'placed' && o.payment.zeroTotal) return 'Đơn 0 ₫ — không cần thanh toán. Đơn đang chờ cửa hàng xác nhận.';
     if (o.status === 'placed') return o.payment.status === 'cod' ? 'Đơn đã gửi tới quầy. Bạn thanh toán tiền mặt khi nhận món.' : 'Thanh toán thành công. Đơn đang chờ cửa hàng xác nhận.';
     if (o.status === 'making') return 'Cửa hàng đã xác nhận và đang thực hiện món của bạn.';
@@ -88,7 +89,11 @@
     if (reorderBtn) reorderBtn.addEventListener('click', reorder);
 
     /* Tiến trình */
-    var steps = STEPS.slice();
+    /* Ẩn bước "Chờ thanh toán" với đơn tiền mặt / 0 ₫; chỉ hiện bước "Đã hẹn" với đơn hẹn giờ. */
+    var steps = STEPS.filter(function (s) {
+      if (s.id === 'awaiting_payment') return !!(order.payment && order.payment.online && !order.payment.zeroTotal);
+      return true;
+    });
     var currentIndex = steps.findIndex(function (s) { return s.id === status; });
     if (status === 'cancelled') {
       var reached = (order.history || []).filter(function (h) { return h.status !== 'cancelled'; }).length;
@@ -126,7 +131,7 @@
     document.getElementById('statusDemo').hidden = status === 'done' || status === 'cancelled';
     /* Quán chỉ hủy được khi chưa xác nhận: ẩn nút hủy của cửa hàng từ lúc đã xác nhận trở đi. */
     var soldBtn = document.querySelector('[data-demo="soldout"]');
-    if (soldBtn) soldBtn.hidden = !(status === 'placed' || status === 'awaiting_payment');
+    if (soldBtn) soldBtn.hidden = !(status === 'placed');
     document.getElementById('statusHistoryLink').href = status === 'done' || status === 'cancelled' ? '../orders/order-history.html?mode=completed' : '../orders/order-history.html';
 
     /* Thông báo đẩy (mô phỏng bằng toast) khi trạng thái đổi */
@@ -173,12 +178,10 @@
   if (query.get('placed') && window.appToast) window.appToast.success('Đặt đơn thành công');
   toastShown[order.status] = true;
   render();
-  /* Tự chuyển trạng thái để mô phỏng cửa hàng xử lý: Đã đặt → Thực hiện món → Sẵn sàng (dừng ở đó chờ khách nhận). */
-  var timer = window.setInterval(function () {
-    order = state.getOrder(orderId);
-    if (order && order.status === 'awaiting_payment') { render(); return; }
-    if (!order || order.status === 'ready' || order.status === 'done' || order.status === 'cancelled') { if (!order || order.status !== 'ready') window.clearInterval(timer); render(); return; }
-    service.progressOrder(orderId);
-    render();
-  }, 6000);
+  /* Không tự chuyển trạng thái: chỉ cửa hàng xác nhận (nút demo bên trên) mới đổi trạng thái. Chỉ làm mới màn hình khi trạng thái đổi. */
+  var lastSeen = order.status;
+  window.setInterval(function () {
+    var o = state.getOrder(orderId);
+    if (o && o.status !== lastSeen) { lastSeen = o.status; order = o; render(); }
+  }, 3000);
 })();
