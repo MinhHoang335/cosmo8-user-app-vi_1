@@ -124,6 +124,9 @@
     }).join('');
 
     document.getElementById('statusDemo').hidden = status === 'done' || status === 'cancelled';
+    /* Quán chỉ hủy được khi chưa xác nhận: ẩn nút hủy của cửa hàng từ lúc đã xác nhận trở đi. */
+    var soldBtn = document.querySelector('[data-demo="soldout"]');
+    if (soldBtn) soldBtn.hidden = !(status === 'placed' || status === 'awaiting_payment');
     document.getElementById('statusHistoryLink').href = status === 'done' || status === 'cancelled' ? '../orders/order-history.html?mode=completed' : '../orders/order-history.html';
 
     /* Thông báo đẩy (mô phỏng bằng toast) khi trạng thái đổi */
@@ -158,8 +161,10 @@
   Array.prototype.slice.call(document.querySelectorAll('[data-demo]')).forEach(function (b) {
     b.addEventListener('click', function () {
       var v = b.getAttribute('data-demo');
-      if (v === 'soldout') service.cancelOrder(order.id, 'Cửa hàng hết món', 'store');
-      else service.setStatus(order.id, v);
+      try {
+        if (v === 'soldout') service.cancelOrder(order.id, 'Cửa hàng hết món', 'store');
+        else service.setStatus(order.id, v);
+      } catch (err) { if (window.appToast) window.appToast.error(err.message); }
       render();
     });
   });

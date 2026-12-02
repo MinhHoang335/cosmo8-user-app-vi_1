@@ -604,6 +604,8 @@
       if (!order) return null;
       if (order.status !== 'placed' && order.status !== 'awaiting_payment' && by === 'customer') throw new Error('Cửa hàng đã xác nhận đơn, không thể tự hủy. Vui lòng gọi cửa hàng để được hỗ trợ.');
       if (order.status === 'cancelled' || order.status === 'done') return order;
+      /* Quán chỉ được hủy khi chưa xác nhận đơn (Đã đặt / Chờ thanh toán). Sau khi xác nhận, đơn phải được thực hiện. */
+      if (by === 'store' && order.status !== 'placed' && order.status !== 'awaiting_payment') throw new Error('Cửa hàng chỉ có thể hủy đơn khi chưa xác nhận.');
       order.status = 'cancelled';
       order.cancelReason = reason || 'Đơn đã bị hủy';
       order.cancelledBy = by || 'store';
