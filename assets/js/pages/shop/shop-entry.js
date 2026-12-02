@@ -9,6 +9,7 @@
   var base = '../shop/';
   var CART = '<svg viewBox="0 0 24 24"><path d="M3 4h2l2.2 10.6a1.6 1.6 0 0 0 1.6 1.3h8.4a1.6 1.6 0 0 0 1.6-1.2L21 8H6.2"/><circle cx="9.5" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/></svg>';
   var BOX = '<svg viewBox="0 0 24 24"><path d="M3.5 7.5 12 3l8.5 4.5v9L12 21l-8.5-4.5z"/><path d="M3.5 7.5 12 12l8.5-4.5M12 12v9"/></svg>';
+  var GIFT = '<svg viewBox="0 0 24 24"><rect x="3.5" y="9" width="17" height="11" rx="2"/><path d="M12 9v11M3.5 13h17M12 9C10.5 5.5 7 5 7 7.2 7 8.6 9.5 9 12 9zM12 9c1.5-3.5 5-4 5-1.8 0 1.4-2.5 1.8-5 1.8z"/></svg>';
 
   function cartBtn() {
     var a = document.createElement('a');
@@ -100,12 +101,41 @@
   }
     paintDetailPrice();
 
+    /* v1.4.1 — Ưu đãi liên quan hiển thị ngay dưới giá: giảm theo danh mục / mua 2 tặng 1 của sản phẩm này, rồi ưu đãi toàn đơn và miễn phí giao hàng. */
+    (function () {
+      var D = window.COSMO8_SHOP_DATA || {}, price = document.querySelector('.pd-price'); if (!price) return;
+      var IC = {
+        pct: '<svg viewBox="0 0 24 24"><path d="M19 5 5 19"/><circle cx="7" cy="7" r="2.2"/><circle cx="17" cy="17" r="2.2"/></svg>',
+        gift: GIFT,
+        ship: '<svg viewBox="0 0 24 24"><path d="M3 6h11v10H3zM14 9h4l3 3.5V16h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg>'
+      };
+      var own = [], general = [];
+      (D.autoPromotions || []).forEach(function (pr) {
+        if (pr.category) { if (pr.category === product.category) own.push({ k: pr.bundle ? 'gift' : 'pct', t: pr.title, d: pr.desc }); }
+        else general.push({ k: 'pct', t: pr.title, d: pr.desc });
+      });
+      var rows = own.concat(general).concat([{ k: 'ship', t: 'Miễn phí giao hàng', d: 'Đơn từ ' + fmt(S.freeShipThreshold) + ' (Tiêu chuẩn, Tiết kiệm, Nhanh).' }]);
+      price.insertAdjacentHTML('afterend', '<div class="pd-promos" aria-label="Ưu đãi">' + rows.map(function (r) {
+        return '<div class="pd-promo is-' + r.k + '"><span class="pd-promo-ic">' + IC[r.k] + '</span><span class="pd-promo-copy"><strong>' + esc(r.t) + '</strong><small>' + esc(r.d) + '</small></span></div>';
+      }).join('') + '</div>');
+    })();
+
     bar.addEventListener('click', function (e) {
       var b = e.target.closest('[data-mode]'); if (!b) return;
       openBuy(product, b.getAttribute('data-mode'));
     });
   }
 
+  /* v1.4.1 — Mua 2 tặng 1: sheet cho biết đang đủ quà chưa, hay cần chọn thêm bao nhiêu. */
+  function bundleNote() {
+    var pr = ((window.COSMO8_SHOP_DATA || {}).autoPromotions || []).filter(function (x) { return x.category === product.category && x.bundle; })[0];
+    if (!pr) return '';
+    var n = qty;
+    if (mode === 'cart') S.cart().forEach(function (l) { var lp = S.product(l.productId); if (lp && lp.category === pr.category) n += l.qty; });
+    var unit = pr.unit || 'sản phẩm', free = Math.floor(n / pr.bundle), left = n % pr.bundle;
+    if (free > 0 && left === 0) return '<div class="shop-bundle-note is-on">' + GIFT + '<span>Đã đủ ưu đãi mua ' + (pr.bundle - 1) + ' tặng 1: tặng ' + free + ' ' + unit + ' (món giá thấp nhất).</span></div>';
+    return '<div class="shop-bundle-note">' + GIFT + '<span>Mua ' + (pr.bundle - 1) + ' tặng 1: ' + (free > 0 ? 'chọn thêm ' : 'chọn đủ ' + pr.bundle + ' ' + unit + ' — hiện có ' + n + ', thêm ') + (pr.bundle - left) + ' ' + unit + ' để được tặng 1.</span></div>';
+  }
   function renderSheet() {
     var avail = S.onlineAvail(product, vid);
     var cov = S.coverage(product, vid);
@@ -113,7 +143,7 @@
       '<div class="shop-buy-head"><span class="shop-thumb tint-' + esc(product.tint || 'rose') + '"><span class="shop-thumb-shape is-' + esc(product.shape || 'bottle') + '"></span></span><div><strong class="shop-price-lg has-sale-price">' + S.priceHtml(product, vid) + '</strong><span class="' + (avail ? 'shop-ok' : 'pm-block') + '">' + (avail ? 'Còn hàng · ' + cov.available + '/' + cov.total + ' cửa hàng có sẵn' : 'Hết hàng phân loại này') + '</span><a class="co-link" href="./store-availability.html?product=' + encodeURIComponent(product.id) + (vid ? '&variant=' + encodeURIComponent(vid) : '') + '">Xem tồn kho từng chi nhánh ›</a></div><button class="sheet-close" type="button" data-close aria-label="Đóng"><svg viewBox="0 0 24 24"><path d="m18 6-12 12M6 6l12 12"/></svg></button></div>' +
       '<div class="sheet-body">' +
       (variants.length ? '<div class="co-sub">Phân loại</div><div class="shop-variant-grid">' + variants.map(function (v) { var ok = S.onlineAvail(product, v.id); return '<button type="button" class="chip' + (v.id === vid ? ' active' : '') + '" data-v="' + esc(v.id) + '"' + (ok ? '' : ' disabled') + '>' + esc(v.name) + (ok ? '' : ' · hết') + '</button>'; }).join('') + '</div>' : '') +
-      '</div><div class="sheet-footer shop-buy-foot"><div class="shop-qty-row"><span>Số lượng</span><div class="cafe-stepper"><button type="button" data-q="-1"' + (qty <= 1 ? ' disabled' : '') + ' aria-label="Giảm"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><output>' + qty + '</output><button type="button" data-q="1"' + (qty >= 99 ? ' disabled' : '') + ' aria-label="Tăng"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div></div>' +
+      bundleNote() + '</div><div class="sheet-footer shop-buy-foot"><div class="shop-qty-row"><span>Số lượng</span><div class="cafe-stepper"><button type="button" data-q="-1"' + (qty <= 1 ? ' disabled' : '') + ' aria-label="Giảm"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><output>' + qty + '</output><button type="button" data-q="1"' + (qty >= 99 ? ' disabled' : '') + ' aria-label="Tăng"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div></div>' +
       '<button class="btn btn-lg btn-primary btn-block" type="button" data-go' + (avail ? '' : ' disabled') + '>' + (mode === 'buy' ? 'Mua ngay · ' + fmt(S.salePrice(product, vid).sale * qty) : 'Thêm ' + qty + ' vào giỏ · ' + fmt(S.salePrice(product, vid).sale * qty)) + '</button></div>';
   }
   sheet.addEventListener('click', function (e) {

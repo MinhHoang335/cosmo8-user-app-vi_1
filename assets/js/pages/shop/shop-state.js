@@ -118,6 +118,11 @@
   function promoHints(lines) {
     var sub = paySubtotal(lines), hints = [];
     D.autoPromotions.forEach(function (pr) {
+      /* v1.4.1 — Mua 2 tặng 1: đang có 1–2 món thì nhắc mua thêm để nhận quà (trước đây im lặng nên khách tưởng ưu đãi không hoạt động). */
+      if (pr.category && pr.bundle) {
+        var n = 0; lines.forEach(function (l) { if (l.product.category === pr.category) n += l.qty; });
+        if (n > 0 && n % pr.bundle !== 0) hints.push(pr.title + ': mua thêm ' + (pr.bundle - (n % pr.bundle)) + ' ' + (pr.unit || 'sản phẩm') + ' để được tặng 1 (món giá thấp nhất)');
+      }
       if (pr.minSubtotal && !pr.category && (itemCount(lines) < pr.minItems || sub < pr.minSubtotal)) {
         var parts = [];
         if (itemCount(lines) < pr.minItems) parts.push('thêm ' + (pr.minItems - itemCount(lines)) + ' sản phẩm');

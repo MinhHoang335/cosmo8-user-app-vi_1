@@ -31,7 +31,9 @@
 .co-promo-auto { background: rgba(var(--noir-rgb), .03) !important; border-color: var(--line) !important; }
 
 /* Nhãn giảm giá trên ảnh sản phẩm: tối giản */
-.pf-sale-badge { background: rgba(20, 16, 18, .86); color: #fff; font-weight: 600; letter-spacing: .02em; backdrop-filter: blur(4px); }
+.pf-sale-badge { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; background: linear-gradient(135deg, #ff8f5e 0%, #e5484d 100%); color: #fff; font-size: 11.5px; font-weight: 800; letter-spacing: .01em; box-shadow: 0 4px 10px rgba(229, 72, 77, .35), inset 0 1px 0 rgba(255, 255, 255, .35); }
+.pf-sale-badge.is-bundle { background: linear-gradient(135deg, #ee6f9f 0%, #c2336f 100%); box-shadow: 0 4px 10px rgba(194, 51, 111, .35), inset 0 1px 0 rgba(255, 255, 255, .35); }
+.pf-sale-badge svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .pf-chip.active, .order-filter .chip.active, .vat-type .chip.active { background: var(--noir); border-color: var(--noir); color: var(--surface); }
 
 /* Chip hình thức mua trong lịch sử đơn: một tông trung tính */

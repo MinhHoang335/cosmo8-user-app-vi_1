@@ -197,3 +197,18 @@
 .catalog-product-visual { position: relative; }
 .pf-sale-badge { position: absolute; top: 8px; right: 8px; z-index: 2; padding: 3px 8px; border-radius: 999px; background: #e5484d; color: #fff; font-size: 10.5px; font-weight: 700; letter-spacing: .02em; }
 .shop-buynow-note { margin: 0 0 var(--sp-3); padding: 8px 12px; border-radius: var(--r-md, 10px); background: rgba(var(--rose-pearl-rgb), .08); color: var(--rose-pearl); font-size: 12px; line-height: 18px; font-weight: 600; }
+/* v1.4.1 — Ưu đãi liên quan ở chi tiết sản phẩm + ghi chú mua 2 tặng 1 trong sheet */
+.pd-promos { display: grid; gap: 8px; margin: 14px 0 6px; }
+.pd-promo { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid rgba(229, 72, 77, .18); border-radius: 14px; background: linear-gradient(135deg, rgba(255, 143, 94, .12), rgba(229, 72, 77, .07)); }
+.pd-promo.is-gift { border-color: rgba(194, 51, 111, .2); background: linear-gradient(135deg, rgba(238, 111, 159, .13), rgba(194, 51, 111, .07)); }
+.pd-promo.is-ship { border-color: rgba(31, 157, 110, .22); background: linear-gradient(135deg, rgba(52, 181, 138, .13), rgba(31, 157, 110, .06)); }
+.pd-promo-ic { display: grid; flex: none; width: 34px; height: 34px; place-items: center; border-radius: 10px; color: #fff; background: linear-gradient(135deg, #ff8f5e, #e5484d); }
+.pd-promo.is-gift .pd-promo-ic { background: linear-gradient(135deg, #ee6f9f, #c2336f); }
+.pd-promo.is-ship .pd-promo-ic { background: linear-gradient(135deg, #34b58a, #1f9d6e); }
+.pd-promo-ic svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.pd-promo-copy { display: grid; gap: 1px; min-width: 0; }
+.pd-promo-copy strong { color: var(--noir); font-size: 13px; line-height: 18px; }
+.pd-promo-copy small { color: var(--muted); font-size: 12px; line-height: 16px; }
+.shop-bundle-note { display: flex; align-items: flex-start; gap: 8px; margin-top: var(--sp-3); padding: 10px 12px; border-radius: 12px; background: linear-gradient(135deg, rgba(238, 111, 159, .14), rgba(255, 143, 94, .14)); color: #a8265f; font-size: 13px; line-height: 18px; font-weight: 600; }
+.shop-bundle-note.is-on { background: rgba(31, 157, 110, .12); color: #13794f; }
+.shop-bundle-note svg { flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }

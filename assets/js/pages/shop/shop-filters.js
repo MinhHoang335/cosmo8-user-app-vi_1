@@ -12,8 +12,8 @@
   var originalOrder = cards.slice();
 
   /* ── Dữ liệu suy ra cho từng sản phẩm ── */
-  var SALE = {};
-  (SD.autoPromotions || []).forEach(function (pr) { if (pr.category) SALE[pr.category] = pr.percent ? '−' + pr.percent + '%' : pr.bundle ? '2+1' : 'Sale'; });
+  var SALE = {}, BUNDLE = {};
+  (SD.autoPromotions || []).forEach(function (pr) { if (pr.category) SALE[pr.category] = pr.percent ? '−' + pr.percent + '%' : pr.bundle ? 'Mua 2 tặng 1' : 'Sale'; if (pr.category && pr.bundle) BUNDLE[pr.category] = true; });
   var SKIN = [['oily', 'Da dầu', /oily/i], ['dry', 'Da khô', /dry|dehydrated/i], ['combination', 'Da hỗn hợp', /combination/i], ['sensitive', 'Da nhạy cảm', /sensitive|reactive/i], ['normal', 'Da thường', /normal/i], ['acne', 'Da dễ nổi mụn', /blemish|acne/i], ['mature', 'Da lão hóa', /mature/i]];
   var CONCERN = [['hydrate', 'Cấp ẩm', /hydrat|moist|humectant|hyaluron/i], ['bright', 'Làm sáng · mờ thâm', /bright|dark spot|tone|arbutin|vitamin c/i], ['calm', 'Làm dịu · đỏ rát', /calm|sooth|heartleaf|centella|redness/i], ['pore', 'Mụn · lỗ chân lông', /blemish|pore|salicylic|bha|exfoli/i], ['aging', 'Chống lão hóa', /retin|firming|mature|ginseng|wrinkle/i], ['sun', 'Chống nắng', /spf|uv|sunscreen|broad-spectrum/i], ['barrier', 'Phục hồi hàng rào da', /barrier|ceramide|panthenol/i]];
   var INGR = [['niacinamide', 'Niacinamide', /niacinamide/i], ['hyaluronic', 'Hyaluronic acid', /hyaluron/i], ['centella', 'Rau má (Centella)', /centella|madecass/i], ['bha', 'BHA / Salicylic', /salicylic|bha/i], ['retinal', 'Retinol / Retinal', /retin/i], ['ceramide', 'Ceramide', /ceramide/i], ['snail', 'Dịch ốc sên', /snail/i], ['heartleaf', 'Diếp cá (Heartleaf)', /heartleaf/i]];
@@ -37,7 +37,7 @@
     });
     if (SALE[p.category]) {
       var visual = card.querySelector('.catalog-product-visual');
-      if (visual && !visual.querySelector('.pf-sale-badge')) visual.insertAdjacentHTML('beforeend', '<span class="pf-sale-badge">' + SALE[p.category] + '</span>');
+      if (visual && !visual.querySelector('.pf-sale-badge')) visual.insertAdjacentHTML('beforeend', '<span class="pf-sale-badge' + (BUNDLE[p.category] ? ' is-bundle' : '') + '">' + (BUNDLE[p.category] ? '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="9" width="17" height="11" rx="2"/><path d="M12 9v11M3.5 13h17M12 9C10.5 5.5 7 5 7 7.2 7 8.6 9.5 9 12 9zM12 9c1.5-3.5 5-4 5-1.8 0 1.4-2.5 1.8-5 1.8z"/></svg>' : '') + SALE[p.category] + '</span>');
     }
   });
 

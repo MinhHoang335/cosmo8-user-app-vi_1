@@ -21,7 +21,7 @@
     autoPromotions: [
       { id: 'serum-week', title: 'Tuần lễ serum · giảm 15%', desc: 'Giảm 15% trên giá mỗi serum.', category: 'serum', percent: 15 },
       { id: 'cleanser-refresh', title: 'Ưu đãi sữa rửa mặt · giảm 25%', desc: 'Giảm 25% trên giá mỗi sữa rửa mặt.', category: 'cleanser', percent: 25 },
-      { id: 'mask-2-1', title: 'Combo mặt nạ mua 2 tặng 1', desc: 'Cứ 3 mặt nạ, miễn phí 1 cái giá thấp nhất.', category: 'mask', bundle: 3 },
+      { id: 'mask-2-1', title: 'Combo mặt nạ mua 2 tặng 1', desc: 'Mua 2 tặng 1: cứ 3 mặt nạ trong giỏ, món giá thấp nhất được tặng.', category: 'mask', bundle: 3, unit: 'mặt nạ' },
       { id: 'routine', title: 'Trọn bộ chu trình · giảm 50.000 ₫', desc: 'Đơn từ 3 sản phẩm và từ 500.000 ₫.', minItems: 3, minSubtotal: 500000, amount: 50000 }
     ],
 
