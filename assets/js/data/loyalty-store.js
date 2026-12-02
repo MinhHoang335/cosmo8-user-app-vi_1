@@ -52,7 +52,7 @@
   var CONFIRM_NOTE = 'Điểm đã đổi không hoàn lại. Nếu hủy đơn, voucher được trả về ví (gia hạn thêm ' + 7 + ' ngày).';
 
   /* v1.4 — Hạng thành viên theo ĐIỂM TÍCH LŨY (tổng điểm đã tích, đổi điểm không làm giảm hạng; điểm không hết hạn).
-     Bạc 0 · Vàng từ 300 (×1,2) · Kim cương từ 600 (×1,5). Điểm khả dụng = số điểm còn để đổi voucher. */
+     Bạc 0 · Vàng từ 300 (+20% điểm, hệ số 1,2) · Kim cương từ 600 (+50% điểm, hệ số 1,5). Điểm khả dụng = số điểm còn để đổi voucher. */
   var TIERS = [
     { key: 'silver', name: 'Bạc', min: 0, multiplier: 1 },
     { key: 'gold', name: 'Vàng', min: 300, multiplier: 1.2 },
