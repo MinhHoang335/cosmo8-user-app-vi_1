@@ -161,6 +161,8 @@
     if (!product) return null;
     var copy = clone(product);
     copy.inStock = product.inStock !== false;
+    /* v1.4.1: thành phần dạng [tên, công dụng, %, key]. Một số dòng chỉ có cờ `true` ở vị trí % (thiếu %) nên bị hiện chữ "true" — chuẩn hóa về [tên, công dụng, '', true]. */
+    if (copy.ingredients) copy.ingredients = copy.ingredients.map(function (i) { return i[2] === true ? [i[0], i[1], '', true] : i; });
     return copy;
   }
   function byId(id) {
