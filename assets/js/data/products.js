@@ -163,6 +163,11 @@
     copy.inStock = product.inStock !== false;
     /* v1.4.1: thành phần dạng [tên, công dụng, %, key]. Một số dòng chỉ có cờ `true` ở vị trí % (thiếu %) nên bị hiện chữ "true" — chuẩn hóa về [tên, công dụng, '', true]. */
     if (copy.ingredients) copy.ingredients = copy.ingredients.map(function (i) { return i[2] === true ? [i[0], i[1], '', true] : i; });
+    /* v1.4.1: phân loại dung tích luôn xếp tăng dần (15ml → 30ml → 50ml → 100ml), không phụ thuộc thứ tự khai báo. Tên không có số (VD "Hồng") thì giữ nguyên thứ tự. */
+    if (copy.variants && copy.variants.length > 1) {
+      var sz = function (v) { var m = /^\s*(\d+(?:[.,]\d+)?)\s*(ml|g|l|kg)\b/i.exec(v.name || ''); if (!m) return null; var n = parseFloat(m[1].replace(',', '.')), u = m[2].toLowerCase(); return u === 'l' || u === 'kg' ? n * 1000 : n; };
+      if (copy.variants.every(function (v) { return sz(v) !== null; })) copy.variants.sort(function (a, b) { return sz(a) - sz(b); });
+    }
     return copy;
   }
   function byId(id) {
