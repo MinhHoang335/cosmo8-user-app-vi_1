@@ -1,0 +1,409 @@
+/* ============================================================
+   PRODUCT DETAIL  (../../screens/products/product-detail.html)
+   Info-first PDP: price + ingredient transparency + skin fit.
+   No buy/cart — store does not ship (business-rule 02 R10/R11).
+   ============================================================ */
+
+.product-detail-screen .top-bar { gap: var(--sp-2); }
+.pd-top-actions { display: flex; align-items: center; gap: var(--sp-1); }
+
+.pd-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  padding-bottom: calc(var(--tab-h) + var(--sp-16));
+}
+
+/* ── Hero ── */
+.pd-hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 260px;
+  margin: 0 calc(var(--page-px) * -1);
+  overflow: hidden;
+}
+.pd-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--gradient-soft);
+  pointer-events: none;
+}
+.pd-hero .cosmetic-bottle,
+.pd-hero .cosmetic-tube,
+.pd-hero .cosmetic-jar { transform: scale(1.35); }
+.pd-hero .cosmetic-jar { transform: scale(1.35) translateY(-8px); }
+
+.pd-hero-dots {
+  position: absolute;
+  bottom: var(--sp-4);
+  left: 50%;
+  display: flex;
+  gap: var(--sp-2);
+  transform: translateX(-50%);
+}
+.pd-hero-dots span {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--r-full);
+  background: rgba(var(--noir-rgb), 0.20);
+}
+.pd-hero-dots span.is-active { background: var(--rose-pearl); width: 18px; }
+
+/* ── Head: brand / name / price ── */
+.pd-head { display: flex; flex-direction: column; gap: var(--sp-2); }
+.pd-brand {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.pd-name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 24px;
+  line-height: 30px;
+  font-weight: 600;
+  color: var(--noir);
+}
+.pd-price {
+  margin-top: var(--sp-1);
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--rose-pearl);
+}
+.pd-badges { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.pd-badge {
+  display: inline-flex;
+  min-height: 28px;
+  align-items: center;
+  padding: 0 var(--sp-3);
+  border: 1px solid var(--line-rose);
+  border-radius: var(--r-pill);
+  color: var(--rose-pearl);
+  background: rgba(var(--rose-pearl-rgb), .07);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* ── Collapsible sections (native <details>, flat list — avoids card-in-card) ── */
+.pd-folds { display: flex; flex-direction: column; }
+.pd-fold { border-top: 1px solid var(--line); }
+.pd-fold:last-child { border-bottom: 1px solid var(--line); }
+.pd-fold-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  min-height: 40px;
+  /* symmetric so a collapsed header sits centered between its dividers */
+  padding: var(--sp-4) 0;
+  cursor: pointer;
+  list-style: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.pd-fold-head::-webkit-details-marker { display: none; }
+.pd-fold-head:focus-visible {
+  outline: 3px solid rgba(var(--rose-pearl-rgb), 0.30);
+  outline-offset: 2px;
+  border-radius: var(--r-sm);
+}
+.pd-fold-title {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--noir);
+}
+.pd-chevron {
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  stroke: var(--muted);
+  fill: none;
+  stroke-width: 2;
+  transition: transform var(--dur-normal) var(--ease-out);
+}
+.pd-fold[open] > .pd-fold-head .pd-chevron { transform: rotate(180deg); }
+.pd-fold-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding-top: 0;
+  padding-bottom: var(--sp-4);
+}
+
+/* ── Description ── */
+.pd-desc { margin: 0; font-size: 14px; line-height: 22px; color: var(--noir); }
+
+/* ── Key ingredients grouped by function ── */
+.pd-ingredient-group {
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  padding: var(--sp-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  background: var(--surface);
+}
+/* key actives — a few shown; full list opens a dedicated page */
+.pd-active { display: flex; flex-direction: column; gap: 2px; }
+.pd-active + .pd-active { border-top: 1px solid var(--line); padding-top: var(--sp-3); }
+.pd-active-top { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); }
+.pd-active-name { font-size: 14px; font-weight: 700; color: var(--noir); }
+.pd-active-pct { font-family: var(--font-display); font-size: 16px; font-weight: 600; color: var(--rose-pearl); }
+.pd-active-tag {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--rose-pearl);
+  background: rgba(var(--rose-pearl-rgb), 0.10);
+  padding: 2px var(--sp-2);
+  border-radius: var(--r-pill);
+}
+.pd-active-fn { font-size: 13px; line-height: 19px; color: var(--muted); }
+
+.pd-view-all {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  min-height: 48px;
+  padding: 0 var(--sp-4);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  color: var(--noir);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.pd-view-all:active { transform: scale(0.99); }
+.pd-view-all svg { width: 20px; height: 20px; stroke: var(--muted); fill: none; stroke-width: 2; }
+
+/* ── Full ingredients page (../../screens/products/ingredients.html) ── */
+.ing-page { display: flex; flex-direction: column; gap: var(--sp-4); padding: var(--sp-2) 0 calc(var(--tab-h) + var(--sp-8)); }
+.ing-head { display: flex; flex-direction: column; gap: var(--sp-1); }
+.ing-head-brand { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.ing-head-name { margin: 0; font-family: var(--font-display); font-size: 18px; font-weight: 600; line-height: 24px; color: var(--noir); }
+.ing-head-count { font-size: 12px; color: var(--muted); }
+.ing-list { list-style: none; margin: 0; padding: 0; }
+.ing-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding: var(--sp-3) 0;
+  border-top: 1px solid var(--line);
+}
+.ing-row:last-child { border-bottom: 1px solid var(--line); }
+.ing-row-body { min-width: 0; }
+.ing-name { font-size: 14px; font-weight: 600; color: var(--noir); display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; }
+.ing-key {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--rose-pearl);
+  background: rgba(var(--rose-pearl-rgb), 0.10);
+  padding: 1px var(--sp-2);
+  border-radius: var(--r-pill);
+}
+.ing-fn { font-size: 12px; line-height: 17px; color: var(--muted); margin-top: 2px; }
+.ing-pct { flex: 0 0 auto; font-family: var(--font-display); font-size: 15px; font-weight: 600; color: var(--rose-pearl); }
+
+/* ── How to use (numbered steps) ── */
+.pd-steps { display: flex; flex-direction: column; gap: var(--sp-3); margin: 0; padding: 0; list-style: none; counter-reset: pdstep; }
+.pd-step { display: flex; gap: var(--sp-3); align-items: flex-start; }
+.pd-step::before {
+  counter-increment: pdstep;
+  content: counter(pdstep);
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--r-full);
+  background: rgba(var(--rose-pearl-rgb), 0.12);
+  color: var(--rose-pearl);
+  font-size: 13px;
+  font-weight: 700;
+}
+.pd-step-text { font-size: 14px; line-height: 22px; color: var(--noir); padding-top: 2px; }
+
+/* ── Shared inventory availability ── */
+.pd-global-stock {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-3);
+  padding: var(--sp-4);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: rgba(var(--success-rgb), 0.08);
+}
+.pd-global-stock.is-unavailable { background: rgba(var(--warning-rgb), 0.08); }
+.pd-global-stock-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--r-full);
+  background: var(--success);
+  color: var(--surface);
+}
+.pd-global-stock.is-unavailable .pd-global-stock-icon { background: var(--warning); }
+.pd-global-stock-icon svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2.4; }
+.pd-global-stock-body { flex: 1; min-width: 0; }
+.pd-global-stock-title { font-size: 14px; font-weight: 700; color: var(--noir); }
+.pd-global-stock-copy { margin: 2px 0 0; font-size: 12px; line-height: 18px; color: var(--muted); }
+
+/* ── Related products — reuses the shared .h-scroll full-bleed scroller ── */
+.pd-related-card {
+  flex: 0 0 124px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.pd-related-card:active { transform: scale(0.98); }
+.pd-related-visual {
+  height: 148px;
+  margin-bottom: var(--sp-1);
+  border-radius: var(--r-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.pd-related-visual .cosmetic-bottle,
+.pd-related-visual .cosmetic-tube { transform: scale(0.72); }
+.pd-related-brand { font-size: 10px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+.pd-related-name {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  color: var(--noir);
+  min-height: 32px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.pd-related-price { font-size: 12px; font-weight: 700; color: var(--rose-pearl); }
+
+/* ── Source note ── */
+.pd-source-note {
+  font-size: 11px;
+  line-height: 16px;
+  color: var(--muted);
+  text-align: center;
+  padding: var(--sp-2) var(--sp-4) 0;
+}
+.pd-source-note-left { padding: 0; text-align: left; }
+
+/* ── Favorite button in top bar ── */
+.pd-fav.is-on { color: var(--rose-pearl); }
+.pd-fav.is-on svg { fill: var(--rose-pearl); stroke: var(--rose-pearl); }
+.pd-fav svg { fill: none; }
+
+/* ── Store availability page (../../screens/products/store-availability.html) ── */
+.sa-page { display: flex; flex-direction: column; gap: var(--sp-4); padding: var(--sp-2) 0 calc(var(--tab-h) + var(--sp-8)); }
+.sa-head { display: flex; flex-direction: column; gap: var(--sp-1); }
+.sa-head-brand { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.sa-head-name { font-family: var(--font-display); font-size: 18px; font-weight: 600; line-height: 24px; color: var(--noir); }
+/* PR29b — màn cửa hàng thuộc MỘT phiên bản: tên phiên bản đứng ngay dưới tên sản phẩm để
+   người đọc biết con số N/M phía dưới là của dung tích nào. */
+.sa-head-variant { margin-top: var(--sp-1); font-size: 13px; font-weight: 600; color: var(--rose-pearl); }
+.sa-head-variant[hidden] { display: none; }
+
+/* shared inventory status — intentionally independent of store location */
+.sa-shared-stock {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-3);
+  padding: var(--sp-4);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: rgba(var(--success-rgb), 0.08);
+}
+.sa-shared-stock.is-unavailable { background: rgba(var(--warning-rgb), 0.08); }
+.sa-shared-stock-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--r-full);
+  background: var(--success);
+  color: var(--surface);
+}
+.sa-shared-stock.is-unavailable .sa-shared-stock-icon { background: var(--warning); }
+.sa-shared-stock-icon svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2.4; }
+.sa-shared-stock-title { font-size: 14px; font-weight: 700; color: var(--noir); }
+.sa-shared-stock-copy { margin: 2px 0 0; font-size: 12px; line-height: 18px; color: var(--muted); }
+
+.sa-list-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-3); }
+.sa-list-title { margin: 0; font-family: var(--font-display); font-size: 18px; line-height: 24px; color: var(--noir); }
+.sa-list-meta { flex: 0 0 auto; font-size: 12px; color: var(--muted); }
+
+.sa-list { display: flex; flex-direction: column; gap: var(--sp-2); }
+.sa-store {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  color: inherit;
+  text-decoration: none;
+}
+.sa-store:focus-visible { outline: 3px solid rgba(var(--rose-pearl-rgb), .3); outline-offset: 1px; }
+.sa-store-body { flex: 1; min-width: 0; }
+.sa-store-name { font-size: 14px; font-weight: 600; color: var(--noir); }
+.sa-store-addr { font-size: 12px; line-height: 17px; color: var(--muted); margin-top: 1px; }
+.sa-store-dist { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.sa-store .badge { flex: 0 0 auto; margin-top: 2px; }
+
+/* ── Bottom-sheet picker option rows (shared) ── */
+.pick-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  width: 100%;
+  padding: var(--sp-4) var(--sp-2);
+  font-size: 15px;
+  color: var(--noir);
+  text-align: left;
+  -webkit-tap-highlight-color: transparent;
+}
+.pick-option + .pick-option { border-top: 1px solid var(--line); }
+.pick-option:active { background: rgba(var(--noir-rgb), 0.03); }
+.pick-option.is-selected { color: var(--rose-pearl); font-weight: 600; }
+.pick-option .check { color: var(--rose-pearl); opacity: 0; flex-shrink: 0; }
+.pick-option.is-selected .check { opacity: 1; }
+.pick-option .check svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2.4; display: block; }
+
+/* Ảnh sản phẩm thật — thay hình lọ vẽ bằng CSS khi POS đã có ảnh (BR-13 CT29). */
+.pd-hero .pd-photo,
+.pd-related-visual .pd-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}

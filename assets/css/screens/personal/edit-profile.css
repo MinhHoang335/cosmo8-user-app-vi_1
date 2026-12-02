@@ -1,0 +1,178 @@
+body {
+  background: rgba(var(--noir-rgb), 0.06);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+}
+
+/* Change-avatar block */
+.ep-avatar-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-2);
+  margin: var(--sp-4) 0 var(--sp-6);
+}
+.ep-avatar {
+  width: 96px; height: 96px;
+  border-radius: var(--r-full);
+  background: var(--blush);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--rose-pearl);
+  font-family: var(--font-display);
+  font-size: 34px;
+  font-weight: 600;
+  overflow: hidden;
+}
+.ep-avatar-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--rose-pearl);
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Required marker */
+.req { color: var(--rose-pearl); }
+
+/* Verify status on the field label row (top-right of the box) */
+.ep-verify,
+.ep-notverify {
+  font-size: 13px;
+  font-weight: 600;
+  -webkit-tap-highlight-color: transparent;
+}
+.ep-verify    { color: var(--success); }
+.ep-notverify { color: var(--muted); }
+
+/* Hàng "chưa xác nhận": nhắc đã gửi mã + đường nhập mã + đường gửi lại kèm đếm ngược
+   (BR-07 PS23c/PS23d). Chỉ hiện ở trạng thái 2, ẩn hẳn ở trạng thái 1 và 3. */
+.ep-resend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin-top: 6px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+.ep-resend-btn {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  color: var(--rose-pearl);
+  text-decoration: underline;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.ep-resend-btn[disabled] { color: var(--muted); text-decoration: none; cursor: default; }
+.ep-resend-wait { font-variant-numeric: tabular-nums; }
+
+/* Verified check adornment */
+.field-affix-icon.ep-check { color: var(--success); }
+
+/* Picker option rows (inside bottom sheet) */
+.pick-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  width: 100%;
+  padding: var(--sp-4) var(--sp-2);
+  font-size: 15px;
+  color: var(--noir);
+  text-align: left;
+  -webkit-tap-highlight-color: transparent;
+}
+.pick-option + .pick-option { border-top: 1px solid var(--line); }
+.pick-option:active { background: rgba(var(--noir-rgb), 0.03); }
+.pick-option.is-selected { color: var(--rose-pearl); font-weight: 600; }
+.pick-option .check { color: var(--rose-pearl); opacity: 0; flex-shrink: 0; }
+.pick-option.is-selected .check { opacity: 1; }
+.pick-option .check svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2.4; display: block; }
+
+/* Date-of-birth wheel picker (iOS-style scroll columns) */
+.dob-wheels {
+  position: relative;
+  display: flex;
+  gap: var(--sp-2);
+}
+/* Center selection band */
+.dob-band {
+  position: absolute;
+  left: 0; right: 0;
+  top: 80px;          /* 2 × item height */
+  height: 40px;       /* 1 × item height */
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background: rgba(var(--rose-pearl-rgb), 0.05);
+  border-radius: var(--r-sm);
+  pointer-events: none;
+}
+.wheel {
+  flex: 1;
+  height: 200px;      /* 5 items */
+  overflow-y: auto;
+  scroll-snap-type: y mandatory;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  text-align: center;
+}
+.wheel::-webkit-scrollbar { display: none; }
+.wheel-item {
+  height: 40px;
+  line-height: 40px;
+  scroll-snap-align: center;
+  font-size: 18px;
+  color: var(--muted);
+  transition: color var(--dur-fast) var(--ease-out),
+              font-weight var(--dur-fast) var(--ease-out);
+}
+.wheel-item.is-center {
+  color: var(--noir);
+  font-weight: 600;
+}
+.wheel-spacer { height: 80px; }  /* 2 × item height */
+
+/* Province search (sticky) + list */
+.prov-search {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--surface);
+  padding: var(--sp-1) 0 var(--sp-3);
+}
+.prov-search-box { position: relative; }
+.prov-search-box .field-input { padding-left: 44px; height: 46px; }
+.prov-search-icon {
+  position: absolute;
+  left: var(--sp-4);
+  top: 50%;
+  transform: translateY(-50%);
+  width: 20px; height: 20px;
+  color: var(--muted);
+  pointer-events: none;
+}
+.prov-search-icon svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.8; display: block; }
+.prov-empty {
+  padding: var(--sp-5) var(--sp-2);
+  text-align: center;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+/* ── Sheet xác minh email ──
+   ⚠️ .sheet-body có overflow-y:auto; theo spec CSS, trục còn lại tự thành auto,
+   nên VIỀN FOCUS của ô mã đầu/cuối bị CẮT ở mép. Chừa lề trong để outline có
+   chỗ vẽ, và cho sheet co theo nội dung thay vì chiếm nửa màn. */
+/* ⛔ No height override: this sheet has a .sheet-handle, so it is a DETENT sheet and
+   must obey the shared half ↔ full drag. `height: auto` here beat `.sheet.is-full`
+   (an id outranks a class), so dragging up stopped at 390px instead of 876px.
+   Content-hugging sheets ⛔ carry no handle — see .confirm-sheet. */
+#emailVerifySheet .sheet-body { padding: 4px; overflow: visible; }
+#emailVerifySheet .otp-group { justify-content: space-between; }

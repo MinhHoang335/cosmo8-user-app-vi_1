@@ -1,0 +1,90 @@
+/* v1.3 — Lớp hoàn thiện "premium": bề mặt trung tính, viền mảnh, icon nét đồng bộ, ít màu nhấn.
+   Nạp SAU cùng trên mọi màn để thống nhất phong cách. */
+.ui-ic { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; vertical-align: -3px; }
+.chip .ui-ic { width: 16px; height: 16px; margin-right: 4px; }
+
+/* Tiêu đề gọn, chặt chữ hơn */
+.screen-title, .co-title, .section-title, .sheet-title { letter-spacing: -0.01em; }
+
+/* Dòng chọn (địa chỉ, voucher, vận chuyển…) — viền liền mảnh thay vì nét đứt */
+.co-row-btn { border: 1px solid var(--line); border-radius: 14px; background: var(--surface); box-shadow: 0 1px 2px rgba(var(--noir-rgb), .03); transition: border-color .15s, box-shadow .15s; }
+.co-row-btn:hover { border-color: rgba(var(--noir-rgb), .18); }
+.co-row-btn.is-applied { border-color: rgba(var(--rose-pearl-rgb), .45); background: var(--surface); box-shadow: inset 3px 0 0 var(--rose-pearl); }
+.co-row-btn .co-row-chevron { stroke: var(--muted); }
+.shop-addr { border: 1px solid var(--line) !important; border-image: none !important; border-radius: 14px !important; background: var(--surface) !important; margin-bottom: var(--sp-3); }
+.shop-addr-pin { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: rgba(var(--noir-rgb), .05); color: var(--noir); }
+.shop-addr-pin .ui-ic { width: 18px; height: 18px; }
+.carrier-logo .ui-ic { width: 20px; height: 20px; stroke: #fff; }
+
+/* Voucher: stub trung tính + icon nét */
+.co-voucher { border-radius: 14px; box-shadow: 0 1px 2px rgba(var(--noir-rgb), .03); }
+.co-voucher-stub { background: rgba(var(--noir-rgb), .04); color: var(--noir); }
+.co-voucher-stub .ui-ic { width: 22px; height: 22px; }
+.co-voucher.is-selected { border-color: var(--noir); box-shadow: 0 0 0 1px var(--noir); }
+.co-voucher.is-selected .co-radio { border-color: var(--noir); }
+.co-voucher.is-selected .co-check { background: var(--noir); border-color: var(--noir); }
+.co-best { background: linear-gradient(135deg, #1f1a1c, #3a2f33); color: #f3dfb6; box-shadow: 0 2px 6px rgba(0,0,0,.18); letter-spacing: .02em; }
+.co-best::after { border-left-color: #000; }
+.co-voucher.is-best { border-color: rgba(var(--noir-rgb), .25); }
+
+/* Khối khuyến mãi tự động: bỏ nền hồng */
+.co-promo-auto { background: rgba(var(--noir-rgb), .03) !important; border-color: var(--line) !important; }
+
+/* Nhãn giảm giá trên ảnh sản phẩm: tối giản */
+.pf-sale-badge { background: rgba(20, 16, 18, .86); color: #fff; font-weight: 600; letter-spacing: .02em; backdrop-filter: blur(4px); }
+.pf-chip.active, .order-filter .chip.active, .vat-type .chip.active { background: var(--noir); border-color: var(--noir); color: var(--surface); }
+
+/* Chip hình thức mua trong lịch sử đơn: một tông trung tính */
+.order-mode-chip, .order-mode-chip.mode-scheduled, .order-mode-chip.mode-asap, .order-mode-chip.mode-delivery, .order-mode-chip.mode-pickup { background: rgba(var(--noir-rgb), .05); color: var(--noir); font-weight: 500; }
+
+/* Đổi điểm: trạng thái gọn */
+.promotion-ticket .redeem-state { font-weight: 600; }
+.promotion-ticket.is-redeemable { box-shadow: 0 0 0 1px rgba(34,160,90,.45); }
+.promotion-ticket-desc[hidden] { display: none; }
+
+/* Màn mở đầu đặt nước */
+.cs-option { border-radius: 20px; box-shadow: 0 1px 2px rgba(var(--noir-rgb), .04), 0 8px 24px rgba(var(--noir-rgb), .04); }
+.cs-option-icon { background: rgba(var(--noir-rgb), .05); color: var(--noir); }
+.cs-hero h2 { font-size: 28px; }
+
+/* Ghi chú demo: nhỏ, chìm */
+.st-demo, .co-demo-toggle { opacity: .8; }
+.co-voucher.is-best { padding-top: 20px; }
+
+/* v1.3.1 — hàng ngày hẹn: đủ 8 ngày trên một hàng, không cần kéo ngang */
+.co-date-row { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; overflow: visible; margin: 4px 0 8px; padding: 0; }
+.co-date { min-width: 0; padding: 7px 0; border-radius: 12px; }
+.co-date span { font-size: 10.5px; }
+.co-date strong { font-size: 16px; }
+
+/* v1.3.2 — footer sheet voucher: Bỏ chọn + Áp dụng */
+.co-sheet-actions { display: grid; grid-template-columns: 1fr 1.6fr; gap: 10px; width: 100%; }
+.co-redeem { background: rgba(var(--noir-rgb), .03); border: 1px solid var(--line); }
+.pay-qr-dl svg { fill: none !important; stroke: currentColor; width: 18px; height: 18px; }
+.pay-qr .pay-qr-dl svg { width: 18px; height: 18px; padding: 0; border: 0; border-radius: 0; background: none; }
+
+/* 1.4.0 — point history */
+.ph-val.pending{color:var(--text-secondary,#8a8a8a)}
+.ph-val small{font-size:10px;font-weight:600;opacity:.8}
+.ph-empty{padding:40px 16px;text-align:center;color:var(--text-secondary,#8a8a8a);font-size:13px}
+
+/* 1.4.0 — giá gốc / giá giảm, cảnh báo voucher, miễn phí ship, đơn 0 ₫ */
+.has-sale-price{display:inline-flex;align-items:baseline;flex-wrap:wrap;gap:2px 6px}
+.px-sale{font-weight:700;color:var(--text-primary,#1d1d1f)}
+.px-list{font-size:.82em;font-weight:500;color:var(--text-tertiary,#9a9aa0);text-decoration:line-through}
+.px-off{font-style:normal;font-size:.72em;font-weight:700;color:#c2410c;background:#fff1e8;border-radius:6px;padding:1px 5px}
+.shop-price-wrap{display:inline-flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.shop-co-item-price .px-list{display:block}
+.co-warn{color:#b45309 !important;font-style:normal}
+em.co-warn{display:block;font-size:12px;margin-top:2px}
+p.co-warn{font-size:12.5px;line-height:1.4;margin:6px 0 8px}
+.co-scope{display:block;font-size:11.5px;color:var(--text-secondary,#6e6e73);margin-top:3px;line-height:1.35}
+.co-scope .co-exp{color:#c2410c;font-weight:700}
+.co-freeship-hint{display:block;flex-basis:100%;font-size:12px;color:#b45309;margin-top:6px}
+.co-freeship-hint.is-ok{color:var(--success,#16a34a)}
+#coShipRow{flex-wrap:wrap}
+.co-zero-pay{padding:12px 14px;border-radius:14px;background:#effaf3;color:#15803d;font-weight:600;font-size:14px}
+.shop-buy-foot{display:flex;flex-direction:column;gap:10px}
+.shop-buy-foot .shop-qty-row{margin:0}
+.voucher-expiry-banner{margin:0 16px 12px;padding:10px 14px;border-radius:14px;background:#fff7ed;color:#9a3412;font-size:13px;line-height:1.4;display:flex;gap:8px;align-items:flex-start}
+.voucher-expiry-banner strong{font-weight:700}

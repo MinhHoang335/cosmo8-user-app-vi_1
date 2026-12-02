@@ -1,0 +1,194 @@
+/* ── Reset ── */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+
+body {
+  font-family: var(--font-body);
+  color: var(--noir);
+  background: var(--canvas);
+  display: flex;
+  min-height: 100vh;
+  align-items: center;
+  justify-content: center;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  line-height: 1.5;
+  letter-spacing: 0;
+}
+
+button, input, select, textarea { font: inherit; }
+button { cursor: pointer; border: none; background: none; }
+a { color: inherit; text-decoration: none; }
+img { display: block; max-width: 100%; }
+[hidden] { display: none !important; }
+
+.sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+/* Hide scrollbars app-wide (mobile prototype — no visible scroll track) */
+.device, .device * { scrollbar-width: none; -ms-overflow-style: none; }
+.device::-webkit-scrollbar, .device *::-webkit-scrollbar { width: 0; height: 0; display: none; }
+
+/* ══════════════════════════════════════════════════
+   iPhone 17 Pro Max Device Frame
+   440 x 956 pts · corner-radius 55px · Dynamic Island
+   ══════════════════════════════════════════════════ */
+.device {
+  position: relative;
+  width: var(--device-w);
+  height: var(--device-h);
+  margin: 24px auto;
+  background: var(--canvas);
+  border-radius: var(--device-r);
+  box-shadow:
+    inset 0 0 0 1px rgba(255,255,255,0.08),
+    0 0 0 2px #2a2a2a,
+    0 0 0 5px #1a1a1a,
+    0 0 0 7px #333,
+    0 24px 64px rgba(0,0,0,0.35);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Run as a real edge-to-edge app on phone-sized viewports. The framed
+   440 × 956 shell remains available on wider prototype/review canvases. */
+@media (max-width: 480px) {
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  .device {
+    width: 100vw;
+    /* Stable viewport height prevents the phone shell from jumping when
+       mobile browser chrome expands or collapses between page loads. */
+    height: 100svh;
+    margin: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+}
+
+/* ── Status Bar (iPhone 17 Pro Max) ── */
+.status-bar {
+  height: 62px;
+  padding: 17px 28px 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  font-size: 14px;
+  font-weight: 600;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: inherit;
+}
+
+.status-bar .time {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  padding-top: 1px;
+}
+.status-bar .icons {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding-top: 2px;
+}
+.status-bar .icons svg { width: 18px; height: 12px; }
+
+/* ── Dynamic Island ── */
+.dynamic-island {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 126px;
+  height: 37px;
+  background: #000;
+  border-radius: 22px;
+  z-index: 200;
+  /* Subtle shine reflection */
+  box-shadow:
+    inset 0 -1px 2px rgba(255,255,255,0.06),
+    0 1px 3px rgba(0,0,0,0.2);
+}
+
+/* Camera lens dot inside Dynamic Island.
+   Radii in this file draw the physical phone shell — ⛔ not on the --r-* app scale. */
+.dynamic-island::after {
+  content: '';
+  position: absolute;
+  right: 22px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%,
+    #1a2744 0%, #0c1525 40%, #000 70%);
+  box-shadow:
+    inset 0 0 2px rgba(255,255,255,0.06),
+    0 0 0 1.5px #111;
+}
+
+/* Home indicator */
+.home-indicator {
+  width: 139px;
+  height: 5px;
+  border-radius: 100px;
+  background: var(--noir);
+  opacity: 0.2;
+  margin: 8px auto;
+  flex-shrink: 0;
+}
+
+/* ── Screen Container ── */
+.screen {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  z-index: 1; /* Keep the .device::after mask above scroll content */
+  /* Hide the right scrollbar */
+  scrollbar-width: none;
+}
+
+.screen::-webkit-scrollbar {
+  display: none;
+}
+
+/* Solid canvas cover under the tab bar but above scroll content.
+   It hides the nav area and the gap near the bottom phone edge. */
+.device::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(18px + 66px + 10px); /* cover the gap + nav area + extra for scroll content */
+  background: var(--canvas);
+  z-index: 85;
+  pointer-events: none;
+}
+
+.screen-content {
+  flex: 1;
+  padding: 0 var(--page-px);
+  /* Leave room for the floating liquid-glass footer. */
+  padding-bottom: calc(66px + 20px); /* Keep content above the nav. */
+}

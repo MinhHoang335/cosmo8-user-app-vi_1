@@ -1,0 +1,669 @@
+/* ── Quick Actions Grid ── */
+.quick-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--sp-2);
+}
+
+/* No card, no border: the tinted disc is the whole affordance, so four of them
+   read as one row instead of four boxes. */
+.quick-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-2) 0;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+.quick-item:active { transform: scale(0.94); }
+
+/* No tile behind the glyph: the icon itself is the affordance, drawn big enough to
+   carry its own weight and tinted by the accent it used to sit on. */
+.quick-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+}
+.quick-icon svg { width: 34px; height: 34px; }
+
+.quick-icon.rose   { color: var(--rose-pearl); }
+.quick-icon.lav    { color: var(--lavender); }
+.quick-icon.champ  { color: rgb(var(--gold-rgb)); }
+.quick-icon.ice    { color: var(--ice-lustre); }
+
+.quick-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--noir);
+  text-align: center;
+  line-height: 15px;
+}
+
+/* ── Horizontal Scroll ── */
+.h-scroll {
+  display: flex;
+  gap: var(--sp-3);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  /* Full bleed scroller + consistent gutters like top banner.
+     padding creates the inset on load.
+     scroll-padding makes snap keep the gutter on both ends (first and last). */
+  margin-left: calc(-1 * var(--page-px));
+  margin-right: calc(-1 * var(--page-px));
+  padding-left: var(--page-px);
+  padding-right: var(--page-px);
+  scroll-padding-left: var(--page-px);
+  scroll-padding-right: var(--page-px);
+}
+
+.h-scroll::-webkit-scrollbar { display: none; }
+
+.h-scroll > * {
+  scroll-snap-align: start;
+  flex-shrink: 0;
+}
+
+/* Promo card */
+.promo-card {
+  width: 280px;
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  background: var(--card);
+  box-shadow: var(--shadow-sm);
+}
+
+.promo-card-img {
+  height: 140px;
+  background: var(--blush);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.promo-card-body {
+  padding: var(--sp-3) var(--sp-4);
+}
+
+.promo-card-title {
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: var(--sp-1);
+}
+
+.promo-card-meta {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* ── Greeting inside a top bar — still used by Personal. ── */
+.greeting-name {
+  font-family: var(--font-display);
+  font-size: 20px; line-height: 26px; font-weight: 600;
+}
+.greeting-sub {
+  font-size: 13px; color: var(--muted); margin-top: 1px;
+}
+
+/* ── Tint tiles (reusable emoji/image backgrounds) ── */
+.tint-rose  { background: rgba(var(--rose-pearl-rgb), 0.10); }
+.tint-lav   { background: rgba(var(--lavender-rgb), 0.15); }
+.tint-champ { background: rgba(var(--champagne-rgb), 0.18); }
+.tint-ice   { background: rgba(var(--ice-lustre-rgb), 0.12); }
+.tint-blush { background: var(--blush); }
+
+/* The top bar is sticky and opaque, so it paints over anything that reaches under
+   it. The card's shadow spreads ~9px above its own edge (0 3px 12px), so the section
+   needs that much clearance or the top of the shadow gets shaved off. */
+/* ── Tier band ──
+   Home's status surface, modelled on the Starbucks VN home screen: a full-bleed strip
+   in the member's tier colour sitting between the quick actions and the content sheet.
+   The tier gradients are the same ones the card uses, so the tier reads the same
+   everywhere. ⛔ Not the member's card — that lives on Personal. */
+.tier-band {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  /* Cancel .screen-content's gutters so the band runs edge to edge. */
+  margin: var(--sp-2) calc(-1 * var(--page-px)) 0;
+  padding: var(--sp-5) var(--page-px) var(--sp-8);
+  color: var(--mcard-ink);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+/* Deep tier gradients, ⛔ not the pearl ones the card uses: on a cream page the pearl
+   skin is nearly invisible, and a band that ⛔ doesn't read as a block loses the whole
+   point of this layout. Same three tiers, stronger rendering — the card on Personal
+   stays the pearl jewel. */
+.tier-band.tier-silver  { background: var(--gradient-silver); }
+.tier-band.tier-gold    { background: var(--gradient-gold); }
+.tier-band.tier-diamond { background: var(--gradient-diamond); }
+
+.tier-band {
+  --mcard-ink: var(--on-accent);
+  --mcard-ink-soft: rgba(var(--white-rgb), 0.82);
+  --mcard-rail: rgba(var(--white-rgb), 0.28);
+  --mcard-rail-fill: var(--on-accent);
+  --mcard-panel: rgba(var(--white-rgb), 0.20);
+  --mcard-panel-line: rgba(var(--white-rgb), 0.34);
+}
+/* Dark theme flips --on-accent to dark ink; the gradients stay, so soften the
+   supporting tones with the ink colour rather than white. */
+:root[data-theme="dark"] .tier-band,
+:root:not([data-theme="light"]) .tier-band {
+  --mcard-ink-soft: rgba(var(--scrim-rgb), 0.72);
+  --mcard-rail: rgba(var(--scrim-rgb), 0.22);
+}
+
+.tier-band-sheen {
+  position: absolute;
+  top: -38%; left: 42%;
+  width: 80%; height: 176%;
+  transform: rotate(16deg);
+  background: linear-gradient(106deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.66) 50%, rgba(255,255,255,0) 100%);
+  pointer-events: none;
+}
+.tier-band.tier-diamond .tier-band-sheen {
+  background: linear-gradient(90deg, rgba(127,227,255,0) 0%, rgba(127,227,255,0.4) 42%, rgba(183,156,255,0.45) 58%, rgba(183,156,255,0) 100%);
+  filter: blur(6px);
+}
+
+.tier-band-head {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+.tier-band-name {
+  font-family: var(--font-display);
+  font-size: 24px;
+  line-height: 30px;
+  font-weight: 600;
+}
+.tier-band-points {
+  margin-top: var(--sp-1);
+  font-size: 14px;
+  color: var(--mcard-ink-soft);
+}
+.tier-band-points strong {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--mcard-ink);
+}
+.tier-band-note {
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--mcard-ink-soft);
+}
+.tier-band-go {
+  flex-shrink: 0;
+  width: 28px; height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--r-full);
+  border: 1px solid var(--mcard-panel-line);
+  background: var(--mcard-panel);
+  color: var(--mcard-ink-soft);
+}
+.tier-band-go svg {
+  width: 14px; height: 14px;
+  fill: none; stroke: currentColor;
+  stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round;
+}
+
+/* Journey rail — a READOUT of tier progress, ⛔ never a control. */
+.tier-rail { position: relative; z-index: 1; margin-top: var(--sp-6); }
+.tier-rail-track {
+  height: 4px;
+  margin: 0 16.66%;           /* Ends under the first and last dot, not at the edge. */
+  border-radius: var(--r-full);
+  background: var(--mcard-rail);
+}
+.tier-rail-fill {
+  width: 64%;                 /* 1,280 points along the 0 → 2,000 rail. */
+  height: 100%;
+  border-radius: var(--r-full);
+  background: var(--mcard-rail-fill);
+}
+.tier-rail-steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin-top: -7px;           /* Pulls the dot row back onto the track. */
+}
+.tier-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  color: var(--mcard-ink-soft);
+  opacity: 0.65;
+}
+.tier-step.is-passed,
+.tier-step.is-current { opacity: 1; }
+.tier-step-dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: var(--mcard-rail);
+}
+.tier-step.is-passed .tier-step-dot,
+.tier-step.is-current .tier-step-dot { background: var(--mcard-ink-soft); }
+.tier-step.is-current .tier-step-dot { box-shadow: 0 0 0 4px var(--mcard-panel); }
+.tier-step-name {
+  margin-top: var(--sp-1);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--mcard-ink);
+}
+.tier-step.is-current .tier-step-name { text-decoration: underline; text-underline-offset: 3px; }
+.tier-step-goal { font-size: 10px; }
+
+.tier-band-cta {
+  position: relative;
+  z-index: 1;
+  display: inline-block;
+  margin-top: var(--sp-5);
+  padding: var(--sp-2) var(--sp-4);
+  border-radius: var(--r-pill);
+  background: var(--mcard-panel);
+  border: 1px solid var(--mcard-panel-line);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--mcard-ink);
+}
+
+/* ── Content sheet ──
+   Rides up over the band so the band reads as a header the content sits on. */
+.home-sheet {
+  position: relative;
+  z-index: 2;
+  margin: calc(var(--sp-6) * -1) calc(-1 * var(--page-px)) 0;
+  padding: var(--sp-6) var(--page-px) 0;
+  background: var(--canvas);
+  border-radius: var(--r-2xl) var(--r-2xl) 0 0;
+}
+
+/* ── Membership card — shared component, used by Personal, Membership and the
+   tier illustrations in Membership benefits. Home ⛔ does not use it: Home shows the
+   tier BAND below instead. ── */
+.mcard {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  padding: 22px 16px 16px;
+  /* 12px is the FIGMA CARD SPEC, ⛔ not a value off the --r-* chrome scale: the card
+     is a drawn object, like the phone shell and the bottle artwork. */
+  border-radius: 12px;
+  box-shadow: 0 3px 12px rgba(var(--noir-rgb), 0.22);
+  text-decoration: none;
+  isolation: isolate;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Diagonal light streak across the face. */
+.mcard-sheen {
+  position: absolute;
+  top: -38%; left: 40%;
+  width: 80%; height: 176%;
+  transform: rotate(16deg);
+  pointer-events: none;
+}
+.mcard-glow { position: absolute; pointer-events: none; }
+
+/* ── Tier skins ── */
+.mcard-silver {
+  background: linear-gradient(132deg, #EEF1FB 0%, #E2E3F5 15%, #EEF6FF 32%, #F0EAFC 48%, #E7EEFC 64%, #F4E8F2 81%, #E6ECFB 100%);
+  --mcard-ink: #4A4658;
+  --mcard-ink-soft: #787685;
+  --mcard-panel: rgba(255, 255, 255, 0.42);
+  --mcard-panel-line: rgba(255, 255, 255, 0.65);
+  --mcard-rail: rgba(80, 70, 100, 0.14);
+  --mcard-rail-fill: linear-gradient(90deg, #A9A7BC, #787685);
+  --mcard-panel-shadow: 0 6px 18px -8px rgba(80, 70, 100, 0.3);
+}
+.mcard-gold {
+  background: linear-gradient(132deg, #FDF1E6 0%, #F7E0C8 15%, #FDEEDE 32%, #FBE6D0 48%, #FCE9DD 64%, #FBE2EC 81%, #F9ECD8 100%);
+  --mcard-ink: #5A4326;
+  --mcard-ink-soft: #9A7038;
+  --mcard-panel: rgba(255, 251, 246, 0.4);
+  --mcard-panel-line: rgba(255, 255, 255, 0.65);
+  --mcard-rail: rgba(140, 100, 50, 0.16);
+  --mcard-rail-fill: linear-gradient(90deg, #E0BE8C, #9A7038);
+  --mcard-panel-shadow: 0 6px 18px -8px rgba(140, 100, 50, 0.3);
+}
+.mcard-diamond {
+  background: linear-gradient(152deg, #0D1120 0%, #1A2140 42%, #0A0D18 100%);
+  --mcard-ink: #EEF2FF;
+  --mcard-ink-soft: #A8B4D8;
+  --mcard-panel: rgba(255, 255, 255, 0.06);
+  --mcard-panel-line: rgba(180, 205, 255, 0.16);
+  --mcard-rail: rgba(180, 205, 255, 0.18);
+  --mcard-rail-fill: linear-gradient(90deg, #7FE3FF, #B79CFF);
+  --mcard-panel-shadow: inset 0 1px 0 1px rgba(255, 255, 255, 0.08);
+}
+
+.mcard-silver .mcard-sheen,
+.mcard-gold .mcard-sheen {
+  background: linear-gradient(106deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.72) 50%, rgba(255,255,255,0) 100%);
+}
+/* Diamond swaps the streak for an aurora: two radial glows plus a soft beam. */
+.mcard-diamond .mcard-sheen {
+  background: linear-gradient(90deg, rgba(127,227,255,0) 0%, rgba(127,227,255,0.45) 42%, rgba(183,156,255,0.5) 58%, rgba(183,156,255,0) 100%);
+  filter: blur(6px);
+  opacity: 0.75;
+}
+.mcard-diamond .mcard-glow-a {
+  top: -46%; right: -14%; width: 74%; height: 132%;
+  background: radial-gradient(circle at 80% 20%, rgba(150,200,255,0.32) 0%, rgba(120,160,255,0.1) 40%, rgba(120,160,255,0) 62%);
+}
+.mcard-diamond .mcard-glow-b {
+  bottom: -40%; left: -18%; width: 74%; height: 132%;
+  background: radial-gradient(circle at 20% 90%, rgba(183,156,255,0.28) 0%, rgba(183,156,255,0) 58%);
+}
+
+/* ── Head: wordmark + tier ── */
+.mcard-head {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding: 0 var(--sp-3) var(--sp-5);
+}
+/* Head is Figma's: wordmark on the left, tier in small caps on the right. */
+.mcard-brand {
+  /* 109 × 64 art (mark + COSMO8, ⛔ no slogan) — keep the box on that ratio. */
+  width: 56px; height: 33px;
+  background-color: var(--mcard-ink);
+  -webkit-mask: var(--brand-logo-mask) left center / contain no-repeat;
+  mask: var(--brand-logo-mask) left center / contain no-repeat;
+}
+.mcard-tier {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.28em;
+  color: var(--mcard-ink-soft);
+}
+
+/* ── Frosted panel ── */
+.mcard-panel {
+  position: relative;
+  z-index: 1;
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: var(--mcard-panel);
+  border: 1px solid var(--mcard-panel-line);
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+  box-shadow: var(--mcard-panel-shadow);
+}
+.mcard-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+.mcard-label {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--mcard-ink-soft);
+}
+.mcard-value {
+  margin-top: 2px;
+  color: var(--mcard-ink);
+  font-size: 13px;
+}
+.mcard-value strong {
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.mcard-owner {
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  color: var(--mcard-ink-soft);
+}
+
+/* ── Progress rail — a READOUT, ⛔ not a control ──
+   Dragging it would imply a member can set their own tier. Browsing tiers is the
+   deck's job (swipe); this bar only reports where the member stands. */
+.mcard-track {
+  position: relative;
+  height: 4px;
+  margin: 16px 0 10px;
+  border-radius: var(--r-full);
+  background: var(--mcard-rail);
+}
+.mcard-fill {
+  display: block;
+  height: 100%;
+  border-radius: var(--r-full);
+  background: var(--mcard-rail-fill);
+}
+
+.mcard-next {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--mcard-ink-soft);
+}
+
+/* ── Promotion banner rail ──
+   Thay chỗ carousel "New arrivals" (PM chốt 2026-09-15). Một banner = MỘT TẤM HÌNH
+   chạm mở link ngoài; ⛔ không caption, ⛔ không nút — xem chú thích trong home.html
+   về `cosmo-admin.banners`. Cùng khuôn full-bleed với `.h-scroll` để hai rail của
+   Home lên gutter giống hệt nhau. */
+.banner-rail {
+  display: flex;
+  gap: var(--sp-2);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  margin-left: calc(-1 * var(--page-px));
+  margin-right: calc(-1 * var(--page-px));
+  padding: 0 var(--page-px);
+  /* Không có dòng này thì snap căn thẻ vào mép scrollport và ăn mất gutter trái. */
+  scroll-padding: 0 var(--page-px);
+}
+.banner-rail::-webkit-scrollbar { display: none; }
+
+.promo-banner {
+  /* flex-basis % tính trên content box của rail (đã trừ padding gutter) ⇒ 100% =
+     đúng bề ngang nội dung, và tấm kế tiếp ló ra một mẩu để lộ rằng còn vuốt được. */
+  flex: 0 0 100%;
+  position: relative;
+  display: block;
+  overflow: hidden;
+  scroll-snap-align: start;
+  border-radius: var(--r-xl);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+.promo-banner:active { transform: scale(0.98); }
+.promo-banner:focus-visible {
+  outline: 2px solid var(--noir);
+  outline-offset: 2px;
+}
+
+/* Placeholder đứng thay cho `banners.image_url` — prototype ⛔ chưa có artwork thật. */
+.promo-banner-art {
+  display: grid;
+  place-items: center;
+  /* Khổ ngang chuẩn cho banner mặt tiền; mọi tấm đọc cùng một cỡ dù artwork ra sao. */
+  aspect-ratio: 16 / 9;
+  width: 100%;
+}
+.promo-banner-glyph {
+  font-size: 44px;
+  line-height: 1;
+  opacity: 0.85;
+}
+.art-rose  { background: linear-gradient(135deg, rgba(var(--rose-pearl-rgb), 0.22), rgba(var(--champagne-rgb), 0.16)); }
+.art-champ { background: linear-gradient(135deg, rgba(var(--champagne-rgb), 0.26), rgba(var(--ice-lustre-rgb), 0.14)); }
+.art-lav   { background: linear-gradient(135deg, rgba(var(--lavender-rgb), 0.26), rgba(var(--rose-pearl-rgb), 0.14)); }
+
+/* Dấu "mở ra ngoài" — suy được từ chính link_url (nó trỏ ra ngoài app), nên nó
+   ⛔ không đòi thêm cột nào. */
+.promo-banner-out {
+  position: absolute;
+  top: var(--sp-2);
+  right: var(--sp-2);
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--r-full);
+  background: rgba(var(--surface-rgb), 0.82);
+  color: var(--noir);
+  backdrop-filter: blur(6px);
+}
+.promo-banner-out svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ── Product: image tile + text, two blocks, one group ──
+   The card chrome moved off the wrapper and onto the IMAGE only. The wrapper is
+   just the grouping link, so brand/name/price sit on the page ground rather than
+   inside a box — the picture is the object, the text is a caption under it. */
+.product-card,
+.catalog-product {
+  min-width: 0;
+  display: grid;
+  gap: var(--sp-2);
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+
+.product-card {
+  flex: 0 0 168px;
+  width: 168px;
+  scroll-snap-align: start;
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+.product-card:active { transform: scale(0.97); }
+
+.product-card-img,
+.catalog-product-visual {
+  position: relative;
+  display: grid;
+  /* Square tile — every product reads at the same size whatever the artwork is. */
+  aspect-ratio: 1 / 1;
+  place-items: center;
+  overflow: hidden;
+  /* The tile now carries the surface the whole card used to. */
+  border-radius: var(--r-xl);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-sm);
+}
+
+/* The bottle cap is a ::before hung ABOVE the body, so it sits outside the box the
+   tile centres — at full size it pokes 3px past the square and gets clipped. Scaling
+   the art shrinks the cap with it and buys clearance on all four sides. Scoped to the
+   tiles so the product-detail hero keeps drawing at full size. */
+.product-card-img .cosmetic-bottle,
+.product-card-img .cosmetic-tube,
+.product-card-img .cosmetic-jar,
+.catalog-product-visual .cosmetic-bottle,
+.catalog-product-visual .cosmetic-tube,
+.catalog-product-visual .cosmetic-jar {
+  transform: scale(0.85);
+}
+
+.product-card-img::before,
+.catalog-product-visual::before {
+  content: '';
+  position: absolute;
+  inset: auto -18% -22%;
+  height: 58%;
+  border-radius: 50% 50% 0 0;
+  background: rgba(var(--surface-rgb), 0.62);
+}
+
+.product-card-body,
+.catalog-product-body {
+  position: relative;
+  display: grid;
+  gap: 3px;
+  padding: 0 2px;   /* Optically aligns the text with the tile edge above it. */
+}
+
+.product-brand,
+.catalog-product-brand {
+  color: var(--muted);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.product-name,
+.catalog-product-name {
+  min-height: 36px;
+  margin: 0;
+  color: var(--noir);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 18px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.product-price,
+.catalog-product-price {
+  color: var(--rose-pearl);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.catalog-product-stock {
+  min-height: 14px;
+  color: var(--muted);
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 14px;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.catalog-product-stock.is-restocking {
+  color: var(--danger);
+}
+
+/* v1.1.0 — banner Nổi bật có ảnh + thông tin khuyến mãi */
+.promo-banner-v2 { aspect-ratio: 16 / 9; color: #2a1f24; }
+.promo-banner-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.promo-banner-copy { position: absolute; left: 0; top: 0; bottom: 0; width: 58%; padding: 16px 14px 14px 16px; display: flex; flex-direction: column; justify-content: center; gap: 5px; }
+.promo-banner-kicker { font-size: 9.5px; font-weight: 800; letter-spacing: .08em; opacity: .7; }
+.promo-banner-title { font-family: var(--font-display, Georgia, serif); font-size: 19px; line-height: 1.15; font-weight: 700; }
+.promo-banner-desc { font-size: 11.5px; line-height: 1.35; opacity: .78; }
+.promo-banner-cta { margin-top: 4px; align-self: flex-start; padding: 6px 12px; border-radius: 999px; font-size: 11.5px; font-weight: 700; color: #fff; background: #2a1f24; }
+.tone-rose .promo-banner-cta { background: #c9567a; }
+.tone-champ .promo-banner-cta { background: #9a6a2c; }
+.tone-lav .promo-banner-cta { background: #7d63b8; }
+.tone-ice .promo-banner-cta { background: #2f6f8e; }
+.promo-banner-all { flex: 0 0 38%; display: grid; place-items: center; border-radius: var(--r-xl); border: 1px dashed var(--line); font-size: 13px; font-weight: 700; color: var(--rose-pearl); scroll-snap-align: start; }
+:root[data-theme=dark] .promo-banner-v2 { color: #2a1f24; }

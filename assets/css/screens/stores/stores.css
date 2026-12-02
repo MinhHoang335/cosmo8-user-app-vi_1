@@ -1,0 +1,12 @@
+body {
+  background: rgba(var(--noir-rgb), 0.06);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+}
+/* Search sits in the sticky region, above the square-tile grid.
+   Reuses the Products search box (.catalog-search) as-is. */
+.stores-search-row { padding: var(--sp-3) var(--page-px) var(--sp-3); }
+.stores-empty { display: none; }
+.stores-empty.is-visible { display: flex; }

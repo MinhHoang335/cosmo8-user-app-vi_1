@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="vi" data-lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>COSMO8 · Settings</title><script>try{var a=localStorage.getItem('cosmo8-accent');if(a)document.documentElement.setAttribute('data-accent',a);var t=localStorage.getItem('cosmo8-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+  <link rel="stylesheet" href="../../assets/css/user-app.css">
+  <link rel="stylesheet" href="../../assets/css/screens/personal/settings.css">
+<link rel="stylesheet" href="../../assets/css/premium.css"></head>
+<body>
+
+<div class="device" style="background: var(--canvas);">
+  <!-- Dynamic Island -->
+  <div class="dynamic-island"></div>
+  <!-- Status Bar -->
+  <div class="status-bar">
+    <span class="time">14:16</span>
+    <div class="icons">
+      <svg viewBox="0 0 16 12"><path d="M1 9h2v2H1zM5 6h2v5H5zM9 4h2v7H9zM13 1h2v10h-2z" fill="currentColor" stroke="none"/></svg>
+      <svg viewBox="0 0 16 12"><path d="M8 2C5 2 2.5 3.5 1 5.5L8 12l7-6.5C13.5 3.5 11 2 8 2z" fill="currentColor" stroke="none"/></svg>
+      <svg viewBox="0 0 25 12"><rect x="0" y="1" width="21" height="10" rx="2" stroke="currentColor" stroke-width="1" fill="none"/><rect x="22" y="4" width="2" height="4" rx="0.5" fill="currentColor"/><rect x="2" y="3" width="14" height="6" rx="1" fill="currentColor"/></svg>
+    </div>
+  </div>
+
+  <div class="screen slide-in-right">
+    <!-- Top bar -->
+    <div class="top-bar">
+      <a href="./personal.html?back" class="icon-btn" aria-label="Go back">
+        <svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      </a>
+      <span class="top-bar-title">Settings</span>
+      <span class="top-bar-spacer" aria-hidden="true"></span>
+    </div>
+
+    <div class="screen-content">
+
+      <div class="acct-list" style="margin-top: var(--sp-4);">
+
+        <div class="acct-row is-static">
+          <span class="acct-row-icon rose">
+            <svg viewBox="0 0 24 24"><path d="M7 3H5a2 2 0 0 0-2 2v2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M3 17v2a2 2 0 0 0 2 2h2"/><path d="M9 9v1M15 9v1M9.5 14.5a3.5 3.5 0 0 0 5 0M12 9v4h-1"/></svg>
+          </span>
+          <span class="acct-row-label">Login with fingerprint / Face ID</span>
+          <button class="switch" type="button" role="switch" aria-checked="false" id="bioSwitch" aria-label="Login with fingerprint or Face ID">
+            <span class="switch-thumb"></span>
+          </button>
+        </div>
+
+        <a href="./change-password.html" class="acct-row">
+          <span class="acct-row-icon ice">
+            <svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+          </span>
+          <span class="acct-row-label">Change password</span>
+          <span class="acct-row-chevron"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></span>
+        </a>
+
+        <a href="./two-factor.html" class="acct-row">
+          <span class="acct-row-icon rose">
+            <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+          </span>
+          <span class="acct-row-label">Two-factor authentication</span>
+          <span class="acct-row-chevron"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></span>
+        </a>
+
+        <a href="./linked-accounts.html" class="acct-row">
+          <span class="acct-row-icon champ">
+            <svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+          </span>
+          <span class="acct-row-label">Linked accounts</span>
+          <span class="acct-row-chevron"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></span>
+        </a>
+
+        <div class="acct-row is-static">
+          <span class="acct-row-icon lav">
+            <svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </span>
+          <span class="acct-row-label">Theme</span>
+          <div class="segmented" role="group" aria-label="Theme" id="themeSeg">
+            <button class="segmented-item" type="button" data-theme-value="light">Light</button>
+            <button class="segmented-item" type="button" data-theme-value="dark">Dark</button>
+            <button class="segmented-item" type="button" data-theme-value="system">Auto</button>
+          </div>
+        </div>
+
+        <div class="acct-row is-static accent-row">
+          <span class="acct-row-icon rose">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1.3"/><circle cx="12" cy="7.5" r="1.3"/><circle cx="15.5" cy="10" r="1.3"/><path d="M12 21a3 3 0 0 1 0-6h1.5"/></svg>
+          </span>
+          <span class="acct-row-label">Màu giao diện</span>
+          <div class="accent-swatches" role="radiogroup" aria-label="Màu giao diện">
+            <button class="accent-swatch" type="button" role="radio" data-accent-value="rose" style="--sw:#C43D6E" aria-label="Hồng Cosmo"></button>
+            <button class="accent-swatch" type="button" role="radio" data-accent-value="ocean" style="--sw:#3D6BF5" aria-label="Xanh công nghệ"></button>
+            <button class="accent-swatch" type="button" role="radio" data-accent-value="lavender" style="--sw:#7C5CE6" aria-label="Tím lavender"></button>
+            <button class="accent-swatch" type="button" role="radio" data-accent-value="mint" style="--sw:#0E9F8E" aria-label="Xanh mint"></button>
+            <button class="accent-swatch" type="button" role="radio" data-accent-value="peach" style="--sw:#E8684A" aria-label="Cam đào"></button>
+          </div>
+          <span class="accent-name" id="accentName"></span>
+        </div>
+
+        <div class="acct-row is-static">
+          <span class="acct-row-icon champ">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          </span>
+          <span class="acct-row-label">Language</span>
+          <div class="segmented" role="group" aria-label="Language" id="langSeg">
+            <button class="segmented-item" type="button" data-lang-value="vi">VI</button>
+            <button class="segmented-item" type="button" data-lang-value="en">EN</button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ══════════════ Thông báo — BR-07 PS14 ══════════════
+           Ba nhóm, mỗi nhóm một cột thật: cosmo-customer.settings.notif_order /
+           .notif_promotion / .notif_system (migration 20260722000001, cả ba
+           BOOLEAN NOT NULL DEFAULT true) — đọc/ghi qua GET|PUT /api/v1/customer/settings.
+           Nhóm ORDER: PS14 khuyến nghị luôn bật ⇒ tắt được nhưng phải cảnh báo
+           (BR-07 §Tình huống biên). Cảnh báo AN NINH không có công tắc — chốt PM
+           2026-09-15, nhóm SECURITY vượt công tắc; dòng chú thích dưới card nói ra
+           điều đó thay vì để khách tự đoán. -->
+      <div class="acct-list" style="margin-top: var(--sp-4);">
+
+        <div class="acct-row is-static">
+          <span class="acct-row-icon ice">
+            <svg viewBox="0 0 24 24"><path d="M6 2h12v6l-4 4 4 4v6H6v-6l4-4-4-4z"/></svg>
+          </span>
+          <span class="acct-row-label">Order updates</span>
+          <button class="switch" type="button" role="switch" aria-checked="true" id="notifOrder" aria-label="Order updates">
+            <span class="switch-thumb"></span>
+          </button>
+        </div>
+
+        <div class="acct-row is-static">
+          <span class="acct-row-icon champ">
+            <svg viewBox="0 0 24 24"><path d="M4 7.5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2.1a2.4 2.4 0 0 0 0 4.8v2.1a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2.1a2.4 2.4 0 0 0 0-4.8z"/><line x1="12" y1="6" x2="12" y2="18"/></svg>
+          </span>
+          <span class="acct-row-label">Promotions &amp; vouchers</span>
+          <button class="switch" type="button" role="switch" aria-checked="true" id="notifPromotion" aria-label="Promotions and vouchers">
+            <span class="switch-thumb"></span>
+          </button>
+        </div>
+
+        <div class="acct-row is-static">
+          <span class="acct-row-icon lav">
+            <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+          </span>
+          <span class="acct-row-label">System notifications</span>
+          <button class="switch" type="button" role="switch" aria-checked="true" id="notifSystem" aria-label="System notifications">
+            <span class="switch-thumb"></span>
+          </button>
+        </div>
+
+      </div>
+
+      <p class="caption text-muted" style="margin: var(--sp-3) 0 0;">Security alerts are always sent.</p>
+
+    </div>
+  </div>
+
+  <!-- Bottom Tab Bar -->
+  <nav class="tab-bar">
+    <a href="../home/home.html" class="tab-item" aria-label="Home">
+      <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span>Home</span>
+    </a>
+    <a href="../products/products.html" class="tab-item" aria-label="Products">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10.4 2.8h3.2v2.5h-3.2z"/><path d="M8.4 8.8a3.6 3.6 0 0 1 2-3.2v-.3h3.2v.3a3.6 3.6 0 0 1 2 3.2V19a2 2 0 0 1-2 2h-3.2a2 2 0 0 1-2-2z"/><path d="M8.4 12.6h7.2"/></svg>
+      <span>Products</span>
+    </a>
+    <a href="../qr/member-card.html" class="tab-item" aria-label="QR">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM17 17h3v3h-3zM14 17h.01M17 14h.01M20 14h.01M14 20h.01M17 20h.01M20 17h.01M20 20h.01"/></svg>
+      <span>QR</span>
+    </a>
+    <a href="../promotions/promotions.html" class="tab-item" aria-label="Promotion">
+      <svg viewBox="0 0 24 24"><path d="M4 7.5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2.1a2.4 2.4 0 0 0 0 4.8v2.1a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2.1a2.4 2.4 0 0 0 0-4.8z"/><line x1="12" y1="6" x2="12" y2="18"/><path d="M8 10h2M8 14h2M14 10h2M14 14h2"/></svg>
+      <span>Promotion</span>
+    </a>
+    <a href="./personal.html" class="tab-item active" aria-label="Personal">
+      <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span>Personal</span>
+    </a>
+  </nav>
+
+  <div class="home-indicator"></div>
+</div>
+
+<script src="../../assets/js/i18n-vi.js"></script><script src="../../assets/js/user-app.js"></script>
+<script src="../../assets/js/pages/personal/settings.js"></script>
+
+</body>
+</html>

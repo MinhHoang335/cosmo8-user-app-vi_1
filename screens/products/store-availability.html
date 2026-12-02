@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="vi" data-lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>COSMO8 · Store availability</title><script>try{var a=localStorage.getItem('cosmo8-accent');if(a)document.documentElement.setAttribute('data-accent',a);var t=localStorage.getItem('cosmo8-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+  <link rel="stylesheet" href="../../assets/css/user-app.css">
+  <link rel="stylesheet" href="../../assets/css/screens/products/store-availability.css">
+<link rel="stylesheet" href="../../assets/css/premium.css"></head>
+<body>
+
+<!-- Per-store availability plus the COSMO8 store directory. Stock is counted PER STORE
+     (BR-08 FN6b) — the headline shows N/M coverage, each row shows that store's own
+     status. Never show quantities here: that is a Curator-only affordance. -->
+<div class="device" style="background: var(--canvas);">
+  <div class="dynamic-island"></div>
+  <div class="status-bar">
+    <span class="time">10:24</span>
+    <div class="icons">
+      <svg viewBox="0 0 16 12"><path d="M1 9h2v2H1zM5 6h2v5H5zM9 4h2v7H9zM13 1h2v10h-2z" fill="currentColor" stroke="none"/></svg>
+      <svg viewBox="0 0 16 12"><path d="M8 2C5 2 2.5 3.5 1 5.5L8 12l7-6.5C13.5 3.5 11 2 8 2z" fill="currentColor" stroke="none"/></svg>
+      <svg viewBox="0 0 25 12"><rect x="0" y="1" width="21" height="10" rx="2" stroke="currentColor" stroke-width="1" fill="none"/><rect x="22" y="4" width="2" height="4" rx="0.5" fill="currentColor"/><rect x="2" y="3" width="14" height="6" rx="1" fill="currentColor"/></svg>
+    </div>
+  </div>
+
+  <div class="screen is-subpage slide-in-right">
+    <div class="top-bar">
+      <a href="./product-detail.html?back" data-back class="icon-btn" id="availabilityBack" aria-label="Go back">
+        <svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      </a>
+      <span class="top-bar-title" id="saTopTitle">Store availability</span>
+      <span class="top-bar-spacer" aria-hidden="true"></span>
+    </div>
+
+    <div class="screen-content">
+      <div class="sa-page">
+        <!-- PR29b (PM 2026-08-20) — màn này nói về MỘT PHIÊN BẢN, không phải cả sản phẩm:
+             nhãn khả dụng của mỗi cửa hàng chỉ có nghĩa ở cặp (phiên bản × cửa hàng). -->
+        <div class="sa-head">
+          <div class="sa-head-brand">Beauty of Joseon</div>
+          <div class="sa-head-name">Glow Deep Serum: Rice + Alpha Arbutin</div>
+          <div class="sa-head-variant" id="saVariant" hidden></div>
+        </div>
+
+        <div class="sa-shared-stock" id="saSharedStock" role="status">
+          <span class="sa-shared-stock-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>
+          </span>
+          <div>
+            <div class="sa-shared-stock-title" id="saStatusTitle">Checking stores…</div>
+            <p class="sa-shared-stock-copy" id="saStatusCopy">Stock is counted per store.</p>
+          </div>
+        </div>
+
+        <div class="sa-list-head">
+          <h2 class="sa-list-title">Choose a store</h2>
+          <span class="sa-list-meta">Visit in person</span>
+        </div>
+        <div class="sa-list" id="saList" aria-label="COSMO8 stores"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Tab Bar -->
+  <nav class="tab-bar">
+    <a href="../home/home.html" class="tab-item" aria-label="Home">
+      <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span>Home</span>
+    </a>
+    <a href="./products.html" class="tab-item active" aria-label="Products">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10.4 2.8h3.2v2.5h-3.2z"/><path d="M8.4 8.8a3.6 3.6 0 0 1 2-3.2v-.3h3.2v.3a3.6 3.6 0 0 1 2 3.2V19a2 2 0 0 1-2 2h-3.2a2 2 0 0 1-2-2z"/><path d="M8.4 12.6h7.2"/></svg>
+      <span>Products</span>
+    </a>
+    <a href="../qr/member-card.html" class="tab-item" aria-label="QR">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM17 17h3v3h-3zM14 17h.01M17 14h.01M20 14h.01M14 20h.01M17 20h.01M20 17h.01M20 20h.01"/></svg>
+      <span>QR</span>
+    </a>
+    <a href="../promotions/promotions.html" class="tab-item" aria-label="Promotion">
+      <svg viewBox="0 0 24 24"><path d="M4 7.5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2.1a2.4 2.4 0 0 0 0 4.8v2.1a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2.1a2.4 2.4 0 0 0 0-4.8z"/><line x1="12" y1="6" x2="12" y2="18"/><path d="M8 10h2M8 14h2M14 10h2M14 14h2"/></svg>
+      <span>Promotion</span>
+    </a>
+    <a href="../personal/personal.html" class="tab-item" aria-label="Personal">
+      <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span>Personal</span>
+    </a>
+  </nav>
+</div>
+
+<script src="../../assets/js/data/stores.js"></script>
+<script src="../../assets/js/data/products.js"></script>
+<script src="../../assets/js/data/stock.js"></script>
+<script src="../../assets/js/i18n-vi.js"></script><script src="../../assets/js/user-app.js"></script>
+<script src="../../assets/js/pages/products/store-availability.js"></script>
+
+</body>
+</html>

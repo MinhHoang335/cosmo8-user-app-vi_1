@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="vi" data-lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>COSMO8 · Home</title><script>try{var a=localStorage.getItem('cosmo8-accent');if(a)document.documentElement.setAttribute('data-accent',a);var t=localStorage.getItem('cosmo8-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+  <link rel="stylesheet" href="../../assets/css/user-app.css">
+  <link rel="stylesheet" href="../../assets/css/screens/home/home.css">
+<link rel="stylesheet" href="../../assets/css/premium.css"></head>
+<body>
+
+<div class="device" style="background: var(--canvas);">
+  <!-- Dynamic Island -->
+  <div class="dynamic-island"></div>
+  <!-- Status Bar -->
+  <div class="status-bar">
+    <span class="time">11:37</span>
+    <div class="icons">
+      <svg viewBox="0 0 16 12"><path d="M1 9h2v2H1zM5 6h2v5H5zM9 4h2v7H9zM13 1h2v10h-2z" fill="currentColor" stroke="none"/></svg>
+      <svg viewBox="0 0 16 12"><path d="M8 2C5 2 2.5 3.5 1 5.5L8 12l7-6.5C13.5 3.5 11 2 8 2z" fill="currentColor" stroke="none"/></svg>
+      <svg viewBox="0 0 25 12"><rect x="0" y="1" width="21" height="10" rx="2" stroke="currentColor" stroke-width="1" fill="none"/><rect x="22" y="4" width="2" height="4" rx="0.5" fill="currentColor"/><rect x="2" y="3" width="14" height="6" rx="1" fill="currentColor"/></svg>
+    </div>
+  </div>
+
+  <div class="screen">
+    <!-- Top Bar -->
+    <div class="top-bar">
+      <div class="top-bar-left">
+        <a href="../personal/personal.html" class="avatar" aria-label="Open personal page">H</a>
+        <div>
+          <div class="greeting-name">Hi, Homa</div>
+          <div class="greeting-sub">Your glow journey starts here ✦</div>
+        </div>
+      </div>
+      <div class="top-bar-right">
+        <a href="./notifications.html" class="icon-btn" aria-label="Notifications">
+          <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span class="dot" id="notifBellDot"></span>
+        </a>
+      </div>
+    </div>
+
+    <div class="screen-content">
+
+      <!-- Quick actions — tinted tile + glyph, no card chrome. -->
+      <section class="section">
+        <div class="quick-grid">
+          <!-- Đặt nước — order trước tại quầy cafe; tab Sản phẩm đã chuyển xuống thanh điều hướng. -->
+          <a href="../cafe/cafe-start.html" class="quick-item">
+            <span class="quick-icon champ">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 8h1.2a3.3 3.3 0 0 1 0 6.6H17"/><path d="M3.5 8H17v7.2a4.3 4.3 0 0 1-4.3 4.3H7.8a4.3 4.3 0 0 1-4.3-4.3z"/><path d="M7 2.8v2.4M10.2 2.8v2.4M13.4 2.8v2.4"/></svg>
+            </span>
+            <span class="quick-label">Order drinks</span>
+          </a>
+          <!-- H13b — Stores info, 2 floors (anonymous-viewable) -->
+          <a href="../stores/stores.html" class="quick-item">
+            <span class="quick-icon ice">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3.8 9.4 5.3 4.4h13.4l1.5 5"/><path d="M5 9.4V19a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.4"/><path d="M3.8 9.4h16.4"/><path d="M9.6 20v-5.2h4.8V20"/></svg>
+            </span>
+            <span class="quick-label">Stores</span>
+          </a>
+          <!-- H13c — Favorites / wishlist (member-only, H13e) -->
+          <a href="../personal/favorites.html" class="quick-item">
+            <span class="quick-icon rose">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 20.4 4.7 13.2a4.5 4.5 0 0 1 6.4-6.4l.9.9.9-.9a4.5 4.5 0 0 1 6.4 6.4z"/></svg>
+            </span>
+            <span class="quick-label">Favorites</span>
+          </a>
+          <!-- H13d — Orders / order history (member-only, H13e; source = POS) -->
+          <a href="../orders/order-history.html" class="quick-item">
+            <span class="quick-icon lav">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6.6 3.4h10.8v17.2l-2.7-1.8-2.7 1.8-2.7-1.8-2.7 1.8z"/><path d="M9.6 8.4h4.8M9.6 12.4h4.8"/></svg>
+            </span>
+            <span class="quick-label">Orders</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- Tier band — layout follows the Starbucks VN home screen captured in
+           docs/research/apps/starbucks-vn-screens (01–04): quick actions first, then a
+           full-bleed status band in the tier colour, then a rounded sheet of content
+           riding over it.
+           ⛔ Starbucks' 20/30/40/50 rail is NOT reproduced — that is a fixed redemption
+           ladder, and BR-05 LY42 (PM 2026-09-09) says a member redeems any number of
+           points. This rail measures TIER progress instead (LY16), which is a different
+           thing and is a readout, ⛔ never a control.
+           The member's card itself lives on Personal, ⛔ not here. -->
+      <a href="../loyalty/membership.html" class="tier-band tier-gold" aria-label="Gold tier — open membership">
+        <span class="tier-band-sheen" aria-hidden="true"></span>
+
+        <div class="tier-band-head">
+          <div>
+            <div class="tier-band-name">Gold Level</div>
+            <div class="tier-band-points"><strong>450</strong> <span>points</span></div>
+            <div class="tier-band-note">Points you can redeem</div>
+          </div>
+          <span class="tier-band-go" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+          </span>
+        </div>
+
+        <div class="tier-rail" aria-hidden="true">
+          <div class="tier-rail-track"><div class="tier-rail-fill"></div></div>
+          <div class="tier-rail-steps">
+            <div class="tier-step is-passed">
+              <span class="tier-step-dot"></span>
+              <span class="tier-step-name">Silver</span>
+              <span class="tier-step-goal">0</span>
+            </div>
+            <div class="tier-step is-current">
+              <span class="tier-step-dot"></span>
+              <span class="tier-step-name">Gold</span>
+              <span class="tier-step-goal">1,000</span>
+            </div>
+            <div class="tier-step">
+              <span class="tier-step-dot"></span>
+              <span class="tier-step-name">Diamond</span>
+              <span class="tier-step-goal">2,000</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="tier-band-cta">720 more points to reach Diamond</div>
+      </a>
+
+      <!-- Content sheet — rides over the band, the way Starbucks lifts Recommendations
+           over the green area. -->
+      <div class="home-sheet">
+
+      <!-- ═══ CỤM 1/2 TRÊN HOME: BANNER ═══ (cụm 2 là Articles, ngay dưới)
+           Chỉ là TẤM HÌNH, chạm thì mở link ra ngoài (bài trên social, landing…).
+           Thay chỗ carousel "New arrivals" (PM chốt 2026-09-15).
+
+           ⭐ DỜI CỤM NÀY LÊN CHỖ KHÁC = CẮT NGUYÊN <section> RỒI DÁN, ⛔ không phải sửa CSS.
+           `.banner-rail` full-bleed bằng `margin: 0 calc(-1 * var(--page-px))`, mà
+           `.home-sheet` ⛔ không đổi gutter — nó trả lại đúng `--page-px` (home.css ~L286).
+           ⇒ Trong sheet hay ngoài sheet, lề tính ra y hệt. Đã kiểm 2026-09-15.
+
+           Nhà dữ liệu — `cosmo-admin.banners`, migration 20260722000001_create_admin_core.sql
+           (origin/dev c0ac236d, đọc 2026-09-15, dev):
+             ✅ image_url  · ✅ link_url · ✅ sort (thứ tự) · ✅ active (bật/tắt)
+             ✅ starts_at / ends_at (lịch chạy) · ✅ title_vi · ✅ title_ko
+
+           ⛔ KHÔNG vẽ caption / badge / giá / nút CTA quanh banner — ⛔ không cột nào sở hữu
+           chúng, và bịa ra là hứa với người soạn một ô nhập hệ thống ⛔ không lưu được.
+           `title_*` ⛔ không hiện trên mặt: thông điệp nằm trong chính tấm hình, nên nó chỉ
+           làm nhãn đọc cho screen reader (aria-label).
+           ❓ `title_en` ⛔ CHƯA CÓ CỘT trong khi app chạy vi/en/ko — đã báo PM. -->
+      <section class="section" data-home-section="banners">
+        <div class="section-header">
+          <span class="section-title">Featured</span>
+          <a href="../promotions/promotions.html" class="section-link">Tất cả ưu đãi</a>
+        </div>
+        <div class="banner-rail">
+          <a class="promo-banner promo-banner-v2 tone-rose" href="../products/products.html?category=serum" aria-label="Tuần lễ serum giảm 15% — Giảm 15% trên giá từng serum">
+            <img class="promo-banner-img" src="../../assets/img/banners/serum-week.svg" alt="" loading="lazy">
+            <span class="promo-banner-copy">
+              <span class="promo-banner-kicker">MỸ PHẨM · TỰ ĐỘNG ÁP DỤNG</span>
+              <strong class="promo-banner-title">Tuần lễ serum giảm 15%</strong>
+              <span class="promo-banner-desc">Giảm 15% trên giá từng serum</span>
+              <span class="promo-banner-cta">Mua serum →</span>
+            </span>
+          </a>
+          <a class="promo-banner promo-banner-v2 tone-champ" href="../cafe/cafe-start.html" aria-label="Giảm 10% khi đặt nước trước — Đơn từ 100.000 ₫ · giảm tối đa 30.000 ₫">
+            <img class="promo-banner-img" src="../../assets/img/banners/cafe-preorder.svg" alt="" loading="lazy">
+            <span class="promo-banner-copy">
+              <span class="promo-banner-kicker">CAFE · ĐẶT TRƯỚC QUA APP</span>
+              <strong class="promo-banner-title">Giảm 10% khi đặt nước trước</strong>
+              <span class="promo-banner-desc">Đơn từ 100.000 ₫ · giảm tối đa 30.000 ₫</span>
+              <span class="promo-banner-cta">Đặt nước →</span>
+            </span>
+          </a>
+          <a class="promo-banner promo-banner-v2 tone-lav" href="../products/products.html?category=mask" aria-label="Mặt nạ mua 2 tặng 1 — Cứ 3 mặt nạ, miễn phí 1 cái giá thấp nhất">
+            <img class="promo-banner-img" src="../../assets/img/banners/mask-2-1.svg" alt="" loading="lazy">
+            <span class="promo-banner-copy">
+              <span class="promo-banner-kicker">MỸ PHẨM · COMBO</span>
+              <strong class="promo-banner-title">Mặt nạ mua 2 tặng 1</strong>
+              <span class="promo-banner-desc">Cứ 3 mặt nạ, miễn phí 1 cái giá thấp nhất</span>
+              <span class="promo-banner-cta">Chọn mặt nạ →</span>
+            </span>
+          </a>
+          <a class="promo-banner promo-banner-v2 tone-ice" href="../products/products.html?category=cleanser" aria-label="Sữa rửa mặt giảm 25% — Áp dụng cho mọi dòng sữa rửa mặt">
+            <img class="promo-banner-img" src="../../assets/img/banners/cleanser-25.svg" alt="" loading="lazy">
+            <span class="promo-banner-copy">
+              <span class="promo-banner-kicker">MỸ PHẨM · ƯU ĐÃI</span>
+              <strong class="promo-banner-title">Sữa rửa mặt giảm 25%</strong>
+              <span class="promo-banner-desc">Áp dụng cho mọi dòng sữa rửa mặt</span>
+              <span class="promo-banner-cta">Xem ngay →</span>
+            </span>
+          </a>
+          <a class="promo-banner-all" href="../promotions/promotions.html">Xem tất cả ưu đãi →</a>
+        </div>
+      </section>
+
+      <!-- ═══ CỤM 2/2 TRÊN HOME: ARTICLES ═══
+           Bài đọc TRONG app (mở trình đọc dạng sheet), trộn cả 3 phân loại, mới nhất trước. Khác cụm Banner ở HÀNH VI: banner đưa người ta RỜI app,
+           bài viết giữ họ lại. "View all" mở màn Explore (2 tab). -->
+      <section class="section" data-home-section="articles">
+        <div class="section-header">
+          <span class="section-title">Articles</span>
+          <a href="../content/blog.html" class="section-link">View all</a>
+        </div>
+
+        <!-- Explore items — tap to open the article reader (bottom sheet) -->
+        <div class="h-scroll explore-scroll">
+          <!-- Item 1 -->
+          <div class="explore-item" role="button" tabindex="0" data-article="a1">
+            <div class="explore-img tint-champ">🎉</div>
+            <div class="explore-text">
+              <div class="explore-title">Expert-led skincare workshop for dry weather</div>
+              <div class="explore-date">12/07/2026</div>
+            </div>
+          </div>
+          <!-- Item 2 -->
+          <div class="explore-item" role="button" tabindex="0" data-article="a2">
+            <div class="explore-img tint-rose">🏷️</div>
+            <div class="explore-text">
+              <div class="explore-title">K-beauty week — 15% off every serum</div>
+              <div class="explore-date">08/07/2026</div>
+            </div>
+          </div>
+          <!-- Item 3 -->
+          <div class="explore-item" role="button" tabindex="0" data-article="a3">
+            <div class="explore-img tint-ice">📰</div>
+            <div class="explore-text">
+              <div class="explore-title">5 hydrating ingredients for your cold-weather routine</div>
+              <div class="explore-date">05/07/2026</div>
+            </div>
+          </div>
+          <!-- Item 4 -->
+          <div class="explore-item" role="button" tabindex="0" data-article="a4">
+            <div class="explore-img tint-rose">🌿</div>
+            <div class="explore-text">
+              <div class="explore-title">Skincare tips inspired by natural ingredients</div>
+              <div class="explore-date">03/07/2026</div>
+            </div>
+          </div>
+          <!-- Item 5 -->
+          <div class="explore-item" role="button" tabindex="0" data-article="a5">
+            <div class="explore-img tint-lav">🎤</div>
+            <div class="explore-text">
+              <div class="explore-title">Summer serum line launch event</div>
+              <div class="explore-date">28/06/2026</div>
+            </div>
+          </div>
+          <!-- Item 6 -->
+          <div class="explore-item" role="button" tabindex="0" data-article="a6">
+            <div class="explore-img tint-champ">✨</div>
+            <div class="explore-text">
+              <div class="explore-title">Basic skincare guide for beginners</div>
+              <div class="explore-date">15/06/2026</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      </div><!-- /.home-sheet -->
+
+    </div>
+  </div>
+
+  <!-- Bottom Tab Bar -->
+  <nav class="tab-bar">
+    <a href="./home.html" class="tab-item active" aria-label="Home">
+      <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span>Home</span>
+    </a>
+    <a href="../products/products.html" class="tab-item" aria-label="Products">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10.4 2.8h3.2v2.5h-3.2z"/><path d="M8.4 8.8a3.6 3.6 0 0 1 2-3.2v-.3h3.2v.3a3.6 3.6 0 0 1 2 3.2V19a2 2 0 0 1-2 2h-3.2a2 2 0 0 1-2-2z"/><path d="M8.4 12.6h7.2"/></svg>
+      <span>Products</span>
+    </a>
+    <a href="../qr/member-card.html" class="tab-item" aria-label="QR">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM17 17h3v3h-3zM14 17h.01M17 14h.01M20 14h.01M14 20h.01M17 20h.01M20 17h.01M20 20h.01"/></svg>
+      <span>QR</span>
+    </a>
+    <a href="../promotions/promotions.html" class="tab-item" aria-label="Promotion">
+      <svg viewBox="0 0 24 24"><path d="M4 7.5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2.1a2.4 2.4 0 0 0 0 4.8v2.1a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2.1a2.4 2.4 0 0 0 0-4.8z"/><line x1="12" y1="6" x2="12" y2="18"/><path d="M8 10h2M8 14h2M14 10h2M14 14h2"/></svg>
+      <span>Promotion</span>
+    </a>
+    <a href="../personal/personal.html" class="tab-item" aria-label="Personal">
+      <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span>Personal</span>
+    </a>
+  </nav>
+</div>
+
+<script src="../../assets/js/pages/home/home.js"></script>
+<script src="../../assets/js/data/articles.js"></script>
+<script src="../../assets/js/i18n-vi.js"></script><script src="../../assets/js/user-app.js"></script>
+<script src="../../assets/js/data/loyalty-store.js"></script><script src="../../assets/js/loyalty-ui.js"></script>
+
+</body>
+</html>

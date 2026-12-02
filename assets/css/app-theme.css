@@ -1,0 +1,161 @@
+/* ═══ COSMO8 v2 — bộ màu chủ đạo (5 theme, sáng/tối), thanh điều hướng mới, hiệu ứng nhấn ═══ */
+
+/* ── 1. Bộ màu. Mặc định "rose" dùng token gốc. Mỗi theme có bản sáng + tối. ── */
+:root[data-accent="ocean"] {
+  --rose-pearl: #3D6BF5; --rose-pearl-rgb: 61,107,245; --rose-deep: #2A4FCC; --rose-deep-rgb: 42,79,204;
+  --gradient-rose: linear-gradient(135deg, #3D6BF5 0%, #6FA8FF 100%);
+  --gradient-pearl: linear-gradient(148deg, #A9C2FF 0%, #8FE3F0 100%);
+  --gradient-soft: linear-gradient(180deg, rgba(61,107,245,.12) 0%, rgba(61,107,245,0) 100%);
+  --shadow-rose: 0 6px 18px rgba(61,107,245,.28); --line-rose: rgba(61,107,245,.18);
+  --canvas: #F3F6FF; --canvas-rgb: 243,246,255; --blush: #E4EBFF; --blush-rgb: 228,235,255;
+}
+:root[data-accent="lavender"] {
+  --rose-pearl: #7C5CE6; --rose-pearl-rgb: 124,92,230; --rose-deep: #5E41C4; --rose-deep-rgb: 94,65,196;
+  --gradient-rose: linear-gradient(135deg, #7C5CE6 0%, #B49CFF 100%);
+  --gradient-pearl: linear-gradient(148deg, #CDBEFF 0%, #F5C4E6 100%);
+  --gradient-soft: linear-gradient(180deg, rgba(124,92,230,.12) 0%, rgba(124,92,230,0) 100%);
+  --shadow-rose: 0 6px 18px rgba(124,92,230,.28); --line-rose: rgba(124,92,230,.18);
+  --canvas: #F8F5FF; --canvas-rgb: 248,245,255; --blush: #EEE7FF; --blush-rgb: 238,231,255;
+}
+:root[data-accent="mint"] {
+  --rose-pearl: #0E9F8E; --rose-pearl-rgb: 14,159,142; --rose-deep: #0B7D70; --rose-deep-rgb: 11,125,112;
+  --gradient-rose: linear-gradient(135deg, #0E9F8E 0%, #5ED6C4 100%);
+  --gradient-pearl: linear-gradient(148deg, #A8EBDD 0%, #BFE3FF 100%);
+  --gradient-soft: linear-gradient(180deg, rgba(14,159,142,.12) 0%, rgba(14,159,142,0) 100%);
+  --shadow-rose: 0 6px 18px rgba(14,159,142,.26); --line-rose: rgba(14,159,142,.18);
+  --canvas: #F1FBF8; --canvas-rgb: 241,251,248; --blush: #DDF4EE; --blush-rgb: 221,244,238;
+}
+:root[data-accent="peach"] {
+  --rose-pearl: #E8684A; --rose-pearl-rgb: 232,104,74; --rose-deep: #C44E33; --rose-deep-rgb: 196,78,51;
+  --gradient-rose: linear-gradient(135deg, #E8684A 0%, #FFA88A 100%);
+  --gradient-pearl: linear-gradient(148deg, #FFD0BC 0%, #FFE6A8 100%);
+  --gradient-soft: linear-gradient(180deg, rgba(232,104,74,.12) 0%, rgba(232,104,74,0) 100%);
+  --shadow-rose: 0 6px 18px rgba(232,104,74,.26); --line-rose: rgba(232,104,74,.18);
+  --canvas: #FFF5F0; --canvas-rgb: 255,245,240; --blush: #FCE6DC; --blush-rgb: 252,230,220;
+}
+
+/* Tối — chọn "Tự động" theo máy */
+@media (prefers-color-scheme: dark) {
+  :root[data-accent="ocean"]:not([data-theme="light"]):not([data-theme="dark"]) { --rose-pearl: #84A6FF; --rose-pearl-rgb: 132,166,255; --rose-deep: #6A8CF0; --rose-deep-rgb: 106,140,240; --gradient-rose: linear-gradient(135deg, #84A6FF 0%, #9FE3F2 100%); --canvas: #151A29; --canvas-rgb: 21,26,41; --surface: #1D2336; --surface-rgb: 29,35,54; --card: #222A40; --blush: #2A3350; --blush-rgb: 42,51,80; --on-accent: #10142A; --line-rose: rgba(132,166,255,.3); --shadow-rose: 0 6px 18px rgba(0,0,0,.45); }
+  :root[data-accent="lavender"]:not([data-theme="light"]):not([data-theme="dark"]) { --rose-pearl: #B7A3FF; --rose-pearl-rgb: 183,163,255; --rose-deep: #9C85F2; --rose-deep-rgb: 156,133,242; --gradient-rose: linear-gradient(135deg, #B7A3FF 0%, #F0B8E0 100%); --canvas: #1B1727; --canvas-rgb: 27,23,39; --surface: #241F34; --surface-rgb: 36,31,52; --card: #2A243C; --blush: #352D4B; --blush-rgb: 53,45,75; --on-accent: #1B1727; --line-rose: rgba(183,163,255,.3); --shadow-rose: 0 6px 18px rgba(0,0,0,.45); }
+  :root[data-accent="mint"]:not([data-theme="light"]):not([data-theme="dark"]) { --rose-pearl: #62D9C6; --rose-pearl-rgb: 98,217,198; --rose-deep: #45BFAC; --rose-deep-rgb: 69,191,172; --gradient-rose: linear-gradient(135deg, #62D9C6 0%, #A6E3FF 100%); --canvas: #121F1D; --canvas-rgb: 18,31,29; --surface: #192926; --surface-rgb: 25,41,38; --card: #1E302C; --blush: #25403A; --blush-rgb: 37,64,58; --on-accent: #0F1C1A; --line-rose: rgba(98,217,198,.3); --shadow-rose: 0 6px 18px rgba(0,0,0,.45); }
+  :root[data-accent="peach"]:not([data-theme="light"]):not([data-theme="dark"]) { --rose-pearl: #FF9E82; --rose-pearl-rgb: 255,158,130; --rose-deep: #F08366; --rose-deep-rgb: 240,131,102; --gradient-rose: linear-gradient(135deg, #FF9E82 0%, #FFD08A 100%); --canvas: #251A17; --canvas-rgb: 37,26,23; --surface: #30221E; --surface-rgb: 48,34,30; --card: #372723; --blush: #45302A; --blush-rgb: 69,48,42; --on-accent: #251A17; --line-rose: rgba(255,158,130,.3); --shadow-rose: 0 6px 18px rgba(0,0,0,.45); }
+}
+/* Tối — chọn "Tối" thủ công */
+:root[data-accent="ocean"][data-theme="dark"] { --rose-pearl: #84A6FF; --rose-pearl-rgb: 132,166,255; --rose-deep: #6A8CF0; --rose-deep-rgb: 106,140,240; --gradient-rose: linear-gradient(135deg, #84A6FF 0%, #9FE3F2 100%); --canvas: #151A29; --canvas-rgb: 21,26,41; --surface: #1D2336; --surface-rgb: 29,35,54; --card: #222A40; --blush: #2A3350; --blush-rgb: 42,51,80; --on-accent: #10142A; --line-rose: rgba(132,166,255,.3); --shadow-rose: 0 6px 18px rgba(0,0,0,.45); }
+:root[data-accent="lavender"][data-theme="dark"] { --rose-pearl: #B7A3FF; --rose-pearl-rgb: 183,163,255; --rose-deep: #9C85F2; --rose-deep-rgb: 156,133,242; --gradient-rose: linear-gradient(135deg, #B7A3FF 0%, #F0B8E0 100%); --canvas: #1B1727; --canvas-rgb: 27,23,39; --surface: #241F34; --surface-rgb: 36,31,52; --card: #2A243C; --blush: #352D4B; --blush-rgb: 53,45,75; --on-accent: #1B1727; --line-rose: rgba(183,163,255,.3); --shadow-rose: 0 6px 18px rgba(0,0,0,.45); }
+:root[data-accent="mint"][data-theme="dark"] { --rose-pearl: #62D9C6; --rose-pearl-rgb: 98,217,198; --rose-deep: #45BFAC; --rose-deep-rgb: 69,191,172; --gradient-rose: linear-gradient(135deg, #62D9C6 0%, #A6E3FF 100%); --canvas: #121F1D; --canvas-rgb: 18,31,29; --surface: #192926; --surface-rgb: 25,41,38; --card: #1E302C; --blush: #25403A; --blush-rgb: 37,64,58; --on-accent: #0F1C1A; --line-rose: rgba(98,217,198,.3); --shadow-rose: 0 6px 18px rgba(0,0,0,.45); }
+:root[data-accent="peach"][data-theme="dark"] { --rose-pearl: #FF9E82; --rose-pearl-rgb: 255,158,130; --rose-deep: #F08366; --rose-deep-rgb: 240,131,102; --gradient-rose: linear-gradient(135deg, #FF9E82 0%, #FFD08A 100%); --canvas: #251A17; --canvas-rgb: 37,26,23; --surface: #30221E; --surface-rgb: 48,34,30; --card: #372723; --blush: #45302A; --blush-rgb: 69,48,42; --on-accent: #251A17; --line-rose: rgba(255,158,130,.3); --shadow-rose: 0 6px 18px rgba(0,0,0,.45); }
+
+/* Bảng chọn màu trong Cài đặt */
+.accent-swatches { display: flex; gap: 10px; margin-left: auto; }
+.accent-swatch { position: relative; width: 30px; height: 30px; padding: 0; border: 2px solid transparent; border-radius: 50%; background: var(--sw); cursor: pointer; box-shadow: inset 0 0 0 3px var(--surface); transition: transform .18s cubic-bezier(.34,1.56,.64,1), border-color .18s; }
+.accent-swatch.is-active { border-color: var(--sw); transform: scale(1.1); }
+.accent-swatch:focus-visible { outline: 2px solid var(--noir); outline-offset: 2px; }
+.accent-row { flex-wrap: wrap; }
+.accent-row .accent-name { width: 100%; margin-top: 6px; padding-left: 48px; color: var(--muted); font-size: 11px; }
+
+/* ── 2. Thanh điều hướng mới: full-width, nút QR nổi ở giữa ── */
+.tab-bar {
+  left: 0; right: 0; bottom: 0;
+  height: 92px; padding: 6px 6px 26px;
+  border-radius: 0; border: 0; border-top: 1px solid var(--line);
+  background: var(--surface);
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+  box-shadow: 0 -6px 20px rgba(var(--noir-rgb), .04);
+  align-items: start;
+}
+.tab-bar::before { display: none; }
+.tab-item {
+  height: 58px; gap: 4px; padding: 6px 0 0; border-radius: 12px;
+  color: var(--muted); font-size: 12px; font-weight: 500; letter-spacing: -.01em;
+}
+.tab-item::before { display: none; }
+.tab-item:hover { color: var(--noir); }
+.tab-item.active { color: var(--noir); font-weight: 800; }
+.tab-item svg { width: 26px; height: 26px; flex-basis: 26px; stroke-width: 1.7; transition: transform .25s cubic-bezier(.34,1.56,.64,1); }
+.tab-item.active svg { stroke-width: 1.7; fill: currentColor; }
+.tab-item.active svg .no-fill { fill: none; }
+.tab-item.active svg .cut { fill: var(--surface); stroke: var(--surface); }
+.tab-item:active svg { transform: scale(.86); }
+.tab-item.active svg { animation: tab-pop .35s cubic-bezier(.34,1.56,.64,1); }
+@keyframes tab-pop { 0% { transform: scale(.8); } 100% { transform: scale(1); } }
+
+/* Nút QR nổi */
+.tab-item.tab-qr { justify-content: flex-start; padding-top: 0; }
+.tab-item.tab-qr .tab-qr-bubble {
+  display: grid; width: 66px; height: 66px; margin-top: -34px; place-items: center; border-radius: 50%;
+  color: var(--surface); background: var(--noir);
+  box-shadow: 0 0 0 6px var(--surface), 0 8px 20px rgba(var(--noir-rgb), .22);
+  transition: transform .25s cubic-bezier(.34,1.56,.64,1), box-shadow .25s;
+}
+.tab-item.tab-qr .tab-qr-bubble svg { width: 30px; height: 30px; flex-basis: 30px; stroke: currentColor; fill: none; stroke-width: 2; animation: none; }
+.tab-item.tab-qr.active .tab-qr-bubble svg { fill: none; }
+.tab-item.tab-qr:active .tab-qr-bubble { transform: scale(.9); }
+.tab-item.tab-qr:hover .tab-qr-bubble { transform: translateY(-2px); }
+.tab-item.tab-qr > span:last-child { margin-top: 2px; }
+.tab-item.tab-qr > svg { display: none; }
+
+/* Không gian dưới cùng cho thanh mới */
+.home-indicator { position: absolute; z-index: 95; left: 50%; bottom: 0; margin: 8px 0; transform: translateX(-50%); }
+.cafe-fixed-action { bottom: calc(92px + var(--sp-3)) !important; }
+
+/* ── 3. Hiệu ứng nhấn & chuyển động ── */
+.btn, .chip, .quick-item, .cafe-item, .cafe-item-main, .co-row-btn, .co-pay-selected, .pm-option, .co-voucher,
+.cafe-store-card, .acct-row, .promotion-ticket, .explore-item, .segmented-item, .icon-btn, .cafe-stepper button,
+.product-card, .order-card, .accent-swatch, a.tab-item {
+  transition: transform .18s cubic-bezier(.34,1.56,.64,1), box-shadow .2s ease, background-color .2s ease, border-color .2s ease, color .2s ease, opacity .2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.btn:active:not(:disabled), .chip:active, .icon-btn:active, .segmented-item:active { transform: scale(.95); }
+.quick-item:active, .cafe-store-card:active:not(:disabled), .acct-row:not(.is-static):active, .promotion-ticket:active,
+.explore-item:active, .product-card:active, .order-card:active, .co-row-btn:active, .co-pay-selected:active,
+.pm-option:active, .co-voucher:active:not(:disabled), .cafe-item:has(.cafe-item-main:active) { transform: scale(.975); }
+.cafe-stepper button:active:not(:disabled) { transform: scale(.85); }
+.quick-item .quick-icon { transition: transform .25s cubic-bezier(.34,1.56,.64,1); }
+.quick-item:hover .quick-icon { transform: translateY(-3px); }
+
+/* Ripple (gắn bởi user-app.js) */
+.fx-ripple { position: absolute; border-radius: 50%; pointer-events: none; background: currentColor; opacity: .18; transform: scale(0); animation: fx-ripple .55s ease-out forwards; }
+@keyframes fx-ripple { to { transform: scale(2.6); opacity: 0; } }
+
+/* Số lượng / giỏ hàng nảy nhẹ khi đổi */
+.fx-bump { animation: fx-bump .4s cubic-bezier(.34,1.56,.64,1); }
+@keyframes fx-bump { 0% { transform: scale(1); } 35% { transform: scale(1.28); } 100% { transform: scale(1); } }
+
+/* Vào trang & thẻ xuất hiện lần lượt */
+.screen-content > *, .cafe-menu > *, .cafe-store-list > * { animation: fx-rise .42s cubic-bezier(.22,1,.36,1) both; }
+.screen-content > *:nth-child(2), .cafe-menu > *:nth-child(2), .cafe-store-list > *:nth-child(2) { animation-delay: .04s; }
+.screen-content > *:nth-child(3), .cafe-menu > *:nth-child(3), .cafe-store-list > *:nth-child(3) { animation-delay: .08s; }
+.screen-content > *:nth-child(4), .cafe-menu > *:nth-child(4), .cafe-store-list > *:nth-child(4) { animation-delay: .12s; }
+.screen-content > *:nth-child(5), .cafe-menu > *:nth-child(5) { animation-delay: .16s; }
+.screen-content > *:nth-child(n+6), .cafe-menu > *:nth-child(n+6) { animation-delay: .2s; }
+.cafe-menu.no-anim > * { animation: none; }
+@keyframes fx-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.sheet { transition-timing-function: cubic-bezier(.22,1,.36,1) !important; }
+.sheet.is-open .sheet-body > *, .sheet.is-open .cafe-modifier-groups > * { animation: fx-rise .35s cubic-bezier(.22,1,.36,1) both; }
+.cafe-modifier-option, .pm-option, .co-voucher { will-change: transform; }
+.cafe-modifier-option:has(input:checked) { animation: fx-select .28s cubic-bezier(.34,1.56,.64,1); }
+@keyframes fx-select { 0% { transform: scale(.98); } 100% { transform: scale(1); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+
+/* ── v3: chừa chỗ cho thanh điều hướng mới (92px) để chữ cuối trang không bị che ── */
+:root { --tab-h: 92px; --nav-h: 92px; }
+.device::after { height: var(--nav-h); }
+.screen-content { padding-bottom: calc(var(--nav-h) + 32px); }
+.cafe-flow-content { padding-bottom: calc(var(--nav-h) + 150px) !important; }
+.cafe-flow-content.has-compact-action { padding-bottom: calc(var(--nav-h) + 96px) !important; }
+/* Nút cố định không bị nút QR nổi che */
+.cafe-fixed-action { bottom: calc(var(--nav-h) + 44px) !important; }
+.cafe-flow-content.has-compact-action { padding-bottom: calc(var(--nav-h) + 140px) !important; }
+
+/* v1.1.0 — avatar chi nhánh */
+.fav-card-visual.has-avatar { background-size: cover; background-position: center; }
+.fav-card-visual.has-avatar::before { display: none; }
+.cafe-store-icon.has-avatar, .store-detail-mark.has-avatar { padding: 0; overflow: hidden; background: none; }
+.cafe-store-icon.has-avatar img, .store-detail-mark.has-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.store-detail-mark.has-avatar { width: 96px; height: 96px; border-radius: 18px; }
+.fx-ripple-wrap { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }

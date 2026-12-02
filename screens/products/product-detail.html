@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="vi" data-lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>COSMO8 · Product detail</title><script>try{var a=localStorage.getItem('cosmo8-accent');if(a)document.documentElement.setAttribute('data-accent',a);var t=localStorage.getItem('cosmo8-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+  <link rel="stylesheet" href="../../assets/css/user-app.css"><link rel="stylesheet" href="../../assets/css/screens/cafe/cafe-checkout.css"><link rel="stylesheet" href="../../assets/css/screens/shop/shop.css">
+  <link rel="stylesheet" href="../../assets/css/screens/products/product-detail.css">
+<link rel="stylesheet" href="../../assets/css/premium.css"></head>
+<body>
+
+<!--
+  Product detail (business-rule 02, §Chi tiết sản phẩm).
+  Info-first PDP — NO buy/cart (store does not ship). App only displays POS data.
+  Entry points: tap a card in ./products.html OR scan a PRODUCT QR.
+  Personalization levels: currently renders Level 0 (public — price + ingredients + info).
+  Level 1 (skin-type highlights) / Level 2 (skin-analysis match, Deferred D1) not shown here.
+-->
+<div class="device" style="background: var(--canvas);">
+  <!-- Dynamic Island -->
+  <div class="dynamic-island"></div>
+  <!-- Status Bar -->
+  <div class="status-bar">
+    <span class="time">10:24</span>
+    <div class="icons">
+      <svg viewBox="0 0 16 12"><path d="M1 9h2v2H1zM5 6h2v5H5zM9 4h2v7H9zM13 1h2v10h-2z" fill="currentColor" stroke="none"/></svg>
+      <svg viewBox="0 0 16 12"><path d="M8 2C5 2 2.5 3.5 1 5.5L8 12l7-6.5C13.5 3.5 11 2 8 2z" fill="currentColor" stroke="none"/></svg>
+      <svg viewBox="0 0 25 12"><rect x="0" y="1" width="21" height="10" rx="2" stroke="currentColor" stroke-width="1" fill="none"/><rect x="22" y="4" width="2" height="4" rx="0.5" fill="currentColor"/><rect x="2" y="3" width="14" height="6" rx="1" fill="currentColor"/></svg>
+    </div>
+  </div>
+
+  <div class="screen is-subpage slide-in-right product-detail-screen">
+    <!-- Top bar: back + share + favorite (persistent) -->
+    <div class="top-bar">
+      <a href="./products.html?back" data-back class="icon-btn" aria-label="Go back">
+        <svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      </a>
+      <span class="top-bar-title">Product detail</span>
+      <div class="pd-top-actions">
+        <button class="icon-btn" type="button" id="pdShare" aria-label="Share">
+          <svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>
+        </button>
+        <button class="icon-btn pd-fav is-on" type="button" id="pdFav" aria-label="Save to favorites" aria-pressed="true">
+          <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="screen-content pd-content">
+
+      <!-- Hero -->
+      <div class="pd-hero tint-rose" id="productHero">
+        <div class="cosmetic-bottle dropper" id="productVisual"></div>
+        <div class="pd-hero-dots" aria-hidden="true">
+          <span class="is-active"></span><span></span><span></span>
+        </div>
+      </div>
+
+      <!-- Head -->
+      <div class="pd-head">
+        <div class="pd-brand">Beauty of Joseon</div>
+        <h1 class="pd-name">Glow Deep Serum: Rice + Alpha Arbutin</h1>
+        <div class="pd-price">385,000 VND</div>
+        <div class="pd-badges" id="productBadges" aria-label="Product highlights"></div>
+      </div>
+
+      <!-- Collapsible sections -->
+      <div class="pd-folds">
+
+        <!-- Description -->
+        <details class="pd-fold" open>
+          <summary class="pd-fold-head">
+            <h2 class="pd-fold-title">Description</h2>
+            <svg class="pd-chevron" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </summary>
+          <div class="pd-fold-body">
+            <p class="pd-desc" id="productDescription">A lightweight, watery serum made with fermented rice bran water, combined with Alpha-Arbutin and Niacinamide to brighten, fade dark spots and even out skin tone. Fast-absorbing and non-greasy — use morning and night after toner.</p>
+          </div>
+        </details>
+
+        <!-- Ingredients (key by function + full INCI) -->
+        <details class="pd-fold" open>
+          <summary class="pd-fold-head">
+            <h2 class="pd-fold-title">Ingredients</h2>
+            <svg class="pd-chevron" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </summary>
+          <div class="pd-fold-body">
+            <div class="pd-ingredient-group" id="productKeyIngredients">
+              <div class="pd-active">
+                <div class="pd-active-top">
+                  <span class="pd-active-name">Rice Bran Water</span>
+                  <span class="pd-active-pct">30%</span>
+                </div>
+                <div class="pd-active-fn">Brightening &amp; antioxidant-rich</div>
+              </div>
+              <div class="pd-active">
+                <div class="pd-active-top">
+                  <span class="pd-active-name">Alpha-Arbutin</span>
+                  <span class="pd-active-pct">2%</span>
+                </div>
+                <div class="pd-active-fn">Fades dark spots &amp; hyperpigmentation</div>
+              </div>
+              <div class="pd-active">
+                <div class="pd-active-top">
+                  <span class="pd-active-name">Niacinamide</span>
+                  <span class="pd-active-tag">Featured</span>
+                </div>
+                <div class="pd-active-fn">Evens tone, strengthens the skin barrier</div>
+              </div>
+            </div>
+            <a class="pd-view-all" id="productIngredientsLink" href="./ingredients.html">
+              <span id="productIngredientsCount">View all ingredients</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 6 15 12 9 18"/></svg>
+            </a>
+          </div>
+        </details>
+
+        <!-- How to use -->
+        <details class="pd-fold" open>
+          <summary class="pd-fold-head">
+            <h2 class="pd-fold-title">How to use</h2>
+            <svg class="pd-chevron" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </summary>
+          <div class="pd-fold-body">
+            <ol class="pd-steps" id="productHowTo">
+              <li class="pd-step"><span class="pd-step-text">After toner, dispense 2–3 drops of serum into your palm.</span></li>
+              <li class="pd-step"><span class="pd-step-text">Gently pat over the face, avoiding the eye area; wait about 30 seconds to absorb.</span></li>
+              <li class="pd-step"><span class="pd-step-text">Lock in with moisturizer. In the daytime, follow with sunscreen.</span></li>
+            </ol>
+          </div>
+        </details>
+
+        <!-- Shared inventory availability -->
+        <details class="pd-fold" open>
+          <summary class="pd-fold-head">
+            <h2 class="pd-fold-title">Availability</h2>
+            <svg class="pd-chevron" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </summary>
+          <div class="pd-fold-body">
+            <!-- PR15a — dòng tổng kết cấp sản phẩm (một NHÃN, ⛔ không con số). PR15 — bên dưới
+                 là một dòng cho MỖI PHIÊN BẢN, và mỗi dòng là lối vào màn cửa hàng của đúng
+                 phiên bản đó (PR29b, PM 2026-08-20). ⛔ Không số lượng (PR6), ⛔ không mốc
+                 thời gian (PR23). Phiên bản CHƯA BIẾT bị bỏ khỏi khối (PR15). -->
+            <div class="coverage-summary" id="productCoverageSummary" role="status">
+              <span class="coverage-summary-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg>
+              </span>
+              <span id="productCoverageVerdict">Available</span>
+            </div>
+            <div class="coverage-list" id="productCoverageList"></div>
+          </div>
+        </details>
+
+        <!-- Related products -->
+        <details class="pd-fold" open>
+          <summary class="pd-fold-head">
+            <h2 class="pd-fold-title">Related products</h2>
+            <svg class="pd-chevron" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </summary>
+          <div class="pd-fold-body">
+            <div class="h-scroll pd-related" id="productRelated">
+              <a href="./product-detail.html?product=torriden-dive-in-low-molecular-serum" class="pd-related-card">
+                <div class="pd-related-visual tint-ice"><div class="cosmetic-bottle ice"></div></div>
+                <span class="pd-related-brand">Torriden</span>
+                <span class="pd-related-name">Dive-In Low Molecular Serum</span>
+                <span class="pd-related-price">320,000 VND</span>
+              </a>
+              <a href="./product-detail.html?product=skin1004-madagascar-centella-ampoule" class="pd-related-card">
+                <div class="pd-related-visual tint-lav"><div class="cosmetic-bottle dropper lav"></div></div>
+                <span class="pd-related-brand">Skin1004</span>
+                <span class="pd-related-name">Madagascar Centella Ampoule</span>
+                <span class="pd-related-price">360,000 VND</span>
+              </a>
+              <a href="./product-detail.html?product=cosrx-advanced-snail-96-mucin-essence" class="pd-related-card">
+                <div class="pd-related-visual tint-ice"><div class="cosmetic-bottle champ"></div></div>
+                <span class="pd-related-brand">COSRX</span>
+                <span class="pd-related-name">Advanced Snail 96 Mucin Essence</span>
+                <span class="pd-related-price">335,000 VND</span>
+              </a>
+              <a href="./product-detail.html?product=anua-heartleaf-77-soothing-toner" class="pd-related-card">
+                <div class="pd-related-visual tint-lav"><div class="cosmetic-bottle lav"></div></div>
+                <span class="pd-related-brand">Anua</span>
+                <span class="pd-related-name">Heartleaf 77% Soothing Toner</span>
+                <span class="pd-related-price">295,000 VND</span>
+              </a>
+            </div>
+          </div>
+        </details>
+
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Bottom Tab Bar -->
+  <nav class="tab-bar">
+    <a href="../home/home.html" class="tab-item" aria-label="Home">
+      <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span>Home</span>
+    </a>
+    <a href="./products.html" class="tab-item active" aria-label="Products">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10.4 2.8h3.2v2.5h-3.2z"/><path d="M8.4 8.8a3.6 3.6 0 0 1 2-3.2v-.3h3.2v.3a3.6 3.6 0 0 1 2 3.2V19a2 2 0 0 1-2 2h-3.2a2 2 0 0 1-2-2z"/><path d="M8.4 12.6h7.2"/></svg>
+      <span>Products</span>
+    </a>
+    <a href="../qr/member-card.html" class="tab-item" aria-label="QR">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM17 17h3v3h-3zM14 17h.01M17 14h.01M20 14h.01M14 20h.01M17 20h.01M20 17h.01M20 20h.01"/></svg>
+      <span>QR</span>
+    </a>
+    <a href="../promotions/promotions.html" class="tab-item" aria-label="Promotion">
+      <svg viewBox="0 0 24 24"><path d="M4 7.5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2.1a2.4 2.4 0 0 0 0 4.8v2.1a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2.1a2.4 2.4 0 0 0 0-4.8z"/><line x1="12" y1="6" x2="12" y2="18"/><path d="M8 10h2M8 14h2M14 10h2M14 14h2"/></svg>
+      <span>Promotion</span>
+    </a>
+    <a href="../personal/personal.html" class="tab-item" aria-label="Personal">
+      <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span>Personal</span>
+    </a>
+  </nav>
+</div>
+
+<script src="../../assets/js/data/products.js"></script>
+<script src="../../assets/js/data/stores.js"></script>
+<script src="../../assets/js/data/stock.js"></script>
+<script src="../../assets/js/i18n-vi.js"></script><script src="../../assets/js/user-app.js"></script>
+<script src="../../assets/js/pages/products/product-detail.js"></script>
+
+<script src="../../assets/js/data/shop.js"></script><script src="../../assets/js/pages/shop/shop-state.js"></script><script src="../../assets/js/pages/cafe/cafe-ui.js"></script><script src="../../assets/js/pages/shop/shop-entry.js"></script>
+</body>
+</html>

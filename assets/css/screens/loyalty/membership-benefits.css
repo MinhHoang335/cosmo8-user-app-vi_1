@@ -1,0 +1,101 @@
+body {
+  background: rgba(var(--noir-rgb), 0.06);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+}
+
+/* 3-tier tab row (reuses the standard .promotion-mode-tabs) */
+.promotion-mode-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+/* Tier card — one per tab (reuses .member-card base) */
+/* ── Tier cards ──
+   Same skin system as the member's own card: .mcard carries the Figma gradient, the
+   sheen and the 12px radius; these rules only lay out the tier-specific content, and
+   read the ink/panel colours the skin publishes so all three tiers stay legible. */
+.tier-card {
+  min-height: 176px;
+  padding: var(--sp-6);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  color: var(--mcard-ink);
+}
+
+.tier-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  position: relative;
+  z-index: 1;
+}
+.tier-card-name {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.tier-card-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  padding: var(--sp-1) var(--sp-3);
+  border-radius: var(--r-pill);
+  background: var(--mcard-panel);
+  border: 1px solid var(--mcard-panel-line);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--mcard-ink-soft);
+}
+
+.tier-card-bottom { position: relative; z-index: 1; }
+.tier-card-rate {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1;
+}
+.tier-card-rate small { font-size: 13px; font-weight: 500; color: var(--mcard-ink-soft); }
+.tier-card-range { font-size: 12px; color: var(--mcard-ink-soft); margin-top: var(--sp-1); }
+
+/* Panel intro note */
+.benefit-note {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+/* Benefit card */
+.benefit-card {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-3);
+  padding: var(--sp-4);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.benefit-card-ic {
+  width: 44px; height: 44px;
+  border-radius: var(--r-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.benefit-card-ic svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.8; }
+.benefit-card-ic.rose  { background: rgba(var(--rose-pearl-rgb), 0.10); color: var(--rose-pearl); }
+.benefit-card-ic.ice   { background: rgba(var(--ice-lustre-rgb), 0.12); color: var(--ice-lustre); }
+.benefit-card-ic.lav   { background: rgba(var(--lavender-rgb), 0.14);  color: var(--lavender); }
+.benefit-card-ic.champ { background: rgba(var(--champagne-rgb), 0.18); color: var(--warning); }
+
+.benefit-card-text { flex: 1; min-width: 0; padding-top: 1px; }
+.benefit-title { font-size: 15px; font-weight: 600; line-height: 20px; }
+.benefit-sub { font-size: 13px; color: var(--muted); margin-top: 2px; line-height: 1.45; }

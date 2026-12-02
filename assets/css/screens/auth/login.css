@@ -1,0 +1,375 @@
+body {
+  background: rgba(var(--noir-rgb), 0.06);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+}
+
+.login-screen {
+  background: var(--canvas);
+  position: relative;
+}
+
+.login-screen::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 340px;
+  background: var(--gradient-soft);
+  pointer-events: none;
+}
+
+/* Logo */
+/* Logo chính thức lấy từ Figma (COSMO8, node 2:186) — vẽ bằng CSS mask nên
+   MỘT file SVG tự đổi màu theo sáng/tối qua --noir, không cần 2 bản ảnh. */
+/* The mask art is mark + COSMO8 only; the slogan is live text below it, so the
+   wording stays editable and translatable. */
+.logo-lockup {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin: 0 auto;
+}
+.logo-slogan {
+  font-size: 9.5px;
+  font-weight: 300;
+  letter-spacing: 0.30em;
+  color: var(--noir);
+  white-space: nowrap;
+}
+.logo {
+  width: 132px;
+  height: 78px;
+  background-color: var(--noir);
+  /* SVG nhúng thẳng (data URI) thay vì url() tới file: mở prototype bằng file://
+     thì trình duyệt chặn CORS với ảnh ngoài, logo sẽ mất. Nhúng thì chạy cả
+     local lẫn khi deploy. Bản gốc giữ ở assets/img/brand/cosmo8-logo.svg. */
+  -webkit-mask: var(--brand-logo-mask) center / contain no-repeat;
+  mask: var(--brand-logo-mask) center / contain no-repeat;
+}
+.logo span {
+  display: none;
+  font-family: serif;
+}
+
+/* Login form area — scrolls when a step is taller than the device */
+.login-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 var(--sp-8);
+  position: relative;
+  z-index: 1;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.login-body::-webkit-scrollbar { display: none; }
+
+.login-hero {
+  margin-top: 52px;
+  margin-bottom: var(--sp-6);
+  text-align: center;
+}
+.login-hero.tight { margin-top: var(--sp-6); }
+
+.login-hero h1 {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 36px;
+  margin: var(--sp-4) 0 var(--sp-2);
+  color: var(--noir);
+}
+
+.login-hero p {
+  font-size: 14px;
+  color: var(--muted);
+  margin: 0;
+  line-height: 20px;
+}
+
+.login-form { width: 100%; }
+
+/* Social buttons row */
+.social-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--sp-3);
+  width: 100%;
+}
+.social-row .btn-social {
+  gap: var(--sp-2);
+  height: 52px;
+  padding: 0 var(--sp-2);
+  font-size: 14px;
+}
+.social-row .btn-social .social-icon {
+  width: 20px; height: 20px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.social-row .btn-social .social-icon svg { display: block; }
+
+/* Footer link — sits just below the form (not pinned to the bottom) */
+.login-footer {
+  margin-top: var(--sp-6);
+  padding: 0 0 var(--sp-6);
+  text-align: center;
+  font-size: 13px;
+  color: var(--muted);
+}
+.login-footer a {
+  color: var(--rose-pearl);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* Steps */
+.step { display: none; }
+.step.active { display: flex; flex-direction: column; align-items: center; width: 100%; }
+
+.otp-info { text-align: center; margin-bottom: var(--sp-6); }
+.otp-info .phone-num { font-weight: 600; color: var(--noir); }
+
+.resend-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  margin-top: var(--sp-5);
+  font-size: 13px;
+  color: var(--muted);
+}
+.resend-row button { color: var(--rose-pearl); font-weight: 600; font-size: 13px; }
+.resend-row button:disabled { color: var(--muted); opacity: 0.5; }
+
+/* Remember-me / forgot row */
+.checkbox-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--sp-5);
+  font-size: 13px;
+}
+.checkbox-row label {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  color: var(--noir);
+  cursor: pointer;
+}
+.checkbox-row label input[type="checkbox"] {
+  width: 18px; height: 18px;
+  border-radius: var(--r-xs);
+  border: 1.5px solid var(--line);
+  accent-color: var(--rose-pearl);
+}
+.checkbox-row a { color: var(--rose-pearl); font-weight: 600; }
+
+/* Terms agreement (Sign up) */
+.terms-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-2);
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--noir);
+  cursor: pointer;
+}
+.terms-row input[type="checkbox"] {
+  width: 18px; height: 18px;
+  flex: none;
+  margin-top: 1px;
+  border-radius: var(--r-xs);
+  border: 1.5px solid var(--line);
+  accent-color: var(--rose-pearl);
+}
+.terms-row a { color: var(--rose-pearl); font-weight: 600; }
+
+/* Inline form alert (incorrect password, lockout) */
+.form-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-2);
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--r-md);
+  background: rgba(var(--danger-rgb), 0.08);
+  border: 1px solid rgba(var(--danger-rgb), 0.22);
+  color: var(--danger);
+  font-size: 13px;
+  line-height: 18px;
+  margin-bottom: var(--sp-4);
+}
+.form-alert svg { width: 16px; height: 16px; flex: none; stroke: currentColor; fill: none; stroke-width: 2; margin-top: 1px; }
+.form-alert[hidden] { display: none; }   /* [hidden] must beat display:flex */
+
+/* Demo quick-fill button */
+.demo-fill {
+  display: flex;
+  gap: var(--sp-1);
+  width: fit-content;
+  margin: 0 auto var(--sp-5);
+}
+.demo-fill svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.8; }
+
+/* ── Sign-up step 2b: hai ô tên cạnh nhau + số đã xác thực (khoá) ──
+   Tên tách first/last để map thẳng sang firstName/lastName của POS member
+   (chốt PM 2026-08-17) — không phải tách chuỗi ở backend. */
+/* .field-row chuyển sang components/core.css — dùng chung với edit-profile */
+
+/* Số điện thoại đã qua OTP: hiển thị, không cho sửa (BR-02 AU7 "SĐT khoá"). */
+.field-locked {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  height: 52px;
+  padding: 0 var(--sp-4);
+  background: var(--sand, var(--surface));
+  border: 1.5px solid var(--line);
+  border-radius: var(--r-md);
+  font-size: 16px;
+  color: var(--muted);
+}
+.field-locked svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  color: var(--rose-pearl);
+}
+
+
+/* ── Bottom sheet chọn kênh nhận mã ──
+   Dùng .sheet/.sheet-backdrop dùng chung của app (user-app.js gắn kéo tay cầm).
+   P1 chỉ Zalo bấm được; ô SMS giữ nguyên chỗ ở trạng thái chưa khả dụng. */
+/* .sheet / .sheet-handle / .sheet-header / .sheet-title / .sheet-close / .sheet-body
+   dùng thẳng component chung của app — ở đây chỉ thêm phần riêng của danh sách kênh. */
+.channel-sheet .sheet-sub { margin-top: var(--sp-1); font-size: 14px; color: var(--muted); }
+.channel-sheet .sheet-sub span { color: var(--noir); font-weight: 600; }
+.channel-sheet .sheet-body { display: flex; flex-direction: column; gap: var(--sp-2); }
+
+.channel-opt {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  width: 100%;
+  padding: var(--sp-4);
+  border: 1.5px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--dur-fast) var(--ease-out),
+              background var(--dur-fast) var(--ease-out);
+}
+.channel-opt:not(.is-disabled):active { background: var(--blush, var(--surface)); border-color: var(--rose-pearl); }
+
+.channel-icon { flex: none; width: 40px; height: 40px; display: grid; place-items: center;
+  border-radius: 50%; background: var(--blush, var(--line)); color: var(--muted); }
+.channel-icon svg { width: 22px; height: 22px; }
+.channel-icon--zalo svg { width: 40px; height: 40px; border-radius: var(--r-md); }
+.channel-icon--zalo { background: transparent; }
+
+.channel-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.channel-name { font-size: 15px; font-weight: 600; color: var(--noir); }
+.channel-hint { font-size: 13px; color: var(--muted); }
+.channel-go { width: 18px; height: 18px; flex: none; color: var(--muted); }
+
+.channel-badge {
+  display: inline-block; margin-left: var(--sp-2); padding: 1px 8px;
+  border-radius: var(--r-pill); background: var(--line);
+  font-size: 11px; font-weight: 500; color: var(--muted); vertical-align: middle;
+}
+
+/* Chưa khả dụng: mờ, không bấm được, nhưng vẫn đọc được để khách biết sắp có */
+.channel-opt.is-disabled { opacity: 0.5; cursor: not-allowed; background: transparent; }
+
+/* ── Header tiện ích màn auth: sáng/tối + ngôn ngữ ──
+   Đặt tuyệt đối theo .login-screen nên dùng chung cho mọi bước (đăng nhập,
+   đăng ký, OTP, quên mật khẩu) mà không phải lặp markup ở từng step. */
+.auth-utils {
+  position: absolute;
+  /* Đo thật: đáy status bar cách đỉnh khung 62px, và khung bo góc 55px.
+     Đặt cao hơn 62 thì đè lên giờ/pin; sát mép phải hơn ~24 thì lọt vùng bo góc. */
+  top: 72px;
+  right: 24px;
+  z-index: 5;
+  display: flex;
+  gap: var(--sp-2);
+}
+.util-btn {
+  width: 40px;                      /* chuẩn nút icon 40, vùng chạm 44 */
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: 1.5px solid var(--line);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
+  backdrop-filter: blur(8px);
+  color: var(--noir);
+  cursor: pointer;
+  transition: border-color var(--dur-fast) var(--ease-out),
+              background var(--dur-fast) var(--ease-out);
+}
+.util-btn::after {                  /* mở rộng vùng chạm lên 44 mà không đổi kích thước nhìn thấy */
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: 50%;
+}
+.util-btn:active { background: var(--surface); border-color: var(--rose-pearl); }
+.util-btn svg { width: 20px; height: 20px; }
+.util-lang { font-size: 13px; font-weight: 700; letter-spacing: 0.04em; }
+
+/* Sáng: hiện mặt trăng (bấm để sang tối) · Tối: hiện mặt trời (bấm để về sáng) */
+.ico-moon { display: block; }
+.ico-sun  { display: none; }
+[data-theme="dark"] .ico-moon { display: none; }
+[data-theme="dark"] .ico-sun  { display: block; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .ico-moon { display: none; }
+  :root:not([data-theme="light"]) .ico-sun  { display: block; }
+}
+
+/* ── Dropdown ngôn ngữ ── */
+.util-wrap { position: relative; }
+.lang-menu {
+  position: absolute;
+  top: calc(100% + var(--sp-2));
+  right: 0;
+  min-width: 150px;
+  padding: var(--sp-2);
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: var(--r-md);
+  box-shadow: 0 12px 32px rgba(var(--noir-rgb), 0.16);
+  display: none;
+  z-index: 10;
+}
+.lang-menu.is-open { display: block; }
+.lang-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  width: 100%;
+  padding: var(--sp-2) var(--sp-3);
+  border: 0;
+  border-radius: var(--r-sm, 10px);
+  background: transparent;
+  font-size: 14px;
+  color: var(--noir);
+  text-align: left;
+  cursor: pointer;
+}
+.lang-item:active { background: var(--blush, var(--line)); }
+.lang-item .tick { width: 16px; height: 16px; flex: none; color: var(--rose-pearl); opacity: 0; }
+.lang-item.is-active { font-weight: 600; }
+.lang-item.is-active .tick { opacity: 1; }

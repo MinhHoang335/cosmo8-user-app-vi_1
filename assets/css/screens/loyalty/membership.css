@@ -1,0 +1,35 @@
+body {
+  background: rgba(var(--noir-rgb), 0.06);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+}
+
+/* ── Membership card ──
+   The shared .mcard (assets/css/pages/home.css) draws it; this screen only places it,
+   because .screen-content here runs with its gutters zeroed. */
+/* The top bar is sticky and opaque, so it paints over whatever reaches under it.
+   This card's shadow (0 3px 12px) shows ~3px above its own top edge, so the
+   placement has to leave at least that much or the shadow gets shaved off. */
+.rw-card { margin: var(--sp-3) var(--page-px) 0; }
+
+/* ── Notes card ── */
+.rw-status {
+  margin: var(--sp-4) var(--page-px) 0;
+  padding: var(--sp-4) var(--sp-5);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-sm);
+}
+.rw-status-note {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.rw-status-note + .rw-status-note { margin-top: 2px; }
+
+/* ── Menu list icon glyphs ── */
+.rw-menu { margin: var(--sp-4) var(--page-px) 0; }
+.acct-row-icon svg { width: 20px; height: 20px; }

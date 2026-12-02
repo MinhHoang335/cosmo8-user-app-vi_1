@@ -1,0 +1,92 @@
+/* Two-factor authentication screen — layout only; all values via design tokens. */
+
+.tfa-intro {
+  display: flex;
+  gap: var(--sp-4);
+  align-items: flex-start;
+  margin-top: var(--sp-4);
+  padding: var(--sp-3) var(--sp-4);   /* .card không tự có padding */
+}
+.tfa-intro-icon {
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--r-full);
+  display: grid;
+  place-items: center;
+  background: var(--gradient-rose);
+  color: var(--on-accent);
+}
+.tfa-intro-icon svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.tfa-intro p { margin: 0; }
+
+.tfa-group-title {
+  margin: var(--sp-8) 0 var(--sp-4);
+}
+
+.tfa-method { width: 100%; }
+.tfa-method-hint { margin: var(--sp-3) 0 0; }
+
+.tfa-when {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+.tfa-when li {
+  display: flex;
+  gap: var(--sp-3);
+  align-items: flex-start;
+  font: var(--font-body);
+  color: var(--noir);
+}
+.tfa-when svg {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  fill: none;
+  stroke: var(--success);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tfa-recovery { display: flex; flex-direction: column; gap: var(--sp-4);
+  padding: var(--sp-3) var(--sp-4);   /* .card không tự có padding */
+}
+.tfa-recovery > .caption { margin: 0; }
+.recovery-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-3);
+}
+.recovery-grid li {
+  font-family: var(--font-body);
+  letter-spacing: 0.08em;
+  text-align: center;
+  padding: var(--sp-3) 0;
+  border-radius: var(--r-md);
+  background: rgba(var(--noir-rgb), 0.04);
+  color: var(--noir);
+}
+.tfa-recovery-actions { display: flex; gap: var(--sp-3); }
+.tfa-recovery-actions .btn { flex: 1; }
+
+.tfa-disable { margin-top: var(--sp-8); }
+
+/* Collapsed state when 2FA is turned off */
+#tfaConfig.is-collapsed { display: none; }

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="vi" data-lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>COSMO8 · Two-factor authentication</title><script>try{var a=localStorage.getItem('cosmo8-accent');if(a)document.documentElement.setAttribute('data-accent',a);var t=localStorage.getItem('cosmo8-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+  <link rel="stylesheet" href="../../assets/css/user-app.css">
+  <link rel="stylesheet" href="../../assets/css/screens/personal/two-factor.css">
+<link rel="stylesheet" href="../../assets/css/premium.css"></head>
+<body>
+
+<div class="device" style="background: var(--canvas);">
+  <div class="dynamic-island"></div>
+  <div class="status-bar">
+    <span class="time">14:16</span>
+    <div class="icons">
+      <svg viewBox="0 0 16 12"><path d="M1 9h2v2H1zM5 6h2v5H5zM9 4h2v7H9zM13 1h2v10h-2z" fill="currentColor" stroke="none"/></svg>
+      <svg viewBox="0 0 16 12"><path d="M8 2C5 2 2.5 3.5 1 5.5L8 12l7-6.5C13.5 3.5 11 2 8 2z" fill="currentColor" stroke="none"/></svg>
+      <svg viewBox="0 0 25 12"><rect x="0" y="1" width="21" height="10" rx="2" stroke="currentColor" stroke-width="1" fill="none"/><rect x="22" y="4" width="2" height="4" rx="0.5" fill="currentColor"/><rect x="2" y="3" width="14" height="6" rx="1" fill="currentColor"/></svg>
+    </div>
+  </div>
+
+  <div class="screen slide-in-right">
+    <div class="top-bar">
+      <a href="./settings.html" class="icon-btn" aria-label="Go back">
+        <svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      </a>
+      <span class="top-bar-title">Two-factor authentication</span>
+      <span class="top-bar-spacer" aria-hidden="true"></span>
+    </div>
+
+    <div class="screen-content">
+
+      <!-- Intro -->
+      <div class="card tfa-intro">
+        <span class="tfa-intro-icon">
+          <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+        </span>
+        <p class="body-s text-muted">Add a second step when signing in from a new device or changing sensitive account details. Your phone OTP stays the first step.</p>
+      </div>
+
+      <!-- Master toggle -->
+      <div class="acct-list" style="margin-top: var(--sp-4);">
+        <div class="acct-row is-static">
+          <span class="acct-row-icon rose">
+            <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </span>
+          <span class="acct-row-label">Enable two-factor authentication</span>
+          <button class="switch is-on" type="button" role="switch" aria-checked="true" id="tfaSwitch" aria-label="Enable two-factor authentication">
+            <span class="switch-thumb"></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Config (visible when enabled) -->
+      <div id="tfaConfig">
+
+        <div class="section-title tfa-group-title">Verification method</div>
+        <div class="segmented tfa-method" role="group" aria-label="Verification method" id="tfaMethod">
+          <button class="segmented-item is-selected" type="button" data-method="sms" aria-pressed="true">SMS code</button>
+          <button class="segmented-item" type="button" data-method="totp" aria-pressed="false">Authenticator</button>
+        </div>
+        <p class="caption text-muted tfa-method-hint" id="tfaMethodHint">A one-time code is sent by SMS to your registered phone.</p>
+
+        <div class="section-title tfa-group-title">You'll be asked for a code when</div>
+        <ul class="tfa-when">
+          <li><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>Signing in on a new or unrecognized device</li>
+          <li><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>Changing your phone number or account details</li>
+          <li><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>Turning two-factor authentication off</li>
+        </ul>
+
+        <div class="section-title tfa-group-title">Recovery codes</div>
+        <div class="card tfa-recovery">
+          <p class="caption text-muted">Save these one-time codes to sign in if you lose your phone. Each works once.</p>
+          <ul class="recovery-grid" id="recoveryGrid">
+            <li>4F9K-2QX7</li><li>81PM-6ZD3</li>
+            <li>QW3E-7T2Y</li><li>0LK9-J5H1</li>
+            <li>M2N8-B4V6</li><li>C7X1-P9Q0</li>
+            <li>R5T3-Y8U2</li><li>A6S4-D2F0</li>
+          </ul>
+          <div class="tfa-recovery-actions">
+            <button class="btn btn-secondary btn-sm" type="button" id="copyCodes">
+              <svg viewBox="0 0 24 24" width="16" height="16"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+              Copy all
+            </button>
+            <button class="btn btn-ghost btn-sm" type="button" id="regenCodes">
+              <svg viewBox="0 0 24 24" width="16" height="16"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.5 9a9 9 0 0 1 14.9-3.4L23 10M1 14l4.6 4.4A9 9 0 0 0 20.5 15"/></svg>
+              Regenerate
+            </button>
+          </div>
+        </div>
+
+        <button class="btn btn-danger-soft btn-md btn-block tfa-disable" type="button" id="tfaDisable">Turn off two-factor authentication</button>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="home-indicator"></div>
+</div>
+
+<script src="../../assets/js/i18n-vi.js"></script><script src="../../assets/js/user-app.js"></script>
+<script src="../../assets/js/pages/personal/two-factor.js"></script>
+
+</body>
+</html>

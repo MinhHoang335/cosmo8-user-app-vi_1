@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="vi" data-lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>COSMO8 · Rate your order</title><script>try{var a=localStorage.getItem('cosmo8-accent');if(a)document.documentElement.setAttribute('data-accent',a);var t=localStorage.getItem('cosmo8-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+  <link rel="stylesheet" href="../../assets/css/user-app.css">
+  <link rel="stylesheet" href="../../assets/css/screens/orders/order-rating.css">
+<link rel="stylesheet" href="../../assets/css/premium.css"></head>
+<body>
+
+<div class="device" style="background: var(--canvas);">
+  <!-- Dynamic Island -->
+  <div class="dynamic-island"></div>
+  <!-- Status Bar -->
+  <div class="status-bar">
+    <span class="time">14:16</span>
+    <div class="icons">
+      <svg viewBox="0 0 16 12"><path d="M1 9h2v2H1zM5 6h2v5H5zM9 4h2v7H9zM13 1h2v10h-2z" fill="currentColor" stroke="none"/></svg>
+      <svg viewBox="0 0 16 12"><path d="M8 2C5 2 2.5 3.5 1 5.5L8 12l7-6.5C13.5 3.5 11 2 8 2z" fill="currentColor" stroke="none"/></svg>
+      <svg viewBox="0 0 25 12"><rect x="0" y="1" width="21" height="10" rx="2" stroke="currentColor" stroke-width="1" fill="none"/><rect x="22" y="4" width="2" height="4" rx="0.5" fill="currentColor"/><rect x="2" y="3" width="14" height="6" rx="1" fill="currentColor"/></svg>
+    </div>
+  </div>
+
+  <div class="screen slide-in-right">
+    <!-- Top bar -->
+    <div class="top-bar">
+      <a href="./order-history.html?back" data-back class="icon-btn" id="rateBack" aria-label="Go back">
+        <svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      </a>
+      <span class="top-bar-title">Rate your order</span>
+      <span class="top-bar-spacer" aria-hidden="true"></span>
+    </div>
+
+    <div class="screen-content">
+
+      <!-- Rating form (shown when opened with ?order=<code>) -->
+      <div id="rateFormView">
+
+      <!-- Order summary -->
+      <div class="rate-order">
+        <span class="rate-order-icon" id="rateOrderIcon">☕</span>
+        <div class="rate-order-body">
+          <div class="rate-order-code" id="rateOrderCode">#CF2806-1105</div>
+          <div class="rate-order-sub" id="rateOrderSub">Crescent Mall · Cafe · Americano Iced, Cookie</div>
+        </div>
+      </div>
+
+      <!-- Stars -->
+      <div class="rate-stars-block">
+        <div class="rate-prompt">How was your order?</div>
+        <div class="rate-stars" role="radiogroup" aria-label="Rating out of 5 stars" id="rateStars">
+          <button class="rate-star" type="button" role="radio" aria-checked="false" data-value="1" aria-label="1 star">
+            <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          </button>
+          <button class="rate-star" type="button" role="radio" aria-checked="false" data-value="2" aria-label="2 stars">
+            <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          </button>
+          <button class="rate-star" type="button" role="radio" aria-checked="false" data-value="3" aria-label="3 stars">
+            <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          </button>
+          <button class="rate-star" type="button" role="radio" aria-checked="false" data-value="4" aria-label="4 stars">
+            <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          </button>
+          <button class="rate-star" type="button" role="radio" aria-checked="false" data-value="5" aria-label="5 stars">
+            <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          </button>
+        </div>
+        <div class="rate-label" id="rateLabel"></div>
+      </div>
+
+      <!-- Quick tags — swap by rating -->
+      <div class="rate-tags-section" id="tagsPositive" hidden>
+        <div class="rate-tags-title">What did you love?</div>
+        <div class="rate-tags">
+          <button class="chip rate-tag" type="button">Great taste</button>
+          <button class="chip rate-tag" type="button">Fast service</button>
+          <button class="chip rate-tag" type="button">Friendly staff</button>
+          <button class="chip rate-tag" type="button">Well packaged</button>
+          <button class="chip rate-tag" type="button">Good value</button>
+          <button class="chip rate-tag" type="button">Fresh &amp; hot</button>
+        </div>
+      </div>
+
+      <div class="rate-tags-section" id="tagsNegative" hidden>
+        <div class="rate-tags-title">What could be better?</div>
+        <div class="rate-tags">
+          <button class="chip rate-tag" type="button">Long wait</button>
+          <button class="chip rate-tag" type="button">Taste off</button>
+          <button class="chip rate-tag" type="button">Wrong item</button>
+          <button class="chip rate-tag" type="button">Packaging</button>
+          <button class="chip rate-tag" type="button">Not fresh</button>
+          <button class="chip rate-tag" type="button">Staff attitude</button>
+        </div>
+      </div>
+
+      <!-- Comment -->
+      <div class="rate-comment">
+        <label class="field-label" for="rateNote">Tell us more (optional)</label>
+        <textarea class="field-input" id="rateNote" placeholder="Share what stood out about your order…"></textarea>
+      </div>
+
+      <!-- Submit -->
+      <button class="btn btn-primary btn-lg btn-block rate-submit" type="button" id="rateSubmit" disabled>Submit rating</button>
+
+      </div>
+
+      <!-- Ratings list (shown when opened without ?order) -->
+      <div id="rateListView" hidden>
+        <section class="rate-list-section" id="rateTodoSection">
+          <h2 class="rate-section-title">To rate</h2>
+          <div class="rate-list" id="rateTodoList"></div>
+        </section>
+        <section class="rate-list-section" id="rateDoneSection">
+          <h2 class="rate-section-title">Rated</h2>
+          <div class="rate-list" id="rateDoneList"></div>
+        </section>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="home-indicator"></div>
+
+  <!-- Thank-you confirmation -->
+  <div class="sheet-backdrop" id="thanksBackdrop"></div>
+  <div class="sheet confirm-sheet" id="thanksSheet" role="alertdialog" aria-modal="true"
+       aria-labelledby="thanksTitle" aria-describedby="thanksText">
+    <div class="confirm-icon" style="color: var(--warning);">
+      <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+    </div>
+    <div class="confirm-title" id="thanksTitle">Thank you!</div>
+    <p class="confirm-text" id="thanksText">Your rating has been submitted — it helps us make every order better.</p>
+    <div class="sheet-footer">
+      <button class="btn btn-lg btn-primary btn-block" type="button" id="thanksDone">Done</button>
+    </div>
+  </div>
+</div>
+
+<script src="../../assets/js/data/stores.js"></script>
+<script src="../../assets/js/data/cafe.js"></script>
+<script src="../../assets/js/pages/cafe/cafe-order-state.js"></script>
+<script src="../../assets/js/data/orders.js"></script>
+<script src="../../assets/js/i18n-vi.js"></script><script src="../../assets/js/user-app.js"></script>
+<script src="../../assets/js/pages/orders/order-rating.js"></script>
+
+</body>
+</html>

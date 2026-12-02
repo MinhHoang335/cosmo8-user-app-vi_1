@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="vi" data-lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"><title>COSMO8 · Theo dõi đơn</title><script>try{var a=localStorage.getItem('cosmo8-accent');if(a)document.documentElement.setAttribute('data-accent',a);var t=localStorage.getItem('cosmo8-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script><link rel="stylesheet" href="../../assets/css/user-app.css"><link rel="stylesheet" href="../../assets/css/screens/cafe/order-cafe.css"><link rel="stylesheet" href="../../assets/css/screens/cafe/cafe-checkout.css"><link rel="stylesheet" href="../../assets/css/premium.css"></head>
+<body><div class="device"><div class="dynamic-island"></div><div class="status-bar"><span class="time">15:07</span></div>
+  <main class="screen promotion-screen is-subpage slide-in-right">
+    <div class="promotion-sticky-region"><header class="promotion-sticky-header"><a id="statusBack" href="../home/home.html?back" class="icon-btn fav-back" aria-label="Go back"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a><h1 class="screen-title">Theo dõi đơn</h1></header></div>
+    <div class="screen-content promotion-content cafe-flow-content has-compact-action">
+      <section class="cafe-status-card" aria-labelledby="pickupCodeLabel">
+        <div class="cafe-status-icon" id="statusIcon" aria-hidden="true"></div>
+        <div class="cafe-status-eyebrow" id="pickupCodeLabel">Mã nhận món</div>
+        <div class="cafe-pickup-code" id="pickupCode">C8-000</div>
+        <div><span class="st-badge" id="statusBadge"></span></div>
+        <p class="cafe-status-message" id="statusMessage" aria-live="polite" style="margin-top:8px"></p>
+        <div id="statusExtra"></div>
+        <div class="cafe-status-meta"><div><span>Mã đơn</span><strong id="statusOrderId"></strong></div><div><span>Nhận tại</span><strong id="statusStore"></strong></div><div><span>Thời gian dự kiến</span><strong id="statusEta"></strong></div><div><span>Tổng thanh toán</span><strong id="statusTotal"></strong></div></div>
+        <div class="st-actions" id="statusActions"></div>
+      </section>
+      <section class="cafe-timeline" id="statusTimeline" aria-label="Tiến trình đơn hàng"></section>
+      <section class="cafe-review-card"><div class="co-head"><h2 class="co-title">Thanh toán</h2><span class="st-badge" id="payBadge"></span></div><div class="co-bill" id="statusBill"></div></section>
+      <section class="cafe-review-card cafe-order-summary"><div class="section-header"><h2 class="section-title">Món đã đặt</h2></div><div id="statusItems"></div></section>
+      <details class="st-demo" id="statusDemo"><summary>Bảng mô phỏng phía cửa hàng (demo)</summary><p class="cafe-variant-hint" style="margin-top:8px">Dùng để trình diễn khi không có POS: đơn cũng tự chuyển trạng thái sau vài giây.</p><div class="st-demo-grid">
+        <button class="btn btn-sm btn-secondary" type="button" data-demo="making">Cửa hàng xác nhận</button>
+        <button class="btn btn-sm btn-secondary" type="button" data-demo="ready">Món đã sẵn sàng</button>
+        <button class="btn btn-sm btn-secondary" type="button" data-demo="done">Đã giao cho khách</button>
+        <button class="btn btn-sm btn-danger-soft" type="button" data-demo="soldout">Cửa hàng hủy: hết món</button>
+      </div></details>
+    </div>
+  </main>
+  <div class="cafe-fixed-action is-compact"><a class="btn btn-lg btn-primary btn-block" id="statusHistoryLink" href="../orders/order-history.html">Xem lịch sử đơn hàng</a></div>
+  <nav class="tab-bar" aria-label="Primary navigation"><a href="../home/home.html" class="tab-item" aria-label="Home" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>Home</span></a><a href="../products/products.html" class="tab-item" aria-label="Products">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10.4 2.8h3.2v2.5h-3.2z"/><path d="M8.4 8.8a3.6 3.6 0 0 1 2-3.2v-.3h3.2v.3a3.6 3.6 0 0 1 2 3.2V19a2 2 0 0 1-2 2h-3.2a2 2 0 0 1-2-2z"/><path d="M8.4 12.6h7.2"/></svg>
+      <span>Products</span>
+    </a><a href="../qr/member-card.html" class="tab-item" aria-label="QR"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM17 17h3v3h-3z"/></svg><span>QR</span></a><a href="../promotions/promotions.html" class="tab-item" aria-label="Promotion"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2.1a2.4 2.4 0 0 0 0 4.8v2.1a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2.1a2.4 2.4 0 0 0 0-4.8z"/><line x1="12" y1="6" x2="12" y2="18"/></svg><span>Promotion</span></a><a href="../personal/personal.html" class="tab-item" aria-label="Personal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Personal</span></a></nav><div class="home-indicator"></div>
+</div><script src="../../assets/js/pages/cafe/vat-invoice.js"></script><script src="../../assets/js/data/stores.js"></script><script src="../../assets/js/data/cafe.js"></script><script src="../../assets/js/data/loyalty-store.js"></script><script src="../../assets/js/pages/cafe/cafe-order-state.js"></script><script src="../../assets/js/pages/cafe/cafe-ui.js"></script><script src="../../assets/js/pages/cafe/cafe-order-status.js"></script><script src="../../assets/js/i18n-vi.js"></script><script src="../../assets/js/user-app.js"></script></body></html>

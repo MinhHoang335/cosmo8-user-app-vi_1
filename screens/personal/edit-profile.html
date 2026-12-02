@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="vi" data-lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>COSMO8 · Edit profile</title><script>try{var a=localStorage.getItem('cosmo8-accent');if(a)document.documentElement.setAttribute('data-accent',a);var t=localStorage.getItem('cosmo8-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+  <link rel="stylesheet" href="../../assets/css/user-app.css">
+  <link rel="stylesheet" href="../../assets/css/screens/personal/edit-profile.css">
+<link rel="stylesheet" href="../../assets/css/premium.css"></head>
+<body>
+
+<div class="device" style="background: var(--canvas);">
+  <!-- Dynamic Island -->
+  <div class="dynamic-island"></div>
+  <!-- Status Bar -->
+  <div class="status-bar">
+    <span class="time">15:12</span>
+    <div class="icons">
+      <svg viewBox="0 0 16 12"><path d="M1 9h2v2H1zM5 6h2v5H5zM9 4h2v7H9zM13 1h2v10h-2z" fill="currentColor" stroke="none"/></svg>
+      <svg viewBox="0 0 16 12"><path d="M8 2C5 2 2.5 3.5 1 5.5L8 12l7-6.5C13.5 3.5 11 2 8 2z" fill="currentColor" stroke="none"/></svg>
+      <svg viewBox="0 0 25 12"><rect x="0" y="1" width="21" height="10" rx="2" stroke="currentColor" stroke-width="1" fill="none"/><rect x="22" y="4" width="2" height="4" rx="0.5" fill="currentColor"/><rect x="2" y="3" width="14" height="6" rx="1" fill="currentColor"/></svg>
+    </div>
+  </div>
+
+  <div class="screen slide-in-right">
+    <!-- Top bar (centered title) -->
+    <div class="top-bar">
+      <a href="./account-info.html?back" class="icon-btn" aria-label="Go back">
+        <svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      </a>
+      <span class="top-bar-title">Edit profile</span>
+      <span class="top-bar-spacer" aria-hidden="true"></span>
+    </div>
+
+    <div class="screen-content">
+
+      <!-- Change avatar -->
+      <div class="ep-avatar-wrap">
+        <div class="ep-avatar">H</div>
+        <button class="ep-avatar-label" type="button" id="avatarBtn">Change avatar</button>
+        <input type="file" id="avatarInput" accept="image/*" hidden>
+      </div>
+
+      <!-- Phone (verified) -->
+      <div class="field">
+        <div class="field-labelrow">
+          <label class="field-label">Phone number <span class="req">*</span></label>
+          <a href="#" class="ep-verify" id="phoneVerify">Verified</a>
+        </div>
+        <div class="field-affix">
+          <input class="field-input success" type="tel" value="0912 000 133" readonly>
+          <span class="field-affix-icon ep-check" aria-label="Verified">
+            <svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>
+          </span>
+        </div>
+      </div>
+
+      <!-- Email — BA trạng thái (BR-07 PS23c, chốt PM 2026-09-11):
+           (1) trống · (2) chưa xác nhận + nút gửi lại kèm đếm ngược · (3) đã xác minh.
+           PS23g (chốt PM 2026-09-15, supersede PS23a/PS23b): tài khoản giữ ĐÚNG MỘT
+           địa chỉ email, và nó luôn đã xác minh. Địa chỉ mới chỉ vào hồ sơ SAU khi
+           nhập đúng OTP; thoát màn khi chưa nhập thì ô quay về địa chỉ CŨ. Nhãn
+           "Not verified" vì vậy là trạng thái TẠM trong phiên sửa, KHÔNG phải một
+           trạng thái lưu trong dữ liệu. KHÔNG bày hai hàng email. -->
+      <div class="field">
+        <div class="field-labelrow">
+          <label class="field-label">Email</label>
+          <span class="ep-notverify" id="emailVerify" hidden>Not verified</span>
+        </div>
+        <input class="field-input" type="email" value="" placeholder="you@example.com" id="emailInput">
+        <div class="ep-resend" id="emailResend" hidden>
+          <span id="emailResendHint">We sent a 6-digit code to this address.</span>
+          <button class="ep-resend-btn" type="button" id="emailResendBtn">Enter code</button>
+          <button class="ep-resend-btn" type="button" id="emailResendAgain">Resend</button>
+          <span class="ep-resend-wait" id="emailResendWait" hidden></span>
+        </div>
+      </div>
+
+      <!-- Họ + Tên: tách HAI ô đúng như màn đăng ký (BR-02 AU37, chốt PM 2026-08-17)
+           để map thẳng sang firstName/lastName của POS member, không phải tách chuỗi. -->
+      <div class="field-row">
+        <div class="field">
+          <label class="field-label">Last name <span class="req">*</span></label>
+          <input class="field-input" type="text" value="Đoàn" id="lastNameInput" autocomplete="family-name">
+          <div class="field-error" id="lastNameErr" hidden>Please enter your last name.</div>
+        </div>
+        <div class="field">
+          <label class="field-label">First name <span class="req">*</span></label>
+          <input class="field-input" type="text" value="Homa" id="firstNameInput" autocomplete="given-name">
+          <div class="field-error" id="firstNameErr" hidden>Please enter your first name.</div>
+        </div>
+      </div>
+
+      <!-- Gender -->
+      <div class="field field-select">
+        <label class="field-label">Gender <span class="req">*</span></label>
+        <div class="field-affix">
+          <div class="field-input" role="button" tabindex="0" id="genderValue" data-value="female">Female</div>
+          <span class="field-affix-icon">
+            <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+          </span>
+        </div>
+      </div>
+
+      <!-- Date of birth -->
+      <div class="field">
+        <label class="field-label">Date of birth <span class="req">*</span></label>
+        <div class="field-affix">
+          <input class="field-input" type="text" value="16/01/2001" readonly id="dobValue" role="button" style="cursor: pointer;">
+          <span class="field-affix-icon">
+            <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          </span>
+        </div>
+      </div>
+
+      <!-- Province / City -->
+      <div class="field field-select">
+        <label class="field-label">Province / City <span class="req">*</span></label>
+        <div class="field-affix">
+          <div class="field-input is-placeholder" role="button" tabindex="0" id="provinceValue" data-value="">Select Province / City</div>
+          <span class="field-affix-icon">
+            <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+          </span>
+        </div>
+      </div>
+
+      <!-- Save -->
+      <button class="btn btn-lg btn-primary btn-block" type="button" id="saveBtn" style="margin-top: var(--sp-2);">Save changes</button>
+
+      <div style="height: var(--sp-4);"></div>
+    </div>
+  </div>
+
+  <!-- Picker backdrop -->
+  <div class="sheet-backdrop" id="pickerBackdrop"></div>
+
+  <!-- Gender picker -->
+  <div class="sheet" id="genderSheet" data-target="genderValue" role="dialog" aria-modal="true" aria-label="Select gender">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <div class="sheet-title">Gender</div>
+      <button class="sheet-close" data-close aria-label="Close">
+        <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="sheet-body">
+      <button class="pick-option" data-value="female" data-label="Female"><span>Female</span><span class="check"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span></button>
+      <button class="pick-option" data-value="male" data-label="Male"><span>Male</span><span class="check"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span></button>
+      <button class="pick-option" data-value="other" data-label="Other"><span>Other</span><span class="check"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span></button>
+      <button class="pick-option" data-value="na" data-label="Prefer not to say"><span>Prefer not to say</span><span class="check"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span></button>
+    </div>
+  </div>
+
+  <!-- Province / City picker -->
+  <div class="sheet" id="provinceSheet" data-target="provinceValue" role="dialog" aria-modal="true" aria-label="Select province or city">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <div class="sheet-title">Province / City</div>
+      <button class="sheet-close" data-close aria-label="Close">
+        <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="sheet-body">
+      <div class="prov-search">
+        <div class="prov-search-box">
+          <span class="prov-search-icon">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg>
+          </span>
+          <input class="field-input" id="provSearch" type="text" placeholder="Search province / city" autocomplete="off">
+        </div>
+      </div>
+      <div class="prov-list" id="provList"></div>
+      <div class="prov-empty" id="provEmpty" hidden>No matching province / city</div>
+    </div>
+  </div>
+
+  <!-- Date of birth wheel picker -->
+  <div class="sheet" id="dobSheet" role="dialog" aria-modal="true" aria-label="Select date of birth">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <div class="sheet-title">Date of birth</div>
+      <button class="sheet-close" data-close aria-label="Close">
+        <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="sheet-body">
+      <div class="dob-wheels">
+        <div class="dob-band" aria-hidden="true"></div>
+        <div class="wheel" id="wheelDay" aria-label="Day"></div>
+        <div class="wheel" id="wheelMonth" aria-label="Month"></div>
+        <div class="wheel" id="wheelYear" aria-label="Year"></div>
+      </div>
+    </div>
+    <div class="sheet-footer">
+      <button class="btn btn-lg btn-primary btn-block" id="dobDone" type="button">Done</button>
+    </div>
+  </div>
+
+  <!-- Bottom Tab Bar -->
+  <nav class="tab-bar">
+    <a href="../home/home.html" class="tab-item" aria-label="Home">
+      <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span>Home</span>
+    </a>
+    <a href="../products/products.html" class="tab-item" aria-label="Products">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10.4 2.8h3.2v2.5h-3.2z"/><path d="M8.4 8.8a3.6 3.6 0 0 1 2-3.2v-.3h3.2v.3a3.6 3.6 0 0 1 2 3.2V19a2 2 0 0 1-2 2h-3.2a2 2 0 0 1-2-2z"/><path d="M8.4 12.6h7.2"/></svg>
+      <span>Products</span>
+    </a>
+    <a href="../qr/member-card.html" class="tab-item" aria-label="QR">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM17 17h3v3h-3zM14 17h.01M17 14h.01M20 14h.01M14 20h.01M17 20h.01M20 17h.01M20 20h.01"/></svg>
+      <span>QR</span>
+    </a>
+    <a href="../promotions/promotions.html" class="tab-item" aria-label="Promotion">
+      <svg viewBox="0 0 24 24"><path d="M4 7.5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2.1a2.4 2.4 0 0 0 0 4.8v2.1a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2.1a2.4 2.4 0 0 0 0-4.8z"/><line x1="12" y1="6" x2="12" y2="18"/><path d="M8 10h2M8 14h2M14 10h2M14 14h2"/></svg>
+      <span>Promotion</span>
+    </a>
+    <a href="./personal.html" class="tab-item active" aria-label="Personal">
+      <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span>Personal</span>
+    </a>
+  </nav>
+
+  <div class="home-indicator"></div>
+
+  <!-- ══════════════ Sheet: rời màn khi form CÒN THAY ĐỔI CHƯA LƯU ══════════════
+       BR-07 PS5 (chốt PM 2026-09-11): bấm Back mà form đang dở thì phải hỏi lại,
+       không lặng lẽ thoát — gõ xong bảy trường rồi mất sạch vì chạm nhầm mũi tên
+       là mất công gõ lại từ đầu. Sheet này KHÔNG có handle ⇒ nó hug nội dung,
+       không phải detent sheet. -->
+  <div class="sheet-backdrop" id="leaveBackdrop"></div>
+  <div class="sheet confirm-sheet" id="leaveSheet" role="alertdialog" aria-modal="true"
+       aria-labelledby="leaveTitle" aria-describedby="leaveText" aria-hidden="true">
+    <div class="confirm-icon">
+      <svg viewBox="0 0 24 24"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>
+    </div>
+    <div class="confirm-title" id="leaveTitle">Discard your changes?</div>
+    <p class="confirm-text" id="leaveText">You have edits that haven't been saved yet. Leaving now discards them.</p>
+    <div class="sheet-footer">
+      <button class="btn btn-lg btn-neutral" type="button" id="leaveStay">Keep editing</button>
+      <button class="btn btn-lg btn-danger" type="button" id="leaveGo">Discard</button>
+    </div>
+  </div>
+
+  <!-- ══════════════ Sheet: xác minh EMAIL ══════════════
+       BR-07 PS23 + BR-02 AU39: email là chuỗi khách tự gõ nên KHÔNG đáng tin cho
+       tới khi xác minh. Đây không phải nhãn trang trí — email chưa xác minh mà
+       cho nối social vào là mở đường chiếm tài khoản. -->
+  <div class="sheet-backdrop" id="emailVerifyBackdrop"></div>
+  <div class="sheet" id="emailVerifySheet" role="dialog" aria-modal="true" aria-labelledby="evTitle" aria-hidden="true">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <div>
+        <div class="sheet-title" id="evTitle">Verify your email</div>
+        <p class="sheet-sub">We sent a 6-digit code to <span id="evEmail">homa.doan@email.com</span></p>
+      </div>
+      <button class="sheet-close" id="evClose" type="button" aria-label="Close">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="sheet-body">
+      <div class="otp-group ev-otp">
+        <input class="otp-digit" type="text" maxlength="1" inputmode="numeric" pattern="[0-9]">
+        <input class="otp-digit" type="text" maxlength="1" inputmode="numeric" pattern="[0-9]">
+        <input class="otp-digit" type="text" maxlength="1" inputmode="numeric" pattern="[0-9]">
+        <input class="otp-digit" type="text" maxlength="1" inputmode="numeric" pattern="[0-9]">
+        <input class="otp-digit" type="text" maxlength="1" inputmode="numeric" pattern="[0-9]">
+        <input class="otp-digit" type="text" maxlength="1" inputmode="numeric" pattern="[0-9]">
+      </div>
+      <div class="field-error" id="evErr" hidden style="text-align:center; margin-top: var(--sp-3);">Incorrect code. Please try again.</div>
+      <button class="btn btn-secondary btn-sm demo-fill" type="button" id="evDemo" style="margin-top: var(--sp-4);">
+        <svg viewBox="0 0 24 24"><path d="M12 3l1.9 4.8L18.7 9l-4.8 1.9L12 15.7 10.1 10.9 5.3 9l4.8-1.2L12 3z"/></svg>
+        Use demo code (123456)
+      </button>
+    </div>
+    <div class="sheet-footer">
+      <button class="btn btn-lg btn-primary btn-block" id="evConfirm" type="button">Verify</button>
+    </div>
+  </div>
+</div>
+
+<script src="../../assets/js/pages/personal/edit-profile.js"></script>
+<script src="../../assets/js/i18n-vi.js"></script><script src="../../assets/js/user-app.js"></script>
+
+</body>
+</html>

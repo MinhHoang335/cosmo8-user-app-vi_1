@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="vi" data-lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>COSMO8 · Products</title><script>try{var a=localStorage.getItem('cosmo8-accent');if(a)document.documentElement.setAttribute('data-accent',a);var t=localStorage.getItem('cosmo8-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+  <link rel="stylesheet" href="../../assets/css/user-app.css"><link rel="stylesheet" href="../../assets/css/screens/cafe/cafe-checkout.css"><link rel="stylesheet" href="../../assets/css/screens/shop/shop.css">
+  <link rel="stylesheet" href="../../assets/css/screens/products/products.css">
+<link rel="stylesheet" href="../../assets/css/premium.css"></head>
+<body>
+
+<div class="device">
+  <!-- Dynamic Island -->
+  <div class="dynamic-island"></div>
+  <!-- Status Bar -->
+  <div class="status-bar">
+    <span class="time">18:26</span>
+    <div class="icons">
+      <svg viewBox="0 0 16 12"><path d="M1 9h2v2H1zM5 6h2v5H5zM9 4h2v7H9zM13 1h2v10h-2z" fill="currentColor" stroke="none"/></svg>
+      <svg viewBox="0 0 16 12"><path d="M8 2C5 2 2.5 3.5 1 5.5L8 12l7-6.5C13.5 3.5 11 2 8 2z" fill="currentColor" stroke="none"/></svg>
+      <svg viewBox="0 0 25 12"><rect x="0" y="1" width="21" height="10" rx="2" stroke="currentColor" stroke-width="1" fill="none"/><rect x="22" y="4" width="2" height="4" rx="0.5" fill="currentColor"/><rect x="2" y="3" width="14" height="6" rx="1" fill="currentColor"/></svg>
+    </div>
+  </div>
+
+  <div class="screen products-screen">
+    <div class="products-sticky-header">
+      <div class="screen-title">Products</div>
+      <div class="catalog-search-row">
+        <button class="catalog-filter-toggle" id="catalogFilterTrigger" type="button" aria-expanded="false" aria-controls="catalogFilterSheet" aria-haspopup="dialog" aria-label="Open product filters">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10"/><path d="M18 7h2"/><circle cx="16" cy="7" r="2"/><path d="M4 17h2"/><path d="M10 17h10"/><circle cx="8" cy="17" r="2"/></svg>
+          <span class="catalog-filter-count" id="catalogFilterCount" hidden>0</span>
+        </button>
+        <div class="catalog-search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+          <input class="field-input" id="productSearch" type="search" placeholder="Search cosmetics" aria-label="Search cosmetics">
+        </div>
+      </div>
+    </div>
+
+    <div class="screen-content products-content">
+      <div class="catalog-layout">
+        <aside class="category-sidebar" role="tablist" aria-label="Product categories">
+          <button class="category-item active" type="button" data-category="all" role="tab" aria-selected="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg>
+            <span>All</span>
+          </button>
+          <button class="category-item" type="button" data-category="new" role="tab" aria-selected="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z"/></svg>
+            <span>New</span>
+          </button>
+          <button class="category-item" type="button" data-category="serum" role="tab" aria-selected="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2l8 8"/><path d="M13 3l-4 4 8 8 4-4"/><path d="M9 7l-5.5 5.5a3 3 0 0 0 0 4.2l3.8 3.8a3 3 0 0 0 4.2 0L17 15"/><path d="M6 14h5"/></svg>
+            <span>Serum</span>
+          </button>
+          <button class="category-item" type="button" data-category="toner" role="tab" aria-selected="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2h6v4H9z"/><path d="M8 6h8l1 14a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2L8 6z"/><path d="M8 12h8"/></svg>
+            <span>Toner</span>
+          </button>
+          <button class="category-item" type="button" data-category="cream" role="tab" aria-selected="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9h10l1 10a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L7 9z"/><path d="M8 6h8v3H8z"/><path d="M10 14h4"/></svg>
+            <span>Moisturizer</span>
+          </button>
+          <button class="category-item" type="button" data-category="sunscreen" role="tab" aria-selected="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/></svg>
+            <span>Sunscreen</span>
+          </button>
+          <button class="category-item" type="button" data-category="mask" role="tab" aria-selected="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12l2 7-2 7-6 3-6-3-2-7 2-7z"/><path d="M8 10h.01M16 10h.01"/><path d="M9 15c1.8 1.2 4.2 1.2 6 0"/></svg>
+            <span>Mask</span>
+          </button>
+          <button class="category-item" type="button" data-category="cleanser" role="tab" aria-selected="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8l1 5H7l1-5z"/><path d="M7 8h10l1 12a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L7 8z"/><path d="M9 13h6"/></svg>
+            <span>Cleanser</span>
+          </button>
+          <button class="category-item" type="button" data-category="essence" role="tab" aria-selected="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3 3.2 5 6.2 5 9a5 5 0 0 1-10 0c0-2.8 2-5.8 5-9z"/><path d="M9.5 14c1.4 1 3.6 1 5 0"/></svg>
+            <span>Essence</span>
+          </button>
+          <button class="category-item" type="button" data-category="exfoliant" role="tab" aria-selected="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="16" r="3"/><path d="M14 6h4M6 18h4M12 4v4M12 16v4"/></svg>
+            <span>Exfoliant</span>
+          </button>
+          <button class="category-item" type="button" data-category="eye" role="tab" aria-selected="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="3"/></svg>
+            <span>Eye</span>
+          </button>
+          <button class="category-item" type="button" data-category="lip" role="tab" aria-selected="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12c2-3 4-3 8 0 4-3 6-3 8 0-2 4-5 6-8 6s-6-2-8-6z"/><path d="M4 12h16"/></svg>
+            <span>Lip</span>
+          </button>
+          <button class="category-item" type="button" data-category="body" role="tab" aria-selected="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2h4v4h-4z"/><path d="M8 6h8l1 15H7L8 6z"/><path d="M9 11h6"/></svg>
+            <span>Body</span>
+          </button>
+          <button class="category-item" type="button" data-category="tools" role="tab" aria-selected="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v14H5z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+            <span>Tools</span>
+          </button>
+        </aside>
+
+        <div class="catalog-content">
+          <div class="catalog-grid" id="catalogGrid">
+            <article class="catalog-product" data-product-card data-category="serum" data-brand="beauty-of-joseon" data-new="true" data-keywords="beauty of joseon serum glow deep brightening arbutin rice">
+              <div class="catalog-product-visual tint-rose">
+                <div class="cosmetic-bottle dropper"></div>
+              </div>
+              <div class="catalog-product-body">
+                <div class="catalog-product-brand">Beauty of Joseon</div>
+                <h2 class="catalog-product-name">Glow Deep Serum Rice + Arbutin</h2>
+                <div class="catalog-product-price">385,000 VND</div>
+              </div>
+            </article>
+
+            <article class="catalog-product" data-product-card data-category="serum" data-brand="torriden" data-new="true" data-keywords="torriden dive in serum hydrating hyaluronic dry skin">
+              <div class="catalog-product-visual tint-ice">
+                <div class="cosmetic-bottle ice"></div>
+              </div>
+              <div class="catalog-product-body">
+                <div class="catalog-product-brand">Torriden</div>
+                <h2 class="catalog-product-name">Dive-In Low Molecular Serum</h2>
+                <div class="catalog-product-price">320,000 VND</div>
+              </div>
+            </article>
+
+            <article class="catalog-product" data-product-card data-category="toner" data-brand="anua" data-new="true" data-keywords="anua heartleaf toner 77 soothing oily acne skin">
+              <div class="catalog-product-visual tint-lav">
+                <div class="cosmetic-bottle lav"></div>
+              </div>
+              <div class="catalog-product-body">
+                <div class="catalog-product-brand">Anua</div>
+                <h2 class="catalog-product-name">Heartleaf 77% Soothing Toner</h2>
+                <div class="catalog-product-price">295,000 VND</div>
+              </div>
+            </article>
+
+            <article class="catalog-product" data-product-card data-category="sunscreen" data-brand="round-lab" data-new="true" data-keywords="round lab birch juice sunscreen spf50 sun protection">
+              <div class="catalog-product-visual tint-champ">
+                <div class="cosmetic-tube"></div>
+              </div>
+              <div class="catalog-product-body">
+                <div class="catalog-product-brand">Round Lab</div>
+                <h2 class="catalog-product-name">Birch Juice Sunscreen SPF50+</h2>
+                <div class="catalog-product-price">270,000 VND</div>
+              </div>
+            </article>
+
+            <article class="catalog-product" data-product-card data-category="cream" data-brand="dr-g" data-keywords="drg red blemish clear soothing cream barrier repair">
+              <div class="catalog-product-visual tint-rose">
+                <div class="cosmetic-jar"></div>
+              </div>
+              <div class="catalog-product-body">
+                <div class="catalog-product-brand">Dr.G</div>
+                <h2 class="catalog-product-name">Red Blemish Clear Soothing Cream</h2>
+                <div class="catalog-product-price">420,000 VND</div>
+              </div>
+            </article>
+
+            <article class="catalog-product" data-product-card data-category="serum" data-brand="skin1004" data-keywords="skin1004 madagascar centella ampoule soothing">
+              <div class="catalog-product-visual tint-lav">
+                <div class="cosmetic-bottle dropper lav"></div>
+              </div>
+              <div class="catalog-product-body">
+                <div class="catalog-product-brand">Skin1004</div>
+                <h2 class="catalog-product-name">Madagascar Centella Ampoule</h2>
+                <div class="catalog-product-price">360,000 VND</div>
+              </div>
+            </article>
+
+            <article class="catalog-product" data-product-card data-category="toner" data-brand="cosrx" data-keywords="cosrx snail mucin essence hydrating repair">
+              <div class="catalog-product-visual tint-ice">
+                <div class="cosmetic-bottle champ"></div>
+              </div>
+              <div class="catalog-product-body">
+                <div class="catalog-product-brand">COSRX</div>
+                <h2 class="catalog-product-name">Advanced Snail 96 Mucin Essence</h2>
+                <div class="catalog-product-price">335,000 VND</div>
+              </div>
+            </article>
+
+            <article class="catalog-product" data-product-card data-category="mask" data-brand="laneige" data-keywords="laneige water sleeping mask hydrating overnight mask">
+              <div class="catalog-product-visual tint-champ">
+                <div class="cosmetic-jar"></div>
+              </div>
+              <div class="catalog-product-body">
+                <div class="catalog-product-brand">Laneige</div>
+                <h2 class="catalog-product-name">Water Sleeping Mask EX</h2>
+                <div class="catalog-product-price">690,000 VND</div>
+              </div>
+            </article>
+
+            <article class="catalog-product" data-product-card data-category="cleanser" data-brand="senka" data-keywords="senka perfect whip cleansing foam cleanser">
+              <div class="catalog-product-visual tint-ice">
+                <div class="cosmetic-tube"></div>
+              </div>
+              <div class="catalog-product-body">
+                <div class="catalog-product-brand">Senka</div>
+                <h2 class="catalog-product-name">Perfect Whip Cleansing Foam</h2>
+                <div class="catalog-product-price">115,000 VND</div>
+              </div>
+            </article>
+
+            <article class="catalog-product" data-product-card data-category="essence" data-brand="im-from" data-keywords="im from mugwort essence soothing essence">
+              <div class="catalog-product-visual tint-lav">
+                <div class="cosmetic-bottle lav"></div>
+              </div>
+              <div class="catalog-product-body">
+                <div class="catalog-product-brand">I'm From</div>
+                <h2 class="catalog-product-name">Mugwort Essence 160ml</h2>
+                <div class="catalog-product-price">590,000 VND</div>
+              </div>
+            </article>
+
+            <article class="catalog-product" data-product-card data-category="exfoliant" data-brand="paulas-choice" data-keywords="paulas choice bha liquid exfoliant chemical exfoliant">
+              <div class="catalog-product-visual tint-rose">
+                <div class="cosmetic-bottle champ"></div>
+              </div>
+              <div class="catalog-product-body">
+                <div class="catalog-product-brand">Paula's Choice</div>
+                <h2 class="catalog-product-name">2% BHA Liquid Exfoliant</h2>
+                <div class="catalog-product-price">780,000 VND</div>
+              </div>
+            </article>
+
+            <article class="catalog-product" data-product-card data-category="eye" data-brand="beauty-of-joseon" data-keywords="beauty of joseon revive eye serum ginseng retinal eye care">
+              <div class="catalog-product-visual tint-champ">
+                <div class="cosmetic-tube"></div>
+              </div>
+              <div class="catalog-product-body">
+                <div class="catalog-product-brand">Beauty of Joseon</div>
+                <h2 class="catalog-product-name">Revive Eye Serum Ginseng + Retinal</h2>
+                <div class="catalog-product-price">340,000 VND</div>
+              </div>
+            </article>
+
+            <article class="catalog-product" data-product-card data-category="lip" data-brand="laneige" data-keywords="laneige lip sleeping mask berry lip care">
+              <div class="catalog-product-visual tint-rose">
+                <div class="cosmetic-jar"></div>
+              </div>
+              <div class="catalog-product-body">
+                <div class="catalog-product-brand">Laneige</div>
+                <h2 class="catalog-product-name">Lip Sleeping Mask Berry</h2>
+                <div class="catalog-product-price">480,000 VND</div>
+              </div>
+            </article>
+
+            <article class="catalog-product" data-product-card data-category="body" data-brand="vaseline" data-keywords="vaseline gluta hya body serum body lotion">
+              <div class="catalog-product-visual tint-lav">
+                <div class="cosmetic-bottle ice"></div>
+              </div>
+              <div class="catalog-product-body">
+                <div class="catalog-product-brand">Vaseline</div>
+                <h2 class="catalog-product-name">Gluta-Hya Serum Burst Lotion</h2>
+                <div class="catalog-product-price">185,000 VND</div>
+              </div>
+            </article>
+
+            <article class="catalog-product" data-product-card data-category="tools" data-brand="cosmo8" data-keywords="cosmo8 cotton pad skincare tools">
+              <div class="catalog-product-visual tint-champ">
+                <div class="cosmetic-jar"></div>
+              </div>
+              <div class="catalog-product-body">
+                <div class="catalog-product-brand">COSMO8</div>
+                <h2 class="catalog-product-name">Soft Cotton Pads 120 pcs</h2>
+                <div class="catalog-product-price">75,000 VND</div>
+              </div>
+            </article>
+          </div>
+
+          <div class="catalog-empty" id="catalogEmpty">
+            <div class="empty-state-title">No matching products</div>
+            <div class="empty-state-desc">Try another keyword, brand, or category.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sheet-backdrop" id="catalogSheetBackdrop"></div>
+  <div class="sheet catalog-filter-sheet" id="catalogFilterSheet" role="dialog" aria-modal="true" aria-labelledby="catalogSheetTitle" aria-hidden="true">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <div>
+        <div class="sheet-title" id="catalogSheetTitle">Filters</div>
+      </div>
+      <button class="sheet-close catalog-sheet-close" id="catalogSheetClose" type="button" aria-label="Close filters">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="sheet-body catalog-sheet-body">
+      <div class="catalog-filter-accordion">
+        <section class="catalog-filter-group" data-filter-group="brand">
+          <div class="catalog-filter-group-head">
+            <button class="catalog-filter-group-title" type="button" data-filter-toggle="brand" aria-expanded="false" aria-controls="brandFilterPanel">Brand</button>
+            <div class="catalog-filter-group-tools">
+              <button class="catalog-filter-count-pill" type="button" data-filter-clear-group="brand" aria-label="Clear selected brands" hidden><span data-filter-count-value="brand">0</span><span class="catalog-filter-count-clear" aria-hidden="true">×</span></button>
+              <button class="catalog-filter-group-toggle" type="button" data-filter-toggle="brand" aria-label="Toggle brand filter"><svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button>
+            </div>
+          </div>
+          <div class="catalog-filter-chip-row" data-filter-chips="brand" hidden></div>
+          <div class="catalog-filter-group-panel" id="brandFilterPanel" hidden>
+            <div class="catalog-group-search">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+              <input class="field-input" data-filter-search="brand" type="search" placeholder="Search brands" aria-label="Search brands">
+            </div>
+            <div class="catalog-option-grid catalog-option-grid-brand" id="brandSheetOptions" aria-label="Brand filters">
+              <button class="catalog-filter-option" type="button" data-brand-filter="beauty-of-joseon" data-filter-label="Beauty of Joseon" aria-pressed="false"><span>Beauty of Joseon</span><span class="catalog-option-check"></span></button>
+              <button class="catalog-filter-option" type="button" data-brand-filter="torriden" data-filter-label="Torriden" aria-pressed="false"><span>Torriden</span><span class="catalog-option-check"></span></button>
+              <button class="catalog-filter-option" type="button" data-brand-filter="anua" data-filter-label="Anua" aria-pressed="false"><span>Anua</span><span class="catalog-option-check"></span></button>
+              <button class="catalog-filter-option" type="button" data-brand-filter="round-lab" data-filter-label="Round Lab" aria-pressed="false"><span>Round Lab</span><span class="catalog-option-check"></span></button>
+              <button class="catalog-filter-option" type="button" data-brand-filter="dr-g" data-filter-label="Dr.G" aria-pressed="false"><span>Dr.G</span><span class="catalog-option-check"></span></button>
+              <button class="catalog-filter-option" type="button" data-brand-filter="skin1004" data-filter-label="Skin1004" aria-pressed="false"><span>Skin1004</span><span class="catalog-option-check"></span></button>
+              <button class="catalog-filter-option" type="button" data-brand-filter="cosrx" data-filter-label="COSRX" aria-pressed="false"><span>COSRX</span><span class="catalog-option-check"></span></button>
+              <button class="catalog-filter-option" type="button" data-brand-filter="laneige" data-filter-label="Laneige" aria-pressed="false"><span>Laneige</span><span class="catalog-option-check"></span></button>
+              <button class="catalog-filter-option" type="button" data-brand-filter="senka" data-filter-label="Senka" aria-pressed="false"><span>Senka</span><span class="catalog-option-check"></span></button>
+              <button class="catalog-filter-option" type="button" data-brand-filter="im-from" data-filter-label="I'm From" aria-pressed="false"><span>I'm From</span><span class="catalog-option-check"></span></button>
+              <button class="catalog-filter-option" type="button" data-brand-filter="paulas-choice" data-filter-label="Paula's Choice" aria-pressed="false"><span>Paula's Choice</span><span class="catalog-option-check"></span></button>
+              <button class="catalog-filter-option" type="button" data-brand-filter="vaseline" data-filter-label="Vaseline" aria-pressed="false"><span>Vaseline</span><span class="catalog-option-check"></span></button>
+              <button class="catalog-filter-option" type="button" data-brand-filter="cosmo8" data-filter-label="COSMO8" aria-pressed="false"><span>COSMO8</span><span class="catalog-option-check"></span></button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+    <div class="catalog-sheet-actions" id="catalogSheetActions" hidden>
+      <button class="catalog-sheet-clear" id="clearCatalogFilters" type="button">Clear all</button>
+      <button class="catalog-sheet-apply" id="catalogSheetDone" type="button">Show results</button>
+    </div>
+  </div>
+
+  <!-- Bottom Tab Bar -->
+  <nav class="tab-bar">
+    <a href="../home/home.html" class="tab-item" aria-label="Home">
+      <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span>Home</span>
+    </a>
+    <a href="./products.html" class="tab-item active" aria-label="Products">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10.4 2.8h3.2v2.5h-3.2z"/><path d="M8.4 8.8a3.6 3.6 0 0 1 2-3.2v-.3h3.2v.3a3.6 3.6 0 0 1 2 3.2V19a2 2 0 0 1-2 2h-3.2a2 2 0 0 1-2-2z"/><path d="M8.4 12.6h7.2"/></svg>
+      <span>Products</span>
+    </a>
+    <a href="../qr/member-card.html" class="tab-item" aria-label="QR">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM17 17h3v3h-3zM14 17h.01M17 14h.01M20 14h.01M14 20h.01M17 20h.01M20 17h.01M20 20h.01"/></svg>
+      <span>QR</span>
+    </a>
+    <a href="../promotions/promotions.html" class="tab-item" aria-label="Promotion">
+      <svg viewBox="0 0 24 24"><path d="M4 7.5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2.1a2.4 2.4 0 0 0 0 4.8v2.1a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2.1a2.4 2.4 0 0 0 0-4.8z"/><line x1="12" y1="6" x2="12" y2="18"/><path d="M8 10h2M8 14h2M14 10h2M14 14h2"/></svg>
+      <span>Promotion</span>
+    </a>
+    <a href="../personal/personal.html" class="tab-item" aria-label="Personal">
+      <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span>Personal</span>
+    </a>
+  </nav>
+</div>
+
+<script src="../../assets/js/data/products.js"></script>
+<script src="../../assets/js/pages/products/products.js"></script>
+<script src="../../assets/js/i18n-vi.js"></script><script src="../../assets/js/user-app.js"></script>
+
+<script src="../../assets/js/data/stores.js"></script><script src="../../assets/js/data/stock.js"></script><script src="../../assets/js/data/shop.js"></script><script src="../../assets/js/pages/shop/shop-state.js"></script><script src="../../assets/js/pages/cafe/cafe-ui.js"></script><script src="../../assets/js/pages/shop/shop-entry.js"></script><script src="../../assets/js/pages/shop/shop-filters.js"></script>
+</body>
+</html>

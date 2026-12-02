@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="vi" data-lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>COSMO8 · Personal</title><script>try{var a=localStorage.getItem('cosmo8-accent');if(a)document.documentElement.setAttribute('data-accent',a);var t=localStorage.getItem('cosmo8-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+  <link rel="stylesheet" href="../../assets/css/user-app.css">
+  <link rel="stylesheet" href="../../assets/css/screens/personal/personal.css">
+<link rel="stylesheet" href="../../assets/css/premium.css"></head>
+<body>
+
+<div class="device" style="background: var(--canvas);">
+  <!-- Dynamic Island -->
+  <div class="dynamic-island"></div>
+  <!-- Status Bar -->
+  <div class="status-bar">
+    <span class="time">14:16</span>
+    <div class="icons">
+      <svg viewBox="0 0 16 12"><path d="M1 9h2v2H1zM5 6h2v5H5zM9 4h2v7H9zM13 1h2v10h-2z" fill="currentColor" stroke="none"/></svg>
+      <svg viewBox="0 0 16 12"><path d="M8 2C5 2 2.5 3.5 1 5.5L8 12l7-6.5C13.5 3.5 11 2 8 2z" fill="currentColor" stroke="none"/></svg>
+      <svg viewBox="0 0 25 12"><rect x="0" y="1" width="21" height="10" rx="2" stroke="currentColor" stroke-width="1" fill="none"/><rect x="22" y="4" width="2" height="4" rx="0.5" fill="currentColor"/><rect x="2" y="3" width="14" height="6" rx="1" fill="currentColor"/></svg>
+    </div>
+  </div>
+
+  <div class="screen">
+    <!-- Profile header (shared .top-bar, same avatar placement as Home) -->
+    <div class="top-bar">
+      <div class="top-bar-left">
+        <div class="avatar">H</div>
+        <div class="greeting-name">Homa Đoàn</div>
+      </div>
+      <button class="btn btn-sm btn-danger-soft" type="button" id="logoutBtn">Logout</button>
+    </div>
+
+    <div class="screen-content" style="padding-left: 0; padding-right: 0;">
+
+      <!-- Membership card — the member's identity artifact lives here, ⛔ not on Home.
+           Shared component; UI from Figma `div` 37:2964 (Gold). Tapping opens Membership. -->
+      <a href="../loyalty/membership.html" class="mcard mcard-gold pf-member-card" aria-label="View membership">
+        <span class="mcard-sheen" aria-hidden="true"></span>
+        <div class="mcard-head">
+          <span class="mcard-brand" role="img" aria-label="COSMO8"></span>
+          <span class="mcard-tier">GOLD</span>
+        </div>
+        <div class="mcard-panel">
+          <div class="mcard-row">
+            <div class="mcard-points">
+              <div class="mcard-label">Available points</div>
+              <div class="mcard-value"><strong>450</strong> <span>points</span></div>
+            </div>
+            <span class="mcard-owner">HOMA ĐOÀN</span>
+          </div>
+          <div class="mcard-track"><span class="mcard-fill" style="width:56%"></span></div>
+          <div class="mcard-next">720 more points to Diamond</div>
+        </div>
+      </a>
+
+      <!-- Menu list -->
+      <div class="acct-list" style="margin: var(--sp-4) var(--page-px) 0;">
+
+        <a href="./account-info.html" class="acct-row">
+          <span class="acct-row-icon rose">
+            <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          </span>
+          <span class="acct-row-label">Account information</span>
+          <span class="acct-row-chevron"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></span>
+        </a>
+
+        <a href="./settings.html" class="acct-row">
+          <span class="acct-row-icon ice">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </span>
+          <span class="acct-row-label">Settings</span>
+          <span class="acct-row-chevron"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></span>
+        </a>
+
+        <a href="../stores/stores.html" class="acct-row">
+          <span class="acct-row-icon champ">
+            <svg viewBox="0 0 24 24"><path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v10a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V9"/><path d="M3 9h18"/><path d="M9 20v-5h6v5"/></svg>
+          </span>
+          <span class="acct-row-label">Stores</span>
+          <span class="acct-row-chevron"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></span>
+        </a>
+
+        <a href="../support/about-us.html" class="acct-row">
+          <span class="acct-row-icon lav">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+          </span>
+          <span class="acct-row-label">About us</span>
+          <span class="acct-row-chevron"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></span>
+        </a>
+
+        <a href="../support/terms.html" class="acct-row">
+          <span class="acct-row-icon lav">
+            <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg>
+          </span>
+          <span class="acct-row-label">Terms &amp; policies</span>
+          <span class="acct-row-chevron"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></span>
+        </a>
+
+        <a href="../support/help-contact.html" class="acct-row">
+          <span class="acct-row-icon rose">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          </span>
+          <span class="acct-row-label">Help &amp; contact</span>
+          <span class="acct-row-chevron"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></span>
+        </a>
+
+      </div>
+
+      <!-- Footer -->
+      <div class="pf-footer">
+        <div class="pf-footer-version">Version 1.4.0</div>
+        <div>© 2026 COSMO8. All rights reserved.</div>
+      </div>
+
+      <div style="height: var(--sp-2);"></div>
+    </div>
+  </div>
+
+  <!-- Bottom Tab Bar -->
+  <nav class="tab-bar">
+    <a href="../home/home.html" class="tab-item" aria-label="Home">
+      <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span>Home</span>
+    </a>
+    <a href="../products/products.html" class="tab-item" aria-label="Products">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10.4 2.8h3.2v2.5h-3.2z"/><path d="M8.4 8.8a3.6 3.6 0 0 1 2-3.2v-.3h3.2v.3a3.6 3.6 0 0 1 2 3.2V19a2 2 0 0 1-2 2h-3.2a2 2 0 0 1-2-2z"/><path d="M8.4 12.6h7.2"/></svg>
+      <span>Products</span>
+    </a>
+    <a href="../qr/member-card.html" class="tab-item" aria-label="QR">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM17 17h3v3h-3zM14 17h.01M17 14h.01M20 14h.01M14 20h.01M17 20h.01M20 17h.01M20 20h.01"/></svg>
+      <span>QR</span>
+    </a>
+    <a href="../promotions/promotions.html" class="tab-item" aria-label="Promotion">
+      <svg viewBox="0 0 24 24"><path d="M4 7.5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2.1a2.4 2.4 0 0 0 0 4.8v2.1a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2.1a2.4 2.4 0 0 0 0-4.8z"/><line x1="12" y1="6" x2="12" y2="18"/><path d="M8 10h2M8 14h2M14 10h2M14 14h2"/></svg>
+      <span>Promotion</span>
+    </a>
+    <a href="./personal.html" class="tab-item active" aria-label="Personal">
+      <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span>Personal</span>
+    </a>
+  </nav>
+
+  <div class="home-indicator"></div>
+
+  <!-- Logout confirm sheet -->
+  <div class="sheet-backdrop" id="logoutBackdrop"></div>
+  <div class="sheet confirm-sheet" id="logoutSheet" role="alertdialog" aria-modal="true"
+       aria-labelledby="logoutTitle" aria-describedby="logoutText">
+    <div class="confirm-icon">
+      <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+    </div>
+    <div class="confirm-title" id="logoutTitle">Log out?</div>
+    <p class="confirm-text" id="logoutText">You'll need to sign in again to view your points, rewards and member card.</p>
+    <div class="sheet-footer">
+      <button class="btn btn-lg btn-neutral" type="button" id="logoutCancel">Cancel</button>
+      <button class="btn btn-lg btn-danger" type="button" id="logoutConfirm">Log out</button>
+    </div>
+  </div>
+</div>
+
+<script src="../../assets/js/i18n-vi.js"></script><script src="../../assets/js/user-app.js"></script>
+<script src="../../assets/js/data/loyalty-store.js"></script><script src="../../assets/js/loyalty-ui.js"></script>
+<script src="../../assets/js/pages/personal/personal.js"></script>
+
+</body>
+</html>

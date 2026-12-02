@@ -1,0 +1,26 @@
+body {
+  background: rgba(var(--noir-rgb), 0.06);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+}
+
+/* ── Member card — matches the Home banner size (188px, r-lg) ── *//* ── Footer ── */
+.pf-footer {
+  margin-top: var(--sp-4);
+  padding: 0 var(--page-px);
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.7;
+}
+.pf-footer-version { font-weight: 600; }
+
+/* ── Membership card ──
+   The shared .mcard draws it (assets/css/pages/home.css); this screen only places it,
+   because .screen-content here runs with its gutters zeroed. */
+/* The top bar is sticky and opaque, so it paints over whatever reaches under it.
+   This card's shadow (0 3px 12px) shows ~3px above its own top edge, so the
+   placement has to leave at least that much or the shadow gets shaved off. */
+.pf-member-card { margin: var(--sp-3) var(--page-px) 0; }

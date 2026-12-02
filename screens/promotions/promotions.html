@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="vi" data-lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>COSMO8 · Promotion</title><script>try{var a=localStorage.getItem('cosmo8-accent');if(a)document.documentElement.setAttribute('data-accent',a);var t=localStorage.getItem('cosmo8-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+  <link rel="stylesheet" href="../../assets/css/user-app.css"><link rel="stylesheet" href="../../assets/css/screens/cafe/cafe-checkout.css">
+  <link rel="stylesheet" href="../../assets/css/screens/promotions/promotions.css">
+<link rel="stylesheet" href="../../assets/css/premium.css"></head>
+<body>
+
+<div class="device">
+  <!-- Dynamic Island -->
+  <div class="dynamic-island"></div>
+  <!-- Status Bar -->
+  <div class="status-bar">
+    <span class="time">18:26</span>
+    <div class="icons">
+      <svg viewBox="0 0 16 12"><path d="M1 9h2v2H1zM5 6h2v5H5zM9 4h2v7H9zM13 1h2v10h-2z" fill="currentColor" stroke="none"/></svg>
+      <svg viewBox="0 0 16 12"><path d="M8 2C5 2 2.5 3.5 1 5.5L8 12l7-6.5C13.5 3.5 11 2 8 2z" fill="currentColor" stroke="none"/></svg>
+      <svg viewBox="0 0 25 12"><rect x="0" y="1" width="21" height="10" rx="2" stroke="currentColor" stroke-width="1" fill="none"/><rect x="22" y="4" width="2" height="4" rx="0.5" fill="currentColor"/><rect x="2" y="3" width="14" height="6" rx="1" fill="currentColor"/></svg>
+    </div>
+  </div>
+
+  <div class="screen promotion-screen">
+    <div class="promotion-sticky-region">
+      <div class="promotion-sticky-header">
+        <div>
+          <div class="screen-title">Promotions</div>
+        </div>
+        <a href="./wallet.html" class="icon-btn promotion-wallet-link" aria-label="Lịch sử dùng voucher" title="Lịch sử dùng voucher">
+          <svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
+        </a>
+      </div>
+
+      <div class="promotion-mode-tabs" role="tablist" aria-label="Promotion type">
+        <button class="promotion-mode-tab is-active" type="button" data-promo-mode="offers" role="tab" aria-selected="true">Offers</button>
+        <button class="promotion-mode-tab" type="button" data-promo-mode="redeem" role="tab" aria-selected="false">Redeem</button>
+      </div>
+
+      <div class="promotion-sticky-actions">
+        <!-- 2026-10-02 (BR-06 PV1h): tab Offers CHỈ ĐỂ XEM — ⛔ ô nhập mã khuyến mãi.
+             Promotion chung tự áp tại quầy khi hoá đơn đạt điều kiện; khách ⛔ thao tác gì. -->
+
+        <div class="promotion-points-card promotion-action-card" data-promo-action="redeem">
+          <div>
+            <div class="promotion-points-label">Available points</div>
+            <div class="promotion-points-value">450</div>
+          </div>
+          <button class="promotion-points-cta" type="button">Redeem</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen-content promotion-content">
+      <section class="promotion-panel is-active" data-promo-panel="offers" data-promo-availability="available">
+        <section class="promotion-section promo-voucher-section" data-collapsible>
+          <button class="promotion-section-header" type="button" aria-expanded="true">
+            <span class="promotion-section-title">Voucher của bạn</span>
+            <span class="promotion-section-count" id="myVoucherCount">0</span>
+            <svg class="promotion-section-chevron" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="promotion-section-collapse"><div class="promotion-collapse-inner">
+          <div class="promotion-section-list" id="myVoucherList"></div>
+          </div></div>
+        </section>
+        <section class="promotion-section" data-collapsible>
+          <button class="promotion-section-header" type="button" aria-expanded="true">
+            <span class="promotion-section-title">Chương trình khuyến mãi</span>
+            <span class="promotion-section-count">6</span>
+            <svg class="promotion-section-chevron" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="promotion-section-collapse"><div class="promotion-collapse-inner">
+          <div class="promotion-section-list">
+          <article class="promotion-ticket" role="button" tabindex="0">
+            <div class="promotion-ticket-stub">
+              <div class="promotion-ticket-value">15%</div>
+              <div class="promotion-ticket-unit">OFF</div>
+            </div>
+            <div class="promotion-ticket-body">
+              <div class="promotion-ticket-title">Serum week</div>
+              <div class="promotion-ticket-desc">Save on selected brightening and hydration serums.</div>
+              <div class="promotion-ticket-meta">Valid until Jul 14</div>
+            </div>
+          </article>
+
+          <article class="promotion-ticket" role="button" tabindex="0">
+            <div class="promotion-ticket-stub">
+              <div class="promotion-ticket-value">2+1</div>
+              <div class="promotion-ticket-unit">MASK</div>
+            </div>
+            <div class="promotion-ticket-body">
+              <div class="promotion-ticket-title">Sheet mask bundle</div>
+              <div class="promotion-ticket-desc">Buy any two masks and receive one calming mask.</div>
+              <div class="promotion-ticket-meta">In store only</div>
+            </div>
+          </article>
+
+          <article class="promotion-ticket" role="button" tabindex="0">
+            <div class="promotion-ticket-stub">
+              <div class="promotion-ticket-value">25%</div>
+              <div class="promotion-ticket-unit">OFF</div>
+            </div>
+            <div class="promotion-ticket-body">
+              <div class="promotion-ticket-title">Cleanser refresh</div>
+              <div class="promotion-ticket-desc">Save on selected gentle gel and foam cleansers.</div>
+              <div class="promotion-ticket-meta">Valid until Jul 18</div>
+            </div>
+          </article>
+
+          <article class="promotion-ticket" role="button" tabindex="0">
+            <div class="promotion-ticket-stub">
+              <div class="promotion-ticket-value">50k</div>
+              <div class="promotion-ticket-unit">OFF</div>
+            </div>
+            <div class="promotion-ticket-body">
+              <div class="promotion-ticket-title">Routine builder</div>
+              <div class="promotion-ticket-desc">Take 50,000 VND off skincare routines from three items.</div>
+              <div class="promotion-ticket-meta">Orders from 500,000 VND</div>
+            </div>
+          </article>
+
+          <article class="promotion-ticket" role="button" tabindex="0">
+            <div class="promotion-ticket-stub">
+              <div class="promotion-ticket-value">1+1</div>
+              <div class="promotion-ticket-unit">CAFE</div>
+            </div>
+            <div class="promotion-ticket-body">
+              <div class="promotion-ticket-title">Cafe pairing</div>
+              <div class="promotion-ticket-desc">Buy one signature drink and get one mini pastry.</div>
+              <div class="promotion-ticket-meta">Weekdays before 5 PM</div>
+            </div>
+          </article>
+
+          <article class="promotion-ticket" role="button" tabindex="0">
+            <div class="promotion-ticket-stub">
+              <div class="promotion-ticket-value">GIFT</div>
+              <div class="promotion-ticket-unit">KIT</div>
+            </div>
+            <div class="promotion-ticket-body">
+              <div class="promotion-ticket-title">Hydration sample kit</div>
+              <div class="promotion-ticket-desc">Receive a travel-size hydration set with eligible purchases.</div>
+              <div class="promotion-ticket-meta">Orders from 650,000 VND</div>
+            </div>
+          </article>
+          </div>
+          </div></div>
+        </section>
+      </section>
+
+      <section class="promotion-panel" data-promo-panel="redeem" data-promo-availability="available">
+        <section class="promotion-section" data-collapsible>
+          <button class="promotion-section-header" type="button" aria-expanded="true">
+            <span class="promotion-section-title">Voucher rewards</span>
+            <span class="promotion-section-count" id="redeemLevelCount">8</span>
+            <svg class="promotion-section-chevron" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="promotion-section-collapse"><div class="promotion-collapse-inner">
+          <div class="promotion-section-list" id="redeemLevels" data-generated="ly51a">
+          <!-- LY51a (2026-10-06): one card per step up to the cap of the published policy — built by promotions.js from COSMO8_LOYALTY.levels(). No hand-written catalog. -->
+          </div>
+          </div></div>
+        </section>
+      </section>
+    </div>
+
+  </div>
+
+  <!-- Bottom Tab Bar -->
+  <nav class="tab-bar">
+    <a href="../home/home.html" class="tab-item" aria-label="Home">
+      <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span>Home</span>
+    </a>
+    <a href="../products/products.html" class="tab-item" aria-label="Products">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10.4 2.8h3.2v2.5h-3.2z"/><path d="M8.4 8.8a3.6 3.6 0 0 1 2-3.2v-.3h3.2v.3a3.6 3.6 0 0 1 2 3.2V19a2 2 0 0 1-2 2h-3.2a2 2 0 0 1-2-2z"/><path d="M8.4 12.6h7.2"/></svg>
+      <span>Products</span>
+    </a>
+    <a href="../qr/member-card.html" class="tab-item" aria-label="QR">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM17 17h3v3h-3zM14 17h.01M17 14h.01M20 14h.01M14 20h.01M17 20h.01M20 17h.01M20 20h.01"/></svg>
+      <span>QR</span>
+    </a>
+    <a href="./promotions.html" class="tab-item active" aria-label="Promotion">
+      <svg viewBox="0 0 24 24"><path d="M4 7.5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2.1a2.4 2.4 0 0 0 0 4.8v2.1a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2.1a2.4 2.4 0 0 0 0-4.8z"/><line x1="12" y1="6" x2="12" y2="18"/><path d="M8 10h2M8 14h2M14 10h2M14 14h2"/></svg>
+      <span>Promotion</span>
+    </a>
+    <a href="../personal/personal.html" class="tab-item" aria-label="Personal">
+      <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span>Personal</span>
+    </a>
+  </nav>
+
+  <div class="voucher-detail-backdrop" id="voucherDetailBackdrop"></div>
+  <section class="voucher-detail" id="voucherDetail" role="dialog" aria-modal="true" aria-label="Voucher detail">
+    <article class="voucher-detail-card" id="voucherDetailCard">
+      <button class="voucher-detail-close" id="voucherDetailClose" type="button" aria-label="Close voucher detail">
+        <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+
+      <!-- Static top stub -->
+      <div class="voucher-detail-hero">
+        <div class="voucher-detail-brand">COSMO8</div>
+        <h2 class="voucher-detail-title" id="voucherDetailTitle">Serum week</h2>
+        <p class="voucher-detail-desc" id="voucherDetailDesc">Save on selected brightening and hydration serums.</p>
+      </div>
+
+      <div class="voucher-detail-perf"></div>
+
+      <!-- Lower half: only the content flips (the action button stays put) -->
+      <div class="voucher-detail-lower">
+        <div class="voucher-detail-flip-stage">
+          <div class="voucher-detail-lower-flip">
+
+            <!-- Front: offer details -->
+            <div class="voucher-detail-face voucher-detail-front">
+              <div class="voucher-detail-info">
+                <div class="voucher-detail-row">
+                  <span>Expiry date:</span>
+                  <strong id="voucherDetailExpiry">31/07/2026 23:59</strong>
+                </div>
+
+                <div class="voucher-detail-section">
+                  <h3 id="voucherDetailProgram">MEMBER OFFER</h3>
+                  <p id="voucherDetailMeta">Valid until Jul 14</p>
+                </div>
+
+                <div class="voucher-detail-section">
+                  <h3>Conditions</h3>
+                  <ul id="voucherDetailTerms">
+                    <li>Show your member code at the counter — the offer applies automatically.</li>
+                    <li>Valid for one use only and cannot be exchanged for cash.</li>
+                    <li>Cannot be combined with selected campaigns unless stated.</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+
+          </div>
+        </div>
+
+        <!-- Static action — never flips, just swaps its label -->
+        <div class="voucher-detail-action">
+          <button class="voucher-detail-cta" id="voucherDetailCta" type="button">Show member code</button>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <!-- Redeem points sheet -->
+  <div class="sheet-backdrop" id="redeemBackdrop"></div>
+  <section class="sheet redeem-sheet" id="redeemSheet" role="dialog" aria-modal="true" aria-label="Redeem points">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <div class="sheet-title">Redeem points</div>
+      <button class="sheet-close" id="redeemClose" type="button" aria-label="Close">
+        <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <div class="sheet-body">
+      <div class="redeem-balance">
+        <span class="redeem-balance-label">Available points</span>
+        <span class="redeem-balance-value" id="redeemBalance">450</span>
+      </div>
+
+      <div class="field" style="margin-bottom: 0;">
+        <label class="field-label" for="redeemInput">Points to redeem</label>
+        <input class="field-input" id="redeemInput" type="number" inputmode="numeric" min="0" step="1" placeholder="Enter points" aria-describedby="redeemError">
+        <div class="field-hint" id="redeemRule"></div>
+        <div class="field-error" id="redeemError" hidden>Not enough points available.</div>
+      </div>
+
+      <div class="redeem-summary">
+        <div class="redeem-summary-row">
+          <span>Conversion rate</span>
+          <strong id="redeemRate">—</strong>
+        </div>
+        <div class="redeem-summary-row redeem-summary-total">
+          <span>Voucher value</span>
+          <strong id="redeemValue">0&nbsp;₫</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="sheet-footer">
+      <button class="btn btn-lg btn-primary btn-block" id="redeemConfirm" type="button" disabled>Confirm</button>
+    </div>
+  </section>
+</div>
+
+<script src="../../assets/js/data/loyalty-store.js"></script>
+<script src="../../assets/js/pages/promotions/promotions.js"></script><script src="../../assets/js/data/stores.js"></script><script src="../../assets/js/data/cafe.js"></script><script src="../../assets/js/data/shop.js"></script><script src="../../assets/js/pages/cafe/cafe-ui.js"></script><script src="../../assets/js/pages/promotions/promo-vouchers.js"></script>
+<script src="../../assets/js/i18n-vi.js"></script><script src="../../assets/js/user-app.js"></script>
+<script src="../../assets/js/loyalty-ui.js"></script>
+
+</body>
+</html>

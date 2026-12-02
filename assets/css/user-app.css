@@ -1,0 +1,14 @@
+/* COSMO8 User App — CSS entrypoint.
+   Keep imports in this order; it preserves the original cascade from the legacy single file. */
+
+@import url('./base/tokens-theme.css');
+@import url('./base/reset-device.css');
+@import url('./components/core.css');
+@import url('./pages/home.css');
+@import url('./pages/products.css');
+@import url('./pages/content.css');
+@import url('./pages/qr-loyalty.css');
+@import url('./pages/promotions.css');
+@import url('./components/app-utilities.css');
+@import url('./pages/product-detail.css');
+@import url('./app-theme.css');

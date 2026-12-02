@@ -1,0 +1,33 @@
+/* Đơn mua mỹ phẩm — tab theo trạng thái (kiểu Shopee). */
+(function () {
+  var S = window.shopState, ui = window.cafeUi, esc = ui.escapeHtml, fmt = S.fmt;
+  var TABS = [
+    { id: 'awaiting', label: 'Chờ thanh toán', match: ['awaiting_payment'] },
+    { id: 'placed', label: 'Chờ xác nhận', match: ['placed'] },
+    { id: 'process', label: 'Chờ lấy / chuẩn bị', match: ['confirmed', 'preparing', 'ready'] },
+    { id: 'shipping', label: 'Đang giao', match: ['shipping', 'delivered'] },
+    { id: 'done', label: 'Hoàn thành', match: ['done'] },
+    { id: 'cancelled', label: 'Đã hủy', match: ['cancelled'] }
+  ];
+  var active = new URLSearchParams(location.search).get('tab') || 'placed';
+  function render() {
+    var orders = S.orders();
+    if (active === 'placed' && !orders.some(function (o) { return o.status === 'placed'; }) && orders.some(function (o) { return o.status === 'awaiting_payment'; })) active = 'awaiting';
+    document.getElementById('soTabs').innerHTML = TABS.map(function (t) {
+      var n = orders.filter(function (o) { return t.match.indexOf(o.status) !== -1; }).length;
+      return '<button type="button" class="shop-tab' + (t.id === active ? ' is-active' : '') + '" data-tab="' + t.id + '">' + esc(t.label) + (n ? ' <b>' + n + '</b>' : '') + '</button>';
+    }).join('');
+    var tab = TABS.find(function (t) { return t.id === active; });
+    var shown = orders.filter(function (o) { return tab.match.indexOf(o.status) !== -1; });
+    document.getElementById('soEmpty').hidden = !!shown.length;
+    document.getElementById('soList').innerHTML = shown.map(function (o) {
+      var l = o.lines[0];
+      return '<a class="shop-order-card" href="./shop-order.html?order=' + encodeURIComponent(o.id) + '"><div class="shop-order-top"><span>' + (o.shipping.mode === 'pickup' ? '<svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5 5.5 4h13L20 9.5M5 9.5V20h14V9.5M4 9.5h16M10 20v-5h4v5"/></svg>Nhận tại ' + esc(o.shipping.storeName.replace('COSMO8 ', '')) : '<svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h11v10H3zM14 9h4l3 3.5V16h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg>' + esc(o.shipping.tier + ' · ' + o.shipping.carrierName)) + '</span><span class="shop-order-status is-' + o.status + '">' + esc(S.LABEL[o.status]) + '</span></div>' +
+        '<div class="shop-co-item"><span class="shop-thumb is-sm tint-' + esc(l.tint || 'rose') + '"><span class="shop-thumb-shape is-bottle"></span></span><div class="shop-co-item-main"><strong>' + esc(l.name) + '</strong><span>' + esc(l.brand) + (l.variantName ? ' · ' + esc(l.variantName) : '') + '</span></div><div class="shop-co-item-price"><span>' + fmt(l.unit) + '</span><span class="shop-muted">x' + l.qty + '</span></div></div>' +
+        (o.lines.length > 1 ? '<div class="shop-muted shop-more">Xem thêm ' + (o.lines.length - 1) + ' sản phẩm</div>' : '') +
+        '<div class="shop-order-sum">' + o.totals.itemCount + ' sản phẩm · Thành tiền: <strong>' + fmt(o.totals.total) + '</strong></div></a>';
+    }).join('');
+  }
+  document.getElementById('soTabs').addEventListener('click', function (e) { var b = e.target.closest('[data-tab]'); if (!b) return; active = b.getAttribute('data-tab'); render(); });
+  render();
+})();

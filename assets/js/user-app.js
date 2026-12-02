@@ -1,0 +1,950 @@
+/* ═══════════════════════════════════════════════════════════════
+   COSMO8 User App — shared behaviour
+   Bottom-sheet detents: opens at half screen, drag the handle to
+   resize live (follows the finger), then snaps to the nearest detent
+   — half or full — on release; drag down past a threshold to dismiss.
+   Works with each page's open/close logic (which toggles .is-open).
+   ═══════════════════════════════════════════════════════════════ */
+(function () {
+  function attachSheet(sheet) {
+    var handle = sheet.querySelector('.sheet-handle');
+    if (!handle || sheet.hasAttribute('data-sheet-fixed')) return;
+    var device = sheet.closest('.device');
+
+    var dragging = false, startY = 0, startH = 0, curH = 0, deviceH = 0, raf = null;
+
+    function paint() {
+      raf = null;
+      sheet.style.height = curH + 'px';
+    }
+
+    function closeSheet() {
+      sheet.style.height = '';
+      sheet.classList.remove('is-full', 'is-open');
+      document.querySelectorAll('.sheet-backdrop.is-open').forEach(function (b) {
+        b.classList.remove('is-open');
+      });
+    }
+
+    handle.addEventListener('pointerdown', function (e) {
+      dragging = true;
+      startY = e.clientY;
+      deviceH = device ? device.getBoundingClientRect().height : window.innerHeight;
+      startH = sheet.getBoundingClientRect().height;
+      curH = startH;
+      sheet.style.transition = 'none';        /* follow the finger with no lag */
+      try { handle.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+
+    handle.addEventListener('pointermove', function (e) {
+      if (!dragging) return;
+      var delta = startY - e.clientY;          /* dragging up = grow */
+      curH = startH + delta;
+      var maxH = deviceH * 0.94, minH = deviceH * 0.28;
+      /* soft rubber-band past the limits */
+      if (curH > maxH) curH = maxH + (curH - maxH) * 0.18;
+      if (curH < minH) curH = minH + (curH - minH) * 0.5;
+      if (!raf) raf = requestAnimationFrame(paint);
+    });
+
+    function end() {
+      if (!dragging) return;
+      dragging = false;
+      if (raf) { cancelAnimationFrame(raf); raf = null; }
+      sheet.style.transition = '';             /* restore stylesheet easing for the snap */
+
+      var dismiss = deviceH * 0.34;            /* below this → close */
+      var toFull  = deviceH * 0.70;            /* above this → full detent */
+      if (curH < dismiss) {
+        closeSheet();
+      } else if (curH >= toFull) {
+        sheet.style.height = '';
+        sheet.classList.add('is-full');        /* snaps to 94% */
+      } else {
+        sheet.style.height = '';
+        sheet.classList.remove('is-full');     /* snaps to 50% */
+      }
+    }
+
+    handle.addEventListener('pointerup', end);
+    handle.addEventListener('pointercancel', end);
+  }
+  document.querySelectorAll('.sheet').forEach(attachSheet);
+  /* Exposed so dynamically-injected sheets (e.g. the article reader) get the
+     same drag-to-resize / drag-to-dismiss behaviour. */
+  window.appSheet = { attachDrag: attachSheet };
+})();
+
+/* ───────────────────────────────────────────────────────────────
+   Directional page transitions (symmetric, no artificial delay):
+   • Forward (tap a row) → destination enters from the RIGHT
+     (authored .slide-in-right on the target screen).
+   • Back (‹ links carry `?back`, or use smart browser history) → the
+     destination enters from the LEFT.
+   Navigation is a plain link load either way, so back is as instant as
+   forward — no slide-out gap that exposes the background.
+   ─────────────────────────────────────────────────────────────── */
+(function () {
+  var screen = document.querySelector('.screen');
+  if (!screen) return;
+
+  var directionKey = 'cosmo8-page-transition';
+  var isDirectionalPage = screen.classList.contains('slide-in-right') || screen.classList.contains('slide-in-left');
+
+  function storedDirection() {
+    try { return sessionStorage.getItem(directionKey) || ''; }
+    catch (error) { return ''; }
+  }
+
+  function clearStoredDirection() {
+    try { sessionStorage.removeItem(directionKey); }
+    catch (error) {}
+  }
+
+  function applyDirection(restart) {
+    if (!isDirectionalPage) return;
+    var isBack = /[?&]back(=|&|$)/.test(location.search) || storedDirection() === 'back';
+    var targetClass = isBack ? 'slide-in-left' : 'slide-in-right';
+    screen.classList.remove('slide-in-right', 'slide-in-left');
+    if (restart) void screen.offsetWidth;
+    screen.classList.add(targetClass);
+    clearStoredDirection();
+  }
+
+  applyDirection(false);
+  window.addEventListener('pageshow', function (event) {
+    if (event.persisted || storedDirection()) applyDirection(true);
+    window.scrollTo(0, 0);
+  });
+  try { window.history.scrollRestoration = 'manual'; }
+  catch (error) {}
+
+  window.appPageTransition = {
+    markBack: function () {
+      try { sessionStorage.setItem(directionKey, 'back'); }
+      catch (error) {}
+    }
+  };
+})();
+
+/* ───────────────────────────────────────────────────────────────
+   Smart back — anchors marked [data-back] return to the screen the
+   user actually came from (history) instead of the hardcoded href.
+   The href stays as the fallback for direct entry / deep links, so
+   every back link keeps working when there is no in-app referrer.
+
+     <a href="./fallback.html?back" data-back …>‹</a>
+   ─────────────────────────────────────────────────────────────── */
+(function () {
+  document.addEventListener('click', function (e) {
+    var link = e.target.closest('a[data-back]');
+    if (!link) return;
+    var cameFromApp = false;
+    try {
+      var ref = document.referrer ? new URL(document.referrer) : null;
+      cameFromApp = !!ref &&
+        ref.origin === location.origin &&
+        (ref.pathname + ref.search + ref.hash) !== (location.pathname + location.search + location.hash);
+    } catch (err) {}
+    if (cameFromApp && window.history.length > 1) {
+      e.preventDefault();
+      if (window.appPageTransition) window.appPageTransition.markBack();
+      window.history.back();
+    }
+  });
+})();
+
+/* ───────────────────────────────────────────────────────────────
+   Canonical bottom navigation.
+   Static prototype pages historically carried slightly different SVGs for
+   the same five destinations. Normalize them here so every screen renders
+   the same icon geometry and exposes the current destination consistently.
+   ─────────────────────────────────────────────────────────────── */
+(function () {
+  var nav = document.querySelector('.tab-bar');
+  if (!nav) return;
+
+  /* One geometry for all five: 24×24 box, glyph inside a 3px inset, flat ends and
+     square corners so the icons read with the same squared language as the chrome. */
+  /* v2: icon kiểu viền mảnh, trang đang mở tô đặc (class .cut giữ chi tiết bên trong). */
+  var icons = {
+    Home:
+      '<path d="M4 10.4 12 4l8 6.4V19a1.3 1.3 0 0 1-1.3 1.3H5.3A1.3 1.3 0 0 1 4 19z"/>',
+    Products:
+      '<circle cx="9" cy="10.2" r="5.6"/><circle class="cut" cx="9" cy="10.2" r="3.4"/>' +
+      '<path d="M3.2 17.2h11.6v2.6H3.2z"/>' +
+      '<path d="M17.4 10.4h3.2v9.4h-3.2z"/><path d="M17.9 10.4V6.2l2.2-1.6v5.8"/>',
+    QR:
+      '<rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/>' +
+      '<rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><path d="M13.6 13.6h2.2v2.2h-2.2zM18 14.2v2.4M13.8 19.6h1.6M17.6 18.8h2.4v1.2"/>',
+    Promotion:
+      '<path d="M3.5 8A1.5 1.5 0 0 1 5 6.5h14A1.5 1.5 0 0 1 20.5 8v2.2a1.8 1.8 0 0 0 0 3.6V16a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 16v-2.2a1.8 1.8 0 0 0 0-3.6z"/>' +
+      '<path class="cut" d="M9.6 14.6l4.8-5.2"/><circle class="cut" cx="9.8" cy="9.9" r=".9"/><circle class="cut" cx="14.2" cy="14.1" r=".9"/>',
+    Personal:
+      '<circle cx="12" cy="8.2" r="3.9"/><path d="M4.6 20.4a7.4 7.4 0 0 1 14.8 0z"/>'
+  };
+  var labels = { Home: 'Trang chủ', Products: 'Sản phẩm', QR: 'QR', Promotion: 'Ưu đãi', Personal: 'Tôi' };
+  var vi = (function () { try { return (localStorage.getItem('cosmo8-lang') || 'vi') === 'vi'; } catch (e) { return true; } })();
+
+  Array.prototype.slice.call(nav.querySelectorAll('.tab-item')).forEach(function (link) {
+    var label = link.getAttribute('aria-label');
+    var svg = link.querySelector('svg');
+    if (svg && icons[label]) {
+      svg.setAttribute('viewBox', '0 0 24 24');
+      svg.setAttribute('aria-hidden', 'true');
+      svg.setAttribute('focusable', 'false');
+      svg.innerHTML = icons[label];
+    }
+    var span = link.querySelector('span');
+    if (span && vi && labels[label]) span.textContent = labels[label];
+    if (label === 'Personal' && !vi && span) span.textContent = 'Me';
+    if (label === 'QR' && svg && !link.querySelector('.tab-qr-bubble')) {
+      link.classList.add('tab-qr');
+      var bubble = document.createElement('span');
+      bubble.className = 'tab-qr-bubble';
+      link.insertBefore(bubble, svg);
+      bubble.appendChild(svg);
+    }
+    if (link.classList.contains('active')) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  });
+})();
+
+/* ───────────────────────────────────────────────────────────────
+   Loading overlay — one shared instance injected into every .device
+   so any slow action shows consistent feedback. Use it from a page:
+
+     window.appLoading.show('Logging out…');   // dim + spinner
+     window.appLoading.hide();
+
+   Or declaratively on a link — the overlay appears, then navigation
+   runs after a short delay (mimics a request the prototype has no
+   backend for). Tune per element with data-loading-delay (ms):
+
+     <a href="…" data-loading="Switching to English…">…</a>
+   ─────────────────────────────────────────────────────────────── */
+(function () {
+  var device = document.querySelector('.device');
+  if (!device) return;
+
+  var overlay = document.createElement('div');
+  overlay.className = 'app-loading';
+  overlay.setAttribute('role', 'status');
+  overlay.setAttribute('aria-live', 'polite');
+  overlay.setAttribute('aria-hidden', 'true');
+  overlay.innerHTML =
+    '<div class="app-loading-card">' +
+      '<div class="app-loading-spinner" aria-hidden="true"></div>' +
+      '<div class="app-loading-label"></div>' +
+    '</div>';
+  device.appendChild(overlay);
+
+  var label = overlay.querySelector('.app-loading-label');
+
+  window.appLoading = {
+    show: function (message) {
+      label.textContent = message || '';
+      overlay.setAttribute('aria-hidden', 'false');
+      overlay.classList.add('is-open');
+    },
+    hide: function () {
+      overlay.classList.remove('is-open');
+      overlay.setAttribute('aria-hidden', 'true');
+    }
+  };
+
+  /* Declarative hook: [data-loading] on a real link shows the overlay,
+     then follows the link after data-loading-delay ms (default 700). */
+  Array.prototype.slice.call(document.querySelectorAll('a[data-loading]'))
+    .forEach(function (el) {
+      el.addEventListener('click', function (e) {
+        var href = el.getAttribute('href');
+        if (!href || href === '#') return;
+        e.preventDefault();
+        var delay = parseInt(el.getAttribute('data-loading-delay'), 10);
+        if (isNaN(delay)) delay = 700;
+        window.appLoading.show(el.getAttribute('data-loading'));
+        setTimeout(function () { window.location.href = href; }, delay);
+      });
+    });
+})();
+
+/* ───────────────────────────────────────────────────────────────
+   Theme + language — applied on every page load from localStorage so
+   a choice made in Settings persists across screens.
+
+     window.appTheme.set('light' | 'dark' | 'system');
+     window.appTheme.get();
+     window.appLang.set('vi' | 'en');
+     window.appLang.get();
+
+   Theme flips instantly (token remap in CSS). Language persists the
+   choice, sets <html lang> + data-lang, and applies the EN→VI locale to
+   both static and dynamically-rendered interface copy.
+   ─────────────────────────────────────────────────────────────── */
+(function () {
+  var root = document.documentElement;
+  var THEME_KEY = 'cosmo8-theme';
+  var LANG_KEY = 'cosmo8-lang';
+
+  /* Exact-match strings translated when data-lang="vi". */
+  var VI = {
+    'Home': 'Trang chủ',
+    'Products': 'Sản phẩm',
+    'Order': 'Đặt món',
+    'QR': 'QR',
+    'Promotion': 'Ưu đãi',
+    'Personal': 'Cá nhân',
+    'Notifications': 'Thông báo',
+    'Articles': 'Bài viết',
+    'Explore': 'Khám phá',
+    'View all': 'Xem tất cả',
+    'Order cafe': 'Gọi cafe',
+    'Store': 'Cửa hàng',
+    'Stores': 'Cửa hàng',
+    'Favorites': 'Yêu thích',
+    'Favorite list': 'Danh sách yêu thích',
+    'Orders': 'Đơn hàng',
+    'Order history': 'Lịch sử đơn hàng',
+    'Order rating': 'Đánh giá đơn hàng',
+    'In progress': 'Đang xử lý',
+    'Completed': 'Hoàn tất',
+    'Cancelled': 'Đã hủy',
+    'Membership': 'Thành viên',
+    'tier points': 'điểm tính hạng',
+    'Gold Level': 'Hạng Vàng',
+    'Silver Level': 'Hạng Bạc',
+    'Diamond Level': 'Hạng Kim cương',
+    'points': 'điểm',
+    'Your glow journey starts here ✦': 'Hành trình rạng rỡ của bạn bắt đầu từ đây ✦',
+    'Silver': 'Bạc',
+    'Gold': 'Vàng',
+    'Diamond': 'Kim cương',
+    'Points': 'Điểm',
+    'Point history': 'Lịch sử điểm',
+    'My vouchers': 'Voucher của tôi',
+    'Account info': 'Thông tin tài khoản',
+    'Edit profile': 'Chỉnh sửa hồ sơ',
+    'Change password': 'Đổi mật khẩu',
+    'Order updates': 'Cập nhật đơn hàng',
+    'Promotions & vouchers': 'Ưu đãi & voucher',
+    'System notifications': 'Thông báo hệ thống',
+    'Security alerts are always sent.': 'Cảnh báo an ninh luôn được gửi.',
+    "You won't get order updates": 'Bạn sẽ không nhận cập nhật đơn',
+    'Order updates on': 'Đã bật cập nhật đơn hàng',
+    'Order updates off': 'Đã tắt cập nhật đơn hàng',
+    'Promotion notifications on': 'Đã bật thông báo ưu đãi',
+    'Promotion notifications off': 'Đã tắt thông báo ưu đãi',
+    'System notifications on': 'Đã bật thông báo hệ thống',
+    'System notifications off': 'Đã tắt thông báo hệ thống',
+    'Settings': 'Cài đặt',
+    'Theme': 'Giao diện',
+    'Language': 'Ngôn ngữ',
+    'Light': 'Sáng',
+    'Dark': 'Tối',
+    'System': 'Hệ thống',
+    'Auto': 'Tự động',
+    'About us': 'Về chúng tôi',
+    'Terms & policy': 'Điều khoản & chính sách',
+    'Help & contact': 'Trợ giúp & liên hệ',
+    'FAQs': 'Câu hỏi thường gặp',
+    'Send feedback': 'Gửi góp ý',
+    'Logout': 'Đăng xuất',
+    'Save': 'Lưu',
+    'Cancel': 'Hủy',
+    'Confirm': 'Xác nhận',
+    'Apply': 'Áp dụng',
+    'Search': 'Tìm kiếm',
+    'Offers': 'Ưu đãi',
+    'Events': 'Sự kiện',
+    'News': 'Tin tức',
+    'Redeem': 'Đổi điểm',
+    'Today': 'Hôm nay',
+    'Earlier': 'Trước đó'
+    ,'Login with fingerprint / Face ID': 'Đăng nhập bằng vân tay / Face ID'
+    ,'Login with fingerprint or Face ID': 'Đăng nhập bằng vân tay hoặc Face ID'
+    ,'Face ID login enabled': 'Đã bật đăng nhập bằng Face ID'
+    ,'Face ID login turned off': 'Đã tắt đăng nhập bằng Face ID'
+    ,'Verified': 'Đã xác minh'
+    ,'Not verified': 'Chưa xác minh'
+    ,'Full name': 'Họ và tên'
+    ,'Phone number': 'Số điện thoại'
+    ,'Email': 'Email'
+    ,'Gender': 'Giới tính'
+    ,'Date of birth': 'Ngày sinh'
+    ,'Province / City': 'Tỉnh / Thành phố'
+    ,'Save changes': 'Lưu thay đổi'
+    ,'Change avatar': 'Đổi ảnh đại diện'
+    ,'Female': 'Nữ'
+    ,'Male': 'Nam'
+    ,'Other': 'Khác'
+    ,'Prefer not to say': 'Không muốn trả lời'
+    ,'Select Province / City': 'Chọn Tỉnh / Thành phố'
+    ,'Search province / city': 'Tìm tỉnh / thành phố'
+    ,'Notifications': 'Thông báo'
+    ,'Mark all as read': 'Đánh dấu tất cả đã đọc'
+    ,'You’re all caught up': 'Bạn đã xem hết thông báo'
+    ,"You're all caught up": 'Bạn đã xem hết thông báo'
+    ,'New updates will show up here.': 'Thông báo mới sẽ xuất hiện tại đây.'
+    ,'Order cafe': 'Đặt món cafe'
+    ,'Choose store': 'Chọn cửa hàng'
+    ,'Change store': 'Đổi cửa hàng'
+    ,'Select a pickup store': 'Chọn cửa hàng nhận món'
+    ,'Search stores': 'Tìm cửa hàng'
+    ,'Search by name': 'Tìm theo tên'
+    ,'Search by name or district': 'Tìm theo tên hoặc quận'
+    ,'Pickup at counter': 'Nhận tại quầy'
+    ,'Pickup code': 'Mã nhận món'
+    ,'Show this code at the cafe counter.': 'Đưa mã này tại quầy cafe.'
+    ,'All': 'Tất cả'
+    ,'Coffee': 'Cà phê'
+    ,'Tea': 'Trà'
+    ,'Pastry': 'Bánh ngọt'
+    ,'Customize': 'Tùy chỉnh'
+    ,'Size': 'Kích cỡ'
+    ,'Temperature': 'Nhiệt độ'
+    ,'Sweetness': 'Độ ngọt'
+    ,'Ice': 'Đá'
+    ,'Regular': 'Vừa'
+    ,'Large': 'Lớn'
+    ,'Hot': 'Nóng'
+    ,'Iced': 'Lạnh'
+    ,'No sugar': 'Không đường'
+    ,'Less sweet': 'Ít ngọt'
+    ,'Regular sweet': 'Ngọt vừa'
+    ,'No ice': 'Không đá'
+    ,'Less ice': 'Ít đá'
+    ,'Regular ice': 'Đá vừa'
+    ,'Quantity': 'Số lượng'
+    ,'Add to order': 'Thêm vào đơn'
+    ,'Review order': 'Xem lại đơn'
+    ,'Your order': 'Đơn của bạn'
+    ,'Order note': 'Ghi chú đơn hàng'
+    ,'Add a note for the barista': 'Thêm ghi chú cho nhân viên pha chế'
+    ,'Place order': 'Đặt món'
+    ,'Order placed': 'Đã gửi đơn'
+    ,'Order status': 'Trạng thái đơn'
+    ,'Placed': 'Đã đặt'
+    ,'Received': 'Đã nhận đơn'
+    ,'Preparing': 'Đang chuẩn bị'
+    ,'Making': 'Đang pha chế'
+    ,'Ready for pickup': 'Sẵn sàng nhận'
+    ,'Done': 'Hoàn tất'
+    ,'Track order': 'Theo dõi đơn'
+    ,'View code': 'Xem mã'
+    ,'Reorder': 'Đặt lại'
+    ,'Rate order': 'Đánh giá đơn'
+    ,'Items': 'Món'
+    ,'Total': 'Tổng cộng'
+    ,'Back to home': 'Về trang chủ'
+    ,'View order history': 'Xem lịch sử đơn'
+    ,'Product detail': 'Chi tiết sản phẩm'
+    ,'Description': 'Mô tả'
+    ,'Ingredients': 'Thành phần'
+    ,'Store availability': 'Tình trạng hàng'
+    ,'Availability': 'Tình trạng hàng'
+    ,'In stock': 'Còn hàng'
+    ,'Temporarily unavailable': 'Tạm thời hết hàng'
+    ,'Available': 'Có hàng'
+    ,'Unavailable': 'Hết hàng'
+    ,'View COSMO8 stores': 'Xem cửa hàng COSMO8'
+    /* PR15a — dòng tổng kết cấp sản phẩm là một NHÃN hai giá trị, ⛔ không kèm con số. */
+    ,'Available': 'Còn hàng'
+    ,'Unavailable': 'Hết hàng'
+    ,'No stores yet': 'Chưa có cửa hàng nào'
+    ,'Choose a store': 'Chọn cửa hàng'
+    ,'Visit in person': 'Mua trực tiếp'
+    ,'Search brands': 'Tìm thương hiệu'
+    ,'Stock is counted per store.': 'Tồn kho tính theo từng cửa hàng.'
+    ,'Stock is counted per store — check the list below before you travel.': 'Tồn kho tính theo từng cửa hàng — xem danh sách dưới trước khi đi.'
+    ,'Stock is counted per store — see which ones have it before you travel.': 'Tồn kho tính theo từng cửa hàng — xem nơi nào có trước khi đi.'
+    ,'Checking stores…': 'Đang kiểm cửa hàng…'
+    /* Bỏ 'Only a few left' — PM chốt 2026-08-12: app khách chỉ có còn/hết, không nhãn sắp hết
+       (BR user-app 08-products PR30). Giữ dòng này rỗng để không ai thêm lại bằng cách dịch tiếp. */
+    ,'This product is currently unavailable across all COSMO8 stores.': 'Sản phẩm hiện tạm hết hàng tại tất cả cửa hàng COSMO8.'
+    ,'Search cosmetics': 'Tìm mỹ phẩm'
+    ,'Filters': 'Bộ lọc'
+    ,'Location': 'Địa điểm'
+    ,'Brand': 'Thương hiệu'
+    ,'Show results': 'Xem kết quả'
+    ,'Clear all': 'Xóa tất cả'
+    ,'My vouchers': 'Voucher của tôi'
+    ,'Active': 'Đang dùng'
+    ,'Used': 'Đã dùng'
+    ,'Use now': 'Sử dụng ngay'
+    ,'Redeem now': 'Đổi ngay'
+    ,'Available points': 'Điểm hiện có'
+    ,'Store transfer': 'Chuyển hàng giữa cửa hàng'
+    ,'Store transfer support': 'Hỗ trợ chuyển hàng giữa cửa hàng'
+    ,'Fee and availability confirmed by staff': 'Nhân viên xác nhận phí và tình trạng hàng'
+    ,'Article': 'Bài viết'
+    ,'Go back': 'Quay lại'
+    ,'Close': 'Đóng'
+    ,'Close filters': 'Đóng bộ lọc'
+    ,'Choose a cafe': 'Chọn cửa hàng cafe'
+    ,'Choose store': 'Chọn cửa hàng'
+    ,'Select where you want to place your order': 'Chọn cửa hàng bạn muốn đặt món'
+    ,'Search by store or district': 'Tìm theo cửa hàng hoặc quận'
+    ,'Search cafes': 'Tìm cửa hàng cafe'
+    ,'Available cafes': 'Các cửa hàng cafe'
+    ,'No cafes found': 'Không tìm thấy cửa hàng cafe'
+    ,'Try another store name.': 'Hãy thử tên cửa hàng khác.'
+    ,'Try another store name or district.': 'Hãy thử tên cửa hàng hoặc quận khác.'
+    ,'Choose an open cafe to continue.': 'Chọn cửa hàng đang mở để tiếp tục.'
+    ,'View menu': 'Xem thực đơn'
+    ,'Open': 'Đang mở'
+    ,'Closed': 'Đã đóng'
+    ,'Changing cafe will clear your current order.': 'Đổi cửa hàng sẽ xóa đơn hiện tại.'
+    ,'Cafe menu': 'Thực đơn cafe'
+    ,'Pickup at the selected cafe counter': 'Nhận món tại quầy cafe đã chọn'
+    ,'Change': 'Đổi'
+    ,'Filter menu by category': 'Lọc thực đơn theo danh mục'
+    ,'No items available': 'Hiện không có món'
+    ,'Please choose another cafe.': 'Vui lòng chọn cửa hàng cafe khác.'
+    ,'Customize item': 'Tùy chỉnh món'
+    ,'Required': 'Bắt buộc'
+    ,'Milk': 'Sữa'
+    ,'Fresh milk': 'Sữa tươi'
+    ,'Oat milk': 'Sữa yến mạch'
+    ,'Almond milk': 'Sữa hạnh nhân'
+    ,'Add-ons': 'Món thêm'
+    ,'Extra espresso shot': 'Thêm shot espresso'
+    ,'Whipped cream': 'Kem tươi'
+    ,'Preparation': 'Cách chuẩn bị'
+    ,'Warm it up': 'Hâm nóng'
+    ,'As is': 'Giữ nguyên'
+    ,'Included': 'Đã bao gồm'
+    ,'Note for the cafe': 'Ghi chú cho cửa hàng'
+    ,'Example: no straw': 'Ví dụ: không lấy ống hút'
+    ,'Check your items before placing the order': 'Kiểm tra món trước khi gửi đơn'
+    ,'Selected cafe': 'Cửa hàng đã chọn'
+    ,'Your order is empty': 'Đơn của bạn đang trống'
+    ,'Add a drink or pastry from the cafe menu.': 'Thêm đồ uống hoặc bánh từ thực đơn cafe.'
+    ,'Browse menu': 'Xem thực đơn'
+    ,'Estimated total': 'Tổng dự kiến'
+    ,'Your order will be sent directly to this cafe. Pickup at the counter when it is ready.': 'Đơn sẽ được gửi trực tiếp tới cửa hàng này. Nhận món tại quầy khi sẵn sàng.'
+    ,'Items are prepared by the selected cafe.': 'Cửa hàng đã chọn sẽ chuẩn bị món.'
+    ,'Remove': 'Xóa'
+    ,'Standard preparation': 'Chuẩn bị tiêu chuẩn'
+    ,'Order summary': 'Tóm tắt đơn hàng'
+    ,'Order progress': 'Tiến độ đơn hàng'
+    ,'Cafe order': 'Đơn cafe'
+    ,'Your order has been placed.': 'Đơn của bạn đã được gửi.'
+    ,'Estimated time': 'Thời gian dự kiến'
+    ,'Order total': 'Tổng đơn'
+    ,'Order sent to the cafe': 'Đơn đã được gửi tới cửa hàng'
+    ,'Cafe has accepted your order': 'Cửa hàng đã nhận đơn'
+    ,'Your items are being prepared': 'Món đang được chuẩn bị'
+    ,'Please collect at the cafe counter': 'Vui lòng nhận món tại quầy cafe'
+    ,'Collected': 'Đã nhận món'
+    ,'Order completed': 'Đơn đã hoàn tất'
+    ,'Ready now': 'Sẵn sàng ngay'
+    ,'This order was cancelled.': 'Đơn này đã bị hủy.'
+    ,'Please contact the cafe if you need help': 'Liên hệ cửa hàng cafe nếu bạn cần hỗ trợ'
+  };
+
+  /* Bản Việt hóa: từ điển bổ sung + mẫu regex nạp từ assets/js/i18n-vi.js. */
+  var EXTRA = window.COSMO8_VI || {};
+  Object.keys(EXTRA).forEach(function (k) { VI[k] = EXTRA[k]; });
+  var PATTERNS = window.COSMO8_VI_PATTERNS || [];
+
+  function translateText(text) {
+    if (VI[text]) return VI[text];
+    var match;
+    for (var pi = 0; pi < PATTERNS.length; pi++) {
+      var pm = PATTERNS[pi][0].exec(text);
+      if (pm) return PATTERNS[pi][1].apply(null, pm.concat([translateText]));
+    }
+    if ((match = /^From (.+)$/.exec(text))) return 'Từ ' + match[1];
+    if ((match = /^Add to order · (.+)$/.exec(text))) return 'Thêm vào đơn · ' + match[1];
+    if ((match = /^Pickup at (.+) · (.+)$/.exec(text))) return 'Nhận tại ' + match[1] + ' · ' + match[2];
+    if ((match = /^Pickup in (.+)$/.exec(text))) return 'Nhận sau ' + match[1];
+    if ((match = /^Note: (.+)$/.exec(text))) return 'Ghi chú: ' + match[1];
+    if ((match = /^(.+) added to your order$/.exec(text))) return 'Đã thêm ' + match[1] + ' vào đơn';
+    /* Độ phủ cửa hàng `N/M` — BR-08 FN6b. Chuỗi mang số nên không tra được bằng
+       khớp tuyệt đối, phải bắt bằng pattern. */
+    if ((match = /^Available at (\d+) of (\d+) stores$/.exec(text))) return 'Còn ở ' + match[1] + '/' + match[2] + ' cửa hàng';
+    /* PR15/PR29b — độ phủ theo TỪNG PHIÊN BẢN, và màn cửa hàng thuộc một phiên bản. */
+    if ((match = /^Unavailable at all (\d+) stores$/.exec(text))) return 'Hết hàng ở cả ' + match[1] + ' cửa hàng';
+    if ((match = /^Counted for (.+) at each store — check the list before you travel\.$/.exec(text))) return 'Tính cho ' + match[1] + ' ở từng cửa hàng — xem danh sách trước khi đi.';
+    if ((match = /^This size is currently unavailable across all (\d+) COSMO8 stores\.$/.exec(text))) return 'Dung tích này hiện hết hàng ở cả ' + match[1] + ' cửa hàng COSMO8.';
+    if ((match = /^This product is currently unavailable across all (\d+) COSMO8 stores\.$/.exec(text))) return 'Sản phẩm hiện hết hàng ở cả ' + match[1] + ' cửa hàng COSMO8.';
+    /* Home greeting — the name comes from the saved profile, so match the shape. */
+    if ((match = /^Hi, (.+)$/.exec(text))) return 'Chào ' + match[1];
+    /* Membership card — the number moves with the slider, so match the shape. */
+    if ((match = /^([\d,]+) more points to (Silver|Gold|Diamond)$/.exec(text))) {
+      return 'Còn ' + match[1] + ' điểm nữa để lên ' + translateText(match[2]);
+    }
+    return text;
+  }
+
+  function translateNodeText(node) {
+    var raw = node.nodeValue;
+    var t = raw.replace(/\s+/g, ' ').trim();
+    if (!t || !/[A-Za-z]/.test(t)) return;
+    var translated = translateText(t);
+    if (translated !== t) {
+      var lead = raw.match(/^\s*/)[0], trail = raw.match(/\s*$/)[0];
+      node.nodeValue = lead + translated + trail;
+    }
+  }
+
+  function translatePage(scope) {
+    var container = scope && scope.querySelectorAll ? scope : document;
+    var rootEl = container.nodeType === 9 ? container.body : container;
+    if (!rootEl) return;
+    /* Duyệt từng text node (kể cả trong phần tử có nội dung lẫn thẻ con). */
+    var walker = document.createTreeWalker(rootEl, NodeFilter.SHOW_TEXT, null);
+    var node;
+    while ((node = walker.nextNode())) {
+      var parent = node.parentElement;
+      if (!parent) continue;
+      var tag = parent.tagName.toUpperCase();
+      if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'TEXTAREA') continue;
+      if (parent.closest && parent.closest('[data-no-i18n]')) continue;
+      translateNodeText(node);
+    }
+    ['placeholder', 'aria-label', 'title', 'alt'].forEach(function (attr) {
+      Array.prototype.slice.call(rootEl.querySelectorAll('[' + attr + ']')).forEach(function (el) {
+        var v = el.getAttribute(attr);
+        var translated = translateText(v.trim());
+        if (translated !== v.trim()) el.setAttribute(attr, translated);
+      });
+    });
+    var dt = translateText(document.title);
+    if (dt !== document.title) document.title = dt;
+  }
+
+  function read(key) {
+    try { return window.localStorage.getItem(key); } catch (e) { return null; }
+  }
+  function write(key, val) {
+    try { window.localStorage.setItem(key, val); } catch (e) {}
+  }
+
+  function applyTheme(mode) {
+    if (mode === 'light' || mode === 'dark') {
+      root.setAttribute('data-theme', mode);
+    } else {
+      root.removeAttribute('data-theme');   /* system → CSS media query decides */
+    }
+  }
+
+  window.appTheme = {
+    get: function () { return read(THEME_KEY) || 'system'; },
+    set: function (mode) { write(THEME_KEY, mode); applyTheme(mode); }
+  };
+
+  window.appLang = {
+    get: function () { return read(LANG_KEY) || 'vi'; },
+    set: function (code) {
+      write(LANG_KEY, code);
+      root.setAttribute('data-lang', code);
+      root.setAttribute('lang', code);
+    }
+  };
+
+  /* Màu giao diện (5 theme). Lưu localStorage, áp ngay. */
+  var ACCENT_KEY = 'cosmo8-accent';
+  var ACCENT_NAMES = { rose: 'Hồng Cosmo', ocean: 'Xanh công nghệ', lavender: 'Tím lavender', mint: 'Xanh mint', peach: 'Cam đào' };
+  window.appAccent = {
+    get: function () { return read(ACCENT_KEY) || 'rose'; },
+    set: function (code) { write(ACCENT_KEY, code); if (code === 'rose') root.removeAttribute('data-accent'); else root.setAttribute('data-accent', code); },
+    names: ACCENT_NAMES
+  };
+  if (window.appAccent.get() !== 'rose') root.setAttribute('data-accent', window.appAccent.get());
+  (function paintSwatches() {
+    var sw = Array.prototype.slice.call(document.querySelectorAll('[data-accent-value]'));
+    if (!sw.length) return;
+    function paint() {
+      var cur = window.appAccent.get();
+      sw.forEach(function (b) { var on = b.dataset.accentValue === cur; b.classList.toggle('is-active', on); b.setAttribute('aria-checked', on ? 'true' : 'false'); });
+      var nm = document.getElementById('accentName'); if (nm) nm.textContent = 'Đang dùng: ' + ACCENT_NAMES[cur];
+    }
+    sw.forEach(function (b) { b.addEventListener('click', function () { window.appAccent.set(b.dataset.accentValue); paint(); if (window.appToast) window.appToast.success('Đã đổi màu: ' + ACCENT_NAMES[b.dataset.accentValue]); }); });
+    paint();
+  })();
+
+  window.appI18n = {
+    t: function (text) { return window.appLang.get() === 'vi' ? translateText(text) : text; },
+    translate: translatePage
+  };
+
+  applyTheme(window.appTheme.get());
+  root.setAttribute('data-lang', window.appLang.get());
+  root.setAttribute('lang', window.appLang.get());
+  if (window.appLang.get() === 'vi') {
+    translatePage(document);
+    var queued = false;
+    new MutationObserver(function () {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(function () {
+        queued = false;
+        translatePage(document);
+      });
+    }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['placeholder', 'aria-label', 'title'] });
+  }
+})();
+
+/* ───────────────────────────────────────────────────────────────
+   Toast — one shared instance injected into every .device for action
+   results. Use from any page:
+
+     window.appToast.success('Password updated');
+     window.appToast.error('Current password is incorrect');
+     window.appToast.info('Copied to clipboard');
+
+   For a result that shows AFTER navigating to another screen, use flash:
+   it stores the message and the next page that loads pops it.
+
+     window.appToast.flash('Profile saved', 'success');
+   ─────────────────────────────────────────────────────────────── */
+(function () {
+  var device = document.querySelector('.device');
+  if (!device) return;
+
+  var ICONS = {
+    success: '<polyline points="20 6 9 17 4 12"/>',
+    warning: '<line x1="12" y1="8" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>',
+    error:   '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>',
+    info:    '<line x1="12" y1="11" x2="12" y2="16"/><line x1="12" y1="8" x2="12.01" y2="8"/>'
+  };
+  var FLASH_KEY = 'cosmo8-flash';
+
+  var toast = document.createElement('div');
+  toast.className = 'app-toast';
+  toast.setAttribute('role', 'status');
+  toast.setAttribute('aria-live', 'polite');
+  toast.innerHTML =
+    '<span class="app-toast-icon" aria-hidden="true"><svg viewBox="0 0 24 24"></svg></span>' +
+    '<span class="app-toast-msg"></span>';
+  device.appendChild(toast);
+
+  var iconSvg = toast.querySelector('.app-toast-icon svg');
+  var msgEl = toast.querySelector('.app-toast-msg');
+  var timer = null;
+
+  function show(message, type) {
+    if (type !== 'success' && type !== 'warning' && type !== 'error') type = 'info';
+    msgEl.textContent = message || '';
+    iconSvg.innerHTML = ICONS[type];
+    toast.classList.remove('is-success', 'is-warning', 'is-error', 'is-info');
+    toast.classList.add('is-' + type, 'is-show');
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(function () { toast.classList.remove('is-show'); }, 2600);
+  }
+
+  window.appToast = {
+    show: show,
+    success: function (m) { show(m, 'success'); },
+    warning: function (m) { show(m, 'warning'); },
+    error: function (m) { show(m, 'error'); },
+    info: function (m) { show(m, 'info'); },
+    flash: function (m, type) {
+      try { window.sessionStorage.setItem(FLASH_KEY, JSON.stringify({ m: m, type: type || 'info' })); } catch (e) {}
+    }
+  };
+
+  /* Pop a flash queued by the previous screen. */
+  try {
+    var raw = window.sessionStorage.getItem(FLASH_KEY);
+    if (raw) {
+      window.sessionStorage.removeItem(FLASH_KEY);
+      var f = JSON.parse(raw);
+      setTimeout(function () { show(f.m, f.type); }, 260);
+    }
+  } catch (e) {}
+})();
+
+/* ───────────────────────────────────────────────────────────────
+   Blog / Explore reader — one bottom-sheet injected per device, shared
+   by the home "Articles" strip and the full Explore list.
+   Any element with [data-article="<id>"] opens the sheet with that
+   article's content. The sheet opens at the half detent and can be
+   dragged up to full / down to dismiss via the shared handle logic.
+   ─────────────────────────────────────────────────────────────── */
+(function () {
+  /* v1.1.0: ảnh minh họa cho các ô bài viết (Trang chủ, Khám phá). */
+  Array.prototype.forEach.call(document.querySelectorAll('.explore-item'), function (item) {
+    var id = item.getAttribute('data-article') || ((/[?&]a=(a\d+)/.exec(item.getAttribute('href') || '') || [])[1]);
+    var a = id && (window.COSMO8_ARTICLES || {})[id]; var box = item.querySelector('.explore-img');
+    if (!a || !a.img || !box) return;
+    box.textContent = ''; box.classList.add('has-img');
+    box.style.backgroundImage = 'url(../../assets/img/' + a.img + ')';
+    if (a.cat) box.insertAdjacentHTML('beforeend', '<span class="explore-cat">' + (a.cat === 'Offer' ? 'Ưu đãi' : a.cat === 'Event' ? 'Sự kiện' : 'Tin tức') + '</span>');
+  });
+
+})();
+/* v1.1.0 — avatar minh họa cho từng chi nhánh (assets/img/stores/<id>.svg). */
+(function () {
+  var MAP = [['nguyễn huệ', 'nguyen-hue'], ['nguyen hue', 'nguyen-hue'], ['thảo điền', 'thao-dien'], ['landmark', 'landmark'], ['crescent', 'crescent'],
+    ['vincom', 'vincom-dong-khoi'], ['saigon centre', 'saigon-centre'], ['estella', 'estella'], ['aeon', 'aeon-tan-phu'], ['vạn hạnh', 'van-hanh'], ['gò vấp', 'go-vap']];
+  function idFor(nameOrId) {
+    var k = String(nameOrId || '').toLowerCase();
+    for (var i = 0; i < MAP.length; i++) if (k === MAP[i][1] || k.indexOf(MAP[i][0]) !== -1) return MAP[i][1];
+    return '';
+  }
+  function url(nameOrId) { var id = idFor(nameOrId); return id ? '../../assets/img/stores/' + id + '.svg' : ''; }
+  window.cosmoStoreAvatar = url;
+  window.cosmoStoreAvatarHtml = function (nameOrId, cls) {
+    var u = url(nameOrId);
+    return u ? '<img class="store-avatar-img ' + (cls || '') + '" src="' + u + '" alt="" loading="lazy">' : '';
+  };
+  function paint() {
+    Array.prototype.forEach.call(document.querySelectorAll('.fav-card'), function (card) {
+      var icon = card.querySelector('.fav-store-icon'), vis = card.querySelector('.fav-card-visual'), name = card.querySelector('.fav-card-name');
+      if (!icon || !vis || !name || vis.classList.contains('has-avatar')) return;
+      var u = url(name.textContent); if (!u) return;
+      vis.classList.add('has-avatar'); vis.style.backgroundImage = 'url(' + u + ')'; icon.hidden = true;
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-store-id] .cafe-store-icon:not(.has-avatar)'), function (ic) {
+      var h = window.cosmoStoreAvatarHtml(ic.closest('[data-store-id]').getAttribute('data-store-id'));
+      if (h) { ic.innerHTML = h; ic.classList.add('has-avatar'); }
+    });
+    var mark = document.querySelector('.store-detail-mark'), nm = document.getElementById('storeDetailName');
+    if (mark && nm) { var u2 = url(nm.textContent); if (u2) { mark.classList.add('has-avatar'); mark.innerHTML = '<img src="' + u2 + '" alt="">'; } }
+  }
+  paint();
+  window.cosmoPaintStoreAvatars = paint;
+})();
+
+/* Article content is loaded from assets/js/data/articles.js on screens that need it. */
+(function () {
+  var device = document.querySelector('.device');
+  if (!device) return;
+  if (!document.querySelector('[data-article]')) return;   /* no reader needed on this page */
+
+  var ARTICLES = window.COSMO8_ARTICLES || {};
+
+  /* Build the sheet once and reuse it. */
+  var backdrop = document.createElement('div');
+  backdrop.className = 'sheet-backdrop';
+
+  var sheet = document.createElement('div');
+  sheet.className = 'sheet article-sheet';
+  sheet.setAttribute('role', 'dialog');
+  sheet.setAttribute('aria-modal', 'true');
+  sheet.setAttribute('aria-labelledby', 'articleSheetTitle');
+  sheet.setAttribute('aria-hidden', 'true');
+  sheet.innerHTML =
+    '<div class="sheet-handle"></div>' +
+    '<button class="sheet-close article-sheet-close" type="button" aria-label="Close">' +
+      '<svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>' +
+    '</button>' +
+    '<div class="sheet-body article-sheet-body">' +
+      '<div class="article-hero"><span class="article-hero-emoji"></span></div>' +
+      '<div class="article-meta">' +
+        '<span class="article-cat"></span>' +
+        '<span class="article-date"></span>' +
+      '</div>' +
+      '<h2 class="article-title" id="articleSheetTitle"></h2>' +
+      '<div class="article-body"></div>' +
+    '</div>';
+
+  device.appendChild(backdrop);
+  device.appendChild(sheet);
+
+  if (window.appSheet && window.appSheet.attachDrag) window.appSheet.attachDrag(sheet);
+
+  var hero = sheet.querySelector('.article-hero');
+  var heroEmoji = sheet.querySelector('.article-hero-emoji');
+  var elCat = sheet.querySelector('.article-cat');
+  var elDate = sheet.querySelector('.article-date');
+  var elTitle = sheet.querySelector('.article-title');
+  var elBody = sheet.querySelector('.article-body');
+  var closeBtn = sheet.querySelector('.article-sheet-close');
+  var TINTS = ['tint-rose', 'tint-lav', 'tint-champ', 'tint-ice'];
+
+  function openArticle(id) {
+    var a = ARTICLES[id];
+    if (!a) return;
+    TINTS.forEach(function (t) { hero.classList.remove(t); });
+    hero.classList.add(a.tint);
+    heroEmoji.textContent = a.img ? '' : a.emoji;
+    hero.classList.toggle('has-img', !!a.img);
+    hero.style.backgroundImage = a.img ? 'url(../../assets/img/' + a.img + ')' : '';
+    elCat.textContent = a.cat;
+    elDate.textContent = a.date;
+    elTitle.textContent = a.title;
+    elBody.innerHTML = a.body.map(function (p) { return '<p>' + p + '</p>'; }).join('');
+
+    sheet.querySelector('.sheet-body').scrollTop = 0;
+    sheet.classList.remove('is-full');
+    sheet.style.height = '';
+    sheet.classList.add('is-open');
+    sheet.setAttribute('aria-hidden', 'false');
+    backdrop.classList.add('is-open');
+  }
+
+  function closeArticle() {
+    sheet.style.height = '';
+    sheet.classList.remove('is-full', 'is-open');
+    sheet.setAttribute('aria-hidden', 'true');
+    backdrop.classList.remove('is-open');
+  }
+
+  /* Delegate so items rendered anywhere (home strip, blog grid) all work. */
+  document.addEventListener('click', function (e) {
+    var trigger = e.target.closest('[data-article]');
+    if (!trigger) return;
+    e.preventDefault();
+    openArticle(trigger.getAttribute('data-article'));
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' || e.key === ' ') {
+      var trigger = e.target.closest('[data-article]');
+      if (!trigger) return;
+      e.preventDefault();
+      openArticle(trigger.getAttribute('data-article'));
+    } else if (e.key === 'Escape') {
+      closeArticle();
+    }
+  });
+
+  backdrop.addEventListener('click', closeArticle);
+  closeBtn.addEventListener('click', closeArticle);
+})();
+
+
+/* ───────────────────────────────────────────────────────────────
+   Hiệu ứng: gợn sóng khi nhấn + nảy số (window.appFx.bump(el)).
+   ─────────────────────────────────────────────────────────────── */
+(function () {
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var SEL = '.btn, .chip, .pm-option, .co-row-btn, .co-pay-selected, .quick-item, .cafe-item-main, .segmented-item';
+  document.addEventListener('pointerdown', function (e) {
+    if (reduce) return;
+    var el = e.target.closest && e.target.closest(SEL);
+    if (!el || el.disabled) return;
+    var cs = window.getComputedStyle(el);
+    if (cs.position === 'static') el.style.position = 'relative';
+    /* Không đổi overflow của chính phần tử (overflow:hidden làm phần tử flex co lại → mất nội dung). */
+    var wrap = document.createElement('span');
+    wrap.className = 'fx-ripple-wrap';
+    el.appendChild(wrap);
+    var r = el.getBoundingClientRect();
+    var size = Math.max(r.width, r.height);
+    var dot = document.createElement('span');
+    dot.className = 'fx-ripple';
+    dot.style.width = dot.style.height = size + 'px';
+    dot.style.left = (e.clientX - r.left - size / 2) + 'px';
+    dot.style.top = (e.clientY - r.top - size / 2) + 'px';
+    wrap.appendChild(dot);
+    window.setTimeout(function () { if (wrap.parentNode) wrap.parentNode.removeChild(wrap); }, 600);
+  }, { passive: true });
+  window.appFx = {
+    bump: function (el) {
+      if (!el || reduce) return;
+      el.classList.remove('fx-bump'); void el.offsetWidth; el.classList.add('fx-bump');
+    }
+  };
+})();
+
+/* Khung .device không bao giờ được cuộn (chỉ .screen bên trong cuộn). Focus vào phần tử trong sheet
+   có thể làm trình duyệt cuộn khung overflow:hidden → sheet đóng bị lộ. Luôn kéo về 0. */
+(function () {
+  var device = document.querySelector('.device');
+  if (!device) return;
+  device.addEventListener('scroll', function () { if (device.scrollTop !== 0) device.scrollTop = 0; if (device.scrollLeft !== 0) device.scrollLeft = 0; });
+})();

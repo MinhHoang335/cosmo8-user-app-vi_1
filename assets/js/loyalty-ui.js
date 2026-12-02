@@ -1,0 +1,160 @@
+/* COSMO8 — one loyalty balance for every screen (home, membership, personal, QR card, benefits, point history). */
+(function () {
+  var L = window.COSMO8_LOYALTY;
+  if (!L) return;
+  var fmt = function (n) { return Number(n || 0).toLocaleString('vi-VN'); };
+  var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+  var TIER_CLS = ['silver', 'gold', 'diamond'];
+
+  function swapTier(el, prefix, key) {
+    TIER_CLS.forEach(function (k) { el.classList.remove(prefix + k); });
+    el.classList.add(prefix + key);
+  }
+
+  function paint() {
+    var st = L.getState();
+    var t = L.tier();
+    var tiers = L.tiers();
+    var top = tiers[tiers.length - 1].min;
+    var pct = t.next ? Math.round((t.lifetime - t.min) / (t.next.min - t.min) * 100) : 100;
+    var nextText = t.next ? 'Còn ' + fmt(t.toNext) + ' điểm để lên hạng ' + t.next.name : 'Bạn đang ở hạng cao nhất';
+
+    // Home tier band
+    $$('.tier-band').forEach(function (el) {
+      swapTier(el, 'tier-', t.key);
+      el.setAttribute('aria-label', 'Hạng ' + t.name + ' — xem thành viên');
+      var n = el.querySelector('.tier-band-name'); if (n) n.textContent = 'Hạng ' + t.name;
+      var p = el.querySelector('.tier-band-points strong'); if (p) p.textContent = fmt(st.balance);
+      var ps = el.querySelector('.tier-band-points span'); if (ps) ps.textContent = 'điểm';
+      var note = el.querySelector('.tier-band-note'); if (note) note.textContent = 'Điểm khả dụng · tích lũy ' + fmt(t.lifetime);
+      var cta = el.querySelector('.tier-band-cta'); if (cta) cta.textContent = nextText;
+      var fill = el.querySelector('.tier-rail-fill'); if (fill) fill.style.width = Math.min(100, Math.round(t.lifetime / top * 100)) + '%';
+      el.querySelectorAll('.tier-step').forEach(function (s, i) {
+        var tr = tiers[i]; if (!tr) return;
+        s.querySelector('.tier-step-name').textContent = tr.name;
+        s.querySelector('.tier-step-goal').textContent = fmt(tr.min);
+        s.classList.toggle('is-passed', t.lifetime >= tr.min && tr.key !== t.key);
+        s.classList.toggle('is-current', tr.key === t.key);
+      });
+    });
+
+    // Member cards (membership + personal)
+    $$('.mcard:not(.tier-card)').forEach(function (el) {
+      swapTier(el, 'mcard-', t.key);
+      var tier = el.querySelector('.mcard-tier'); if (tier) tier.textContent = t.name.toUpperCase();
+      var lab = el.querySelector('.mcard-label'); if (lab) lab.textContent = 'Điểm khả dụng';
+      var v = el.querySelector('.mcard-value strong'); if (v) v.textContent = fmt(st.balance);
+      var vs = el.querySelector('.mcard-value span'); if (vs) vs.textContent = 'điểm';
+      var fill = el.querySelector('.mcard-fill'); if (fill) fill.style.width = pct + '%';
+      var nx = el.querySelector('.mcard-next'); if (nx) nx.textContent = nextText;
+    });
+
+    // QR card
+    $$('.qr-points-value').forEach(function (el) { el.textContent = fmt(st.balance) + ' ✦'; });
+
+    // Benefits: tier cards in order Bạc / Vàng / Kim cương
+    $$('.tier-card').forEach(function (el, i) {
+      var tr = tiers[i]; if (!tr) return;
+      var badge = el.querySelector('.tier-card-badge'); if (!badge) return;
+      if (tr.key === t.key) badge.textContent = '✦ Hạng hiện tại';
+      else if (t.lifetime >= tr.min) badge.textContent = '✓ Đã đạt';
+      else badge.textContent = '🔒 Còn ' + fmt(tr.min - t.lifetime) + ' điểm';
+    });
+
+    paintHistory(st);
+    paintExpiry(st);
+  }
+
+  /* Nhắc voucher đổi điểm sắp hết hạn (≤ 3 ngày) — trang chủ & ưu đãi. */
+  function paintExpiry(st) {
+    var host = document.querySelector('.tier-band') || document.querySelector('.promotion-content');
+    if (!host) return;
+    var warn = (L.policy && L.policy.expiryWarnDays) || 3;
+    var soon = st.vouchers.filter(function (v) { var d = L.daysLeft(v); return !v.used && !L.isExpired(v) && d != null && d <= warn; });
+    var el = document.getElementById('voucherExpiryBanner');
+    if (!soon.length) { if (el) el.remove(); return; }
+    if (!el) {
+      el = document.createElement('a'); el.id = 'voucherExpiryBanner'; el.className = 'voucher-expiry-banner';
+      el.href = '../promotions/promotions.html';
+      if (host.classList.contains('tier-band')) host.insertAdjacentElement('afterend', el); else host.insertBefore(el, host.firstChild);
+    }
+    var min = Math.min.apply(null, soon.map(function (v) { return Math.max(0, L.daysLeft(v)); }));
+    var sum = soon.reduce(function (a, v) { return a + L.vndForPoints(v.points || 0); }, 0);
+    el.innerHTML = '<span aria-hidden="true">⏰</span><span><strong>' + soon.length + ' voucher đổi điểm (' + fmt(sum) + ' ₫) sắp hết hạn</strong> — còn ' + (min ? min + ' ngày' : 'dưới 1 ngày') + '. Dùng cho đơn cafe hoặc mỹ phẩm trước khi hết hạn.</span>';
+  }
+
+  /* ---------- Point history ---------- */
+  function readJson(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
+  function pendingOrders() {
+    var out = [];
+    var cafe = readJson('cosmo8-cafe-orders-v2');
+    (Array.isArray(cafe) ? cafe : (cafe && cafe.orders) || []).forEach(function (o) {
+      if (!o || o.pointsCredited || !o.pointsEarned) return;
+      if (['cancelled', 'awaiting_payment', 'done'].indexOf(o.status) >= 0) return;
+      out.push({ pending: true, points: o.pointsEarned, title: 'Đơn cafe ' + o.id, channel: 'cafe', amount: o.total, where: 'Cộng khi đơn hoàn thành', createdAt: o.createdAt });
+    });
+    var shop = readJson('cosmo8-shop-orders-v1');
+    (Array.isArray(shop) ? shop : (shop && shop.orders) || []).forEach(function (o) {
+      if (!o || o.pointsCredited || !o.totals || !o.totals.pointsEarned) return;
+      if (['cancelled', 'awaiting_payment', 'done'].indexOf(o.status) >= 0) return;
+      if (o.payment && o.payment.status === 'pending') return;
+      out.push({ pending: true, points: o.totals.pointsEarned, title: 'Đơn mỹ phẩm ' + o.id, channel: 'retail', amount: o.totals.total, where: 'Cộng khi nhận hàng', createdAt: o.createdAt });
+    });
+    return out;
+  }
+
+  function when(iso) {
+    var d = new Date(iso), now = new Date();
+    var hm = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    var day = Math.floor((new Date(now.toDateString()) - new Date(d.toDateString())) / 864e5);
+    if (day === 0) return 'Hôm nay, ' + hm;
+    if (day === 1) return 'Hôm qua, ' + hm;
+    return String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') + ', ' + hm;
+  }
+
+  function row(t) {
+    var kind, ic, cls, title = t.title, sub = t.where || '';
+    if (t.pending) { kind = 'pending'; ic = '⏳'; cls = 'adjust'; }
+    else if (t.type === 'EARN') { kind = 'earn ' + (t.channel || ''); ic = t.channel === 'cafe' ? '☕' : '🛍️'; cls = t.channel === 'cafe' ? 'cafe' : 'retail'; title = title || (t.ref && /refund/.test(t.ref) ? 'Hoàn điểm' : 'Tích điểm'); }
+    else if (t.type === 'REDEEM_VOUCHER' || t.type === 'SPEND') { kind = 'spend'; ic = '🎁'; cls = 'redeem'; title = title || 'Đổi điểm'; }
+    else if (t.type === 'RETURN_VOUCHER') { kind = 'adjust'; ic = '↩︎'; cls = 'adjust'; }
+    else if (t.type === 'USE_VOUCHER') { kind = 'adjust'; ic = '🏷️'; cls = 'adjust'; title = title || 'Dùng voucher điểm'; }
+    else { kind = 'adjust'; ic = '⚖️'; cls = 'adjust'; title = title || 'Điều chỉnh điểm'; }
+    var pts = t.points ? (t.points > 0 ? '+' : '−') + fmt(Math.abs(t.points)) : '';
+    var valCls = t.pending ? 'pending' : (t.points > 0 ? 'earn' : 'spend');
+    return '<div class="ph-row" data-type="' + kind + '"><span class="ph-ic ' + cls + '">' + ic + '</span>' +
+      '<div class="ph-body"><div class="ph-title">' + title + '</div><div class="ph-sub">' + when(t.createdAt) + (sub ? ' · ' + sub : '') + '</div></div>' +
+      '<div class="ph-pts">' + (pts ? '<div class="ph-val ' + valCls + '">' + pts + (t.pending ? ' <small>chờ</small>' : '') + '</div>' : '') +
+      (t.amount ? '<div class="ph-amt">' + fmt(t.amount) + ' ₫</div>' : '') + '</div></div>';
+  }
+
+  function paintHistory(st) {
+    var host = document.querySelector('[data-point-history]');
+    if (!host) return;
+    var tx = st.transactions.slice();
+    var earned = 0, redeemed = 0;
+    tx.forEach(function (t) { if (t.points > 0) earned += t.points; else if (t.points < 0) redeemed -= t.points; });
+    var list = pendingOrders().concat(tx).sort(function (a, b) { return Date.parse(b.createdAt) - Date.parse(a.createdAt); });
+    var groups = {};
+    var order = [];
+    list.forEach(function (t) {
+      var d = new Date(t.createdAt), k = 'Tháng ' + (d.getMonth() + 1) + '/' + d.getFullYear();
+      if (!groups[k]) { groups[k] = []; order.push(k); }
+      groups[k].push(t);
+    });
+    host.innerHTML =
+      '<div class="ph-stats">' +
+        '<div class="ph-stat"><div class="ph-stat-value">' + fmt(st.balance) + '</div><div class="ph-stat-label">Khả dụng</div></div>' +
+        '<div class="ph-stat"><div class="ph-stat-value earn">+' + fmt(earned) + '</div><div class="ph-stat-label">Đã tích</div></div>' +
+        '<div class="ph-stat"><div class="ph-stat-value spend">−' + fmt(redeemed) + '</div><div class="ph-stat-label">Đã đổi</div></div>' +
+      '</div>' +
+      (order.length ? order.map(function (k) {
+        return '<div class="ph-group"><div class="month-divider">' + k + '</div><div class="ph-card">' + groups[k].map(row).join('') + '</div></div>';
+      }).join('') : '<div class="ph-empty">Chưa có giao dịch điểm</div>');
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', paint); else paint();
+  window.addEventListener('pageshow', paint);
+  window.addEventListener('storage', paint);
+  window.COSMO8_LOYALTY_UI = { paint: paint };
+})();

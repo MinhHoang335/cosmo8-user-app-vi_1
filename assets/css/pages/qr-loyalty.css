@@ -1,0 +1,519 @@
+/* ── QR layout: fill area keeps the toggle close to the menu ── */
+.screen-content.is-fill { display: flex; flex-direction: column; }
+.qr-modes { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.qr-mode { flex: 1; min-height: 0; }   /* Active mode fills the available area. */
+
+/* ── QR / Member card (ticket) ── */
+.qr-card {
+  background: var(--surface);
+  border-radius: var(--r-2xl);
+  box-shadow: var(--shadow-lg);
+  padding: var(--sp-6) var(--sp-5) var(--sp-5);
+  text-align: center;
+}
+/* QR screen: card height matches the Scan frame.
+   The top area is fixed so the mask cutouts align with the ticket tear line.
+   The mask cuts the real holes at y = padding-top + --top-h. */
+.qr-mode .qr-card {
+  --top-h: 492px;   /* Original ticket tear-line position. */
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  box-shadow: none;   /* The mask cuts box-shadow, so the card uses drop-shadow. */
+  filter: drop-shadow(0 8px 24px rgba(var(--noir-rgb), 0.12));
+  -webkit-mask:
+    radial-gradient(circle 11px at 0 calc(var(--sp-6) + var(--top-h)), transparent 11px, black 11.5px) no-repeat,
+    radial-gradient(circle 11px at 100% calc(var(--sp-6) + var(--top-h)), transparent 11px, black 11.5px) no-repeat;
+  -webkit-mask-composite: source-in;
+  mask:
+    radial-gradient(circle 11px at 0 calc(var(--sp-6) + var(--top-h)), transparent 11px, black 11.5px) no-repeat,
+    radial-gradient(circle 11px at 100% calc(var(--sp-6) + var(--top-h)), transparent 11px, black 11.5px) no-repeat;
+  mask-composite: intersect;
+}
+.qr-card-top {
+  flex: 0 0 var(--top-h);   /* Fixed to align with the mask holes. */
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: space-evenly;   /* Even spacing like the original layout. */
+  gap: var(--sp-2);
+  text-align: center;
+}
+.qr-card-bottom {
+  flex: 1; min-height: 0;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: space-evenly;
+  gap: var(--sp-2);
+  text-align: center;
+}
+.qr-card-hint {
+  font-size: 15px; font-weight: 600;
+  color: var(--noir);
+}
+
+.qr-code {
+  width: 280px; height: 280px;
+  margin: 0 auto;
+  position: relative;
+  display: flex; align-items: center; justify-content: center;
+}
+.qr-code canvas { width: 280px; height: 280px; image-rendering: pixelated; }
+.qr-badge {
+  position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 58px; height: 58px;
+  border-radius: var(--r-pill);
+  background: var(--rose-pearl);
+  color: var(--on-accent);
+  display: flex; align-items: center; justify-content: center;
+  border: 4px solid var(--surface);
+  font-family: var(--font-display);
+  font-weight: 700; font-size: 18px; letter-spacing: 0.02em;
+}
+
+.qr-card-sub {
+  font-size: 15px; font-weight: 600; color: var(--noir);
+}
+.member-code-pill {
+  display: inline-block;
+  padding: var(--sp-2) var(--sp-6);
+  border-radius: var(--r-pill);
+  background: rgba(var(--rose-pearl-rgb), 0.12);
+  color: var(--rose-pearl);
+  font-family: var(--font-display);
+  font-weight: 700; font-size: 22px; letter-spacing: 0.14em;
+}
+
+/* R22: the code rotates; the timer is the only cue the customer needs. */
+.qr-code-timer {
+  font-size: 13px; font-weight: 500; color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Ticket tear line extends to the two mask cutouts at the card edges. */
+.ticket-divider {
+  height: 0;
+  margin: 0 calc(-1 * var(--sp-5));
+  border-top: 2px dashed var(--line);
+}
+
+.qr-points-label {
+  display: inline-flex; align-items: center; gap: var(--sp-2);
+  font-size: 14px; color: var(--muted); font-weight: 500;
+}
+.qr-points-label .info-i {
+  width: 18px; height: 18px; border-radius: var(--r-full);
+  background: var(--rose-pearl); color: var(--on-accent);
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 700; font-style: normal;
+  cursor: pointer;
+}
+.qr-points-value {
+  font-family: var(--font-display);
+  font-size: 34px; font-weight: 700;
+  color: var(--rose-pearl);
+  margin-top: var(--sp-2);
+}
+
+/* ── Segmented toggle (My code to Scan) ── */
+/* Pill toggle (QR page). Scoped by its .segmented-btn children so it doesn't
+   collide with the rounded .segmented + .segmented-item variant below. */
+.segmented:has(.segmented-btn) {
+  display: flex;
+  gap: var(--sp-1);
+  padding: var(--sp-1);
+  background: rgba(var(--noir-rgb), 0.05);
+  border-radius: var(--r-pill);   /* Pill container to match its pill buttons. */
+  margin: var(--sp-3) auto var(--sp-6);   /* Kept above the menu with nav spacing. */
+  width: 300px;
+  max-width: calc(100% - 2 * var(--page-px));
+}
+.segmented-btn {
+  flex: 1 1 0;   /* Equal-width buttons. */
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2);
+  height: 40px; padding: 0 var(--sp-3);
+  border-radius: var(--r-pill);
+  font-size: 14px; font-weight: 600;
+  color: var(--muted);
+  transition: background var(--dur-fast) var(--ease-out),
+              color var(--dur-fast) var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+.segmented-btn.is-active {
+  background: var(--surface);
+  color: var(--rose-pearl);
+  box-shadow: var(--shadow-sm);
+}
+.segmented-btn svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; }
+
+/* ── Scan frame ── */
+.scan-frame {
+  height: 100%;
+  min-height: 400px;
+  border-radius: var(--r-2xl);
+  background: var(--noir);
+  position: relative;
+  overflow: hidden;
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  /* Bottom padding reserves room for the absolutely-positioned controls */
+  padding: var(--sp-6) var(--sp-5) calc(var(--sp-8) + 132px);
+}
+.scan-viewport {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-4);
+  margin: auto 0;
+}
+.scan-window {
+  width: 168px; height: 168px;
+  border: 2px dashed rgba(var(--surface-rgb), 0.5);
+  border-radius: var(--r-lg);
+}
+.scan-hint {
+  text-align: center;
+  color: var(--on-accent);
+  font-size: 13px;
+  opacity: 0.9;
+  max-width: 240px;
+}
+
+/* Camera controls float over the scan frame: flash toggle above the shutter */
+.scan-controls {
+  position: absolute;
+  left: 0; right: 0;
+  bottom: var(--sp-8);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-4);
+}
+.scan-flash {
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(var(--surface-rgb), 0.15);
+  color: var(--on-accent);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  transition: background var(--dur-fast) var(--ease-out),
+              color var(--dur-fast) var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+.scan-flash svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linejoin: round; }
+.scan-flash.is-on {
+  background: var(--champagne);
+  color: var(--noir);
+}
+.scan-flash.is-on svg { fill: currentColor; }
+.scan-shutter {
+  width: 66px; height: 66px;
+  border-radius: 50%;
+  border: 3px solid var(--surface);
+  background: transparent;
+  padding: 4px;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: transform var(--dur-fast) var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+.scan-shutter:active { transform: scale(0.92); }
+.scan-shutter-inner {
+  width: 100%; height: 100%;
+  border-radius: 50%;
+  background: var(--surface);
+}
+/* ⛔ NO height/max-height override here.
+   This sheet has a .sheet-handle, so it is a DETENT sheet and must obey the shared
+   half ↔ full drag in user-app.js. It used to carry `height: auto; max-height: 70%`,
+   which capped the full detent at 70% — drag up, and the sheet stopped dead ~224px
+   short of where the finger went. A sheet that hugs its content is a CHOICE sheet and
+   ⛔ carries no handle (see .confirm-sheet). One or the other, ⛔ never both. */
+.scan-result-sub { margin: var(--sp-1) 0 0; color: var(--muted); font-size: 12px; line-height: 18px; }
+.scan-result-options {
+  display: grid;
+  gap: var(--sp-3);
+  /* ⭐ align-content is load-bearing. This element is BOTH the flex child that grows to
+     fill the sheet (.sheet-body, flex: 1 1 auto) AND a grid — so the default `normal`
+     stretches its two rows across the whole sheet: 154px per card at the half detent,
+     359px at full, for content that is only ~88px tall. `start` keeps the rows at their
+     natural height and stacks them at the top; the body still grows and scrolls. */
+  align-content: start;
+}
+.scan-result-option {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) 20px;
+  gap: var(--sp-3);
+  align-items: center;
+  min-height: 72px;
+  padding: var(--sp-3);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  color: var(--noir);
+  background: var(--card);
+  text-decoration: none;
+}
+.scan-result-option:focus-visible { outline: 3px solid rgba(var(--rose-pearl-rgb), .3); outline-offset: 1px; }
+.scan-result-icon { display: grid; width: 48px; height: 48px; place-items: center; border-radius: var(--r-sm); }
+.scan-result-icon svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+.scan-result-option > span:nth-child(2) { display: grid; gap: var(--sp-1); }
+.scan-result-option strong { font-size: 14px; }
+.scan-result-option small { color: var(--muted); font-size: 11px; line-height: 16px; }
+.scan-result-chevron { width: 20px; height: 20px; fill: none; stroke: var(--muted); stroke-width: 2; }
+
+/* ── Bottom sheet ── */
+.sheet-backdrop {
+  position: absolute; inset: 0;
+  background: rgba(var(--scrim-rgb), 0.4);
+  opacity: 0; pointer-events: none;
+  transition: opacity var(--dur-normal) var(--ease-out);
+  z-index: 300;
+}
+.sheet-backdrop.is-open { opacity: 1; pointer-events: auto; }
+
+.sheet {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  /* Medium detent: opens at half-screen. Drag the handle up to expand to full.
+     Content shorter than the detent sits at the top; longer content scrolls in .sheet-body. */
+  height: 50%;
+  display: flex; flex-direction: column;
+  background: var(--surface);
+  border-top-left-radius: var(--r-2xl);
+  border-top-right-radius: var(--r-2xl);
+  padding: var(--sp-3) var(--sp-5) var(--sp-8);
+  box-shadow: 0 -12px 40px rgba(var(--noir-rgb), 0.18);
+  transform: translateY(100%);
+  transition: transform var(--dur-slow) var(--ease-out),
+              height var(--dur-slow) var(--ease-out);
+  z-index: 301;
+}
+.sheet.is-open { transform: translateY(0); }
+/* Large detent — reached by dragging the handle up */
+.sheet.is-full { height: 94%; }
+
+.sheet-handle {
+  width: 52px; height: 4px; border-radius: var(--r-full);
+  background: rgba(var(--noir-rgb), 0.13);
+  margin: 0 auto var(--sp-2);
+  /* Enlarge the touch target while keeping the bar visual small + soft */
+  padding: 10px 40px;
+  box-sizing: content-box;
+  background-clip: content-box;
+  flex-shrink: 0;
+  cursor: grab;
+  touch-action: none;
+}
+.sheet-handle:active { cursor: grabbing; }
+
+/* Footer that pins action buttons to the bottom of a sheet */
+.sheet-footer {
+  flex-shrink: 0;
+  display: flex;
+  gap: var(--sp-3);
+  margin-top: var(--sp-3);
+  padding-top: var(--sp-4);
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+}
+.sheet-footer > .btn { flex: 1; }
+.sheet-header {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  gap: var(--sp-3); margin-bottom: var(--sp-4);
+  flex-shrink: 0;
+}
+.sheet-title {
+  font-family: var(--font-display);
+  font-size: 22px; font-weight: 600; color: var(--noir);
+}
+.sheet-close {
+  width: 40px; height: 40px; flex-shrink: 0;
+  border-radius: var(--r-full);
+  background: rgba(var(--noir-rgb), 0.06);
+  color: var(--muted);
+  display: flex; align-items: center; justify-content: center;
+}
+.sheet-close:active { background: rgba(var(--noir-rgb), 0.12); }
+.sheet-close svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; }
+.sheet-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  color: var(--noir);
+  font-size: 14px; line-height: 22px;
+}
+.sheet-body ul { margin: 0; padding-left: var(--sp-5); }
+.sheet-body li { margin-bottom: var(--sp-3); }
+.sheet-link {
+  margin-top: var(--sp-5);
+  font-size: 14px; color: var(--muted);
+}
+.sheet-link a { color: var(--rose-pearl); font-weight: 600; }
+
+/* ── Confirm sheet — compact, content-sized decision dialog ──
+   Reuses .sheet-backdrop; overrides the draggable half-detent with an auto
+   height that hugs its content. No drag handle (it's a choice, not a
+   resizable panel). Slides up from the bottom like a native action sheet. */
+.confirm-sheet {
+  height: auto;
+  padding: var(--sp-8) var(--sp-5);
+  text-align: center;
+}
+.confirm-icon {
+  width: 56px; height: 56px;
+  margin: 0 auto var(--sp-5);
+  border-radius: var(--r-full);
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(var(--danger-rgb), 0.12);
+  color: var(--danger);
+}
+.confirm-icon svg {
+  width: 26px; height: 26px;
+  stroke: currentColor; fill: none; stroke-width: 2;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+.confirm-title {
+  font-family: var(--font-display);
+  font-size: 20px; font-weight: 600; color: var(--noir);
+  margin-bottom: var(--sp-3);
+}
+.confirm-text {
+  font-size: 14px; line-height: 21px; color: var(--muted);
+  margin: 0 auto var(--sp-6);
+  max-width: 30ch;
+}
+
+/* ── Redeem points sheet — enter points, preview the voucher value ──
+   Standard draggable detent sheet (half ↔ full) with a pinned footer. */
+.redeem-balance {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: var(--sp-3) var(--sp-4);
+  margin-bottom: var(--sp-5);
+  border-radius: var(--r-lg);
+  background: rgba(var(--rose-pearl-rgb), 0.06);
+}
+.redeem-balance-label { font-size: 13px; font-weight: 600; color: var(--muted); }
+.redeem-balance-value {
+  font-family: var(--font-display);
+  font-size: 20px; font-weight: 700; color: var(--rose-pearl);
+}
+
+/* Summary box: conversion rate + resulting voucher value */
+.redeem-summary {
+  display: grid; gap: var(--sp-2);
+  margin-top: var(--sp-4);
+  padding: var(--sp-4);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+}
+.redeem-summary-row {
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 13px; color: var(--muted);
+}
+.redeem-summary-row strong { color: var(--noir); font-weight: 700; }
+.redeem-summary-total {
+  padding-top: var(--sp-3);
+  border-top: 1px solid var(--line);
+}
+.redeem-summary-total span { font-size: 14px; font-weight: 600; color: var(--noir); }
+.redeem-summary-total strong {
+  font-family: var(--font-display);
+  font-size: 18px; color: var(--rose-pearl);
+}
+
+/* ── Transaction List ── */
+.txn-list { list-style: none; padding: 0; margin: 0; }
+
+.txn-item {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-3) 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.txn-item:last-child { border-bottom: none; }
+
+.txn-icon {
+  width: 40px; height: 40px;
+  border-radius: var(--r-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.txn-icon.retail { background: rgba(var(--rose-pearl-rgb), 0.08); }
+.txn-icon.cafe   { background: rgba(var(--champagne-rgb), 0.15); }
+
+.txn-info { flex: 1; min-width: 0; }
+
+.txn-title {
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.txn-date {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.txn-amount {
+  font-size: 15px;
+  font-weight: 600;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.txn-amount.positive { color: var(--success); }
+.txn-amount.negative { color: var(--danger); }
+
+/* ── Progress Bar ── */
+.progress-track {
+  height: 6px;
+  background: rgba(var(--surface-rgb), 0.3);
+  border-radius: var(--r-full);
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: var(--r-full);
+  background: var(--on-accent);
+  transition: width var(--dur-slow) var(--ease-out);
+}
+
+/* ── Empty State ── */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--sp-16) var(--sp-8);
+  text-align: center;
+}
+
+.empty-state-icon {
+  width: 64px; height: 64px;
+  margin-bottom: var(--sp-4);
+  opacity: 0.4;
+}
+
+.empty-state-title {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 600;
+  margin-bottom: var(--sp-2);
+}
+
+.empty-state-desc {
+  font-size: 14px;
+  color: var(--muted);
+  max-width: 260px;
+}

@@ -1,0 +1,758 @@
+/* ── Typography ── */
+.display-xl {
+  font-family: var(--font-display);
+  font-size: 36px; line-height: 44px;
+  font-weight: 500;
+}
+
+.heading-1 {
+  font-family: var(--font-display);
+  font-size: 28px; line-height: 36px;
+  font-weight: 600;
+}
+
+.heading-2 {
+  font-family: var(--font-display);
+  font-size: 22px; line-height: 28px;
+  font-weight: 600;
+}
+
+.heading-3 {
+  font-family: var(--font-body);
+  font-size: 17px; line-height: 24px;
+  font-weight: 600;
+}
+
+.body-l {
+  font-family: var(--font-body);
+  font-size: 17px; line-height: 24px;
+  font-weight: 400;
+}
+
+.body-m {
+  font-family: var(--font-body);
+  font-size: 15px; line-height: 22px;
+  font-weight: 400;
+}
+
+.body-s {
+  font-family: var(--font-body);
+  font-size: 13px; line-height: 18px;
+  font-weight: 400;
+}
+
+.label {
+  font-family: var(--font-body);
+  font-size: 13px; line-height: 18px;
+  font-weight: 600;
+}
+
+.caption {
+  font-family: var(--font-body);
+  font-size: 11px; line-height: 14px;
+  font-weight: 400;
+}
+
+.overline {
+  font-family: var(--font-body);
+  font-size: 10px; line-height: 14px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.text-muted  { color: var(--muted); }
+.text-rose   { color: var(--rose-pearl); }
+.text-noir   { color: var(--noir); }
+
+/* ── Buttons ── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  border-radius: var(--r-pill);
+  font-family: var(--font-body);
+  font-weight: 600;
+  text-align: center;
+  white-space: nowrap;
+  transition: transform var(--dur-fast) var(--ease-out),
+              box-shadow var(--dur-fast) var(--ease-out),
+              opacity var(--dur-fast) var(--ease-out);
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  position: relative;
+  overflow: hidden;
+}
+
+.btn:active { transform: scale(0.97); }
+.btn:disabled { opacity: 0.45; pointer-events: none; }
+
+/* Sizes */
+.btn-xl { height: 56px; padding: 0 var(--sp-8); font-size: 18px; }
+.btn-lg { height: 44px; padding: 0 var(--sp-6); font-size: 16px; }
+.btn-md { height: 40px; padding: 0 var(--sp-5); font-size: 15px; }
+.btn-sm { height: 32px; padding: 0 var(--sp-4); font-size: 13px; }
+
+/* Primary */
+.btn-primary {
+  background: var(--rose-pearl);
+  color: var(--on-accent);
+  box-shadow: var(--shadow-rose);
+}
+.btn-primary:active { box-shadow: 0 2px 8px rgba(var(--rose-pearl-rgb),0.3); }
+
+/* Secondary */
+.btn-secondary {
+  background: rgba(var(--rose-pearl-rgb), 0.08);
+  color: var(--rose-pearl);
+  border: 1px solid rgba(var(--rose-pearl-rgb), 0.2);
+}
+
+/* Ghost */
+.btn-ghost {
+  background: transparent;
+  color: var(--muted);
+}
+.btn-ghost:active { background: rgba(var(--noir-rgb), 0.05); }
+
+/* Neutral — soft dim-grey, reads as a button without competing for attention */
+.btn-neutral {
+  background: rgba(var(--noir-rgb), 0.06);
+  color: var(--muted);
+  border: 1px solid rgba(var(--noir-rgb), 0.12);
+}
+.btn-neutral:active { background: rgba(var(--noir-rgb), 0.12); }
+
+/* Destructive */
+.btn-danger {
+  background: var(--danger);
+  color: var(--on-accent);
+}
+
+/* Destructive — soft/outline variant (same treatment as .btn-secondary, danger hue) */
+.btn-danger-soft {
+  background: rgba(var(--danger-rgb), 0.08);
+  color: var(--danger);
+  border: 1px solid rgba(var(--danger-rgb), 0.22);
+}
+.btn-danger-soft:active { background: rgba(var(--danger-rgb), 0.14); }
+
+/* Pearl AI gradient */
+.btn-pearl {
+  background: var(--gradient-pearl);
+  color: var(--on-accent);
+  box-shadow: 0 6px 18px rgba(var(--iris-rgb),0.3);
+}
+
+/* Social login */
+.btn-social {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 48px;
+  padding: 0 var(--sp-4);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--noir);
+  gap: var(--sp-3);
+}
+.btn-social:active { background: rgba(var(--noir-rgb), 0.03); }
+
+/* Full width */
+.btn-block { width: 100%; }
+
+/* ── Input Fields ── */
+.field { margin-bottom: var(--sp-5); }
+
+.field-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: var(--sp-2);
+}
+
+.field-input {
+  width: 100%;
+  height: 52px;
+  padding: 0 var(--sp-4);
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: var(--r-md);
+  font-size: 16px;
+  color: var(--noir);
+  transition: border-color var(--dur-fast) var(--ease-out),
+              box-shadow var(--dur-fast) var(--ease-out);
+  outline: none;
+  -webkit-appearance: none;
+}
+
+.field-input::placeholder { color: var(--muted); opacity: 0.7; }
+
+/* Hai ô cùng hàng — dùng cho cặp Họ + Tên (BR-02 AU37: tên tách hai ô để map
+   thẳng sang firstName/lastName của POS). Dùng ở cả màn đăng ký lẫn sửa hồ sơ. */
+.field-row {
+  display: flex;
+  gap: var(--sp-3);
+  width: 100%;
+}
+.field-row .field { flex: 1 1 0; min-width: 0; }
+
+.field-input:focus {
+  border-color: var(--rose-pearl);
+  box-shadow: 0 0 0 3px rgba(var(--rose-pearl-rgb), 0.12);
+}
+
+.field-input.error {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 3px rgba(var(--danger-rgb), 0.1);
+}
+
+.field-input.success {
+  border-color: var(--success);
+}
+
+.field-error {
+  font-size: 12px;
+  color: var(--danger);
+  margin-top: var(--sp-1);
+}
+
+.field-helper {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: var(--sp-1);
+}
+
+/* Positioned wrapper around an input + trailing control (e.g. show/hide eye),
+   so the control centres on the INPUT, not on the label+input block. */
+.field-control { position: relative; }
+
+/* Password toggle (show/hide eye) */
+.field-password .field-input { padding-right: 48px; }
+.field-control .toggle-pw {
+  position: absolute;
+  right: var(--sp-3);
+  top: 50%;
+  transform: translateY(-50%);
+  width: 36px; height: 36px;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--muted);
+  border-radius: var(--r-full);
+  transition: color var(--dur-fast) var(--ease-out),
+              background var(--dur-fast) var(--ease-out);
+}
+.field-control .toggle-pw:hover { color: var(--noir); }
+.field-control .toggle-pw:active { background: rgba(var(--noir-rgb), 0.06); }
+.field-control .toggle-pw.is-on { color: var(--rose-pearl); }
+.field-control .toggle-pw svg { width: 20px; height: 20px; }
+
+/* Password requirement checklist — each rule turns green when met. */
+.pw-reqs {
+  list-style: none;
+  margin: var(--sp-2) 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--sp-3);
+  row-gap: 6px;
+}
+.pw-reqs li {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+  transition: color var(--dur-fast) var(--ease-out);
+}
+.pw-reqs li svg {
+  width: 15px; height: 15px;
+  flex: none;
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: stroke var(--dur-fast) var(--ease-out);
+}
+.pw-reqs li .pw-req-check { display: none; }
+.pw-reqs li.is-met { color: var(--success); }
+.pw-reqs li.is-met svg { stroke: var(--success); }
+.pw-reqs li.is-met .pw-req-dot { display: none; }
+.pw-reqs li.is-met .pw-req-check { display: block; }
+
+/* OTP input group */
+.otp-group {
+  display: flex;
+  gap: var(--sp-3);
+  justify-content: center;
+}
+
+.otp-digit {
+  width: 48px; height: 56px;
+  text-align: center;
+  font-size: 24px;
+  font-weight: 600;
+  border: 1.5px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  outline: none;
+  transition: border-color var(--dur-fast) var(--ease-out),
+              box-shadow var(--dur-fast) var(--ease-out);
+  -webkit-appearance: none;
+}
+
+.otp-digit:focus {
+  border-color: var(--rose-pearl);
+  box-shadow: 0 0 0 3px rgba(var(--rose-pearl-rgb), 0.12);
+}
+
+/* ── Cards ── */
+.card {
+  background: var(--card);
+  border-radius: var(--r-lg);
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+
+.card-elevated {
+  border: none;
+  box-shadow: var(--shadow-md);
+}
+
+/* Member card (gradient) */
+.member-card {
+  background: var(--gradient-pearl);
+  border-radius: var(--r-xl);
+  padding: var(--sp-6);
+  color: var(--on-accent);
+  position: relative;
+  overflow: hidden;
+  box-shadow: var(--shadow-lg);
+}
+
+.member-card::before {
+  content: '';
+  position: absolute;
+  top: -40%; right: -20%;
+  width: 200px; height: 200px;
+  background: rgba(var(--white-rgb),0.1);
+  border-radius: 50%;
+}
+
+.member-card::after {
+  content: '';
+  position: absolute;
+  bottom: -30%; left: -15%;
+  width: 160px; height: 160px;
+  background: rgba(var(--white-rgb),0.07);
+  border-radius: 50%;
+}
+
+/* ── Bottom Tab Bar (liquid glass floating) ── */
+.tab-bar {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 18px; /* Lifted slightly to breathe above the phone corner. */
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: center;
+  height: 66px;
+  padding: 0 8px; /* Inner breathing room for the pill bar. */
+  /* ⭐ Stays --r-full on purpose: the floating liquid-glass bar is a CAPSULE, and
+     it ⛔ does not follow the squared chrome scale. Same for the tab pill inside. */
+  border-radius: var(--r-full);
+  /* Liquid glass: translucent, strongly blurred, saturated, bordered, and lifted. */
+  background: rgba(var(--surface-rgb), 0.58);
+  backdrop-filter: blur(32px) saturate(1.9) brightness(1.06);
+  -webkit-backdrop-filter: blur(32px) saturate(1.9) brightness(1.06);
+  border: 1px solid rgba(var(--surface-rgb), 0.65);
+  box-shadow: 0 10px 32px rgba(var(--noir-rgb), 0.12),
+              inset 0 1px 0 rgba(var(--surface-rgb), 0.85);
+  z-index: 90;
+}
+.tab-bar::before {
+  content: '';
+  position: absolute; inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(180deg, rgba(var(--surface-rgb), 0.42), rgba(var(--surface-rgb), 0) 65%);
+  pointer-events: none;
+}
+.tab-bar > * { position: relative; z-index: 1; }
+
+.tab-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  width: 100%;
+  min-width: 0;
+  height: 54px;
+  padding: var(--sp-2) 0;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 14px;
+  text-decoration: none;
+  transition: color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+  border-radius: var(--r-full);
+}
+.tab-item svg, .tab-item span { position: relative; z-index: 1; }
+
+/* Full-cover liquid glass blob for active + hover (covers icon + label) */
+.tab-item::before {
+  content: '';
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  border-radius: var(--r-full);
+  background: transparent;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+.tab-item:hover::before {
+  background: rgba(var(--noir-rgb), 0.045);
+}
+.tab-item.active::before {
+  background: rgba(var(--rose-pearl-rgb), 0.18);
+}
+
+.tab-item svg {
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tab-item span {
+  max-width: 100%;
+  overflow: hidden;
+  padding: 0 2px;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tab-item:hover {
+  color: var(--rose-pearl);
+}
+
+.tab-item.active {
+  color: var(--rose-pearl);
+}
+
+.tab-item.active svg {
+  stroke-width: 2.2;
+}
+
+/* ── Badges ── */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--sp-1) var(--sp-2);
+  border-radius: var(--r-pill);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.badge-success {
+  background: rgba(var(--success-rgb), 0.12);
+  color: var(--success);
+}
+
+.badge-warning {
+  background: rgba(var(--warning-rgb), 0.12);
+  color: var(--warning);
+}
+
+.badge-danger {
+  background: rgba(var(--danger-rgb), 0.12);
+  color: var(--danger);
+}
+
+.badge-rose {
+  background: rgba(var(--rose-pearl-rgb), 0.10);
+  color: var(--rose-pearl);
+}
+
+/* ── Chips ── */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  height: 32px;
+  padding: 0 var(--sp-3);
+  border-radius: var(--r-pill);
+  font-size: 13px;
+  font-weight: 500;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--muted);
+  transition: background var(--dur-fast) var(--ease-out),
+              border-color var(--dur-fast) var(--ease-out),
+              color var(--dur-fast) var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.chip.active {
+  background: rgba(var(--rose-pearl-rgb), 0.10);
+  border-color: rgba(var(--rose-pearl-rgb), 0.3);
+  color: var(--rose-pearl);
+  font-weight: 600;
+}
+
+/* ── Divider ── */
+.divider {
+  height: 1px;
+  background: var(--line);
+  margin: var(--sp-5) 0;
+}
+
+.divider-text {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.divider-text::before,
+.divider-text::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+
+/* ── Section ── */
+.section {
+  margin-bottom: var(--sp-6);
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--sp-4);
+}
+
+.section-title {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 26px;
+}
+
+.section-link {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--rose-pearl);
+}
+
+/* ── Top Bar ── */
+.top-bar {
+  position: sticky;   /* Stay pinned while .screen scrolls underneath. */
+  top: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--sp-2) var(--page-px) var(--sp-3);
+  background: var(--canvas);   /* Opaque so scroll content doesn't show through. */
+}
+
+.top-bar-left {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  /* Fixed row height so the avatar sits at the same Y whether the text is 1 or 2 lines. */
+  min-height: var(--sp-12);
+}
+
+.top-bar-right {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.avatar {
+  width: 40px; height: 40px;
+  border-radius: var(--r-full);
+  background: var(--blush);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  color: var(--rose-pearl);
+  font-size: 16px;
+  overflow: hidden;
+}
+
+.icon-btn {
+  width: 40px; height: 40px;
+  border-radius: var(--r-full);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--noir);
+  position: relative;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.icon-btn:active { background: rgba(var(--noir-rgb), 0.05); }
+
+/* Back button: circular surround, matching the sheet close (×) button */
+.icon-btn[aria-label="Go back"] { background: rgba(var(--noir-rgb), 0.06); }
+.icon-btn[aria-label="Go back"]:hover { background: rgba(var(--noir-rgb), 0.10); }
+
+.icon-btn svg {
+  width: 20px; height: 20px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.8;
+}
+
+/* ── Icon-button standard: 40×40 control, 20px glyph, 44px touch target ──
+   All circular icon buttons share this size. The ::after pad expands the hit
+   area to 44px (WCAG AA / iOS HIG) without enlarging the visible control. */
+.sheet-close,
+.scan-flash { position: relative; }
+
+.icon-btn::after,
+.sheet-close::after,
+.voucher-detail-close::after,
+.scan-flash::after,
+.fav-heart::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+}
+
+.icon-btn .dot {
+  position: absolute;
+  top: 8px; right: 8px;
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--rose-pearl);
+  border: 2px solid var(--canvas);
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   COVERAGE — độ phủ cửa hàng theo TỪNG PHIÊN BẢN
+   BR user-app 08-products: PR15 (một dòng mỗi phiên bản) · PR15a (một dòng tổng kết
+   cấp sản phẩm ở trên) · PR29b (mỗi dòng là LỐI VÀO màn cửa hàng của phiên bản đó,
+   PM chốt 2026-08-20) · PR6 (⛔ không số lượng) · PR23 (⛔ không mốc thời gian).
+   Định nghĩa MỘT lần ở đây; screen chỉ ghép class.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+.coverage-list {
+  display: grid;
+  gap: var(--sp-2);
+}
+
+/* PR15a — dòng tổng kết cấp sản phẩm, nằm TRÊN các dòng phiên bản. */
+.coverage-summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--noir);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.coverage-summary[hidden] {
+  display: none;
+}
+
+.coverage-summary-icon {
+  display: inline-flex;
+  width: 18px;
+  height: 18px;
+  flex: none;
+  color: var(--success);
+}
+
+.coverage-summary.is-out .coverage-summary-icon {
+  color: var(--muted);
+}
+
+/* Một dòng = một phiên bản, và là LỐI VÀO màn cửa hàng của đúng phiên bản đó (PR29b). */
+.coverage-row {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--card);
+  padding: 10px var(--sp-3);
+  color: var(--noir);
+  text-decoration: none;
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+
+.coverage-row:hover {
+  border-color: rgba(var(--rose-pearl-rgb), 0.45);
+}
+
+.coverage-row:active {
+  background: rgba(var(--rose-pearl-rgb), 0.06);
+}
+
+.coverage-row:focus-visible {
+  outline: 3px solid rgba(var(--rose-pearl-rgb), 0.35);
+  outline-offset: 2px;
+}
+
+/* Phiên bản CHƯA BIẾT bị bỏ khỏi khối (PR15) — biến thể này chỉ dùng cho ca chỉ-đọc
+   trên màn cửa hàng, nơi dòng không dẫn đi đâu. */
+.coverage-row.is-static {
+  cursor: default;
+  pointer-events: none;
+}
+
+.coverage-variant {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.coverage-value {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.coverage-value.is-out {
+  color: var(--warning);
+}
+
+.coverage-value-text {
+  /* Leaf riêng cho chuỗi — điều kiện để translatePage() dịch được (xem product-detail.js). */
+  display: inline;
+}
+
+.coverage-chevron {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  color: var(--muted);
+}

@@ -1,0 +1,4 @@
+body {
+  background: rgba(var(--noir-rgb), 0.06);
+  min-height: 100vh;
+}

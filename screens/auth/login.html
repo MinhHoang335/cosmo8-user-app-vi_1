@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="vi" data-lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>COSMO8 · Sign in</title><script>try{var a=localStorage.getItem('cosmo8-accent');if(a)document.documentElement.setAttribute('data-accent',a);var t=localStorage.getItem('cosmo8-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+  <link rel="stylesheet" href="../../assets/css/user-app.css">
+  <link rel="stylesheet" href="../../assets/css/screens/auth/login.css">
+<link rel="stylesheet" href="../../assets/css/premium.css"></head>
+<body>
+
+<div class="device login-screen">
+  <!-- Dynamic Island -->
+  <div class="dynamic-island"></div>
+  <!-- Status Bar -->
+  <div class="status-bar">
+    <span class="time">11:37</span>
+    <div class="icons">
+      <svg viewBox="0 0 16 12"><path d="M1 9h2v2H1zM5 6h2v5H5zM9 4h2v7H9zM13 1h2v10h-2z" fill="currentColor" stroke="none"/></svg>
+      <svg viewBox="0 0 16 12"><path d="M8 2C5 2 2.5 3.5 1 5.5L8 12l7-6.5C13.5 3.5 11 2 8 2z" fill="currentColor" stroke="none"/></svg>
+      <svg viewBox="0 0 25 12"><rect x="0" y="1" width="21" height="10" rx="2" stroke="currentColor" stroke-width="1" fill="none"/><rect x="22" y="4" width="2" height="4" rx="0.5" fill="currentColor"/><rect x="2" y="3" width="14" height="6" rx="1" fill="currentColor"/></svg>
+    </div>
+  </div>
+
+  <!-- ══════════════ Header tiện ích: sáng/tối + ngôn ngữ ══════════════
+       Nằm NGOÀI mọi .step nên hiện ở cả đăng nhập lẫn đăng ký. Dùng
+       window.appTheme / window.appLang có sẵn của app (user-app.js) —
+       lựa chọn lưu localStorage và áp cho toàn app, không riêng màn này. -->
+  <div class="auth-utils">
+    <button class="util-btn" type="button" id="themeToggle" aria-label="Switch theme">
+      <svg class="ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      <svg class="ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+    </button>
+    <div class="util-wrap">
+      <button class="util-btn util-lang" type="button" id="langToggle"
+              aria-label="Switch language" aria-haspopup="true" aria-expanded="false">
+        <span id="langLabel">EN</span>
+      </button>
+      <div class="lang-menu" id="langMenu" role="menu">
+        <button class="lang-item" type="button" role="menuitem" data-lang="en">
+          <span>English</span>
+          <svg class="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+        </button>
+        <button class="lang-item" type="button" role="menuitem" data-lang="vi">
+          <span>Tiếng Việt</span>
+          <svg class="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+        </button>
+        <button class="lang-item" type="button" role="menuitem" data-lang="ko">
+          <span>한국어</span>
+          <svg class="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════ STEP 1: Sign in ══════════════ -->
+  <div class="login-body step active" id="step-login">
+    <div class="login-hero">
+      <div class="logo-lockup">
+        <div class="logo" role="img" aria-label="COSMO8"></div>
+        <div class="logo-slogan">DISCOVER BEAUTY BEYOND</div>
+      </div>
+      <h1>Welcome back</h1>
+      <p>Sign in to continue your skincare journey</p>
+    </div>
+
+    <div class="login-form">
+      <div class="form-alert" id="li-alert" hidden>
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <span class="alert-text"></span>
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="li-contact">Phone number or email</label>
+        <input class="field-input" type="tel" id="li-contact" placeholder="0912 345 678" autocomplete="username" spellcheck="false">
+        <div class="field-error" id="li-contact-err" hidden>Please enter your phone number or email.</div>
+      </div>
+
+      <div class="field field-password">
+        <label class="field-label" for="li-pw">Password</label>
+        <div class="field-control">
+          <input class="field-input" type="password" id="li-pw" placeholder="••••••••" autocomplete="current-password">
+          <button class="toggle-pw" type="button" data-toggle="li-pw" aria-label="Show password" aria-pressed="false"></button>
+        </div>
+        <div class="field-error" id="li-pw-err" hidden>Please enter your password.</div>
+      </div>
+
+      <div class="checkbox-row">
+        <label><input type="checkbox" checked> Remember me</label>
+        <a href="#" id="to-forgot">Forgot password?</a>
+      </div>
+
+      <button class="btn btn-secondary btn-sm demo-fill" type="button" id="demo-fill">
+        <svg viewBox="0 0 24 24"><path d="M12 3l1.9 4.8L18.7 9l-4.8 1.9L12 15.7 10.1 10.9 5.3 9l4.8-1.2L12 3z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8.8-2z"/></svg>
+        Use demo account
+      </button>
+
+      <button class="btn btn-primary btn-xl btn-block" type="button" id="li-submit">Sign in</button>
+
+      <div class="divider-text mt-6">OR</div>
+
+      <div class="social-row mt-4">
+        <button class="btn-social" type="button" data-provider="Google">
+          <span class="social-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+          </span>
+          Google
+        </button>
+        <button class="btn-social" type="button" data-provider="Zalo">
+          <span class="social-icon">
+            <svg width="18" height="18" viewBox="0 0 48 48"><rect width="48" height="48" rx="12" fill="#0068FF"/><text x="24" y="31" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#fff">Zalo</text></svg>
+          </span>
+          Zalo
+        </button>
+      </div>
+    </div>
+
+    <div class="login-footer">
+      No account? <a href="#" id="to-register">Sign up for rewards ✦</a>
+    </div>
+  </div>
+
+  <!-- ══════════════ STEP 2a: Sign up — phone only ══════════════
+       BR-02 AU7: "Thứ tự: OTP trước → form sau". Chỉ hỏi số điện thoại; khách
+       nào qua được OTP mới phải điền form (STEP 2b). Số điện thoại là KHOÁ duy
+       nhất nối sang loyalty member của POS — BR-02 AU1. -->
+  <div class="login-body step" id="step-register-phone">
+    <div class="login-hero">
+      <div class="logo-lockup">
+        <div class="logo" role="img" aria-label="COSMO8"></div>
+        <div class="logo-slogan">DISCOVER BEAUTY BEYOND</div>
+      </div>
+      <h1>Create account</h1>
+      <p>Enter your phone number to get started ✦</p>
+    </div>
+
+    <div class="login-form">
+      <div class="field">
+        <label class="field-label" for="rg-phone">Phone number</label>
+        <input class="field-input" type="tel" id="rg-phone" placeholder="0912 345 678" inputmode="numeric" autocomplete="tel">
+        <div class="field-error" id="rg-phone-err" hidden>Please enter a valid phone number.</div>
+      </div>
+
+      <button class="btn btn-primary btn-xl btn-block" type="button" id="rg-phone-submit">Send verification code</button>
+    </div>
+
+    <div class="login-footer">
+      Already have an account? <a href="#" data-goto="login">Sign in</a>
+    </div>
+  </div>
+
+  <!-- ══════════════ STEP 2c: Social — link a phone number ══════════════
+       BR-02 AU20: lần đầu vào bằng Google/Zalo mà tài khoản đó chưa nối SĐT nào →
+       BẮT BUỘC nối một SĐT bằng OTP. ⛔ Không có member "chỉ-social". Sau OTP:
+       SĐT đã có tài khoản → nối vào tài khoản đó (AU39, không tạo tài khoản thứ
+       hai); SĐT mới → sang form đăng ký y như đường SĐT (AU7–AU9). -->
+  <div class="login-body step" id="step-social-link">
+    <div class="login-hero">
+      <div class="logo-lockup">
+        <div class="logo" role="img" aria-label="COSMO8"></div>
+        <div class="logo-slogan">DISCOVER BEAUTY BEYOND</div>
+      </div>
+      <h1>Link your phone number</h1>
+      <p>Your <span id="sl-provider">Google</span> account joins your COSMO8 member number ✦</p>
+    </div>
+
+    <div class="login-form">
+      <div class="field">
+        <label class="field-label" for="sl-phone">Phone number</label>
+        <input class="field-input" type="tel" id="sl-phone" placeholder="0912 345 678" inputmode="numeric" autocomplete="tel">
+        <div class="field-error" id="sl-phone-err" hidden>Please enter a valid phone number.</div>
+      </div>
+
+      <button class="btn btn-secondary btn-sm demo-fill" type="button" id="sl-demo-fill">
+        <svg viewBox="0 0 24 24"><path d="M12 3l1.9 4.8L18.7 9l-4.8 1.9L12 15.7 10.1 10.9 5.3 9l4.8-1.2L12 3z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8.8-2z"/></svg>
+        Use demo member number
+      </button>
+
+      <button class="btn btn-primary btn-xl btn-block" type="button" id="sl-phone-submit">Send verification code</button>
+    </div>
+
+    <div class="login-footer">
+      Use another way? <a href="#" data-goto="login">Back to sign in</a>
+    </div>
+  </div>
+
+  <!-- ══════════════ STEP 2b: Sign up — profile ══════════════
+       Chỉ hiện SAU khi OTP đúng. Số điện thoại đã xác thực → hiển thị khoá, không
+       cho sửa (BR-02 AU7). Tên tách HAI ô first/last theo POS member (chốt PM
+       2026-08-17) — map thẳng sang firstName/lastName, không phải tách chuỗi.
+       KHÔNG prefill gì từ POS: BR-02 AU7c cấm trả PII member về client. -->
+  <div class="login-body step" id="step-register">
+    <div class="login-hero tight">
+      <div class="logo-lockup">
+        <div class="logo" role="img" aria-label="COSMO8"></div>
+        <div class="logo-slogan">DISCOVER BEAUTY BEYOND</div>
+      </div>
+      <h1>Almost there</h1>
+      <p>Tell us a bit about you ✦</p>
+    </div>
+
+    <div class="login-form">
+      <div class="field">
+        <label class="field-label">Phone number</label>
+        <div class="field-locked" id="rg-phone-locked">
+          <span id="rg-phone-shown">0912 345 678</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+        </div>
+      </div>
+
+      <div class="field" id="rg-social" hidden>
+        <label class="field-label">Sign in with</label>
+        <div class="field-locked">
+          <span id="rg-social-shown">Google · homa.doan@gmail.com</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label class="field-label" for="rg-last">Last name</label>
+          <input class="field-input" type="text" id="rg-last" placeholder="Đoàn" autocomplete="family-name">
+          <div class="field-error" id="rg-last-err" hidden>Please enter your last name.</div>
+        </div>
+        <div class="field">
+          <label class="field-label" for="rg-first">First name</label>
+          <input class="field-input" type="text" id="rg-first" placeholder="Homa" autocomplete="given-name">
+          <div class="field-error" id="rg-first-err" hidden>Please enter your first name.</div>
+        </div>
+      </div>
+
+      <div class="field field-password">
+        <label class="field-label" for="rg-pw">Password</label>
+        <div class="field-control">
+          <input class="field-input" type="password" id="rg-pw" placeholder="Create a password" autocomplete="new-password">
+          <button class="toggle-pw" type="button" data-toggle="rg-pw" aria-label="Show password" aria-pressed="false"></button>
+        </div>
+        <ul class="pw-reqs" id="rg-reqs">
+          <li data-req="len"><svg class="pw-req-dot" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/></svg><svg class="pw-req-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>At least 8 characters</li>
+          <li data-req="upper"><svg class="pw-req-dot" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/></svg><svg class="pw-req-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>An uppercase letter</li>
+          <li data-req="number"><svg class="pw-req-dot" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/></svg><svg class="pw-req-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>A number</li>
+          <li data-req="special"><svg class="pw-req-dot" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/></svg><svg class="pw-req-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>A special character</li>
+        </ul>
+      </div>
+
+      <div class="field field-password">
+        <label class="field-label" for="rg-pw2">Confirm password</label>
+        <div class="field-control">
+          <input class="field-input" type="password" id="rg-pw2" placeholder="Re-enter password" autocomplete="new-password">
+          <button class="toggle-pw" type="button" data-toggle="rg-pw2" aria-label="Show password" aria-pressed="false"></button>
+        </div>
+        <div class="field-error" id="rg-pw2-err" hidden>Passwords do not match.</div>
+      </div>
+
+      <label class="terms-row">
+        <input type="checkbox" id="rg-terms">
+        <span>I agree to the <a href="../support/terms.html">Terms of Service</a> and Privacy Policy.</span>
+      </label>
+      <div class="field-error" id="rg-terms-err" hidden style="margin-bottom: var(--sp-4);">Please accept the terms to continue.</div>
+
+      <button class="btn btn-primary btn-xl btn-block" type="button" id="rg-submit">Create account</button>
+    </div>
+
+    <div class="login-footer">
+      Already have an account? <a href="#" data-goto="login">Sign in</a>
+    </div>
+  </div>
+
+  <!-- ══════════════ STEP 3: Forgot password ══════════════ -->
+  <div class="login-body step" id="step-forgot">
+    <div class="login-hero">
+      <div class="logo-lockup">
+        <div class="logo" role="img" aria-label="COSMO8"></div>
+        <div class="logo-slogan">DISCOVER BEAUTY BEYOND</div>
+      </div>
+      <h1>Forgot password</h1>
+      <p>Enter your phone or email and we'll send a verification code to reset it</p>
+    </div>
+
+    <div class="login-form">
+      <div class="field">
+        <label class="field-label" for="fg-contact">Phone number or email</label>
+        <input class="field-input" type="tel" id="fg-contact" placeholder="0912 345 678" autocomplete="username" spellcheck="false">
+        <div class="field-error" id="fg-contact-err" hidden>Please enter a valid phone number or email.</div>
+      </div>
+
+      <button class="btn btn-primary btn-xl btn-block" type="button" id="fg-submit">Send code</button>
+
+      <button class="btn btn-ghost btn-md mt-4 btn-block" type="button" data-goto="login">Back to sign in</button>
+    </div>
+  </div>
+
+  <!-- ══════════════ STEP 4: OTP verification (shared) ══════════════ -->
+  <div class="login-body step" id="step-otp">
+    <div class="login-hero">
+      <div class="logo-lockup">
+        <div class="logo" role="img" aria-label="COSMO8"></div>
+        <div class="logo-slogan">DISCOVER BEAUTY BEYOND</div>
+      </div>
+      <h1 id="otp-title">OTP Verification</h1>
+      <div class="otp-info body-m text-muted">
+        Enter the 6-digit code sent via <strong id="otp-channel-name">Zalo</strong> to
+        <br>
+        <span class="phone-num" id="otp-phone">0912 *** 678</span>
+      </div>
+    </div>
+
+    <div class="otp-group">
+      <input class="otp-digit" type="text" maxlength="1" inputmode="numeric" pattern="[0-9]">
+      <input class="otp-digit" type="text" maxlength="1" inputmode="numeric" pattern="[0-9]">
+      <input class="otp-digit" type="text" maxlength="1" inputmode="numeric" pattern="[0-9]">
+      <input class="otp-digit" type="text" maxlength="1" inputmode="numeric" pattern="[0-9]">
+      <input class="otp-digit" type="text" maxlength="1" inputmode="numeric" pattern="[0-9]">
+      <input class="otp-digit" type="text" maxlength="1" inputmode="numeric" pattern="[0-9]">
+    </div>
+
+    <div class="field-error" id="otp-err" hidden style="text-align: center; margin-top: var(--sp-3);">Incorrect code. Please try again.</div>
+
+    <button class="btn btn-secondary btn-sm demo-fill" type="button" id="otp-demo-fill" style="margin-top: var(--sp-5);">
+      <svg viewBox="0 0 24 24"><path d="M12 3l1.9 4.8L18.7 9l-4.8 1.9L12 15.7 10.1 10.9 5.3 9l4.8-1.2L12 3z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8.8-2z"/></svg>
+      Use demo code (123456)
+    </button>
+
+    <div class="resend-row">
+      <span>Resend in</span>
+      <span id="countdown">00:30</span>
+      <button type="button" disabled id="resend-btn">Resend</button>
+    </div>
+
+    <div class="mt-8 w-full">
+      <button class="btn btn-primary btn-xl btn-block" type="button" id="otp-confirm">Confirm</button>
+    </div>
+
+    <button class="btn btn-ghost btn-md mt-4" type="button" id="otp-back">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      Go back
+    </button>
+
+  </div>
+
+  <!-- ══════════════ STEP 5: Set new password ══════════════ -->
+  <div class="login-body step" id="step-reset">
+    <div class="login-hero">
+      <div class="logo-lockup">
+        <div class="logo" role="img" aria-label="COSMO8"></div>
+        <div class="logo-slogan">DISCOVER BEAUTY BEYOND</div>
+      </div>
+      <h1>Set new password</h1>
+      <p>Choose a strong password to secure your account</p>
+    </div>
+
+    <div class="login-form">
+      <div class="field field-password">
+        <label class="field-label" for="rs-pw">New password</label>
+        <div class="field-control">
+          <input class="field-input" type="password" id="rs-pw" placeholder="Create a new password" autocomplete="new-password">
+          <button class="toggle-pw" type="button" data-toggle="rs-pw" aria-label="Show password" aria-pressed="false"></button>
+        </div>
+        <ul class="pw-reqs" id="rs-reqs">
+          <li data-req="len"><svg class="pw-req-dot" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/></svg><svg class="pw-req-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>At least 8 characters</li>
+          <li data-req="upper"><svg class="pw-req-dot" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/></svg><svg class="pw-req-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>An uppercase letter</li>
+          <li data-req="number"><svg class="pw-req-dot" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/></svg><svg class="pw-req-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>A number</li>
+          <li data-req="special"><svg class="pw-req-dot" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/></svg><svg class="pw-req-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>A special character</li>
+        </ul>
+      </div>
+
+      <div class="field field-password">
+        <label class="field-label" for="rs-pw2">Confirm new password</label>
+        <div class="field-control">
+          <input class="field-input" type="password" id="rs-pw2" placeholder="Re-enter new password" autocomplete="new-password">
+          <button class="toggle-pw" type="button" data-toggle="rs-pw2" aria-label="Show password" aria-pressed="false"></button>
+        </div>
+        <div class="field-error" id="rs-pw2-err" hidden>Passwords do not match.</div>
+      </div>
+
+      <button class="btn btn-primary btn-xl btn-block" type="button" id="rs-submit">Update password</button>
+    </div>
+  </div>
+
+  <!-- Home Indicator -->
+  <div class="home-indicator"></div>
+
+  <!-- ══════════════ Bottom sheet: chọn kênh nhận mã ══════════════
+       Hiện lên SAU khi bấm "Send verification code" (BR-02 AU36). P1 chỉ Zalo
+       chạy thật — ô SMS dựng sẵn ở trạng thái chưa khả dụng, bật sau chỉ cần bỏ
+       [disabled] + gỡ class is-disabled. -->
+  <div class="sheet-backdrop" id="channelBackdrop"></div>
+  <div class="sheet channel-sheet" id="channelSheet" role="dialog" aria-modal="true"
+       aria-labelledby="channelTitle" aria-hidden="true">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <div>
+        <div class="sheet-title" id="channelTitle">Receive code via</div>
+        <p class="sheet-sub">We'll send a 6-digit code to <span id="channelPhone">0912 345 678</span></p>
+      </div>
+      <button class="sheet-close" id="channelClose" type="button" aria-label="Close">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="sheet-body">
+      <button class="channel-opt" type="button" data-channel="zalo">
+        <span class="channel-icon channel-icon--zalo" aria-hidden="true"><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#0068FF"/><text x="24" y="31" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#fff">Zalo</text></svg></span>
+        <span class="channel-text">
+          <span class="channel-name">Zalo</span>
+          <span class="channel-hint">Fastest — arrives in your Zalo app</span>
+        </span>
+        <svg class="channel-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+      </button>
+
+      <button class="channel-opt is-disabled" type="button" data-channel="sms" disabled>
+        <span class="channel-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+        </span>
+        <span class="channel-text">
+          <span class="channel-name">SMS <span class="channel-badge">Coming soon</span></span>
+          <span class="channel-hint">For numbers without Zalo</span>
+        </span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ══════════════ Bottom sheet: màn của nhà cung cấp (mô phỏng) ══════════════
+       Prototype không gọi Google/Zalo thật — sheet này đứng thay màn chọn tài khoản
+       của nhà cung cấp. Có đường HUỶ vì BR-02 AU23: huỷ/lỗi ở nhà cung cấp phải
+       quay về màn đăng nhập, còn đủ các lựa chọn khác, ⛔ không kẹt. -->
+  <div class="sheet-backdrop" id="providerBackdrop"></div>
+  <div class="sheet channel-sheet" id="providerSheet" role="dialog" aria-modal="true"
+       aria-labelledby="providerTitle" aria-hidden="true">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <div>
+        <div class="sheet-title" id="providerTitle">Sign in with <span id="pv-name">Google</span></div>
+        <p class="sheet-sub">Choose an account to continue to COSMO8</p>
+      </div>
+      <button class="sheet-close" id="providerClose" type="button" aria-label="Close">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="sheet-body">
+      <button class="channel-opt" type="button" id="pv-account">
+        <span class="channel-icon" id="pv-icon" aria-hidden="true"></span>
+        <span class="channel-text">
+          <span class="channel-name" id="pv-acct-name">Homa Đoàn</span>
+          <span class="channel-hint" id="pv-acct-sub">homa.doan@gmail.com</span>
+        </span>
+        <svg class="channel-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+      </button>
+      <button class="btn btn-ghost btn-md btn-block mt-4" type="button" id="pv-cancel">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script src="../../assets/js/i18n-vi.js"></script><script src="../../assets/js/user-app.js"></script>
+<script src="../../assets/js/pages/auth/login.js"></script>
+
+</body>
+</html>

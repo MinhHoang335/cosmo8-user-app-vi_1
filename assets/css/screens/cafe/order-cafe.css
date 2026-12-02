@@ -1,0 +1,202 @@
+/* Silent order — shared store, menu, review and status screens. */
+.cafe-search-wrap { padding: var(--sp-2) var(--page-px) var(--sp-3); }
+.cafe-flow-content { padding-bottom: 190px; }
+.cafe-flow-content.has-compact-action { padding-bottom: 160px; }
+.cafe-fixed-action {
+  position: absolute; z-index: 88; right: var(--page-px); bottom: calc(18px + 66px + var(--sp-2)); left: var(--page-px);
+  padding: var(--sp-2); border: 1px solid var(--line); border-radius: var(--r-xl); background: rgba(var(--surface-rgb), .96);
+  box-shadow: var(--shadow-md);
+}
+.cafe-fixed-action.is-compact {
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: transparent;
+  box-shadow: none;
+}
+.cafe-fixed-action.is-compact > .btn {
+  box-shadow: var(--shadow-rose);
+}
+.cafe-empty { min-height: 180px; }
+
+/* Store selection */
+.cafe-store-list { display: grid; gap: var(--sp-3); }
+.cafe-store-card {
+  position: relative; display: grid; grid-template-columns: 52px minmax(0,1fr) auto; gap: var(--sp-3); align-items: center;
+  width: 100%; min-height: 92px; padding: var(--sp-3); padding-right: var(--sp-4); text-align: left; color: var(--noir);
+  border: 1.5px solid var(--line); border-radius: var(--r-md); background: var(--card); box-shadow: none;
+}
+.cafe-store-card.is-selected { border-color: var(--rose-pearl); box-shadow: 0 0 0 3px rgba(var(--rose-pearl-rgb), .1); }
+.cafe-store-card:disabled { opacity: .62; }
+.cafe-store-icon { display: grid; width: 52px; height: 52px; place-items: center; border-radius: var(--r-md); color: var(--noir); }
+.cafe-store-icon svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 1.7; }
+.cafe-store-copy { display: grid; min-width: 0; gap: 3px; }
+.cafe-store-copy strong { font-size: 14px; line-height: 19px; }
+.cafe-store-copy > span { overflow: hidden; color: var(--muted); font-size: 11px; line-height: 15px; text-overflow: ellipsis; white-space: nowrap; }
+.cafe-store-copy .cafe-store-meta { color: var(--noir); font-weight: 600; }
+.cafe-store-state { align-self: start; padding: 3px 7px; border-radius: var(--r-pill); font-size: 9px; font-weight: 700; }
+.cafe-store-state.is-open { color: var(--success); background: rgba(var(--success-rgb), .1); }
+.cafe-store-state.is-closed { color: var(--muted); background: rgba(var(--noir-rgb), .06); }
+.cafe-store-check { position: absolute; right: var(--sp-3); bottom: var(--sp-3); display: none; width: 22px; height: 22px; place-items: center; border-radius: 50%; color: var(--on-accent); background: var(--rose-pearl); }
+.cafe-store-card.is-selected .cafe-store-check { display: grid; }
+.cafe-store-check svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.5; }
+
+/* Menu */
+.cafe-store-banner { display: flex; align-items: center; gap: var(--sp-3); margin: 0 var(--page-px) var(--sp-3); padding: var(--sp-3); border: 1px solid var(--line); border-radius: var(--r-md); background: var(--card); box-shadow: none; }
+.cafe-store-banner-copy { display: grid; min-width: 0; flex: 1; gap: 2px; }
+.cafe-store-banner-copy strong { overflow: hidden; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+.cafe-store-banner-copy span { color: var(--muted); font-size: 11px; }
+.cafe-change-store { flex: none; }
+.cafe-chips { display: flex; gap: var(--sp-2); padding: 0 var(--page-px) var(--sp-3); overflow-x: auto; }
+.cafe-chips .chip { flex: 0 0 auto; min-height: 44px; }
+.cafe-menu { display: grid; gap: var(--sp-3); }
+.cafe-item {
+  display: grid; grid-template-columns: 64px minmax(0,1fr) 40px; gap: var(--sp-3); align-items: center;
+  width: 100%; min-height: 88px; padding: var(--sp-3); text-align: left; color: var(--noir); border: 1px solid var(--line); border-radius: var(--r-md); background: var(--card); box-shadow: none;
+}
+.cafe-item[hidden] { display: none; }
+.cafe-item-img { display: grid; width: 64px; height: 64px; place-items: center; border-radius: var(--r-md); font-size: 30px; }
+.cafe-item-info { display: grid; min-width: 0; gap: 2px; }
+.cafe-item-name { margin: 0; font-size: 15px; line-height: 20px; }
+.cafe-item-desc { display: -webkit-box; overflow: hidden; margin: 0; color: var(--muted); font-size: 11px; line-height: 15px; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.cafe-item-price { color: var(--rose-pearl); font-size: 13px; font-weight: 700; }
+.cafe-item-add { display: grid; width: 40px; height: 40px; place-items: center; border: 1px solid rgba(var(--rose-pearl-rgb), .3); border-radius: 50%; color: var(--rose-pearl); background: rgba(var(--rose-pearl-rgb), .1); }
+.cafe-item-add svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; }
+.cafe-cart-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); width: 100%; padding-right: var(--sp-4); padding-left: var(--sp-2); color: var(--on-accent); }
+.cafe-cart-count { display: grid; min-width: 28px; height: 28px; place-items: center; border-radius: 50%; color: var(--rose-pearl); background: var(--surface); font-size: 12px; font-weight: 800; }
+.cafe-cart-label { flex: 1; text-align: left; font-size: 14px; font-weight: 700; }
+.cafe-cart-total { font-size: 13px; font-weight: 700; }
+
+/* Modifier sheet */
+.cafe-modifier-sheet {
+  height: 94%;
+  overflow: hidden;
+  padding-bottom: var(--sp-8);
+  transition: transform var(--dur-normal) var(--ease-out);
+}
+.cafe-modifier-sheet .sheet-body {
+  flex: 1 1 0;
+  min-height: 0;
+  padding-bottom: var(--sp-4);
+  overflow-y: auto;
+  contain: paint;
+}
+.cafe-modifier-sheet .sheet-footer {
+  position: static;
+  flex: none;
+  height: auto;
+  margin: 0 var(--sp-5);
+  background: var(--surface);
+}
+.cafe-modifier-hero { display: grid; grid-template-columns: 56px minmax(0,1fr); gap: var(--sp-3); align-items: center; margin-bottom: var(--sp-4); }
+.cafe-modifier-emoji { display: grid; width: 56px; height: 56px; place-items: center; border-radius: var(--r-md); font-size: 28px; }
+.cafe-modifier-product { margin: 0 0 2px; color: var(--noir); font-size: 17px; line-height: 22px; }
+.cafe-modifier-base { color: var(--rose-pearl); font-size: 13px; font-weight: 700; }
+.cafe-modifier-groups { display: grid; gap: var(--sp-5); }
+.cafe-modifier-group { border: 0; margin: 0; padding: 0; }
+.cafe-modifier-group legend { width: 100%; margin-bottom: var(--sp-2); color: var(--noir); font-size: 13px; font-weight: 700; }
+.cafe-modifier-required { margin-left: var(--sp-1); color: var(--muted); font-size: 10px; font-weight: 500; }
+.cafe-modifier-options { display: grid; gap: var(--sp-2); }
+.cafe-modifier-option { display: flex; min-height: 44px; align-items: center; gap: var(--sp-3); padding: var(--sp-2) var(--sp-3); border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); }
+.cafe-modifier-option:has(input:checked) { border-color: rgba(var(--rose-pearl-rgb), .5); background: rgba(var(--rose-pearl-rgb), .06); }
+.cafe-modifier-option input { width: 20px; height: 20px; accent-color: var(--rose-pearl); }
+.cafe-modifier-option-label { flex: 1; color: var(--noir); font-size: 13px; }
+.cafe-modifier-option-price { color: var(--muted); font-size: 12px; }
+.cafe-note-field { margin: var(--sp-5) 0 0; }
+.cafe-note-field textarea { min-height: 84px; padding-top: var(--sp-3); resize: none; }
+
+/* Review */
+.cafe-review-store, .cafe-review-card, .cafe-status-card { padding: var(--sp-4); border: 1px solid var(--line); border-radius: var(--r-md); background: var(--card); box-shadow: none; }
+.cafe-review-store { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); }
+.cafe-review-store-copy { display: grid; min-width: 0; gap: 2px; }
+.cafe-review-store-copy strong { font-size: 14px; }
+.cafe-review-store-copy span { color: var(--muted); font-size: 11px; line-height: 16px; }
+.cafe-review-list { display: grid; gap: var(--sp-3); }
+.cafe-review-line { padding: var(--sp-4); border: 1px solid var(--line); border-radius: var(--r-md); background: var(--card); box-shadow: none; }
+.cafe-review-line-head { display: flex; align-items: flex-start; gap: var(--sp-3); }
+.cafe-review-line-copy { display: grid; min-width: 0; flex: 1; gap: 3px; }
+.cafe-review-line-copy strong { font-size: 14px; }
+.cafe-review-line-copy span { color: var(--muted); font-size: 11px; line-height: 16px; }
+.cafe-review-line-price { flex: none; font-size: 13px; font-weight: 700; }
+.cafe-review-line-controls { display: flex; align-items: center; justify-content: space-between; margin-top: var(--sp-3); padding-top: var(--sp-3); border-top: 1px solid var(--line); }
+.cafe-remove-line { flex: none; }
+.cafe-undo-toast {
+  position: absolute; z-index: 420; right: var(--sp-4); bottom: calc(var(--tab-h) + var(--safe-bottom) + 128px); left: var(--sp-4);
+  display: flex; min-height: 52px; align-items: center; gap: var(--sp-3); padding: var(--sp-2) var(--sp-2) var(--sp-2) var(--sp-4);
+  border: 1px solid var(--line); border-radius: var(--r-pill); color: var(--noir); background: var(--surface); box-shadow: var(--shadow-lg);
+  font-size: 13px; font-weight: 600; line-height: 18px; opacity: 0; visibility: hidden; pointer-events: none;
+  transform: translateY(10px); transition: opacity var(--dur-normal) var(--ease-out), transform var(--dur-normal) var(--ease-out), visibility 0s linear var(--dur-normal);
+}
+.cafe-undo-toast.is-show { opacity: 1; visibility: visible; pointer-events: auto; transform: translateY(0); transition: opacity var(--dur-normal) var(--ease-out), transform var(--dur-normal) var(--ease-out); }
+.cafe-undo-toast span { min-width: 0; flex: 1; }
+.cafe-undo-toast button { min-width: 64px; min-height: 40px; padding: 0 var(--sp-3); border-radius: var(--r-pill); color: var(--rose-pearl); background: rgba(var(--rose-pearl-rgb), .1); font-size: 13px; font-weight: 800; }
+.cafe-undo-toast button:focus-visible { outline: 2px solid var(--rose-pearl); outline-offset: 2px; }
+.cafe-stepper { display: flex; align-items: center; gap: var(--sp-2); }
+.cafe-stepper button { position: relative; display: grid; width: 40px; height: 40px; place-items: center; border: 1px solid var(--line); border-radius: 50%; color: var(--noir); background: var(--surface); }
+.cafe-stepper button::after { content: ''; position: absolute; inset: -2px; }
+.cafe-stepper svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; }
+.cafe-stepper output { min-width: 20px; color: var(--noir); font-size: 14px; font-weight: 700; text-align: center; }
+.cafe-total-row { display: flex; align-items: baseline; justify-content: space-between; }
+.cafe-total-row span { color: var(--muted); font-size: 13px; }
+.cafe-total-row strong { color: var(--rose-pearl); font-size: 19px; }
+.cafe-order-note { display: flex; gap: var(--sp-2); margin: var(--sp-3) 0 0; color: var(--muted); font-size: 11px; line-height: 16px; }
+.cafe-order-note svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; }
+
+/* Status */
+.cafe-status-card { text-align: center; }
+.cafe-status-icon { display: grid; width: 56px; height: 56px; margin: 0 auto var(--sp-3); place-items: center; border-radius: 50%; color: var(--success); background: rgba(var(--success-rgb), .12); }
+.cafe-status-icon.is-placed, .cafe-status-icon.is-received, .cafe-status-icon.is-making { color: var(--warning); background: rgba(var(--warning-rgb), .12); }
+.cafe-status-icon.is-ready, .cafe-status-icon.is-done { color: var(--success); background: rgba(var(--success-rgb), .12); }
+.cafe-status-icon.is-cancelled { color: var(--danger); background: rgba(var(--danger-rgb), .12); }
+.cafe-status-icon svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2.2; }
+.cafe-status-eyebrow { color: var(--muted); font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.cafe-pickup-code { margin: var(--sp-1) 0 var(--sp-2); color: var(--noir); font-family: var(--font-display); font-size: 34px; font-weight: 700; letter-spacing: .04em; }
+.cafe-status-message { margin: 0; color: var(--muted); font-size: 12px; line-height: 18px; }
+.cafe-status-meta { display: grid; gap: var(--sp-3); margin-top: var(--sp-4); padding-top: var(--sp-4); border-top: 1px solid var(--line); text-align: left; }
+.cafe-status-meta div { display: flex; justify-content: space-between; gap: var(--sp-4); font-size: 12px; }
+.cafe-status-meta span { color: var(--muted); }
+.cafe-status-meta strong { text-align: right; }
+.cafe-timeline { display: grid; padding: var(--sp-4); border: 1px solid var(--line); border-radius: var(--r-md); background: var(--card); box-shadow: none; }
+.cafe-timeline-step { position: relative; display: grid; grid-template-columns: 24px minmax(0,1fr); gap: var(--sp-3); min-height: 54px; color: var(--muted); }
+.cafe-timeline-step:not(:last-child)::before { content: ''; position: absolute; top: 20px; bottom: -2px; left: 7px; width: 2px; background: var(--line); }
+.cafe-timeline-dot { position: relative; z-index: 1; width: 16px; height: 16px; margin-top: 2px; border: 2px solid var(--line); border-radius: 50%; background: var(--card); }
+.cafe-timeline-label { display: grid; gap: 2px; font-size: 13px; font-weight: 700; }
+.cafe-timeline-label small { font-size: 10px; font-weight: 500; }
+.cafe-timeline-step.is-done, .cafe-timeline-step.is-current { color: var(--noir); }
+.cafe-timeline-step.is-done .cafe-timeline-dot { border-color: var(--success); background: var(--success); }
+.cafe-timeline-step.is-current .cafe-timeline-dot { border-color: var(--rose-pearl); background: var(--rose-pearl); box-shadow: 0 0 0 4px rgba(var(--rose-pearl-rgb), .12); }
+.cafe-timeline-step.is-done:not(:last-child)::before { background: var(--success); }
+
+.cafe-order-summary .section-header {
+  margin-bottom: 0;
+  padding-bottom: var(--sp-3);
+  border-bottom: 1px solid var(--line);
+}
+.cafe-status-order-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--sp-4);
+  align-items: start;
+  padding: var(--sp-3) 0;
+  border-bottom: 1px solid var(--line);
+}
+.cafe-status-order-main { display: grid; min-width: 0; gap: 3px; }
+.cafe-status-order-main strong { color: var(--noir); font-size: 14px; line-height: 19px; }
+.cafe-status-order-main span { color: var(--muted); font-size: 11px; line-height: 16px; }
+.cafe-status-order-price { display: grid; justify-items: end; gap: 2px; }
+.cafe-status-order-price span { color: var(--muted); font-size: 10px; line-height: 14px; }
+.cafe-status-order-price strong { color: var(--noir); font-size: 14px; line-height: 19px; white-space: nowrap; }
+.cafe-status-summary-total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  padding-top: var(--sp-3);
+  color: var(--muted);
+  font-size: 13px;
+}
+.cafe-status-summary-total strong { color: var(--rose-pearl); font-size: 18px; line-height: 24px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cafe-store-card, .cafe-item, .cafe-fixed-action, .cafe-undo-toast { transition: none; }
+}

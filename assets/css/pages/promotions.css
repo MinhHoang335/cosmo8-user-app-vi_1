@@ -1,0 +1,833 @@
+/* ── Promotions page ── */
+.promotion-screen {
+  overflow-y: hidden;
+}
+
+.promotion-sticky-region {
+  position: relative;
+  z-index: 5;
+  flex: 0 0 auto;
+  background: rgba(var(--canvas-rgb), 0.98);
+  box-shadow: 0 1px 0 rgba(var(--noir-rgb), 0.06);
+}
+
+.promotion-sticky-header {
+  position: relative;
+  padding: 0 var(--page-px) var(--sp-2);
+  background: transparent;
+}
+
+.promotion-sticky-header .screen-title {
+  padding-right: 0;
+  padding-left: 0;
+  padding-bottom: 0;
+}
+
+/* Wallet entry — floats at the header's right, mirroring the subpage back
+   button (.fav-back) so the centered title never moves. */
+.promotion-wallet-link {
+  position: absolute;
+  top: var(--sp-2);
+  right: var(--page-px);
+  z-index: 2;
+  background: rgba(var(--noir-rgb), 0.06);
+}
+
+.promotion-wallet-link:hover {
+  background: rgba(var(--noir-rgb), 0.10);
+}
+
+.promotion-content {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  gap: var(--sp-4);
+  overflow-y: auto;
+  padding-top: var(--sp-4);
+  padding-bottom: calc(var(--tab-h) + var(--sp-16));
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.promotion-content::-webkit-scrollbar {
+  display: none;
+}
+
+.promotion-mode-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: 100%;
+  margin-top: var(--sp-3);
+  border-top: 1px solid rgba(var(--noir-rgb), 0.04);
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+}
+
+.promotion-mode-tab {
+  position: relative;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 var(--sp-3);
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 20px;
+  transition: color var(--dur-fast) var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.promotion-mode-tab.is-active {
+  color: var(--rose-pearl);
+}
+
+.promotion-mode-tab.is-active::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 3px;
+  border-radius: 0;
+  background: var(--rose-pearl);
+}
+
+.promotion-sticky-actions {
+  padding: var(--sp-3) var(--page-px) var(--sp-4);
+}
+
+.promotion-mode-tab:active,
+.promo-code-apply:active,
+.promotion-points-cta:active {
+  transform: scale(0.98);
+}
+
+.promotion-panel {
+  display: none;
+  gap: var(--sp-4);
+}
+
+.promotion-panel.is-active {
+  display: grid;
+}
+
+.promo-code-card,
+.promotion-points-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 104px;
+  gap: var(--sp-2);
+  align-items: center;
+}
+
+.promotion-action-card {
+  display: none;
+}
+
+.promotion-action-card.is-active {
+  display: grid;
+}
+
+.promo-code-field {
+  position: relative;
+  min-width: 0;
+}
+
+.promo-code-field svg {
+  position: absolute;
+  top: 50%;
+  left: var(--sp-3);
+  width: 18px;
+  height: 18px;
+  transform: translateY(-50%);
+  fill: none;
+  stroke: var(--muted);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+  pointer-events: none;
+}
+
+.promo-code-field .field-input {
+  height: 44px;
+  padding-left: 38px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: none;
+}
+
+.promo-code-apply,
+.promotion-points-cta {
+  display: inline-flex;
+  width: 104px;
+  height: 44px;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 var(--sp-3);
+  border-radius: var(--r-pill);
+  background: var(--rose-pearl);
+  color: var(--on-accent);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 20px;
+  white-space: nowrap;
+  box-shadow: 0 8px 18px rgba(var(--rose-pearl-rgb), 0.20);
+}
+
+.promotion-section {
+  display: grid;
+  gap: var(--sp-3);
+}
+
+.promotion-section-title {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 26px;
+  color: var(--noir);
+}
+
+/* Collapsible offer type — tap the header to fold the tickets in/out. */
+.promotion-section-header {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.promotion-section-header .promotion-section-title {
+  min-width: 0;
+}
+
+/* Same pill as the catalog filter count — rose-pearl on-accent, sits next to title. */
+.promotion-section-count {
+  display: inline-flex;
+  min-width: 22px;
+  height: 22px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 7px;
+  border-radius: var(--r-pill);
+  background: var(--rose-pearl);
+  color: var(--on-accent);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.promotion-section-chevron {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  margin-left: auto;
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.promotion-section.is-collapsed .promotion-section-chevron {
+  transform: rotate(-90deg);
+}
+
+/* grid-template-rows 1fr→0fr gives a smooth height collapse with no fixed max. */
+.promotion-section-collapse {
+  display: grid;
+  grid-template-rows: 1fr;
+  overflow: hidden;
+  transition: grid-template-rows var(--dur-normal) var(--ease-out);
+}
+
+.promotion-section.is-collapsed .promotion-section-collapse {
+  grid-template-rows: 0fr;
+}
+
+/* Padding + matching negative margin give ticket drop-shadows room so
+   overflow:hidden on the collapse wrapper never clips them when expanded. */
+.promotion-section-list {
+  display: grid;
+  min-height: 0;
+  gap: var(--sp-3);
+  padding: 14px 0 34px;
+  margin: -14px 0 -34px;
+}
+
+.promotion-ticket {
+  position: relative;
+  display: grid;
+  min-height: 116px;
+  grid-template-columns: 100px minmax(0, 1fr);
+  overflow: visible;
+  border-radius: var(--r-xl);
+  background: var(--surface);
+  /* Real notches are punched with a mask (same technique as the QR ticket card).
+     A mask clips box-shadow, so depth comes from a drop-shadow filter instead. */
+  filter: drop-shadow(0 10px 22px rgba(var(--noir-rgb), 0.12));
+  -webkit-mask:
+    radial-gradient(circle 9px at 100px 0, transparent 8.5px, #000 9.5px) no-repeat,
+    radial-gradient(circle 9px at 100px 100%, transparent 8.5px, #000 9.5px) no-repeat;
+  -webkit-mask-composite: source-in;
+  mask:
+    radial-gradient(circle 9px at 100px 0, transparent 8.5px, #000 9.5px) no-repeat,
+    radial-gradient(circle 9px at 100px 100%, transparent 8.5px, #000 9.5px) no-repeat;
+  mask-composite: intersect;
+  isolation: isolate;
+  cursor: pointer;
+  transition: transform var(--dur-fast) var(--ease-out),
+              filter var(--dur-fast) var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Tear line running between the two punched notches — same dashed rule as the
+   voucher detail card (2px dashed var(--line)), just rotated to vertical. */
+.promotion-ticket::before {
+  content: '';
+  position: absolute;
+  top: 14px;
+  bottom: 14px;
+  left: 100px;
+  width: 2px;
+  transform: translateX(-1px);
+  background-image: repeating-linear-gradient(to bottom, var(--line) 0 6px, transparent 6px 12px);
+  z-index: 3;
+  pointer-events: none;
+}
+
+.promotion-ticket:hover {
+  filter: drop-shadow(0 14px 26px rgba(var(--noir-rgb), 0.16));
+}
+
+.promotion-ticket:active {
+  transform: scale(0.99);
+}
+
+.promotion-ticket-stub {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  place-items: center;
+  align-content: center;
+  gap: 3px;
+  overflow: hidden;
+  border-radius: var(--r-xl) 0 0 var(--r-xl);
+  padding: var(--sp-3) var(--sp-2);
+  background:
+    radial-gradient(circle at 28% 16%, rgba(var(--white-rgb),0.30), transparent 46%),
+    linear-gradient(158deg, var(--rose-pearl) 0%, rgba(var(--rose-pearl-rgb), 0.90) 54%, rgba(var(--champagne-rgb), 0.92) 122%);
+  color: var(--on-accent);
+  text-align: center;
+}
+
+.promotion-ticket-stub::after {
+  content: none;
+}
+
+.promotion-ticket-stub svg {
+  width: 42px;
+  height: 42px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.promotion-ticket-value {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 32px;
+  letter-spacing: 0;
+  text-shadow: 0 1px 2px rgba(var(--noir-rgb), 0.16);
+}
+
+.promotion-ticket-unit {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  line-height: 14px;
+  text-transform: uppercase;
+}
+
+.promotion-ticket-body {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  align-content: space-between;
+  gap: var(--sp-2);
+  padding: var(--sp-3) var(--sp-4) var(--sp-3) var(--sp-5);
+  border-radius: 0 var(--r-xl) var(--r-xl) 0;
+  background: var(--surface);
+}
+
+.promotion-ticket-body::after {
+  content: none;
+}
+
+.promotion-ticket-title {
+  color: var(--noir);
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 20px;
+}
+
+.promotion-ticket-desc {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.promotion-ticket-meta {
+  color: var(--success);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 18px;
+}
+
+.promotion-ticket-delivery .promotion-ticket-stub {
+  background:
+    radial-gradient(circle at 22% 18%, rgba(var(--white-rgb),0.42), transparent 24px),
+    linear-gradient(145deg, rgba(var(--champagne-rgb), 0.60), rgba(var(--surface-rgb), 0.88));
+  color: rgb(var(--gold-deep-rgb));
+}
+
+.promotion-points-card {
+  align-items: center;
+}
+
+.promotion-points-label {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 16px;
+}
+
+.promotion-points-value {
+  margin-top: 0;
+  color: var(--rose-pearl);
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 24px;
+}
+
+.voucher-detail-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 180;
+  background: rgba(var(--scrim-rgb), 0.42);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-normal) var(--ease-out);
+}
+
+.voucher-detail-backdrop.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.voucher-detail {
+  position: absolute;
+  top: 188px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 190;
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  /* Top gap matches the left/right gap (--page-px) so the ticket sits evenly. */
+  padding: var(--page-px) var(--page-px) calc(var(--sp-5) + 6px);
+  border-radius: var(--r-2xl) var(--r-2xl) 0 0;
+  background: var(--blush);
+  box-shadow: 0 -18px 42px rgba(var(--noir-rgb), 0.20);
+  transform: translateY(104%);
+  transition: transform var(--dur-normal) var(--ease-out);
+  pointer-events: none;
+}
+
+.voucher-detail.is-open {
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+/* Sits inside the white card's top-right corner (card is position: relative). */
+.voucher-detail-close {
+  position: absolute;
+  top: var(--sp-3);
+  right: var(--sp-3);
+  z-index: 200;
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border-radius: var(--r-full);
+  color: var(--noir);
+  background: rgba(var(--noir-rgb), 0.05);
+}
+
+.voucher-detail-close svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+/* Ticket cut mirrors the QR card: real mask holes at the two edges, aligned
+   with the dashed tear line via a fixed hero height (--tear-y). */
+.voucher-detail-card {
+  --tear-y: 150px;   /* Tear-line distance from card top; hero is fixed to it. */
+  position: relative;
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: var(--r-xl);
+  background: var(--surface);
+  filter: drop-shadow(0 14px 32px rgba(var(--noir-rgb), 0.10));   /* Mask cuts box-shadow, so use drop-shadow. */
+  -webkit-mask:
+    radial-gradient(circle 11px at 0 var(--tear-y), transparent 11px, black 11.5px) no-repeat,
+    radial-gradient(circle 11px at 100% var(--tear-y), transparent 11px, black 11.5px) no-repeat;
+  -webkit-mask-composite: source-in;
+  mask:
+    radial-gradient(circle 11px at 0 var(--tear-y), transparent 11px, black 11.5px) no-repeat,
+    radial-gradient(circle 11px at 100% var(--tear-y), transparent 11px, black 11.5px) no-repeat;
+  mask-composite: intersect;
+}
+
+/* Only the lower half (below the tear line) flips over to reveal the QR.
+   The hero stub AND the action button stay put — just the content flips. */
+.voucher-detail-lower {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+}
+
+/* Content host — the two faces cross-fade in place (no 3D, so nothing pokes
+   out past the ticket edges). overflow:hidden keeps each face clipped. */
+.voucher-detail-flip-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.voucher-detail-lower-flip {
+  position: absolute;
+  inset: 0;
+}
+
+/* Both faces stack; the inactive one fades out and scales down slightly. */
+.voucher-detail-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--surface);
+  opacity: 0;
+  transform: scale(0.96);
+  pointer-events: none;
+  transition: opacity var(--dur-normal) var(--ease-out),
+              transform var(--dur-normal) var(--ease-out);
+}
+
+/* Front is shown by default; flipping swaps which face is active. */
+.voucher-detail-front {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+.voucher-detail-card.is-flipped .voucher-detail-front {
+  opacity: 0;
+  transform: scale(0.96);
+  pointer-events: none;
+}
+
+.voucher-detail-card.is-flipped .voucher-detail-back {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+/* Back-face content — QR shown at the counter */
+.voucher-back-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-3);
+  padding: var(--sp-6) var(--sp-5);
+  text-align: center;
+}
+
+.voucher-back-title {
+  margin: 0;
+  color: var(--noir);
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 26px;
+}
+
+.voucher-back-qr {
+  position: relative;
+  padding: var(--sp-3);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.voucher-back-qr canvas {
+  display: block;
+  width: 248px;
+  height: 248px;
+  image-rendering: pixelated;
+}
+
+.voucher-back-badge {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border-radius: var(--r-md);
+  border: 3px solid var(--surface);
+  background: var(--rose-pearl);
+  color: var(--on-accent);
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.voucher-back-hint {
+  max-width: 240px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 19px;
+}
+
+.voucher-detail-cta-ghost {
+  background: transparent;
+  color: var(--rose-pearl);
+  border: 1.5px solid var(--rose-pearl);
+  box-shadow: none;
+}
+
+.voucher-detail-hero {
+  flex: 0 0 var(--tear-y);   /* Fixed so the tear line lands on the mask holes. */
+  box-sizing: border-box;
+  padding: var(--sp-5) var(--sp-5) var(--sp-4);
+  text-align: center;
+}
+
+.voucher-detail-brand {
+  margin-bottom: 6px;
+  color: var(--rose-pearl);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.voucher-detail-title {
+  margin: var(--sp-3) 0 0;   /* Clear the close button that overlaps the hero top-right. */
+  color: var(--noir);
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 28px;
+}
+
+.voucher-detail-desc {
+  max-width: 288px;
+  margin: var(--sp-2) auto 0;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 19px;
+}
+
+/* Tear line: same dashed rule as the QR card, running edge to edge into the
+   two mask holes (card has no padding, so no negative margin needed). */
+.voucher-detail-perf {
+  height: 0;
+  margin: 0;
+  border-top: 2px dashed var(--line);
+}
+
+/* Pinned to the card bottom, outside the scroll area — always visible. */
+.voucher-detail-action {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  padding: var(--sp-4) var(--sp-5) var(--sp-5);
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+}
+
+.voucher-detail-cta {
+  display: flex;
+  width: 100%;
+  height: 44px;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--r-pill);
+  background: var(--rose-pearl);
+  color: var(--on-accent);
+  font-size: 16px;
+  font-weight: 600;
+  box-shadow: 0 8px 18px rgba(var(--rose-pearl-rgb), 0.24);
+}
+
+.voucher-detail-cta:disabled {
+  cursor: default;
+  background: var(--line);
+  color: var(--muted);
+  box-shadow: none;
+}
+
+.voucher-detail-info {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--sp-4) var(--sp-5) var(--sp-5);
+  scrollbar-width: none;
+}
+
+.voucher-detail-info::-webkit-scrollbar {
+  display: none;
+}
+
+.voucher-detail-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  margin-bottom: var(--sp-5);
+  color: var(--noir);
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 19px;
+}
+
+.voucher-detail-row strong {
+  color: var(--rose-pearl);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.voucher-detail-section {
+  display: grid;
+  gap: 6px;
+  margin-top: var(--sp-4);
+}
+
+.voucher-detail-section h3 {
+  margin: 0;
+  color: var(--noir);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 17px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.voucher-detail-section p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 19px;
+}
+
+.voucher-detail-section ul {
+  display: grid;
+  gap: var(--sp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.voucher-detail-section li {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 20px;
+}
+
+.voucher-detail-section li::before {
+  content: '+ ';
+  color: var(--rose-pearl);
+  font-weight: 800;
+}
+
+/* v5: mỗi vùng collapse chỉ có 1 con (grid 1fr → 0fr) để thu gọn được toàn bộ */
+.promotion-collapse-inner { min-height: 0; overflow: hidden; display: grid; gap: 12px; }
+.promotion-section.is-collapsed .promotion-collapse-inner { visibility: hidden; transition: visibility 0s .3s; }
+
+/* v5: Đổi điểm — đổi được vs chưa đủ điểm */
+.redeem-legend { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 12px; margin: 0 0 2px; }
+.redeem-legend .redeem-pill { padding: 4px 10px; border-radius: 999px; font-weight: 700; font-size: 11px; }
+.redeem-pill.is-ok { background: rgba(34,160,90,.12); color: #1d8a4e; }
+.redeem-pill.is-lock { background: rgba(var(--noir-rgb), .07); color: rgba(var(--noir-rgb), .6); }
+.redeem-group-title { font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; opacity: .7; margin: 6px 2px 0; }
+.promotion-ticket.is-redeemable { box-shadow: 0 0 0 1.5px rgba(34,160,90,.55); }
+.promotion-ticket .redeem-state { display: inline-flex; align-items: center; gap: 4px; margin-top: 6px; padding: 3px 9px; border-radius: 999px; font-size: 10.5px; font-weight: 700; width: max-content; }
+.promotion-ticket.is-redeemable .redeem-state { background: rgba(34,160,90,.12); color: #1d8a4e; }
+.promotion-ticket.is-locked { filter: grayscale(.85); opacity: .62; }
+.promotion-ticket.is-locked .redeem-state { background: rgba(var(--noir-rgb), .08); color: rgba(var(--noir-rgb), .7); }
+.redeem-progress { height: 4px; border-radius: 2px; background: rgba(var(--noir-rgb), .1); margin-top: 6px; overflow: hidden; }
+.redeem-progress > i { display: block; height: 100%; background: var(--rose-pearl); border-radius: 2px; }
+.voucher-detail-cta:disabled { opacity: .5; cursor: not-allowed; }
+
+/* v5: Lịch sử dùng voucher */
+.wallet-subtitle { font-size: 12px; opacity: .6; margin-top: 2px; }
+.wallet-summary { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+.wallet-summary:empty { display: none; }
+.wallet-stat { padding: 12px 14px; border-radius: 14px; background: var(--surface, #fff); box-shadow: 0 1px 0 rgba(var(--noir-rgb), .06), 0 0 0 1px rgba(var(--noir-rgb), .06); }
+.wallet-stat small { display: block; font-size: 11px; opacity: .6; }
+.wallet-stat strong { font-size: 17px; }
+.wallet-history { display: grid; gap: 4px; }
+.wallet-month { font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; opacity: .6; margin: 12px 2px 4px; }
+.wallet-item { display: grid; grid-template-columns: 40px 1fr auto; gap: 12px; align-items: center; padding: 12px; border-radius: 14px; background: var(--surface, #fff); box-shadow: 0 0 0 1px rgba(var(--noir-rgb), .06); text-align: left; border: 0; color: inherit; font: inherit; width: 100%; cursor: pointer; }
+.wallet-item-icon { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: rgba(var(--noir-rgb), .06); }
+.wallet-item-icon svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.wallet-item-body { display: grid; gap: 2px; min-width: 0; }
+.wallet-item-body strong { font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wallet-item-body span { font-size: 11.5px; opacity: .65; }
+.wallet-item-amount { font-weight: 700; font-size: 13px; color: #1d8a4e; white-space: nowrap; }
+.wallet-tag { display: inline-block; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: rgba(var(--noir-rgb), .07); margin-right: 4px; }

@@ -1,0 +1,231 @@
+/* ── Article / Blog Card ── */
+.article-list { display: flex; flex-direction: column; gap: var(--sp-3); }
+
+.article-card {
+  display: flex; align-items: stretch; gap: var(--sp-3);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+.article-card:active { transform: scale(0.98); }
+
+.article-thumb {
+  flex: 0 0 88px; width: 88px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 30px;
+}
+.article-body {
+  flex: 1; min-width: 0;
+  padding: var(--sp-3) var(--sp-3) var(--sp-3) 0;
+}
+.article-title {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--noir);
+  margin: 0 0 var(--sp-4);
+}
+.article-meta {
+  font-size: 12px;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-2);
+}
+
+/* Post card — horizontal article cards on Home.
+   Categories live on the detail page after opening an item. */
+.post-card {
+  width: 140px;
+  background: var(--card);
+  border-radius: var(--r-lg);
+  border: 1px solid var(--line);
+  overflow: hidden;
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+.post-card:active { transform: scale(0.98); }
+.post-card-img {
+  height: 140px;                 /* square image */
+  display: flex; align-items: center; justify-content: center;
+  font-size: 36px;
+}
+.post-card-body { padding: var(--sp-2) var(--sp-3) var(--sp-3); }
+.post-card-title {
+  font-size: 15px; font-weight: 600; line-height: 20px;
+  display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: 40px;
+}
+.post-card-date {                /* publish date only */
+  font-size: 12px; color: var(--muted);
+  margin-top: var(--sp-2);
+}
+
+/* ===== Article card: separate image and text with a two-line title ===== */
+
+.explore-scroll {
+  /* full bleed like before */
+}
+
+.explore-item {
+  flex: 0 0 140px;
+  min-width: 140px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  scroll-snap-align: start;
+  cursor: pointer;
+  text-decoration: none;
+  color: inherit;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.explore-img {
+  height: 140px;
+  border-radius: var(--r-xl);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 48px;
+  flex-shrink: 0;
+}
+
+.explore-text {
+  padding: 0 4px;
+}
+
+.explore-title {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--noir);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  /* force exactly 2 lines visually if needed */
+  min-height: calc(1.3em * 2);
+}
+
+.explore-date {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+
+.explore-item:active { transform: scale(0.97); }
+.explore-item:focus-visible {
+  outline: 2px solid var(--rose-pearl);
+  outline-offset: 3px;
+  border-radius: var(--r-xl);
+}
+
+/* ── Blog list: 2-up grid of the exact home explore item
+   (square image + text below, no bordered card wrapper) ── */
+/* Higher specificity so it wins over .promotion-mode-tabs (2-col) regardless
+   of source order — keeps all three tabs on one row. */
+.promotion-mode-tabs.blog-mode-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+.blog-panel { display: none; }
+.blog-panel.is-active { display: block; }
+
+.blog-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-4) var(--sp-3);
+  padding-bottom: var(--sp-4);
+}
+/* Reset the horizontal-scroll sizing so items fill the grid column, and
+   make the image a true square. Everything else inherits from .explore-*. */
+.blog-grid .explore-item { flex: initial; min-width: 0; width: auto; }
+.blog-grid .explore-img { height: auto; aspect-ratio: 1 / 1; }
+
+/* ── Article: full page + reader sheet (home strip) ── */
+.article-page { padding-top: var(--sp-4); }
+
+/* Full-bleed banner in the reader sheet: the image runs to the very top and
+   both side edges, following the sheet's rounded top corners (ref: Phê La
+   preview). Text below keeps the normal side padding.
+   Scoped with .sheet.article-sheet / descendant selectors so it beats the
+   base .sheet rules regardless of source order. */
+.sheet.article-sheet { padding: 0 0 var(--sp-8); overflow: hidden; }
+.article-sheet .sheet-body { padding: 0 var(--sp-5); }
+.article-sheet .sheet-handle {
+  position: absolute; top: var(--sp-3); left: 50%;
+  transform: translateX(-50%);
+  margin: 0; z-index: 3;
+  /* iOS-standard translucent grabber over the banner (clip stays content-box) */
+  background-color: rgba(var(--white-rgb), 0.9);
+  filter: drop-shadow(0 1px 2px rgba(var(--noir-rgb), 0.35));
+}
+.article-sheet .sheet-close {
+  position: absolute;
+  top: var(--sp-4); right: var(--sp-4);
+  z-index: 4;
+  background: rgba(var(--scrim-rgb), 0.55);
+  color: rgb(var(--white-rgb));
+  box-shadow: none;
+}
+.article-sheet .article-hero {
+  height: 260px;
+  margin: 0 calc(-1 * var(--sp-5)) var(--sp-5);
+  border-radius: 0;   /* fills into the sheet's rounded top corners (sheet clips it) */
+}
+.article-hero {
+  height: 168px;
+  border-radius: var(--r-xl);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 68px;
+  margin-bottom: var(--sp-4);
+}
+.article-cat {
+  color: var(--rose-pearl);
+  font-size: 11px; font-weight: 700;
+  letter-spacing: 0.08em; text-transform: uppercase;
+}
+.article-cat::after {
+  content: '·';
+  margin-left: var(--sp-2);
+  color: var(--muted);
+}
+.article-date { color: var(--muted); font-size: 12px; font-weight: 500; }
+.article-body p {
+  margin: 0 0 var(--sp-4);
+  font-size: 14px; line-height: 22px;
+  color: var(--noir);
+}
+.article-body p:last-child { margin-bottom: 0; }
+
+/* Neutral badge (category label) */
+.badge-neutral {
+  background: rgba(var(--noir-rgb), 0.06);
+  color: var(--muted);
+}
+
+/* ── Screen title (centered) ── */
+.screen-title {
+  font-family: var(--font-display);
+  font-size: 26px; font-weight: 600;
+  text-align: center;
+  color: var(--noir);
+  padding: var(--sp-2) var(--page-px) var(--sp-4);
+}
+
+/* Sub-page header: 2 sizes smaller than the 26px top-level title (matches .top-bar-title). */
+.is-subpage .screen-title { font-size: 22px; }
+
+/* v1.1.0 — ảnh minh họa bài viết */
+.explore-img.has-img, .article-hero.has-img { position: relative; background-size: cover; background-position: center; }
+.explore-img.has-img { box-shadow: inset 0 0 0 1px rgba(var(--noir-rgb), .05); }
+.explore-cat { position: absolute; left: 8px; top: 8px; padding: 3px 8px; border-radius: 999px; font-size: 10px; font-weight: 700; background: rgba(255,255,255,.88); color: #2a1f24; }

@@ -1,0 +1,49 @@
+/* Linked accounts screen — layout only; all values via design tokens. */
+
+
+.la-group-title { margin: var(--sp-8) 0 var(--sp-4); }
+
+/* Two-line text block inside a row */
+.la-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.la-sub {
+  font: var(--font-body);
+  font-size: 0.78rem;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Brand-logo icon slot: no tinted background, logo keeps its own colors */
+.acct-row-icon.plain {
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+
+.la-action { flex: 0 0 auto; }
+
+/* Unlinked provider reads as muted until linked */
+.acct-row[data-linked="false"] .acct-row-label { color: var(--muted); }
+
+.la-note {
+  display: flex;
+  gap: var(--sp-2);
+  align-items: flex-start;
+  margin: var(--sp-6) 0 0;
+}
+.la-note svg {
+  flex: 0 0 auto;
+  margin-top: 1px;
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+/* Mô tả phụ dưới tiêu đề sheet — cùng khuôn với sheet chọn kênh ở màn auth */

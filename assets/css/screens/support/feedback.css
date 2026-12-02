@@ -1,0 +1,127 @@
+body {
+  background: rgba(var(--noir-rgb), 0.06);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+}
+
+/* ── Feedback form ── */
+.req { color: var(--rose-pearl); }
+
+.fb-intro {
+  margin: var(--sp-4) 0 var(--sp-5);
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--muted);
+}
+
+/* Quick-fill card — tap to autofill the signed-in user's name + phone */
+.fb-quickfill {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  width: 100%;
+  padding: var(--sp-3) var(--sp-4);
+  border: 1.5px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  text-align: left;
+  margin-bottom: var(--sp-5);
+  transition: border-color var(--dur-fast) var(--ease-out),
+              background var(--dur-fast) var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+.fb-quickfill:active { background: rgba(var(--noir-rgb), 0.03); }
+.fb-quickfill.is-on {
+  border-color: rgba(var(--rose-pearl-rgb), 0.4);
+  background: rgba(var(--rose-pearl-rgb), 0.06);
+}
+.fb-quickfill-avatar {
+  width: 40px; height: 40px;
+  flex-shrink: 0;
+  border-radius: var(--r-full);
+  background: var(--blush);
+  color: var(--rose-pearl);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 17px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.fb-quickfill-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.fb-quickfill-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.fb-quickfill-name {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--noir);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.fb-quickfill-check {
+  flex-shrink: 0;
+  width: 24px; height: 24px;
+  border-radius: var(--r-full);
+  border: 1.5px solid var(--line);
+  background: transparent;
+  color: var(--on-accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background var(--dur-fast) var(--ease-out),
+              border-color var(--dur-fast) var(--ease-out);
+}
+.fb-quickfill-check svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 3; opacity: 0; transition: opacity var(--dur-fast) var(--ease-out); }
+.fb-quickfill.is-on .fb-quickfill-check { background: var(--rose-pearl); border-color: var(--rose-pearl); }
+.fb-quickfill.is-on .fb-quickfill-check svg { opacity: 1; }
+
+/* Picker option rows (inside the Type-of-issue bottom sheet) */
+.pick-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  width: 100%;
+  padding: var(--sp-4) var(--sp-2);
+  font-size: 15px;
+  color: var(--noir);
+  text-align: left;
+  -webkit-tap-highlight-color: transparent;
+}
+.pick-option + .pick-option { border-top: 1px solid var(--line); }
+.pick-option:active { background: rgba(var(--noir-rgb), 0.03); }
+.pick-option.is-selected { color: var(--rose-pearl); font-weight: 600; }
+.pick-option .check { color: var(--rose-pearl); opacity: 0; flex-shrink: 0; }
+.pick-option.is-selected .check { opacity: 1; }
+.pick-option .check svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2.4; display: block; }
+
+/* Multi-line info box (mirrors .field-input) */
+.fb-textarea {
+  width: 100%;
+  min-height: 120px;
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: var(--r-md);
+  font-size: 16px;
+  line-height: 22px;
+  color: var(--noir);
+  resize: none;
+  outline: none;
+  -webkit-appearance: none;
+  transition: border-color var(--dur-fast) var(--ease-out),
+              box-shadow var(--dur-fast) var(--ease-out);
+}
+.fb-textarea::placeholder { color: var(--muted); opacity: 0.7; }
+.fb-textarea:focus {
+  border-color: var(--rose-pearl);
+  box-shadow: 0 0 0 3px rgba(var(--rose-pearl-rgb), 0.12);
+}
