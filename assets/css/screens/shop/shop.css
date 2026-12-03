@@ -268,3 +268,7 @@
 .shop-rt-badge.is-ok { color: var(--success); background: rgba(var(--success-rgb), .1); }
 .shop-rt-badge.is-bad { color: var(--danger); background: rgba(var(--danger-rgb), .1); }
 #rtView.rt-static > *, #soDetail.rt-static > * { animation: none; }
+/* v1.6.1 — hành động nhanh dưới thẻ đơn (nhận hàng, đổi/trả) */
+.shop-order-wrap.has-acts .shop-order-card { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+.shop-order-acts { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); padding: var(--sp-2) var(--sp-3); border: 1px solid var(--line); border-top: 0; border-radius: 0 0 var(--r-lg) var(--r-lg); background: var(--card); font-size: 11px; }
+.shop-order-acts .btn { flex: none; min-height: 34px; }

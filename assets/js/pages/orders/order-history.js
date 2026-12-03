@@ -40,11 +40,21 @@
       if (o.status === 'cancelled') return '<button class="btn btn-sm btn-secondary order-action" type="button" data-order-reorder>Đặt lại</button>';
       if (o.status === 'awaiting' && o.payHref) return '<a class="btn btn-sm btn-primary order-action" href="' + o.payHref + '">Thanh toán tiếp</a>';
       if (o.status === 'completed' || o.status === 'purchased') {
-        var r = ratings[o.id];
-        if (r && r.stars) return '<span class="order-rated"><span class="order-rated-stars"><span class="order-rated-on">' + '★'.repeat(r.stars) + '</span><span class="order-rated-off">' + '★'.repeat(5 - r.stars) + '</span></span> Đã đánh giá</span>';
-        return '<a class="btn btn-sm btn-secondary order-action" href="./order-rating.html?order=' + encodeURIComponent(o.id) + '&from=history&mode=completed">Đánh giá</a>';
+        /* v1.6.1: đơn mỹ phẩm còn hạn đổi/trả có nút Đổi/trả; đã có hồ sơ thì xem ở chi tiết đơn. */
+        var rt = o.canReturn ? '<a class="btn btn-sm btn-secondary order-action" href="' + o.returnHref + '">Đổi/trả</a>'
+          : o.hasReturns && o.href ? '<a class="btn btn-sm btn-secondary order-action" href="' + o.href + '">Xem đổi/trả</a>' : '';
+        return rt ? '<div class="order-actions">' + rt + rateHtml(o) + '</div>' : rateHtml(o);
       }
+      return trackHtml(o);
+    }
+    function rateHtml(o) {
+      var r = ratings[o.id];
+      if (r && r.stars) return '<span class="order-rated"><span class="order-rated-stars"><span class="order-rated-on">' + '★'.repeat(r.stars) + '</span><span class="order-rated-off">' + '★'.repeat(5 - r.stars) + '</span></span> Đã đánh giá</span>';
+      return '<a class="btn btn-sm btn-secondary order-action" href="./order-rating.html?order=' + encodeURIComponent(o.id) + '&from=history&mode=completed">Đánh giá</a>';
+    }
+    function trackHtml(o) {
       if (o.status === 'ready' && o.mode !== 'delivery') return '<button class="btn btn-sm btn-secondary order-action" type="button" data-order-code>' + (o.channel === 'cafe' ? 'Xem mã nhận món' : 'Xem mã nhận hàng') + '</button>';
+      if (o.href && o.status === 'delivered') return '<a class="btn btn-sm btn-primary order-action" href="' + o.href + '">Xác nhận nhận hàng</a>';
       if (o.href) return '<a class="btn btn-sm btn-secondary order-action" href="' + o.href + '">' + (o.mode === 'delivery' ? 'Theo dõi giao hàng' : 'Theo dõi đơn') + '</a>';
       return '<button class="btn btn-sm btn-secondary order-action" type="button" data-order-track>' + (o.mode === 'delivery' ? 'Theo dõi giao hàng' : 'Theo dõi đơn') + '</button>';
     }
@@ -206,6 +216,13 @@
         return '<div class="order-detail-line"><span class="order-detail-line-name">' + escapeHtml(item[0]) + '</span><span class="order-detail-line-qty">×' + item[1] + '</span><span class="order-detail-line-price">' + fmt(item[1] * item[2]) + '</span></div>';
       }).join('');
       detailTotal.textContent = fmt(order.total);
+      /* v1.6.1: đơn đặt trong app có lối vào trang thông tin đơn (theo dõi, nhận hàng, đổi/trả). */
+      var acts = document.getElementById('orderDetailActions');
+      if (acts) {
+        acts.innerHTML = (order.canReturn ? '<a class="btn btn-primary btn-lg btn-block" href="' + order.returnHref + '">Đổi/trả hàng</a>' : '') +
+          (order.href ? '<a class="btn btn-secondary btn-lg btn-block" href="' + order.href + '">' + (order.hasReturns ? 'Xem đơn & hồ sơ đổi/trả' : 'Xem thông tin đơn hàng') + '</a>' : '');
+        acts.hidden = !acts.innerHTML;
+      }
       if (detailPickup) {
         detailPickup.hidden = !(order.status === 'ready' && order.mode !== 'delivery');
         detailPickup.textContent = order.channel === 'cafe' ? 'Xem mã nhận món' : 'Xem mã nhận hàng';

@@ -369,3 +369,7 @@ body {
 .order-rt-badge.is-wait { color: var(--warning); background: rgba(var(--warning-rgb), .1); }
 .order-rt-badge.is-ok { color: var(--success); background: rgba(var(--success-rgb), .1); }
 .order-rt-badge.is-bad { color: var(--danger); background: rgba(var(--danger-rgb), .1); }
+/* v1.6.1 — nút Đổi/trả cạnh Đánh giá; lối vào trang thông tin đơn trong sheet chi tiết */
+.order-actions { position: relative; z-index: 2; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: var(--sp-2); }
+.order-detail-actions { display: grid; gap: var(--sp-2); margin-top: var(--sp-3); }
+.order-detail-actions[hidden] { display: none; }

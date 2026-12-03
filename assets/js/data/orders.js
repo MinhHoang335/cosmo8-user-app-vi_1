@@ -71,6 +71,10 @@
         date: when(o.createdAt), status: statusMap[o.status] || 'placed', pickupCode: pickup ? o.shipping.pickupCode : o.id,
         total: o.totals ? o.totals.total : undefined,
         returnBadge: window.shopState && window.shopState.returnBadge ? window.shopState.returnBadge(o.id) : null,
+        /* v1.6.1: đơn còn hạn đổi/trả → nút "Đổi/trả" ngay trên thẻ lịch sử và trong sheet chi tiết. */
+        canReturn: !pickup && window.shopState && window.shopState.canReturn ? window.shopState.canReturn(o).ok : false,
+        returnHref: '../shop/shop-order.html?order=' + encodeURIComponent(o.id) + '&rt=new',
+        hasReturns: !!(window.shopState && window.shopState.returnsFor && window.shopState.returnsFor(o.id).length),
         items: (o.lines || []).map(function (l) { return [l.brand ? l.brand + ' ' + l.name : l.name, l.qty, l.unit]; })
       });
     });

@@ -1,5 +1,11 @@
 # COSMO8 User App — Changelog
 ## Vercel connect
+## 1.6.1 (03/12/2026)
+**Sửa lỗi: không thấy lối vào đổi/trả ngoài thông báo**
+- Lịch sử đơn: đơn mỹ phẩm còn hạn có nút **Đổi/trả** cạnh Đánh giá (mở thẳng form yêu cầu); đơn đã có hồ sơ có nút **Xem đổi/trả**; đơn Đã giao có nút **Xác nhận nhận hàng**.
+- Sheet chi tiết trong Lịch sử đơn: thêm **Đổi/trả hàng** (khi còn hạn) và **Xem thông tin đơn hàng** để vào trang chi tiết đơn (trước đây sheet không có lối vào trang này).
+- Đơn mua (Sản phẩm): dưới mỗi thẻ đơn có thanh hành động nhanh: "Đổi/trả trước HH:MM ngày dd/mm/yyyy" + nút Đổi/trả, đơn Đã giao hiện giờ tự xác nhận + nút xác nhận, đơn có hồ sơ có nút Xem đổi/trả.
+
 ## 1.6.0 (03/12/2026)
 **Mỹ phẩm — xác nhận nhận hàng**
 - Đơn giao tận nơi: Đã đặt → Chờ lấy hàng → Đang giao → Đã giao → **Đã nhận hàng** (thay "Hoàn thành"). App lưu mốc Đã giao; khách bấm "Đã nhận được hàng" hoặc app **tự xác nhận sau 72 giờ** kể từ Đã giao. Điểm cộng khi đơn sang Đã nhận hàng.
