@@ -54,6 +54,8 @@
     badge.textContent = state.statusLabel(status);
     badge.className = 'st-badge ' + badgeClass(status);
     document.getElementById('statusStore').textContent = store ? store.name : 'COSMO8 Cafe';
+    document.getElementById('statusCallRow').hidden = !order.callName;
+    document.getElementById('statusCallName').textContent = order.callName || '';
     var sched = order.pickup && order.pickup.mode === 'scheduled';
     document.getElementById('statusEta').textContent = status === 'awaiting_payment' ? 'Chờ thanh toán' : status === 'ready' ? 'Sẵn sàng ngay' : status === 'done' ? 'Đã nhận món' : status === 'cancelled' ? '—' : sched ? 'Hẹn ' + order.pickup.time + (order.pickup.date && state.dayOffset && state.dayOffset(order.pickup.date) !== 0 ? ' · ' + state.dayLabel(order.pickup.date) : '') : 'Khoảng ' + ((order.pickup && order.pickup.time) || (store ? store.eta : '10–15 phút'));
     document.getElementById('statusTotal').textContent = fmt(order.total);

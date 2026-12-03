@@ -520,9 +520,27 @@
   document.getElementById('reviewBack').href = './order-cafe.html?back&store=' + encodeURIComponent(store.id);
   document.getElementById('reviewMenuLink').href = './order-cafe.html?store=' + encodeURIComponent(store.id);
   document.getElementById('reviewMenuLink2').href = './order-cafe.html?store=' + encodeURIComponent(store.id);
+  /* Tên gọi khi nhận món: mặc định lấy tên trong hồ sơ, khách sửa được; bắt buộc nhập. */
+  var callInput = document.getElementById('callName');
+  function profileFirstName() {
+    try {
+      var p = JSON.parse(localStorage.getItem('cosmo8-profile')) || {};
+      if (p.firstName) return String(p.firstName).trim();
+      if (p.name) { var parts = String(p.name).trim().split(/\s+/); return parts[parts.length - 1] || ''; }
+    } catch (e) {}
+    return '';
+  }
+  callInput.value = (checkout.callName != null ? checkout.callName : profileFirstName()).slice(0, 30);
+  callInput.addEventListener('input', function () { callInput.classList.remove('is-invalid'); checkout.callName = callInput.value; writeCheckout(checkout); });
   var vat = window.vatInvoice ? window.vatInvoice.mount(document.getElementById('vatSection')) : null;
   placeButton.addEventListener('click', function () {
     if (placeButton.disabled) return;
+    var callName = callInput.value.replace(/\s+/g, ' ').trim();
+    if (!callName) {
+      callInput.classList.add('is-invalid'); callInput.focus();
+      if (window.appToast) window.appToast.error('Vui lòng nhập tên bạn muốn được gọi khi nhận món.');
+      return;
+    }
     var vatCheck = vat ? vat.validate() : { ok: true, value: null };
     if (!vatCheck.ok) { if (window.appToast) window.appToast.error(vatCheck.message); return; }
     var m = state.paymentMethodById(checkout.paymentMethod);
@@ -530,7 +548,7 @@
     var selection = totals.voucher ? checkout.voucherSelection : null;
     placeButton.disabled = true;
     if (window.appLoading) window.appLoading.show('Đang tạo đơn…');
-    window.cafeOrderService.placeOrder(idempotencyKey, { paymentMethod: m.id, voucherSelection: selection, pointSelection: totals.pointVoucher ? checkout.pointSelection : null, pickup: checkout.pickup, vatInvoice: vatCheck.value }).then(function (order) {
+    window.cafeOrderService.placeOrder(idempotencyKey, { paymentMethod: m.id, voucherSelection: selection, pointSelection: totals.pointVoucher ? checkout.pointSelection : null, pickup: checkout.pickup, callName: callName, vatInvoice: vatCheck.value }).then(function (order) {
       checkout.voucherSelection = null; checkout.pointSelection = null; checkout.pickup = { mode: 'asap' }; writeCheckout(checkout);
       if (window.appLoading) window.appLoading.hide();
       /* v1.3.2: đơn 0 ₫ (voucher trừ hết) — không cần qua trang thanh toán. */

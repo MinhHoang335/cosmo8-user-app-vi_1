@@ -551,6 +551,7 @@
       var order = {
         id: makeOrderId(),
         pickupCode: 'C8-' + String(Math.floor(100 + Math.random() * 900)),
+        callName: String(checkout.callName || '').replace(/\s+/g, ' ').trim().slice(0, 30),
         storeId: draft.storeId,
         lines: clone(draft.lines),
         itemCount: summary.count,
