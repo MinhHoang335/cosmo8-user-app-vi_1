@@ -3,8 +3,8 @@
   var S = window.shopState, ui = window.cafeUi, esc = ui.escapeHtml, fmt = S.fmt;
   var TABS = [
     { id: 'awaiting', label: 'Chờ thanh toán', match: ['awaiting_payment'] },
-    { id: 'placed', label: 'Chờ xác nhận', match: ['placed'] },
-    { id: 'process', label: 'Chờ lấy / chuẩn bị', match: ['confirmed', 'preparing', 'ready'] },
+    { id: 'placed', label: 'Đã đặt', match: ['placed'] },
+    { id: 'process', label: 'Đang chuẩn bị', match: ['confirmed', 'preparing', 'ready'] },
     { id: 'shipping', label: 'Đang giao', match: ['shipping', 'delivered'] },
     { id: 'done', label: 'Hoàn thành', match: ['done'] },
     { id: 'cancelled', label: 'Đã hủy', match: ['cancelled'] }

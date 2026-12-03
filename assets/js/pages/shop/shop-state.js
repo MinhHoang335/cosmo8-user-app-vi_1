@@ -1,6 +1,6 @@
 /* Đặt mỹ phẩm online — giỏ hàng, tính tiền, vận chuyển, đơn hàng (localStorage, giả lập backend).
-   Trạng thái đơn giao hàng: placed (Chờ xác nhận) → confirmed (Chờ lấy hàng) → shipping (Đang giao) → delivered (Đã giao) → done (Hoàn thành).
-   Nhận tại cửa hàng:        placed (Chờ xác nhận) → preparing (Đang chuẩn bị) → ready (Sẵn sàng nhận) → done (Hoàn thành). Hủy: cancelled. */
+   Trạng thái đơn giao hàng: placed (Đã đặt) → confirmed (Chờ lấy hàng) → shipping (Đang giao) → delivered (Đã giao) → done (Hoàn thành).
+   Nhận tại cửa hàng:        placed (Đã đặt) → preparing (Đang chuẩn bị) → ready (Sẵn sàng) → done (Hoàn thành). Hủy: cancelled. */
 (function () {
   var D = window.COSMO8_SHOP_DATA;
   var P = window.COSMO8_PRODUCTS;
@@ -296,7 +296,7 @@
     return clone(o);
   }
   var FLOW = { delivery: ['placed', 'confirmed', 'shipping', 'delivered', 'done'], pickup: ['placed', 'preparing', 'ready', 'done'] };
-  var LABEL = { awaiting_payment: 'Chờ thanh toán', placed: 'Chờ xác nhận', confirmed: 'Chờ lấy hàng', shipping: 'Đang giao', delivered: 'Đã giao', preparing: 'Đang chuẩn bị', ready: 'Sẵn sàng nhận', done: 'Hoàn thành', cancelled: 'Đã hủy' };
+  var LABEL = { awaiting_payment: 'Chờ thanh toán', placed: 'Đã đặt', confirmed: 'Chờ lấy hàng', shipping: 'Đang giao', delivered: 'Đã giao', preparing: 'Đang chuẩn bị', ready: 'Sẵn sàng', done: 'Hoàn thành', cancelled: 'Đã hủy' };
   function makeId() { var d = new Date(); return 'MP' + pad(d.getDate()) + pad(d.getMonth() + 1) + '-' + String(Math.floor(10000 + Math.random() * 89999)); }
 
   var service = {

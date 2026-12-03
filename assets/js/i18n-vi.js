@@ -12,7 +12,7 @@
     'Information': 'Thông tin', 'Status': 'Trạng thái', 'Name': 'Tên', 'New': 'Mới', 'Link': 'Liên kết', 'Tools': 'Dụng cụ',
     'Coming soon': 'Sắp ra mắt', 'Copied': 'Đã sao chép', 'Copy all': 'Sao chép tất cả', 'Got it': 'Đã hiểu', 'Today': 'Hôm nay',
     'Just now': 'Vừa xong', 'Earlier': 'Trước đó', 'Done': 'Xong', 'Standard': 'Tiêu chuẩn', 'Verify': 'Xác minh', 'Resend': 'Gửi lại',
-    'Open personal page': 'Mở trang cá nhân', 'Version 1.4.0': 'Phiên bản 1.4.0', 'OR': 'HOẶC', 'or read your member code': 'hoặc đọc mã thành viên',
+    'Open personal page': 'Mở trang cá nhân', 'Version 1.5.0': 'Phiên bản 1.5.0', 'OR': 'HOẶC', 'or read your member code': 'hoặc đọc mã thành viên',
     'Featured': 'Nổi bật', 'Articles': 'Bài viết', 'View all': 'Xem tất cả', 'Explore': 'Khám phá', 'Article': 'Bài viết',
     'Featured 1 — opens Facebook in a new tab': 'Nổi bật 1 — mở Facebook trong tab mới',
     'Featured 2 — opens Facebook in a new tab': 'Nổi bật 2 — mở Facebook trong tab mới',
@@ -151,7 +151,7 @@
     /* ── Đơn hàng ── */
     'Orders': 'Đơn hàng', 'Order': 'Đơn hàng', 'Order history': 'Lịch sử đơn hàng', 'Retail': 'Mỹ phẩm', 'Cafe': 'Cafe',
     'In progress': 'Đang xử lý', 'Completed': 'Hoàn thành', 'Cancelled': 'Đã hủy', 'Placed': 'Đã đặt', 'Received': 'Đã nhận đơn',
-    'Preparing': 'Thực hiện món', 'Making': 'Thực hiện món', 'Ready for pickup': 'Sẵn sàng', 'Collected': 'Hoàn thành',
+    'Preparing': 'Đang chuẩn bị', 'Making': 'Thực hiện món', 'Ready for pickup': 'Sẵn sàng', 'Collected': 'Hoàn thành',
     'Track order': 'Theo dõi đơn', 'View code': 'Xem mã', 'Rate order': 'Đánh giá đơn', 'Reorder': 'Đặt lại', 'View pickup code': 'Xem mã nhận món',
     'Close order details': 'Đóng chi tiết đơn', 'Close pickup code': 'Đóng mã nhận món', 'Order status timeline': 'Tiến trình trạng thái đơn',
     'Show this code at the counter.': 'Đưa mã này tại quầy.', 'Show this code to staff': 'Đưa mã này cho nhân viên', 'My code': 'Mã của tôi',

@@ -1,5 +1,34 @@
 # COSMO8 User App — Changelog
 ## Vercel connect
+## 1.5.0 (03/12/2026)
+**Thông báo**
+- Thông báo dạng biểu ngữ tạm thời trên mọi màn khi: nhận điểm thưởng, thăng hạng, đơn đổi trạng thái (cafe + mỹ phẩm). Cùng nội dung được lưu trong mục Thông báo (nhóm "Hôm nay" / "Trước đó").
+- Chuông ở Trang chủ có số thông báo chưa đọc (quá 99 hiện "99+"); có "Đánh dấu đã đọc tất cả".
+
+**Đặt nước**
+- Thanh toán online lỗi hoặc khách bấm "Hủy giao dịch": đơn **không bị hủy ngay** mà giữ ở "Chờ thanh toán" 10 phút (mỹ phẩm trước là 15 phút, nay cũng 10). Khách chọn Thử lại / Đổi phương thức (cùng đơn, cùng hạn) / Hủy đơn. Quá 10 phút chưa thanh toán mới tự hủy và trả voucher.
+- Đơn tiền mặt và đơn 0 ₫ không có bước "Chờ thanh toán"; bước này chỉ hiện trên thanh tiến trình với đơn trả online.
+- Đơn hẹn giờ giữ trạng thái "Đã đặt"; thông báo rõ "Cửa hàng sẽ xác nhận đơn khi gần tới giờ hẹn, tới lúc đó bạn vẫn hủy được miễn phí".
+- Không còn tự động xác nhận đơn: chỉ cửa hàng xác nhận mới đổi trạng thái.
+- Cửa hàng chỉ hủy được đơn khi chưa xác nhận (Đã đặt / Chờ thanh toán); đơn Sẵn sàng không còn hủy được.
+- Đặt trước tối đa **3 ngày** (trước là 7 ngày); hàng chọn ngày còn 4 ngày (hôm nay + 3).
+- Giờ nhận đơn và giờ hẹn nằm đúng trong giờ mở–đóng cửa của chi nhánh, bỏ ràng buộc cách giờ mở cửa 30 phút / giờ đóng cửa 30 phút.
+- "Lấy sớm nhất" đặt được cả khi chưa tới giờ mở cửa (ví dụ 5h sáng): hiện "Giờ nhận sớm nhất tại chi nhánh này là HH:MM" (giờ mở cửa + thời gian pha) và đặt đúng giờ đó.
+- Màn xác nhận đơn có ô **Tên gọi khi nhận món** (không bắt buộc, tối đa 30 ký tự); để trống thì quầy gọi theo tên tài khoản của khách. Tên hiện ở màn theo dõi đơn.
+
+**Mỹ phẩm**
+- Bỏ "Nhận tại cửa hàng", chỉ còn giao hàng tận nơi (đơn đang lưu kiểu nhận tại cửa hàng tự chuyển sang giao hàng). Màn "Tình trạng hàng tại cửa hàng" giữ nguyên.
+
+**Voucher & điểm**
+- Đổi điểm tối đa 5.000 điểm mỗi lần (trước là 1.000), áp dụng cả đổi voucher và dùng điểm khi thanh toán mỹ phẩm (vẫn không quá 50% giá trị hàng).
+- Voucher đổi điểm được trả về do hủy đơn nay cộng thật thêm 7 ngày vào hạn cũ (trước đây câu chữ ghi gia hạn nhưng hạn không đổi).
+- Voucher đặc quyền hạng chỉ hiện đúng hạng của khách (khách Kim cương không còn thấy voucher Hạng Vàng). Thêm voucher Kim cương **giá trị tạm, chờ PM chốt**: cafe giảm 40.000 ₫ (đơn từ 99.000 ₫), mỹ phẩm giảm 12% tối đa 100.000 ₫ (đơn từ 250.000 ₫).
+- Hệ số điểm hiển thị dạng % (Vàng +20%, Kim cương +50%); điểm không hết hạn; đồng bộ lại các màn Quyền lợi, Chính sách, Thẻ thành viên, Trang chủ, Điều khoản.
+
+**Việc chờ chốt**
+- Giá trị voucher Kim cương (tạm).
+- Mốc cửa hàng được xác nhận đơn hẹn giờ và việc POS nhận trường "Tên gọi".
+
 ## 1.4.0 (02/12/2026)
 **Đặt nước**
 - Đơn thanh toán online mới tạo ở trạng thái **Chờ thanh toán** (chưa gửi quầy). Rời trang thanh toán → đơn giữ nguyên, có nút "Thanh toán tiếp" ở màn đơn & lịch sử; quá hạn (10 phút) tự hủy, trả voucher.

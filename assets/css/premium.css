@@ -54,7 +54,7 @@
 .co-voucher.is-best { padding-top: 20px; }
 
 /* v1.3.1 — hàng ngày hẹn: đủ 8 ngày trên một hàng, không cần kéo ngang */
-.co-date-row { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; overflow: visible; margin: 4px 0 8px; padding: 0; }
+.co-date-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; overflow: visible; margin: 4px 0 8px; padding: 0; }
 .co-date { min-width: 0; padding: 7px 0; border-radius: 12px; }
 .co-date span { font-size: 10.5px; }
 .co-date strong { font-size: 16px; }

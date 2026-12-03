@@ -57,7 +57,7 @@
     document.getElementById('statusCallRow').hidden = !order.callName;
     document.getElementById('statusCallName').textContent = order.callName || '';
     var sched = order.pickup && order.pickup.mode === 'scheduled';
-    document.getElementById('statusEta').textContent = status === 'awaiting_payment' ? 'Chờ thanh toán' : status === 'ready' ? 'Sẵn sàng ngay' : status === 'done' ? 'Đã nhận món' : status === 'cancelled' ? '—' : sched ? 'Hẹn ' + order.pickup.time + (order.pickup.date && state.dayOffset && state.dayOffset(order.pickup.date) !== 0 ? ' · ' + state.dayLabel(order.pickup.date) : '') : 'Khoảng ' + ((order.pickup && order.pickup.time) || (store ? store.eta : '10–15 phút'));
+    document.getElementById('statusEta').textContent = status === 'awaiting_payment' ? 'Chờ thanh toán' : status === 'ready' ? 'Sẵn sàng ngay' : status === 'done' ? 'Hoàn thành' : status === 'cancelled' ? '—' : sched ? 'Hẹn ' + order.pickup.time + (order.pickup.date && state.dayOffset && state.dayOffset(order.pickup.date) !== 0 ? ' · ' + state.dayLabel(order.pickup.date) : '') : 'Khoảng ' + ((order.pickup && order.pickup.time) || (store ? store.eta : '10–15 phút'));
     document.getElementById('statusTotal').textContent = fmt(order.total);
     var vatBox = document.getElementById('statusVat');
     if (!vatBox && order.vatInvoice && window.vatInvoice) { vatBox = document.createElement('div'); vatBox.id = 'statusVat'; document.getElementById('statusTotal').closest('section, .cafe-review-card, .cafe-status-meta').insertAdjacentElement('afterend', vatBox); }

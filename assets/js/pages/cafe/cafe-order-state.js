@@ -263,22 +263,17 @@
   }
   function orderWindow(store) {
     var open = toMin(store.open || '07:00'), close = toMin(store.close || '22:00');
-    return { open: open, close: close, start: open + 30, end: close - 30 };
+    return { open: open, close: close, start: open, end: close };
   }
   function orderingStatus(store) {
     var w = orderWindow(store), now = nowMinutes();
-    /* Trước giờ nhận đơn đầu tiên (mở cửa + 30') — kể cả trước giờ mở cửa: vẫn cho "lấy sớm nhất", giờ nhận = giờ sớm nhất có thể của chi nhánh. */
-    if (now < w.start) {
-      var first = Math.max(w.start, Math.ceil((now + (store.prepMin || 15)) / 5) * 5);
-      return { ok: true, now: now, window: w, earliest: first, firstSlot: true, beforeOpen: now < w.open, canSchedule: first + 15 <= w.end };
-    }
-    if (now < w.start) return { ok: false, now: now, window: w, reason: 'Quầy nhận đơn qua app từ ' + fromMin(w.start) + ' đến ' + fromMin(w.end) + '. Hiện là ' + fromMin(now) + ', vui lòng quay lại sau ' + fromMin(w.start) + '.' };
-    if (now > w.end) return { ok: false, now: now, window: w, reason: 'Đã quá giờ nhận đơn hôm nay (' + fromMin(w.start) + '–' + fromMin(w.end) + '). Hiện là ' + fromMin(now) + ', quầy chỉ nhận đơn trong ngày.' };
-    var earliest = Math.ceil((now + (store.prepMin || 15)) / 5) * 5;
-    return { ok: true, now: now, window: w, earliest: earliest, canSchedule: earliest + 15 <= w.end };
+    /* Giờ nhận đơn = đúng giờ mở–đóng cửa của chi nhánh. Trước giờ mở cửa vẫn cho "lấy sớm nhất": giờ nhận = giờ sớm nhất có thể (mở cửa + thời gian pha). */
+    var earliest = Math.ceil((Math.max(now, w.start) + (store.prepMin || 15)) / 5) * 5;
+    if (now > w.end || earliest > w.end) return { ok: false, now: now, window: w, reason: 'Đã quá giờ nhận đơn hôm nay (' + fromMin(w.start) + '–' + fromMin(w.end) + '). Hiện là ' + fromMin(now) + ', quầy chỉ nhận đơn trong ngày.' };
+    return { ok: true, now: now, window: w, earliest: earliest, firstSlot: now < w.start, beforeOpen: now < w.open, canSchedule: earliest + 15 <= w.end };
   }
-  /* v1.3 — hẹn giờ cho hôm nay hoặc đặt trước tối đa 7 ngày (date = 'YYYY-MM-DD', trống = hôm nay). */
-  var MAX_AHEAD_DAYS = 7;
+  /* v1.3 — hẹn giờ cho hôm nay hoặc đặt trước tối đa 3 ngày (date = 'YYYY-MM-DD', trống = hôm nay). */
+  var MAX_AHEAD_DAYS = 3;
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
   function isoDay(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
   function todayIso() { return isoDay(new Date()); }

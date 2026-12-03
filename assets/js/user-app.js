@@ -308,7 +308,7 @@
     'Order history': 'Lịch sử đơn hàng',
     'Order rating': 'Đánh giá đơn hàng',
     'In progress': 'Đang xử lý',
-    'Completed': 'Hoàn tất',
+    'Completed': 'Hoàn thành',
     'Cancelled': 'Đã hủy',
     'Membership': 'Thành viên',
     'tier points': 'điểm tính hạng',
@@ -427,9 +427,9 @@
     ,'Placed': 'Đã đặt'
     ,'Received': 'Đã nhận đơn'
     ,'Preparing': 'Đang chuẩn bị'
-    ,'Making': 'Đang pha chế'
-    ,'Ready for pickup': 'Sẵn sàng nhận'
-    ,'Done': 'Hoàn tất'
+    ,'Making': 'Thực hiện món'
+    ,'Ready for pickup': 'Sẵn sàng'
+    ,'Done': 'Hoàn thành'
     ,'Track order': 'Theo dõi đơn'
     ,'View code': 'Xem mã'
     ,'Reorder': 'Đặt lại'
@@ -536,7 +536,7 @@
     ,'Cafe has accepted your order': 'Cửa hàng đã nhận đơn'
     ,'Your items are being prepared': 'Món đang được chuẩn bị'
     ,'Please collect at the cafe counter': 'Vui lòng nhận món tại quầy cafe'
-    ,'Collected': 'Đã nhận món'
+    ,'Collected': 'Hoàn thành'
     ,'Order completed': 'Đơn đã hoàn tất'
     ,'Ready now': 'Sẵn sàng ngay'
     ,'This order was cancelled.': 'Đơn này đã bị hủy.'
@@ -1129,8 +1129,8 @@
   /* ── Sự kiện: trạng thái đơn ── */
   var CAFE = {
     placed:    ['Đặt đơn thành công', function (o, w) { return 'Đơn #' + o.id + ' đã gửi tới quầy' + w + '. Cửa hàng sẽ xác nhận trong ít phút.'; }],
-    making:    ['Cửa hàng đang pha chế', function (o) { return 'Đơn #' + o.id + ' đã được xác nhận và đang được thực hiện.'; }],
-    ready:     ['Đồ uống đã sẵn sàng', function (o, w) { return 'Mời bạn nhận đơn #' + o.id + ' tại quầy' + w + '.'; }],
+    making:    ['Cửa hàng đang thực hiện món', function (o) { return 'Đơn #' + o.id + ' đã được xác nhận và đang được thực hiện.'; }],
+    ready:     ['Đơn đã sẵn sàng', function (o, w) { return 'Mời bạn nhận đơn #' + o.id + ' tại quầy' + w + '.'; }],
     done:      ['Đơn đã hoàn thành', function (o) { return 'Đơn #' + o.id + ' đã hoàn tất. Cảm ơn bạn!'; }],
     cancelled: ['Đơn đã bị hủy', function (o) { return 'Đơn #' + o.id + (o.cancelReason ? ': ' + o.cancelReason : '') + '.'; }]
   };
@@ -1140,7 +1140,7 @@
     shipping:  ['Đơn đang được giao', function (o) { return 'Đơn #' + o.id + ' đã giao cho đơn vị vận chuyển' + (o.shipping && o.shipping.tracking ? ' · Mã vận đơn ' + o.shipping.tracking : '') + '.'; }],
     delivered: ['Đơn đã giao tới bạn', function (o) { return 'Đơn #' + o.id + ' đã được giao. Bạn nhớ kiểm tra hàng nhé.'; }],
     preparing: ['Cửa hàng đang chuẩn bị đơn', function (o) { return 'Đơn #' + o.id + ' đang được chuẩn bị.'; }],
-    ready:     ['Đơn sẵn sàng để nhận', function (o, w) { return 'Mời bạn nhận đơn #' + o.id + (w ? ' tại' + w : ' tại cửa hàng') + '.'; }],
+    ready:     ['Đơn đã sẵn sàng', function (o, w) { return 'Mời bạn nhận đơn #' + o.id + (w ? ' tại' + w : ' tại cửa hàng') + '.'; }],
     done:      ['Đơn đã hoàn thành', function (o) { return 'Đơn #' + o.id + ' đã hoàn tất. Cảm ơn bạn đã mua sắm tại COSMO8.'; }],
     cancelled: ['Đơn đã bị hủy', function (o) { return 'Đơn #' + o.id + (o.cancelReason ? ': ' + o.cancelReason : '') + '.'; }]
   };

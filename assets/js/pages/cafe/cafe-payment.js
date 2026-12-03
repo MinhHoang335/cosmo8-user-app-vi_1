@@ -308,17 +308,31 @@
     document.getElementById('otpCancel').addEventListener('click', function () { fail('Khách hủy giao dịch'); });
   }
 
-  /* v1.4: rời trang khi chưa thanh toán → đơn giữ trạng thái "Chờ thanh toán" (chưa gửi cửa hàng), thanh toán tiếp từ màn đơn; quá hạn tự hủy. */
+  /* Bấm quay lại khi chưa thanh toán → hỏi "Đổi phương thức thanh toán?"; chọn phương thức khác (cùng đơn, cùng hạn) hoặc tiếp tục. Đơn vẫn "Chờ thanh toán", quá hạn tự hủy. */
   document.getElementById('payBack').addEventListener('click', function (e) {
     if (finished) return;
     e.preventDefault();
     var until = new Date(order.payment.expiresAt).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
-    ui.confirm({ title: 'Rời trang thanh toán?', text: 'Đơn #' + order.id + ' đang ở trạng thái Chờ thanh toán và chưa gửi tới cửa hàng. Bạn có thể thanh toán tiếp trước ' + until + ' trong mục Đơn hàng; quá hạn đơn sẽ tự hủy và trả voucher.', confirmLabel: 'Thanh toán sau', cancelLabel: 'Tiếp tục thanh toán', danger: false }).then(function (yes) {
+    ui.confirm({ title: 'Đổi phương thức thanh toán?', text: 'Đơn #' + order.id + ' vẫn được giữ đến ' + until + '. Bạn có thể chọn phương thức thanh toán khác cho đơn này.', confirmLabel: 'Đổi phương thức', cancelLabel: 'Tiếp tục thanh toán', danger: false }).then(function (yes) {
       if (!yes) return;
-      finished = true; window.clearInterval(timer);
-      window.location.href = A.viewUrl(order.id);
+      showChange();
     });
   });
+
+  /* Màn chọn phương thức khác (từ nút quay lại): đổi cùng đơn, cùng hạn thanh toán. */
+  function showChange() {
+    if (finished) return;
+    var until = new Date(order.payment.expiresAt).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+    var others = ((window.COSMO8_CAFE_DATA && window.COSMO8_CAFE_DATA.paymentMethods) || []).filter(function (m) { return m.online && m.id !== method.id; });
+    panel.innerHTML = '<div class="pay-result"><h2>Chọn phương thức khác</h2><p>Đơn #' + esc(order.id) + ' vẫn được giữ đến <strong>' + until + '</strong>. Hiện đang chọn: <strong>' + esc(method.name) + '</strong>.</p></div>' +
+      '<div class="pay-actions"><div id="payMethodList" style="display:grid;gap:8px">' + others.map(function (m) { return '<button class="btn btn-lg btn-secondary btn-block" type="button" data-method="' + esc(m.id) + '">' + esc(m.name) + '</button>'; }).join('') + '</div>' +
+      '<button class="btn btn-lg btn-primary btn-block" type="button" id="payKeep">Tiếp tục với ' + esc(method.name) + '</button></div>';
+    document.getElementById('payMethodList').addEventListener('click', function (e) {
+      var bt = e.target.closest('[data-method]'); if (!bt) return;
+      try { A.changeMethod(order.id, bt.getAttribute('data-method')); window.location.reload(); } catch (error) { if (window.appToast) window.appToast.error(error.message); }
+    });
+    document.getElementById('payKeep').addEventListener('click', function () { otpTries = 0; startRenderer(); });
+  }
 
   function startRenderer() { ({ vietqr: renderVietQr, momo: renderWallet, zalopay: renderWallet, shopeepay: renderWallet, applepay: renderApplePay, card: renderCard, atm: renderCard })[method.id](); }
   startTimer();

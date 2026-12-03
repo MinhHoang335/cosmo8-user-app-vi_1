@@ -127,7 +127,7 @@
       var best = scored.filter(function (x) { return x.r.ok; }).sort(function (a, b) { return b.r.amount - a.r.amount; })[0];
       return scored.map(function (x) {
         var v = x.v, r = x.r, isBest = best && best.v.id === v.id && scored.filter(function (y) { return y.r.ok; }).length > 0;
-        return '<button type="button" class="co-voucher' + (selId === v.id ? ' is-selected' : '') + (isBest ? ' is-best' : '') + '" data-voucher-id="' + esc(v.id) + '" data-kind="' + kind + '"' + (r.ok ? '' : ' disabled') + '>' + (isBest ? BEST : '') + '<span class="co-voucher-stub">' + (v.source === 'wallet' ? '<svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg>' : '<svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5A1.5 1.5 0 0 1 5.5 6h13A1.5 1.5 0 0 1 20 7.5v2a2.5 2.5 0 0 0 0 5v2a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 16.5v-2a2.5 2.5 0 0 0 0-5z"/><path d="M14 6v12" stroke-dasharray="2 2"/></svg>') + '</span><span class="co-voucher-copy"><strong>' + esc(v.title) + '</strong><span>' + esc(v.desc) + (v.expires ? ' · HSD ' + esc(v.expires) : '') + '</span>' + tagHtml(v) + (r.ok ? '<em style="color:var(--success)">Giảm ' + fmt(r.amount) + ' cho đơn này</em>' + (r.loss ? '<em class="co-warn">Phần dư ' + fmt(r.loss) + ' sẽ không được hoàn</em>' : '') : '<em>' + esc(r.reason) + '</em>') + '</span><span class="' + (kind === 'point' ? 'co-check' : 'co-radio') + '" aria-hidden="true"></span></button>';
+        return '<button type="button" class="co-voucher' + (selId === v.id ? ' is-selected' : '') + (isBest ? ' is-best' : '') + '" data-voucher-id="' + esc(v.id) + '" data-kind="' + kind + '"' + (r.ok ? '' : ' disabled') + '>' + (isBest ? BEST : '') + '<span class="co-voucher-stub">' + (v.source === 'wallet' ? '<svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg>' : '<svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5A1.5 1.5 0 0 1 5.5 6h13A1.5 1.5 0 0 1 20 7.5v2a2.5 2.5 0 0 0 0 5v2a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 16.5v-2a2.5 2.5 0 0 0 0-5z"/><path d="M14 6v12" stroke-dasharray="2 2"/></svg>') + '</span><span class="co-voucher-copy"><strong>' + esc(v.title) + '</strong><span>' + esc(v.desc) + (v.expires ? ' · HSD ' + esc(v.expires) : '') + '</span>' + tagHtml(v) + (r.ok ? '<em style="color:var(--success)">Giảm ' + fmt(r.amount) + ' cho đơn này</em>' + (r.loss ? '<em class="co-warn">Phần dư ' + fmt(r.loss) + ' sẽ không được hoàn</em>' : '') : '<em>' + esc(r.reason) + '</em>') + '</span><span class="' + 'co-radio' + '" aria-hidden="true"></span></button>';
       }).join('');
     }
     var mainList = all.filter(function (v) { return v.source !== 'wallet'; }), pointList = all.filter(function (v) { return v.source === 'wallet'; });
@@ -337,7 +337,7 @@
       scrollCol(col, n, true); commitWheel(true, d);
     });
   });
-  /* Ngày hẹn: hôm nay → tối đa 7 ngày sau. Ngày đã hết khung giờ bị khóa. */
+  /* Ngày hẹn: hôm nay → tối đa 3 ngày sau. Ngày đã hết khung giờ bị khóa. */
   var pickDate = state.todayIso();
   function renderDays() {
     var days = state.pickupDays(store);
@@ -520,27 +520,23 @@
   document.getElementById('reviewBack').href = './order-cafe.html?back&store=' + encodeURIComponent(store.id);
   document.getElementById('reviewMenuLink').href = './order-cafe.html?store=' + encodeURIComponent(store.id);
   document.getElementById('reviewMenuLink2').href = './order-cafe.html?store=' + encodeURIComponent(store.id);
-  /* Tên gọi khi nhận món: mặc định lấy tên trong hồ sơ, khách sửa được; bắt buộc nhập. */
+  /* Tên gọi khi nhận món: không bắt buộc; để trống thì quầy gọi theo tên tài khoản của khách. */
   var callInput = document.getElementById('callName');
-  function profileFirstName() {
+  function accountName() {
     try {
       var p = JSON.parse(localStorage.getItem('cosmo8-profile')) || {};
-      if (p.firstName) return String(p.firstName).trim();
-      if (p.name) { var parts = String(p.name).trim().split(/\s+/); return parts[parts.length - 1] || ''; }
-    } catch (e) {}
-    return '';
+      var full = [p.lastName, p.firstName].filter(Boolean).join(' ').trim();
+      return full || (p.name ? String(p.name).trim() : '');
+    } catch (e) { return ''; }
   }
-  callInput.value = (checkout.callName != null ? checkout.callName : profileFirstName()).slice(0, 30);
-  callInput.addEventListener('input', function () { callInput.classList.remove('is-invalid'); checkout.callName = callInput.value; writeCheckout(checkout); });
+  var acctName = accountName();
+  callInput.value = checkout.callName || '';
+  callInput.placeholder = acctName ? 'Để trống để dùng tên tài khoản: ' + acctName : 'Ví dụ: Hoa';
+  callInput.addEventListener('input', function () { checkout.callName = callInput.value; writeCheckout(checkout); });
   var vat = window.vatInvoice ? window.vatInvoice.mount(document.getElementById('vatSection')) : null;
   placeButton.addEventListener('click', function () {
     if (placeButton.disabled) return;
-    var callName = callInput.value.replace(/\s+/g, ' ').trim();
-    if (!callName) {
-      callInput.classList.add('is-invalid'); callInput.focus();
-      if (window.appToast) window.appToast.error('Vui lòng nhập tên bạn muốn được gọi khi nhận món.');
-      return;
-    }
+    var callName = callInput.value.replace(/\s+/g, ' ').trim() || acctName;
     var vatCheck = vat ? vat.validate() : { ok: true, value: null };
     if (!vatCheck.ok) { if (window.appToast) window.appToast.error(vatCheck.message); return; }
     var m = state.paymentMethodById(checkout.paymentMethod);

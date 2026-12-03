@@ -20,9 +20,9 @@
 
     /* Nhãn trạng thái theo từng hình thức. */
     function steps(o) {
-      if (o.channel === 'cafe') return [['placed', 'Đã đặt'], ['preparing', 'Đang pha chế'], ['ready', 'Sẵn sàng'], ['completed', 'Đã nhận món']];
-      if (o.mode === 'pickup') return [['placed', 'Đã đặt'], ['preparing', 'Đang chuẩn bị hàng'], ['ready', 'Sẵn sàng nhận'], ['completed', 'Đã nhận hàng']];
-      return [['placed', 'Đã đặt'], ['preparing', 'Đang đóng gói'], ['shipping', 'Đang giao'], ['completed', 'Đã giao']];
+      if (o.channel === 'cafe') return [['placed', 'Đã đặt'], ['preparing', 'Thực hiện món'], ['ready', 'Sẵn sàng'], ['completed', 'Hoàn thành']];
+      if (o.mode === 'pickup') return [['placed', 'Đã đặt'], ['preparing', 'Đang chuẩn bị'], ['ready', 'Sẵn sàng'], ['completed', 'Hoàn thành']];
+      return [['placed', 'Đã đặt'], ['preparing', 'Chờ lấy hàng'], ['shipping', 'Đang giao'], ['completed', 'Hoàn thành']];
     }
     function statusInfo(o) {
       if (o.status === 'purchased') return { label: o.channel === 'cafe' ? 'Đã mua tại quầy' : 'Đã mua tại cửa hàng', badge: 'badge-neutral' };
