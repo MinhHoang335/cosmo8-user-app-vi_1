@@ -415,7 +415,7 @@
     document.getElementById('pickupLater').setAttribute('aria-pressed', String(sched));
     document.getElementById('pickupAsap').textContent = st.ok ? 'Lấy sớm nhất · ~' + state.fromMin(st.earliest) : 'Lấy sớm nhất';
     document.getElementById('pickupLater').textContent = sched ? checkout.pickup.time + ' · ' + state.dayLabel(checkout.pickup.date) : 'Hẹn giờ lấy';
-    document.getElementById('pickupNote').innerHTML = '';
+    document.getElementById('pickupNote').textContent = st.ok && st.firstSlot && !sched ? (st.beforeOpen ? 'Quầy chưa mở cửa. ' : 'Quầy vừa mở cửa. ') + 'Giờ nhận sớm nhất tại chi nhánh này là ' + state.fromMin(st.earliest) + '.' : '';
     return { ok: st.ok || sched, window: st.window, earliest: st.earliest };
   }
   function setTimeMsg(text, ok) { var m = document.getElementById('timeMsg'); m.textContent = text || ''; m.className = 'co-code-msg' + (text ? (ok ? ' is-ok' : ' is-error') : ''); }

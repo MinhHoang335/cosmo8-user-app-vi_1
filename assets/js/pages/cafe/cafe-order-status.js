@@ -37,7 +37,7 @@
   function badgeClass(status) { return status === 'cancelled' || status === 'awaiting_payment' ? 'is-bad' : status === 'ready' || status === 'done' ? 'is-ok' : 'is-wait'; }
   function message(o) {
     if (o.status === 'awaiting_payment') return 'Đơn chưa được gửi tới quầy. Thanh toán trước ' + new Date(o.payment.expiresAt).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) + ', quá hạn đơn sẽ tự hủy.';
-    if (o.status === 'placed' && o.pickup && o.pickup.mode === 'scheduled' && state.tooEarlyToConfirm(o)) return 'Đã ghi nhận đơn hẹn nhận lúc ' + o.pickup.time + (o.pickup.dateLabel && o.pickup.dateLabel !== 'Hôm nay' ? ' ' + o.pickup.dateLabel.toLowerCase() : '') + '. Cửa hàng sẽ xác nhận gần giờ hẹn (khoảng ' + state.sendLeadMin + ' phút trước), tới lúc đó bạn vẫn hủy được miễn phí.';
+    if (o.status === 'placed' && o.pickup && o.pickup.mode === 'scheduled') return 'Đã ghi nhận đơn hẹn nhận lúc ' + o.pickup.time + (o.pickup.dateLabel && o.pickup.dateLabel !== 'Hôm nay' ? ' ' + o.pickup.dateLabel.toLowerCase() : '') + '. Cửa hàng sẽ xác nhận đơn khi gần tới giờ hẹn, tới lúc đó bạn vẫn hủy được miễn phí.';
     if (o.status === 'placed' && o.payment.zeroTotal) return 'Đơn 0 ₫ — không cần thanh toán. Đơn đang chờ cửa hàng xác nhận.';
     if (o.status === 'placed') return o.payment.status === 'cod' ? 'Đơn đã gửi tới quầy. Bạn thanh toán tiền mặt khi nhận món.' : 'Thanh toán thành công. Đơn đang chờ cửa hàng xác nhận.';
     if (o.status === 'making') return 'Cửa hàng đã xác nhận và đang thực hiện món của bạn.';

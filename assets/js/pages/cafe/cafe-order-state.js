@@ -267,6 +267,11 @@
   }
   function orderingStatus(store) {
     var w = orderWindow(store), now = nowMinutes();
+    /* Trước giờ nhận đơn đầu tiên (mở cửa + 30') — kể cả trước giờ mở cửa: vẫn cho "lấy sớm nhất", giờ nhận = giờ sớm nhất có thể của chi nhánh. */
+    if (now < w.start) {
+      var first = Math.max(w.start, Math.ceil((now + (store.prepMin || 15)) / 5) * 5);
+      return { ok: true, now: now, window: w, earliest: first, firstSlot: true, beforeOpen: now < w.open, canSchedule: first + 15 <= w.end };
+    }
     if (now < w.start) return { ok: false, now: now, window: w, reason: 'Quầy nhận đơn qua app từ ' + fromMin(w.start) + ' đến ' + fromMin(w.end) + '. Hiện là ' + fromMin(now) + ', vui lòng quay lại sau ' + fromMin(w.start) + '.' };
     if (now > w.end) return { ok: false, now: now, window: w, reason: 'Đã quá giờ nhận đơn hôm nay (' + fromMin(w.start) + '–' + fromMin(w.end) + '). Hiện là ' + fromMin(now) + ', quầy chỉ nhận đơn trong ngày.' };
     var earliest = Math.ceil((now + (store.prepMin || 15)) / 5) * 5;
@@ -277,25 +282,6 @@
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
   function isoDay(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
   function todayIso() { return isoDay(new Date()); }
-  /* ── Đơn hẹn giờ: vẫn "Đã đặt" (quán thấy ngay); nhân viên chỉ xác nhận khi còn ≤ SEND_LEAD_MIN phút tới giờ hẹn ── */
-  var SEND_LEAD_MIN = 20;
-  function nowAbsMs() { var d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime() + nowMinutes() * 60000; }
-  function scheduledAtMs(order) {
-    var pk = order && order.pickup;
-    if (!pk || pk.mode !== 'scheduled' || !pk.time) return null;
-    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(pk.date || '');
-    var base = m ? new Date(+m[1], +m[2] - 1, +m[3]) : new Date(order.createdAt || Date.now());
-    base.setHours(0, 0, 0, 0);
-    return base.getTime() + toMin(pk.time) * 60000;
-  }
-  function releaseAtMs(order) { var t = scheduledAtMs(order); return t == null ? null : t - SEND_LEAD_MIN * 60000; }
-  function tooEarlyToConfirm(order) { var r = releaseAtMs(order); return r != null && r > nowAbsMs(); }
-  function releaseLabel(order) {
-    var r = releaseAtMs(order); if (r == null) return '';
-    var d = new Date(r), p2 = function (x) { return String(x).padStart(2, '0'); };
-    var sameDay = d.toDateString() === new Date().toDateString();
-    return p2(d.getHours()) + ':' + p2(d.getMinutes()) + (sameDay ? '' : ' ' + p2(d.getDate()) + '/' + p2(d.getMonth() + 1));
-  }
   function dayOffset(date) {
     if (!date) return 0;
     var p = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date); if (!p) return NaN;
@@ -502,9 +488,6 @@
     setDemoNewCustomer: function (on) { try { if (on) localStorage.setItem(DEMO_NEW_KEY, '1'); else localStorage.removeItem(DEMO_NEW_KEY); } catch (e) {} },
     getDemoNow: function () { try { return localStorage.getItem(DEMO_NOW_KEY) || ''; } catch (e) { return ''; } },
     setDemoNow: function (v) { try { if (v) localStorage.setItem(DEMO_NOW_KEY, v); else localStorage.removeItem(DEMO_NOW_KEY); } catch (e) {} },
-    sendLeadMin: SEND_LEAD_MIN,
-    confirmFromLabel: releaseLabel,
-    tooEarlyToConfirm: tooEarlyToConfirm,
     statusLabel: function (status) {
       return { awaiting_payment: 'Chờ thanh toán', placed: 'Đã đặt', making: 'Thực hiện món', ready: 'Sẵn sàng', done: 'Hoàn thành', cancelled: 'Đã hủy' }[status] || 'Đã đặt';
     }
@@ -643,7 +626,6 @@
       var order = state.getOrder(orderId);
       if (!order) return null;
       if ((order.payment && order.payment.status === 'pending') || order.status === 'awaiting_payment') return order;
-      if (order.status === 'placed' && tooEarlyToConfirm(order)) throw new Error('Đơn hẹn ' + order.pickup.time + ': chỉ xác nhận khi còn ' + SEND_LEAD_MIN + ' phút tới giờ hẹn (từ ' + releaseLabel(order) + ').');
       var statuses = ['placed', 'making', 'ready', 'done'];
       var index = statuses.indexOf(order.status);
       if (index >= 0 && index < statuses.length - 1) {
