@@ -81,10 +81,16 @@
     document.getElementById('pfStock').checked = draft.inStock;
     document.getElementById('pfNew').checked = draft.isNew;
     document.getElementById('pfStore').value = draft.store;
-    var apply = document.getElementById('catalogSheetDone');
-    if (apply) apply.textContent = 'Xem ' + cards.filter(function (c) { return matches(c, draft); }).length + ' kết quả';
+    refreshCount();
     if (window.productFilterChrome) window.productFilterChrome();
   }
+  /* Số kết quả ở nút "Xem N kết quả": khớp bộ lọc phụ (nháp) + thương hiệu / danh mục / tìm kiếm đang chọn. */
+  function refreshCount() {
+    var apply = document.getElementById('catalogSheetDone');
+    if (!apply) return;
+    apply.textContent = 'Xem ' + cards.filter(function (c) { return matches(c, draft) && (!window.productDraftBaseMatch || window.productDraftBaseMatch(c)); }).length + ' kết quả';
+  }
+  window.productExtraRefreshCount = refreshCount;
   minEl.addEventListener('input', function () { draft.min = Math.min(+minEl.value, draft.max - STEP); paint(); });
   maxEl.addEventListener('input', function () { draft.max = Math.max(+maxEl.value, draft.min + STEP); paint(); });
   wrap.addEventListener('click', function (e) {

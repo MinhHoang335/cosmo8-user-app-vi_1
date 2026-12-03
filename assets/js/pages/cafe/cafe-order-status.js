@@ -134,7 +134,7 @@
     /* Quán chỉ hủy được khi chưa xác nhận: ẩn nút hủy của cửa hàng từ lúc đã xác nhận trở đi. */
     var soldBtn = document.querySelector('[data-demo="soldout"]');
     if (soldBtn) soldBtn.hidden = !(status === 'placed');
-    document.getElementById('statusHistoryLink').href = status === 'done' || status === 'cancelled' ? '../orders/order-history.html?mode=completed' : '../orders/order-history.html';
+    document.getElementById('statusHistoryLink').href = status === 'done' ? '../orders/order-history.html?mode=completed' : status === 'cancelled' ? '../orders/order-history.html?mode=cancelled' : '../orders/order-history.html';
 
     /* Thông báo đẩy (mô phỏng bằng toast) khi trạng thái đổi */
     if (!toastShown[status] && window.appToast) {

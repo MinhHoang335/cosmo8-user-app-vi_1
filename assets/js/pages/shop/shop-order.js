@@ -93,7 +93,14 @@
     if (act === 'rebuy') { svc.reorder(o); location.href = './shop-cart.html'; }
   });
   document.getElementById('soDemoNext').addEventListener('click', function () { svc.advance(o.id); render(); });
-  document.getElementById('soDemoCancel').addEventListener('click', function () { svc.cancelOrder(o.id, o.shipping.mode === 'pickup' ? 'Cửa hàng hết hàng' : 'Không liên lạc được người nhận', 'shop'); render(); });
+  /* Lý do hủy theo ngữ cảnh: chỉ đơn đã giao cho vận chuyển mới có "không liên lạc được người nhận". */
+  function shopCancelReason(ord) {
+    if (ord.shipping.mode === 'pickup') return 'Cửa hàng hết hàng';
+    if (ord.status === 'shipping' || ord.status === 'delivered') return 'Không liên lạc được người nhận';
+    if (ord.status === 'confirmed') return 'Cửa hàng không thể chuẩn bị hàng';
+    return 'Cửa hàng hết hàng';
+  }
+  document.getElementById('soDemoCancel').addEventListener('click', function () { var cur = S.getOrder(o.id) || o; svc.cancelOrder(o.id, shopCancelReason(cur), 'shop'); render(); });
   if (q.get('placed') && window.appToast) window.appToast.success('Đặt hàng thành công');
   render();
 })();

@@ -178,6 +178,7 @@
         clearFilters.setAttribute('aria-disabled', String(!canClear));
       }
       if (sheetActions) sheetActions.hidden = false;
+      if (window.productExtraRefreshCount) window.productExtraRefreshCount();
       updateGroupChrome('brand');
     }
 
@@ -203,6 +204,16 @@
       updateFilterChrome();
     }
     window.reapplyProductFilters = applyFilter;
+    /* Đếm kết quả trong sheet lọc: tính cả danh mục, tìm kiếm và thương hiệu đang chọn (nháp). */
+    window.productDraftBaseMatch = function (card) {
+      var query = normalize(search ? search.value : '');
+      var categoryMatch = activeCategory === 'all' ||
+        (activeCategory === 'new' && card.dataset.new === 'true') ||
+        card.dataset.category === activeCategory;
+      var brandMatch = draftBrands.length === 0 || contains(draftBrands, card.dataset.brand);
+      var searchMatch = !query || normalize(card.dataset.keywords + ' ' + card.textContent).indexOf(query) !== -1;
+      return categoryMatch && brandMatch && searchMatch;
+    };
     window.productFilterChrome = updateFilterChrome;
 
     function filterSheetOptions() {
