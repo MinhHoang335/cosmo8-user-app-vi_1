@@ -94,3 +94,6 @@ body {
 .ph-val.earn  { color: var(--success); }
 .ph-val.spend { color: var(--danger); }
 .ph-amt { font-size: 11px; color: var(--muted); margin-top: 1px; }
+
+/* v1.6 — điểm âm do hoàn tiền sau khi đã dùng điểm */
+.ph-debt { margin: 12px 0 0; padding: 10px 12px; border-radius: 12px; background: rgba(var(--warning-rgb), .1); color: var(--noir); font-size: 12px; line-height: 17px; }

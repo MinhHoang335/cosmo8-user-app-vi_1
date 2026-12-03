@@ -363,3 +363,9 @@ body {
 .order-detail-mode { display: grid; gap: 6px; justify-items: start; margin: 4px 0 10px; }
 .order-detail-note { font-size: 12px; color: var(--muted); }
 .order-timeline[hidden] { display: none; }
+
+/* v1.6 — badge đổi/trả trên thẻ đơn mỹ phẩm (đơn vẫn giữ trạng thái gốc) */
+.order-rt-badge { display: inline-flex; margin-left: 6px; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+.order-rt-badge.is-wait { color: var(--warning); background: rgba(var(--warning-rgb), .1); }
+.order-rt-badge.is-ok { color: var(--success); background: rgba(var(--success-rgb), .1); }
+.order-rt-badge.is-bad { color: var(--danger); background: rgba(var(--danger-rgb), .1); }

@@ -12,7 +12,7 @@
     'Information': 'Thông tin', 'Status': 'Trạng thái', 'Name': 'Tên', 'New': 'Mới', 'Link': 'Liên kết', 'Tools': 'Dụng cụ',
     'Coming soon': 'Sắp ra mắt', 'Copied': 'Đã sao chép', 'Copy all': 'Sao chép tất cả', 'Got it': 'Đã hiểu', 'Today': 'Hôm nay',
     'Just now': 'Vừa xong', 'Earlier': 'Trước đó', 'Done': 'Xong', 'Standard': 'Tiêu chuẩn', 'Verify': 'Xác minh', 'Resend': 'Gửi lại',
-    'Open personal page': 'Mở trang cá nhân', 'Version 1.5.0': 'Phiên bản 1.5.0', 'OR': 'HOẶC', 'or read your member code': 'hoặc đọc mã thành viên',
+    'Open personal page': 'Mở trang cá nhân', 'Version 1.6.0': 'Phiên bản 1.6.0', 'OR': 'HOẶC', 'or read your member code': 'hoặc đọc mã thành viên',
     'Featured': 'Nổi bật', 'Articles': 'Bài viết', 'View all': 'Xem tất cả', 'Explore': 'Khám phá', 'Article': 'Bài viết',
     'Featured 1 — opens Facebook in a new tab': 'Nổi bật 1 — mở Facebook trong tab mới',
     'Featured 2 — opens Facebook in a new tab': 'Nổi bật 2 — mở Facebook trong tab mới',
@@ -297,6 +297,13 @@
     'Vouchers and rewards are valid only for the period and conditions shown on each offer. We may adjust earning rates, tiers or reward availability with reasonable notice in the app.': 'Voucher và phần thưởng chỉ có hiệu lực trong thời hạn và điều kiện ghi trên từng ưu đãi. Chúng tôi có thể điều chỉnh tỷ lệ tích điểm, hạng hoặc phần thưởng và sẽ thông báo hợp lý trên app.',
     'Orders placed through the app are confirmed at the store. Prices, product availability and promotions may change and are confirmed at the point of payment.': 'Đơn đặt qua app được cửa hàng xác nhận. Giá, tình trạng hàng và khuyến mãi có thể thay đổi và được xác nhận khi thanh toán.',
     'Refunds and exchanges follow the policy displayed at the store and applicable consumer law.': 'Hoàn tiền và đổi trả theo chính sách niêm yết tại cửa hàng và luật bảo vệ người tiêu dùng hiện hành.',
+    /* v1.6 — chính sách đổi/trả đơn mỹ phẩm giao tận nơi */
+    '3A. RETURNS & EXCHANGES (DELIVERY ORDERS)': '3A. ĐỔI / TRẢ HÀNG (ĐƠN GIAO TẬN NƠI)',
+    'Window: after the carrier marks an order Delivered, tap “I received my order”. If you don\'t, the app confirms receipt automatically 72 hours after delivery (unless you reported “Not received”). You can submit a return or exchange request within 72 hours after the order becomes Received; shipping and inspection may finish later.': 'Thời hạn: khi đơn vị vận chuyển báo Đã giao, bạn bấm “Đã nhận được hàng”. Nếu không bấm, app tự xác nhận sau 72 giờ kể từ khi giao (trừ khi bạn báo “Chưa nhận được hàng”). Bạn gửi yêu cầu đổi/trả trong 72 giờ kể từ lúc đơn chuyển sang Đã nhận hàng; vận chuyển và kiểm tra có thể hoàn tất sau đó.',
+    'Steps & timing: (1) submit the request with at least one photo or video; (2) the store reviews it within 24 hours; (3) the store receives the item — a courier picks it up, or you bring it to a store with the request QR code; (4) the item is inspected within 48 hours of receipt; (5) refunds are sent within 24 hours after inspection and arrive in 1–7 working days depending on the method. Exchanges are done in person at a COSMO8 store only.': 'Các bước & thời hạn: (1) gửi yêu cầu kèm ít nhất một ảnh hoặc video; (2) cửa hàng duyệt trong 24 giờ; (3) cửa hàng nhận hàng — shipper tới lấy, hoặc bạn mang tới cửa hàng kèm mã QR hồ sơ; (4) kiểm tra trong 48 giờ sau khi nhận; (5) lệnh hoàn tiền gửi trong 24 giờ sau kiểm tra, tiền về trong 1–7 ngày làm việc tùy phương thức. Đổi hàng chỉ thực hiện trực tiếp tại cửa hàng COSMO8.',
+    'Conditions: change-of-mind returns must be sealed, unused, complete with box, accessories and gifts, and undamaged. Wrong, missing, damaged items or items not matching their description are accepted even if opened, with photos/video of the opening or the defect. COSMO8 pays return shipping for its own errors; for change of mind with courier pickup the fee is shown before you submit. If a returned item doesn\'t match the request, COSMO8 may refuse the refund with a stated reason and inspection evidence.': 'Điều kiện: đổi ý/đặt nhầm phải còn seal, chưa sử dụng, đủ hộp/phụ kiện/quà tặng và không hư hỏng. Hàng giao sai, thiếu, hỏng hoặc không đúng thông tin vẫn được tiếp nhận dù đã mở, khi có ảnh/video lúc mở hàng hoặc bằng chứng lỗi. Lỗi từ COSMO8 thì COSMO8 chịu phí gửi hoàn; đổi ý mà chọn shipper lấy thì phí được báo trước khi gửi. Nếu hàng hoàn không đúng mô tả, COSMO8 có thể từ chối hoàn tiền kèm lý do và bằng chứng kiểm tra.',
+    'Refund amount is calculated per returned item at the price you actually paid. If the remaining items no longer qualify for a voucher, the voucher value is deducted and the voucher is returned to your wallet. Points earned on the refunded amount are deducted. After the return window, quality, warranty, counterfeit/recall claims are still handled by Customer Care.': 'Tiền hoàn tính theo từng sản phẩm trả, theo giá bạn thực trả. Nếu phần hàng còn lại không còn đủ điều kiện voucher, giá trị voucher được trừ và voucher được trả về ví. Điểm đã tích trên số tiền được hoàn sẽ bị trừ lại. Sau thời hạn đổi/trả, khiếu nại về chất lượng, bảo hành, hàng giả/thu hồi vẫn được CSKH tiếp nhận.',
+    'Complaints & support: hotline 1900 0888 (8:00–22:00), or Help & Contact in the app.': 'Phản ánh & khiếu nại: hotline 1900 0888 (8:00–22:00) hoặc mục Trợ giúp & Liên hệ trong app.',
     'We collect and use your information to run your membership, process orders, and improve your experience. We do not sell your personal data.': 'Chúng tôi thu thập và sử dụng thông tin của bạn để vận hành chương trình thành viên, xử lý đơn hàng và cải thiện trải nghiệm. Chúng tôi không bán dữ liệu cá nhân của bạn.',
     'You may request access to, correction of, or deletion of your data by contacting us at the details below.': 'Bạn có thể yêu cầu truy cập, chỉnh sửa hoặc xóa dữ liệu của mình bằng cách liên hệ theo thông tin bên dưới.',
     'We may update these terms from time to time. When we do, we\'ll update the date above and, where changes are significant, notify you in the app. Continued use means you accept the updated terms.': 'Chúng tôi có thể cập nhật điều khoản theo thời gian. Khi đó, ngày cập nhật ở trên sẽ thay đổi và nếu có thay đổi quan trọng, chúng tôi sẽ thông báo trên app. Việc tiếp tục sử dụng đồng nghĩa với việc bạn chấp nhận điều khoản mới.',
@@ -400,4 +407,10 @@
 
   window.COSMO8_VI = D;
   window.COSMO8_VI_PATTERNS = P;
+})();
+
+/* Bản tiếng Anh (VI → EN): nạp đồng bộ ngay sau file này, trước user-app.js. */
+(function () {
+  var s = document.currentScript; if (!s || !s.src) return;
+  document.write('<script src="' + s.src.replace(/i18n-vi\.js(\?.*)?$/, 'i18n-en.js') + '"><\/script>');
 })();

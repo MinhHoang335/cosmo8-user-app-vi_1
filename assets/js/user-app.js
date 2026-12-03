@@ -578,18 +578,47 @@
     return text;
   }
 
-  function translateNodeText(node) {
+  /* ── Bản tiếng Anh (VI → EN) ──
+     Nguồn app viết tiếng Anh; phần tiếng Việt được viết thẳng trong code/HTML nên khi chọn EN
+     phải dịch ngược. Từ điển EN = đảo ngược từ điển VI ở trên + i18n-en.js (COSMO8_EN). */
+  var HAS_VI = /[àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđĐ]/i;
+  var EN = {};
+  Object.keys(VI).forEach(function (k) {
+    var v = VI[k];
+    if (HAS_VI.test(k) || !HAS_VI.test(v)) return;
+    if (!(v in EN) || k.length < EN[v].length) EN[v] = k;
+  });
+  var EN_EXTRA = window.COSMO8_EN || {};
+  Object.keys(EN_EXTRA).forEach(function (k) { EN[k] = EN_EXTRA[k]; });
+  var EN_PATTERNS = window.COSMO8_EN_PATTERNS || [];
+
+  /* English number style: 10.000 ₫ → 10,000 ₫ (only next to a currency / points unit). */
+  var MONEY_RE = /(\d{1,3}(?:\.\d{3})+)(?=\s*(?:₫|VND|điểm|points?\b))/g;
+  function enNum(s) { return s.replace(MONEY_RE, function (x) { return x.replace(/\./g, ','); }); }
+  function translateTextEnCore(text) {
+    if (!HAS_VI.test(text)) return text;
+    if (EN.hasOwnProperty(text)) return EN[text];
+    for (var pi = 0; pi < EN_PATTERNS.length; pi++) {
+      var pm = EN_PATTERNS[pi][0].exec(text);
+      if (pm) return EN_PATTERNS[pi][1].apply(null, pm.concat([translateTextEn]));
+    }
+    return text;
+  }
+  function translateTextEn(text) { return enNum(translateTextEnCore(text)); }
+
+  function translateNodeText(node, fn) {
     var raw = node.nodeValue;
     var t = raw.replace(/\s+/g, ' ').trim();
-    if (!t || !/[A-Za-z]/.test(t)) return;
-    var translated = translateText(t);
+    if (!t || !/[A-Za-z₫]/.test(t)) return;
+    var translated = fn(t);
     if (translated !== t) {
       var lead = raw.match(/^\s*/)[0], trail = raw.match(/\s*$/)[0];
       node.nodeValue = lead + translated + trail;
     }
   }
 
-  function translatePage(scope) {
+  function translatePage(scope, fn) {
+    fn = fn || (window.appLang.get() === 'en' ? translateTextEn : translateText);
     var container = scope && scope.querySelectorAll ? scope : document;
     var rootEl = container.nodeType === 9 ? container.body : container;
     if (!rootEl) return;
@@ -602,16 +631,16 @@
       var tag = parent.tagName.toUpperCase();
       if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'TEXTAREA') continue;
       if (parent.closest && parent.closest('[data-no-i18n]')) continue;
-      translateNodeText(node);
+      translateNodeText(node, fn);
     }
     ['placeholder', 'aria-label', 'title', 'alt'].forEach(function (attr) {
       Array.prototype.slice.call(rootEl.querySelectorAll('[' + attr + ']')).forEach(function (el) {
         var v = el.getAttribute(attr);
-        var translated = translateText(v.trim());
+        var translated = fn(v.trim());
         if (translated !== v.trim()) el.setAttribute(attr, translated);
       });
     });
-    var dt = translateText(document.title);
+    var dt = fn(document.title);
     if (dt !== document.title) document.title = dt;
   }
 
@@ -666,15 +695,16 @@
   })();
 
   window.appI18n = {
-    t: function (text) { return window.appLang.get() === 'vi' ? translateText(text) : text; },
+    t: function (text) { return window.appLang.get() === 'vi' ? translateText(text) : translateTextEn(text); },
     translate: translatePage
   };
 
   applyTheme(window.appTheme.get());
   root.setAttribute('data-lang', window.appLang.get());
   root.setAttribute('lang', window.appLang.get());
-  if (window.appLang.get() === 'vi') {
-    translatePage(document);
+  /* Dịch ngay khi tải + theo dõi nội dung render động. VI: EN→VI. EN: VI→EN. */
+  translatePage(document);
+  (function () {
     var queued = false;
     new MutationObserver(function () {
       if (queued) return;
@@ -684,7 +714,7 @@
         translatePage(document);
       });
     }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['placeholder', 'aria-label', 'title'] });
-  }
+  })();
 })();
 
 /* ───────────────────────────────────────────────────────────────
@@ -1138,10 +1168,10 @@
     placed:    ['Đặt hàng thành công', function (o) { return 'Đơn #' + o.id + ' đã được ghi nhận, đang chờ cửa hàng xác nhận.'; }],
     confirmed: ['Cửa hàng đã xác nhận đơn', function (o) { return 'Đơn #' + o.id + ' đang chờ đơn vị vận chuyển lấy hàng.'; }],
     shipping:  ['Đơn đang được giao', function (o) { return 'Đơn #' + o.id + ' đã giao cho đơn vị vận chuyển' + (o.shipping && o.shipping.tracking ? ' · Mã vận đơn ' + o.shipping.tracking : '') + '.'; }],
-    delivered: ['Đơn đã giao tới bạn', function (o) { return 'Đơn #' + o.id + ' đã được giao. Bạn nhớ kiểm tra hàng nhé.'; }],
+    delivered: ['Đơn đã giao tới bạn', function (o) { return 'Đơn #' + o.id + ' đã được giao. Kiểm tra hàng rồi bấm "Đã nhận được hàng"; nếu chưa nhận được, báo ngay trong đơn.'; }],
     preparing: ['Cửa hàng đang chuẩn bị đơn', function (o) { return 'Đơn #' + o.id + ' đang được chuẩn bị.'; }],
     ready:     ['Đơn đã sẵn sàng', function (o, w) { return 'Mời bạn nhận đơn #' + o.id + (w ? ' tại' + w : ' tại cửa hàng') + '.'; }],
-    done:      ['Đơn đã hoàn thành', function (o) { return 'Đơn #' + o.id + ' đã hoàn tất. Cảm ơn bạn đã mua sắm tại COSMO8.'; }],
+    done:      ['Đã nhận hàng', function (o) { return o.receivedBy === 'auto' ? 'Đơn #' + o.id + ' tự chuyển "Đã nhận hàng" sau 72 giờ. Bạn có 72 giờ để gửi yêu cầu đổi/trả nếu cần.' : 'Đơn #' + o.id + ' đã nhận hàng. Bạn có 72 giờ để gửi yêu cầu đổi/trả nếu cần.'; }],
     cancelled: ['Đơn đã bị hủy', function (o) { return 'Đơn #' + o.id + (o.cancelReason ? ': ' + o.cancelReason : '') + '.'; }]
   };
   /* channel: 'cafe' | 'shop'. prev = trạng thái trước đó (null nếu là đơn mới). */

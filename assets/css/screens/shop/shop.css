@@ -212,3 +212,59 @@
 .shop-bundle-note { display: flex; align-items: flex-start; gap: 8px; margin-top: var(--sp-3); padding: 10px 12px; border-radius: 12px; background: linear-gradient(135deg, rgba(238, 111, 159, .14), rgba(255, 143, 94, .14)); color: #a8265f; font-size: 13px; line-height: 18px; font-weight: 600; }
 .shop-bundle-note.is-on { background: rgba(31, 157, 110, .12); color: #13794f; }
 .shop-bundle-note svg { flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ── v1.6 Xác nhận nhận hàng & Đổi / trả ── */
+.shop-bad { color: var(--danger); font-weight: 700; }
+.rt-banner { display: grid; gap: 3px; margin: var(--sp-3) 0 0; padding: var(--sp-3); border: 1px solid rgba(var(--success-rgb), .25); border-radius: var(--r-md); background: rgba(var(--success-rgb), .06); font-size: 12px; line-height: 17px; }
+.rt-banner strong { font-size: 13px; }
+.rt-banner span { color: var(--muted); }
+.rt-banner.is-warn { border-color: rgba(var(--warning-rgb), .35); background: rgba(var(--warning-rgb), .08); }
+.rt-banner.is-muted { border-color: var(--line); background: rgba(var(--noir-rgb), .03); }
+.rt-card { display: grid; gap: 3px; margin-bottom: var(--sp-2); padding: var(--sp-3); border: 1px solid var(--line); border-radius: var(--r-md); color: var(--noir); font-size: 12px; line-height: 17px; text-decoration: none; }
+.rt-card-top { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); }
+.rt-card-top strong { font-size: 13px; letter-spacing: .02em; }
+.rt-note { margin-top: var(--sp-2); padding: var(--sp-3); border-radius: var(--r-md); background: rgba(var(--champagne-rgb), .14); color: var(--noir); font-size: 11px; line-height: 16px; }
+.rt-hint { margin: var(--sp-2) 0 0; color: var(--muted); font-size: 11px; line-height: 16px; }
+.rt-hint a { color: var(--rose-pearl); font-weight: 700; }
+.rt-missing { color: var(--warning); }
+.rt-req { margin-left: 6px; padding: 1px 6px; border-radius: var(--r-pill); background: rgba(var(--danger-rgb), .1); color: var(--danger); font-size: 10px; font-weight: 800; vertical-align: middle; }
+.rt-deadline { display: flex; gap: var(--sp-2); align-items: flex-start; margin-top: var(--sp-2); padding: var(--sp-3); border-radius: var(--r-md); background: rgba(var(--rose-pearl-rgb), .08); font-size: 12px; line-height: 17px; }
+.rt-deadline .ui-ic { flex: 0 0 18px; width: 18px; height: 18px; margin-top: 1px; color: var(--rose-pearl); }
+.rt-pick { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; gap: var(--sp-2); align-items: center; padding: var(--sp-2) 0; border-bottom: 1px solid var(--line); }
+.rt-pick:last-child { border-bottom: 0; }
+.rt-pick.is-off { opacity: .55; }
+.rt-pick .shop-co-item-main span { font-size: 11px; }
+.rt-opt { align-items: flex-start; }
+.rt-opt:disabled { cursor: not-allowed; opacity: .5; }
+.rt-opt .co-radio { flex: 0 0 20px; margin-top: 1px; }
+.rt-opt-copy { display: grid; gap: 2px; min-width: 0; }
+.rt-opt-copy strong { font-size: 13px; line-height: 17px; }
+.rt-opt-copy span { color: var(--muted); font-size: 11px; line-height: 15px; }
+.rt-chips { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.rt-chips .chip { min-height: 34px; font-size: 12px; }
+.rt-ack { display: flex; gap: var(--sp-2); align-items: flex-start; margin-top: var(--sp-3); padding: var(--sp-3); border: 1px solid var(--line); border-radius: var(--r-md); font-size: 12px; line-height: 17px; cursor: pointer; }
+.rt-ack input { flex: 0 0 18px; width: 18px; height: 18px; margin-top: 1px; accent-color: var(--rose-pearl); }
+.rt-textarea { min-height: 64px; margin-top: var(--sp-3); resize: vertical; font-size: 13px; }
+.rt-checklist { margin: 0 0 var(--sp-3); padding-left: 18px; color: var(--muted); font-size: 11px; line-height: 17px; }
+.rt-evidence { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-2); margin-top: var(--sp-2); }
+.rt-ev { position: relative; display: grid; align-content: start; gap: 4px; margin: 0; padding: 6px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); min-width: 0; }
+.rt-ev img, .rt-ev-ic { display: grid; width: 100%; aspect-ratio: 1; place-items: center; border-radius: 6px; background: rgba(var(--noir-rgb), .05); object-fit: cover; color: var(--muted); }
+.rt-ev-ic .ui-ic { width: 26px; height: 26px; }
+.rt-ev figcaption { overflow: hidden; color: var(--muted); font-size: 10px; line-height: 13px; text-overflow: ellipsis; white-space: nowrap; }
+.rt-ev figcaption small { font-size: 9px; }
+.rt-ev-x { position: absolute; top: 2px; right: 2px; width: 22px; height: 22px; border: 0; border-radius: 50%; background: rgba(var(--noir-rgb), .7); color: #fff; font-size: 14px; line-height: 22px; cursor: pointer; }
+.rt-ev-add { place-items: center; align-content: center; min-height: 96px; border-style: dashed; color: var(--rose-pearl); font-size: 11px; font-weight: 700; text-align: center; cursor: pointer; }
+.rt-ev-add .ui-ic { width: 24px; height: 24px; }
+.rt-bank { display: grid; gap: var(--sp-2); margin-top: var(--sp-2); }
+.rt-bank small { color: var(--muted); font-size: 11px; }
+.rt-swap { margin-top: var(--sp-2); padding: var(--sp-2) var(--sp-3); border-radius: var(--r-md); background: rgba(var(--success-rgb), .07); font-size: 12px; }
+.rt-head.is-wait { background: linear-gradient(135deg, #c98a3b, #ddb06a); }
+.rt-head.is-bad { background: linear-gradient(135deg, #8a7e83, #a99da2); }
+.rt-code .pay-qr svg { width: 150px; height: 150px; }
+.rt-submit .btn[aria-disabled="true"] { opacity: .55; }
+.st-demo-label { grid-column: 1 / -1; color: var(--muted); font-size: 11px; font-weight: 700; }
+.shop-rt-badge { display: inline-block; margin: 0 0 var(--sp-2); padding: 2px 8px; border-radius: var(--r-pill); font-size: 11px; font-weight: 700; }
+.shop-rt-badge.is-wait { color: var(--warning); background: rgba(var(--warning-rgb), .1); }
+.shop-rt-badge.is-ok { color: var(--success); background: rgba(var(--success-rgb), .1); }
+.shop-rt-badge.is-bad { color: var(--danger); background: rgba(var(--danger-rgb), .1); }
+#rtView.rt-static > *, #soDetail.rt-static > * { animation: none; }

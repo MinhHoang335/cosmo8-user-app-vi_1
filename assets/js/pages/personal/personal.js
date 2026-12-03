@@ -37,3 +37,28 @@
       if (avatar) avatar.textContent = name.charAt(0).toUpperCase();
     } catch (e) {}
   })();
+
+  /* Language switch (VI / EN) — saved in localStorage, applied on every screen. */
+  (function () {
+    var seg = document.getElementById('langSeg');
+    if (!seg || !window.appLang) return;
+    var items = Array.prototype.slice.call(seg.querySelectorAll('[data-lang-value]'));
+    function paint(code) {
+      items.forEach(function (b) {
+        var on = b.dataset.langValue === code;
+        b.classList.toggle('is-active', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+    }
+    paint(window.appLang.get());
+    items.forEach(function (b) {
+      b.addEventListener('click', function () {
+        var code = b.dataset.langValue;
+        if (code === window.appLang.get()) return;
+        paint(code);
+        window.appLoading.show(code === 'vi' ? 'Đang chuyển ngôn ngữ…' : 'Switching language…');
+        window.appLang.set(code);
+        setTimeout(function () { window.location.reload(); }, 700);
+      });
+    });
+  })();

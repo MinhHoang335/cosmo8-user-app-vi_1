@@ -114,10 +114,12 @@
 
   function row(t) {
     var kind, ic, cls, title = t.title, sub = t.where || '';
+    if (t.offset) sub = (sub ? sub + ' · ' : '') + 'đã cấn trừ ' + fmt(t.offset) + ' điểm âm';
     if (t.pending) { kind = 'pending'; ic = '⏳'; cls = 'adjust'; }
     else if (t.type === 'EARN') { kind = 'earn ' + (t.channel || ''); ic = t.channel === 'cafe' ? '☕' : '🛍️'; cls = t.channel === 'cafe' ? 'cafe' : 'retail'; title = title || (t.ref && /refund/.test(t.ref) ? 'Hoàn điểm' : 'Tích điểm'); }
     else if (t.type === 'REDEEM_VOUCHER' || t.type === 'SPEND') { kind = 'spend'; ic = '🎁'; cls = 'redeem'; title = title || 'Đổi điểm'; }
     else if (t.type === 'RETURN_VOUCHER') { kind = 'adjust'; ic = '↩︎'; cls = 'adjust'; }
+    else if (t.type === 'ADJUST') { kind = 'spend'; ic = '↩︎'; cls = 'adjust'; title = title || 'Trừ điểm do trả hàng'; if (t.owed) sub = (sub ? sub + ' · ' : '') + fmt(t.owed) + ' điểm cấn trừ vào lần tích sau'; }
     else if (t.type === 'USE_VOUCHER') { kind = 'adjust'; ic = '🏷️'; cls = 'adjust'; title = title || 'Dùng voucher điểm'; }
     else { kind = 'adjust'; ic = '⚖️'; cls = 'adjust'; title = title || 'Điều chỉnh điểm'; }
     var pts = t.points ? (t.points > 0 ? '+' : '−') + fmt(Math.abs(t.points)) : '';
@@ -148,6 +150,7 @@
         '<div class="ph-stat"><div class="ph-stat-value earn">+' + fmt(earned) + '</div><div class="ph-stat-label">Đã tích</div></div>' +
         '<div class="ph-stat"><div class="ph-stat-value spend">−' + fmt(redeemed) + '</div><div class="ph-stat-label">Đã đổi</div></div>' +
       '</div>' +
+      (st.debt > 0 ? '<div class="ph-debt">Đang có ' + fmt(st.debt) + ' điểm âm do đơn được hoàn tiền sau khi bạn đã dùng điểm. Số dư khả dụng là 0 cho tới khi điểm tích mới bù đủ phần này.</div>' : '') +
       (order.length ? order.map(function (k) {
         return '<div class="ph-group"><div class="month-divider">' + k + '</div><div class="ph-card">' + groups[k].map(row).join('') + '</div></div>';
       }).join('') : '<div class="ph-empty">Chưa có giao dịch điểm</div>');

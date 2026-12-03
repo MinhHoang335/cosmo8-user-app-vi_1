@@ -22,7 +22,7 @@
     function steps(o) {
       if (o.channel === 'cafe') return [['placed', 'Đã đặt'], ['preparing', 'Thực hiện món'], ['ready', 'Sẵn sàng'], ['completed', 'Hoàn thành']];
       if (o.mode === 'pickup') return [['placed', 'Đã đặt'], ['preparing', 'Đang chuẩn bị'], ['ready', 'Sẵn sàng'], ['completed', 'Hoàn thành']];
-      return [['placed', 'Đã đặt'], ['preparing', 'Chờ lấy hàng'], ['shipping', 'Đang giao'], ['completed', 'Hoàn thành']];
+      return [['placed', 'Đã đặt'], ['preparing', 'Chờ lấy hàng'], ['shipping', 'Đang giao'], ['delivered', 'Đã giao'], ['completed', 'Đã nhận hàng']];
     }
     function statusInfo(o) {
       if (o.status === 'purchased') return { label: o.channel === 'cafe' ? 'Đã mua tại quầy' : 'Đã mua tại cửa hàng', badge: 'badge-neutral' };
@@ -56,7 +56,7 @@
         '<div class="order-card-head"><span class="order-icon ' + (o.channel === 'cafe' ? 'cafe' : 'retail') + '">' + (o.channel === 'cafe' ? '☕' : '🛍️') + '</span>' +
         '<div class="order-headings"><div class="order-code">#' + escapeHtml(o.id) + '</div><div class="order-sub">' + escapeHtml(o.sub) + '</div></div>' +
         '<span class="badge ' + st.badge + '">' + escapeHtml(st.label) + '</span></div>' +
-        '<div class="order-card-mode">' + modeIcon(o) + '</div>' +
+        '<div class="order-card-mode">' + modeIcon(o) + (o.returnBadge ? '<span class="order-rt-badge is-' + o.returnBadge.tone + '">' + escapeHtml(o.returnBadge.label) + '</span>' : '') + '</div>' +
         '<div class="order-card-items">' + lines + '</div>' +
         '<div class="order-card-foot"><div><div class="order-total-label">' + o.itemCount + ' ' + o.unit + '</div><div class="order-total-value">' + fmt(o.total) + '</div></div>' + actionHtml(o) + '</div></article>';
     }

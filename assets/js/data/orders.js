@@ -59,7 +59,7 @@
   function shopOrders() {
     var list;
     try { list = window.shopState ? window.shopState.orders() : JSON.parse(localStorage.getItem('cosmo8-shop-orders-v1') || '[]'); } catch (e) { list = []; }
-    var statusMap = { awaiting_payment: 'awaiting', placed: 'placed', confirmed: 'preparing', preparing: 'preparing', shipping: 'shipping', delivered: 'shipping', ready: 'ready', done: 'completed', cancelled: 'cancelled' };
+    var statusMap = { awaiting_payment: 'awaiting', placed: 'placed', confirmed: 'preparing', preparing: 'preparing', shipping: 'shipping', delivered: 'delivered', ready: 'ready', done: 'completed', cancelled: 'cancelled' };
     return (list || []).map(function (o) {
       var pickup = o.shipping && o.shipping.mode === 'pickup';
       return decorate({
@@ -70,6 +70,7 @@
         store: pickup ? String(o.shipping.storeName || 'Cửa hàng').replace('COSMO8 ', '') : 'Kho online',
         date: when(o.createdAt), status: statusMap[o.status] || 'placed', pickupCode: pickup ? o.shipping.pickupCode : o.id,
         total: o.totals ? o.totals.total : undefined,
+        returnBadge: window.shopState && window.shopState.returnBadge ? window.shopState.returnBadge(o.id) : null,
         items: (o.lines || []).map(function (l) { return [l.brand ? l.brand + ' ' + l.name : l.name, l.qty, l.unit]; })
       });
     });

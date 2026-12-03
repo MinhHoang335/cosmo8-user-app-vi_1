@@ -1,5 +1,27 @@
 # COSMO8 User App — Changelog
 ## Vercel connect
+## 1.6.0 (03/12/2026)
+**Mỹ phẩm — xác nhận nhận hàng**
+- Đơn giao tận nơi: Đã đặt → Chờ lấy hàng → Đang giao → Đã giao → **Đã nhận hàng** (thay "Hoàn thành"). App lưu mốc Đã giao; khách bấm "Đã nhận được hàng" hoặc app **tự xác nhận sau 72 giờ** kể từ Đã giao. Điểm cộng khi đơn sang Đã nhận hàng.
+- Nút **"Chưa nhận được hàng"** (trước mốc tự xác nhận): tạm dừng tự xác nhận, tạo mã sự cố, CSKH xác minh xong mới chuyển Đã nhận hàng và mở đổi/trả.
+- Banner trong chi tiết đơn hiện giờ tự xác nhận / hạn đổi/trả theo giờ Asia/Ho_Chi_Minh ("Gửi yêu cầu trước 15:30 ngày 06/12/2026").
+
+**Mỹ phẩm — đổi / trả hàng** (theo "COSMO8 E-commerce — Quy trình đổi trả")
+- Hồ sơ riêng gắn đơn gốc (mã RT-MP0312-0001), đơn gốc giữ "Đã nhận hàng" + badge Đang đổi/trả / Đã hoàn tiền / Đã đổi hàng. Chỉ mở trong 72 giờ sau Đã nhận hàng; hết hạn thì chuyển nút Khiếu nại CSKH.
+- Form: chọn sản phẩm & số lượng, Trả hàng / Hoàn tiền hoặc Đổi hàng, 7 lý do, **ảnh/video bắt buộc** (tối đa 6), xác nhận điều kiện khi đổi ý (còn seal, chưa dùng, đủ phụ kiện/quà); hàng sai/thiếu/hỏng được mở để kiểm tra.
+- Trả hàng: shipper lấy tận nơi (ngày + khung giờ, phí 25.000 ₫ báo trước khi đổi ý; lỗi COSMO8 thì COSMO8 chịu) hoặc mang tới chi nhánh (mã QR, không phí). Nhận tiền: phương thức gốc (ví/thẻ), chuyển khoản đã xác minh (COD, VietQR), Ví COSMO8 tự nguyện.
+- Đổi hàng: chỉ tại cửa hàng, 1 sản phẩm/hồ sơ, chọn phân loại, chi nhánh còn hàng, ngày giờ hẹn; giữ hàng sau khi duyệt; hết hàng thì gợi ý chuyển sang trả hàng; chênh lệch giá trả/hoàn tại quầy.
+- Quyết toán theo giá thực trả: khuyến mãi tự động mất điều kiện, voucher mất điều kiện (trừ khỏi tiền hoàn + trả voucher về ví), phần voucher đổi điểm / điểm đã dùng (theo tỷ lệ), hoàn phí giao ban đầu khi lỗi COSMO8 và trả cả đơn, phí ship hoàn. Không tạo khoản hoàn âm, chuyển CSKH kiểm tra.
+- Điểm: trừ theo tiền hàng thực hoàn (không tính ship), tỷ lệ tích của đơn gốc; khách đã tiêu điểm thì ghi **điểm âm**, cấn trừ vào lần tích sau, Lịch sử điểm giải thích số dư khả dụng.
+- Trạng thái hồ sơ: Đã gửi → Chờ cửa hàng duyệt → (trả) Chờ gửi hàng → Đang vận chuyển hoàn → Cửa hàng đã nhận → Đang kiểm tra → Đang hoàn tiền → Đã hoàn tiền; (đổi) Chờ khách đến → Đang kiểm tra → Đang đổi hàng → Đã đổi hàng; Bị từ chối (luôn có lý do), Khách đã hủy (trước khi shop nhận hàng), Hoàn tiền lỗi (CSKH xử lý). Chỉ "Đã hoàn tiền" khi cổng báo thành công.
+- Đơn mua có tab **Đổi/trả**; lịch sử đơn thêm bước Đã giao / Đã nhận hàng và badge; thông báo cho từng bước (gửi, duyệt/từ chối, cửa hàng nhận, kết quả kiểm tra, đang hoàn, hoàn thành công, hàng đổi sẵn sàng).
+- Điều khoản thêm mục **3A. Đổi / trả hàng** (thời hạn, các bước, điều kiện, kênh khiếu nại).
+- Demo: panel mô phỏng có "Tua nhanh 72 giờ", "CSKH xác minh đã giao" và các thao tác cửa hàng/kho/cổng thanh toán (chỉ hiện khi đã có hồ sơ).
+
+**Việc chờ chốt**
+- SLA cửa hàng ghi ở Điều khoản (duyệt 24 giờ, kiểm tra 48 giờ, gửi lệnh hoàn 24 giờ) và phí ship hoàn 25.000 ₫ là giá trị tạm.
+- Cách xử lý khi khoản trừ voucher lớn hơn tiền hoàn (hiện chuyển CSKH, không thu thêm); tích/trừ điểm khi đổi sang hàng giá thấp hơn.
+
 ## 1.5.0 (03/12/2026)
 **Thông báo**
 - Thông báo dạng biểu ngữ tạm thời trên mọi màn khi: nhận điểm thưởng, thăng hạng, đơn đổi trạng thái (cafe + mỹ phẩm). Cùng nội dung được lưu trong mục Thông báo (nhóm "Hôm nay" / "Trước đó").

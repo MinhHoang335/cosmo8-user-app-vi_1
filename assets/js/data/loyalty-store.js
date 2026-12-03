@@ -194,7 +194,10 @@
     if (!points) return clone(state);
     if (ref && state.transactions.some(function (t) { return t.type === 'EARN' && t.ref === ref; })) return clone(state);
     var tierBefore = tierOf(state.lifetime || 0);
-    state.balance += points;
+    /* v1.6: điểm âm do trả hàng (khách đã tiêu điểm của đơn) được cấn trừ vào điểm phát sinh tiếp theo. */
+    var offset = Math.min(state.debt || 0, points);
+    if (offset) { state.debt -= offset; meta = Object.assign({}, meta || {}, { offset: offset }); }
+    state.balance += points - offset;
     if (!/refund/.test(String(ref || ''))) state.lifetime = (state.lifetime || 0) + points;
     state.transactions.unshift(Object.assign({ id: voucherId('tx'), type: 'EARN', points: points, ref: ref || null, createdAt: new Date().toISOString() }, meta || {}));
     var saved = write(state);
@@ -212,7 +215,23 @@
     return { ok: true, state: write(state) };
   }
 
+  /* v1.6 — Trừ lại điểm khi đơn được hoàn tiền (đổi/trả). Trừ vào số dư; phần thiếu (khách đã tiêu) ghi thành điểm âm chờ cấn trừ. */
+  function adjust(points, ref, meta) {
+    var state = read();
+    points = Math.max(0, Math.floor(points || 0));
+    if (!points) return { ok: true, deducted: 0, owed: 0, state: clone(state) };
+    if (ref && state.transactions.some(function (t) { return t.type === 'ADJUST' && t.ref === ref; })) return { ok: true, deducted: 0, owed: 0, state: clone(state) };
+    var take = Math.min(points, Math.max(0, state.balance));
+    var owed = points - take;
+    state.balance -= take;
+    state.debt = (state.debt || 0) + owed;
+    state.lifetime = Math.max(0, (state.lifetime || 0) - points);
+    state.transactions.unshift(Object.assign({ id: voucherId('tx'), type: 'ADJUST', points: -points, ref: ref || null, owed: owed, createdAt: new Date().toISOString() }, meta || {}));
+    return { ok: true, deducted: take, owed: owed, state: write(state) };
+  }
+
   window.COSMO8_LOYALTY = {
+    adjust: adjust,
     redeemOptions: redeemOptions,
     lossText: lossText,
     confirmNote: CONFIRM_NOTE,
