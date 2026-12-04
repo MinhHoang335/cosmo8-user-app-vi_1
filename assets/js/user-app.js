@@ -250,11 +250,10 @@
     var link = items[i]; if (!link) return;
     try { sessionStorage.setItem('cosmo8-tab-from', String(cur)); } catch (e) {}
     /* v1.8.2 — Trình duyệt có chuyển trang kiểu iOS: mở trang ngay, thanh tab đứng yên, nội dung trượt ngang
-       (tab bên trái → trượt về, tab bên phải → trượt tới); bong bóng chạy tiếp trên trang mới. */
+       (luôn trượt từ phải sang như khi VÀO trang; chỉ BACK mới trượt từ trái); bong bóng chạy tiếp trên trang mới. */
     if (document.documentElement.classList.contains('c8-vt')) {
       try { sessionStorage.setItem('cosmo8-tab-nav', '1'); } catch (e) {}
       document.documentElement.classList.add('c8-tabnav');
-      if (i < activeIdx && window.appPageTransition) window.appPageTransition.markBack();
       window.location.href = link.href;
       return;
     }

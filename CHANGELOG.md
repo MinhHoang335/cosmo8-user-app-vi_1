@@ -1,5 +1,9 @@
 # COSMO8 User App — Changelog
 ## Vercel connect
+## 1.8.4 (04/12/2026)
+**Hướng chuyển trang**
+- Chỉ khi BACK (nút ‹, nút Back của trình duyệt, vuốt back) trang mới trượt từ trái sang. Mọi thao tác VÀO trang, kể cả đổi tab ở thanh điều hướng, đều trượt từ phải sang.
+
 ## 1.8.3 (04/12/2026)
 **Thực đơn đặt nước — nút + đứng yên**
 - Bấm + để thêm món: nút + giữ nguyên vị trí góc phải dưới thẻ, cùng kiểu nút (trước đó cả cụm nhảy vào giữa đáy ảnh). Nút bớt/xóa và số lượng mở ra ngay bên trái nút +, cùng hàng giá; chữ "Từ" tạm ẩn khi món đã có trong giỏ để giá vẫn vừa hàng. Hàng giá giữa các thẻ vẫn thẳng nhau.
