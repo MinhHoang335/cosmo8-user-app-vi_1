@@ -86,9 +86,16 @@
    ─────────────────────────────────────────────────────────────── */
 (function () {
   var screen = document.querySelector('.screen');
+  var directionKey = 'cosmo8-page-transition';
+  /* v1.8.2 — đánh dấu "quay lại" để trang sau trượt từ trái sang (cả khi trình duyệt dùng View Transitions). */
+  window.appPageTransition = {
+    markBack: function () {
+      try { sessionStorage.setItem(directionKey, 'back'); }
+      catch (error) {}
+    }
+  };
   if (!screen) return;
 
-  var directionKey = 'cosmo8-page-transition';
   var isDirectionalPage = screen.classList.contains('slide-in-right') || screen.classList.contains('slide-in-left');
 
   function storedDirection() {
@@ -103,7 +110,7 @@
 
   function applyDirection(restart) {
     if (!isDirectionalPage) return;
-    var isBack = /[?&]back(=|&|$)/.test(location.search) || storedDirection() === 'back';
+    var isBack = /[?&]back(=|&|$)/.test(location.search) || storedDirection() === 'back' || document.documentElement.getAttribute('data-nav') === 'back';
     var targetClass = isBack ? 'slide-in-left' : 'slide-in-right';
     screen.classList.remove('slide-in-right', 'slide-in-left');
     if (restart) void screen.offsetWidth;
@@ -119,12 +126,6 @@
   try { window.history.scrollRestoration = 'manual'; }
   catch (error) {}
 
-  window.appPageTransition = {
-    markBack: function () {
-      try { sessionStorage.setItem(directionKey, 'back'); }
-      catch (error) {}
-    }
-  };
 })();
 
 /* ───────────────────────────────────────────────────────────────
@@ -248,6 +249,15 @@
   function go(i) {
     var link = items[i]; if (!link) return;
     try { sessionStorage.setItem('cosmo8-tab-from', String(cur)); } catch (e) {}
+    /* v1.8.2 — Trình duyệt có chuyển trang kiểu iOS: mở trang ngay, thanh tab đứng yên, nội dung trượt ngang
+       (tab bên trái → trượt về, tab bên phải → trượt tới); bong bóng chạy tiếp trên trang mới. */
+    if (document.documentElement.classList.contains('c8-vt')) {
+      try { sessionStorage.setItem('cosmo8-tab-nav', '1'); } catch (e) {}
+      document.documentElement.classList.add('c8-tabnav');
+      if (i < activeIdx && window.appPageTransition) window.appPageTransition.markBack();
+      window.location.href = link.href;
+      return;
+    }
     animate(cur, centers()[i], function () { window.location.href = link.href; });
   }
   /* Lần đầu: bong bóng xuất phát từ tab trước đó (lưu khi rời trang) rồi trượt về tab hiện tại. */
@@ -257,6 +267,8 @@
     draw(from); if (from !== to) requestAnimationFrame(function () { animate(from, to); });
     nav.classList.add('tb-ready');
   }
+  /* v1.8.2 — vẽ ngay nền thanh tab (không đợi ảnh tải xong) để khi trang trượt vào thanh tab đã đúng giao diện. */
+  try { var pf = parseFloat(sessionStorage.getItem('cosmo8-tab-from')); draw(isNaN(pf) ? centers()[activeIdx] : pf); nav.classList.add('tb-ready'); } catch (e) {}
   if (document.readyState === 'complete') init(); else window.addEventListener('load', init);
   window.addEventListener('resize', function () { draw(centers()[activeIdx]); });
 
@@ -1308,4 +1320,36 @@
   window.addEventListener('storage', function (e) { if (e.key === KEY) emit(); });
   function boot() { paintBadges(); setTimeout(flush, 350); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();
+
+/* ───────────────────────────────────────────────────────────────
+   v1.8.2 — Tải trước trang (prefetch) để chuyển trang gần như tức thì.
+   Chrome/Edge/Android: Speculation Rules, tải trước khi người dùng chạm / rê chuột vào link.
+   Trình duyệt khác: chạm hoặc rê vào link → fetch trước vào bộ nhớ đệm.
+   Không tải trước link có [data-loading] (màn chờ giả lập) hoặc mở tab mới.
+   ─────────────────────────────────────────────────────────────── */
+(function () {
+  var SKIP = '[data-loading],[target=_blank],[download],[data-no-prefetch]';
+  try {
+    if (window.HTMLScriptElement && HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules')) {
+      var rules = document.createElement('script');
+      rules.type = 'speculationrules';
+      rules.textContent = JSON.stringify({ prefetch: [{ where: { and: [{ href_matches: '/*' }, { not: { selector_matches: SKIP } }] }, eagerness: 'moderate' }] });
+      document.head.appendChild(rules);
+      return;
+    }
+  } catch (e) {}
+  var done = {};
+  function warm(e) {
+    var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+    if (!a || a.matches(SKIP)) return;
+    var url; try { url = new URL(a.href, location.href); } catch (err) { return; }
+    if (url.origin !== location.origin || url.pathname === location.pathname) return;
+    var key = url.pathname + url.search;
+    if (done[key] || !window.fetch) return;
+    done[key] = 1;
+    fetch(url.href, { credentials: 'same-origin' }).catch(function () {});
+  }
+  document.addEventListener('touchstart', warm, { passive: true });
+  document.addEventListener('mouseover', warm, { passive: true });
 })();

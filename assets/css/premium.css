@@ -425,15 +425,100 @@ input[type="checkbox"], input[type="radio"] { accent-color: #111; }
 .products-sticky-header .shop-title-row .screen-title { color: #fff !important; font-size: 18px !important; font-weight: 600 !important; letter-spacing: .06em !important; text-transform: uppercase; text-align: left !important; margin: 0 !important; padding: 0 !important; background: none !important; }
 .products-sticky-header .shop-head-actions .icon-btn svg { stroke: #fff !important; }
 .shop-title-row .shop-cart-badge, .shop-head-actions .shop-cart-badge { background: #fff !important; color: #111 !important; }
-/* Ảnh đồ uống (cosmo8.co/fnb) */
-.cafe-item-img.has-img, .cafe-modifier-emoji.has-img { overflow: hidden; background: #F3F2F0 !important; padding: 0 !important; }
-.cafe-item-img.has-img img, .cafe-modifier-emoji.has-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.catalog-filter-toggle svg { display: block !important; flex: none; }
-/* Ảnh đồ uống (cosmo8.co/fnb) */
-.cafe-item-img.has-img, .cafe-modifier-emoji.has-img { overflow: hidden; background: #F3F2F0 !important; padding: 0 !important; }
-.cafe-item-img.has-img img, .cafe-modifier-emoji.has-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* Ảnh đồ uống (cosmo8.co/fnb) — v1.8.2: ảnh ly đã tách nền, hiện trọn ly (contain), không cắt */
+.cafe-item-img.has-img, .cafe-modifier-emoji.has-img { position: relative; overflow: hidden; background: #F3F2F0 !important; padding: 0 !important; }
+.cafe-item-img.has-img img, .cafe-modifier-emoji.has-img img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; box-sizing: border-box; padding: 4px; object-fit: contain; object-position: center bottom; display: block; }
+.cafe-item-img.has-img .cafe-item-badge { z-index: 1; }
 .catalog-filter-toggle svg { display: block !important; flex: none; }
 /* v1.8.1 — chống tràn ngang (Montserrat rộng hơn font cũ): phần tử con của lưới/flex được co lại */
 .rate-list > *, .rate-item, .order-list > *, .acct-list > *, .fav-grid > *, .shop-order-list > *, .catalog-grid > * { min-width: 0; max-width: 100%; box-sizing: border-box; }
 .promotion-sticky-header #headerRight, .promotion-sticky-header #headerRight * { color: #fff !important; }
 .promotion-sticky-header #headerRight .btn { border-color: #fff !important; background: transparent !important; }
+
+/* ═══════════════════════════════════════════════════════════════
+   v1.8.2 — Chuyển trang kiểu iOS (View Transitions giữa các trang)
+   • Đi tới: trang mới trượt vào từ phải, trang cũ lùi sang trái 30% và tối nhẹ.
+   • Quay lại (nút back, ?back, nút Back của trình duyệt, tab nằm bên trái): ngược lại.
+   • Thanh trạng thái + Dynamic Island đứng yên. Đổi tab: thanh tab đứng yên, chỉ nội dung trượt.
+   • Chỉ khung điện thoại (.device) trượt, bị cắt trong khung — không tràn ra nền trên desktop.
+   • Trình duyệt chưa hỗ trợ: vẫn dùng hiệu ứng trượt vào cũ (.slide-in-right / -left).
+   ═══════════════════════════════════════════════════════════════ */
+@view-transition { navigation: auto; }
+html.c8-vt .slide-in-right, html.c8-vt .slide-in-left { animation: none !important; }
+.device { view-transition-name: c8-page; }
+.device > .status-bar { view-transition-name: c8-status; }
+.device > .dynamic-island { view-transition-name: c8-island; }
+html.c8-tabnav .device > .tab-bar { view-transition-name: c8-tabbar; }
+
+::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+::view-transition-group(c8-page) { overflow: clip; border-radius: var(--device-r); animation: none; }
+::view-transition-image-pair(c8-page) { isolation: isolate; }
+::view-transition-old(c8-page), ::view-transition-new(c8-page) {
+  mix-blend-mode: normal; height: 100%; object-fit: none; object-position: top left;
+  animation-duration: .42s; animation-timing-function: cubic-bezier(.32,.72,0,1); animation-fill-mode: both;
+}
+::view-transition-new(c8-page) { animation-name: c8-push-in; box-shadow: -10px 0 28px rgba(0,0,0,.14); }
+::view-transition-old(c8-page) { animation-name: c8-push-out; }
+html[data-nav="back"]::view-transition-new(c8-page) { animation-name: c8-pop-in; box-shadow: none; }
+html[data-nav="back"]::view-transition-old(c8-page) { animation-name: c8-pop-out; z-index: 1; box-shadow: -10px 0 28px rgba(0,0,0,.14); }
+
+/* Phần đứng yên: không làm mờ/nháy, hiện ngay trạng thái của trang mới */
+::view-transition-old(c8-status), ::view-transition-old(c8-island), ::view-transition-old(c8-tabbar) { display: none; }
+::view-transition-new(c8-status), ::view-transition-new(c8-island), ::view-transition-new(c8-tabbar) { animation: none; }
+::view-transition-group(c8-status), ::view-transition-group(c8-island), ::view-transition-group(c8-tabbar) { animation: none; z-index: 2; }
+/* Trang chỉ một bên có thanh tab (hiếm khi xảy ra vì tên chỉ gắn khi đổi tab): cho thanh tab trượt cùng trang */
+::view-transition-old(c8-tabbar):only-child { display: block; animation: c8-push-out .42s cubic-bezier(.32,.72,0,1) both; }
+::view-transition-new(c8-tabbar):only-child { animation: c8-push-in .42s cubic-bezier(.32,.72,0,1) both; }
+
+@keyframes c8-push-in  { from { transform: translateX(100%); } to { transform: none; } }
+@keyframes c8-push-out { from { transform: none; } to { transform: translateX(-30%); filter: brightness(.82); } }
+@keyframes c8-pop-in   { from { transform: translateX(-30%); filter: brightness(.82); } to { transform: none; filter: none; } }
+@keyframes c8-pop-out  { from { transform: none; } to { transform: translateX(100%); } }
+
+@media (max-width: 480px) { ::view-transition-group(c8-page) { border-radius: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(c8-page), ::view-transition-new(c8-page) { animation: none; }
+  ::view-transition-old(c8-page) { display: none; }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   v1.8.2 — Thực đơn đồ uống dạng lưới 2 cột, ảnh ly lớn hiện trọn
+   Ảnh cosmo8.co là ly đã tách nền, khung dọc ~0,7 → ô ảnh dọc 4:5, ảnh "contain" trên nền xám nhạt.
+   ═══════════════════════════════════════════════════════════════ */
+.cafe-menu { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 12px !important; align-items: stretch; }
+.cafe-menu .cafe-item { position: relative; display: flex !important; flex-direction: column; min-height: 0; padding: 0 !important; border: 0 !important; border-radius: 8px !important; background: #fff !important; box-shadow: none !important; overflow: hidden; }
+.cafe-menu .cafe-item.is-in-cart { box-shadow: none !important; }
+.cafe-menu .cafe-item-main { display: flex !important; flex-direction: column; align-items: stretch; gap: 0 !important; min-height: 0; padding: 0 !important; flex: 1; }
+.cafe-menu .cafe-item-img { width: 100% !important; height: auto !important; aspect-ratio: 4 / 5; border-radius: 8px !important; font-size: 56px; background: #F3F2F0 !important; }
+.cafe-menu .cafe-item-img.has-img img { padding: 10px 10px 6px; }
+.cafe-menu .cafe-item-badge { top: 8px; right: auto; left: 8px; border-color: #F3F2F0; background: #111; color: #fff; }
+.cafe-menu .cafe-item-info { display: flex !important; flex-direction: column; flex: 1; gap: 4px !important; padding: 10px 2px 0; }
+.cafe-menu .cafe-item-name { font-size: 13px !important; line-height: 17px !important; font-weight: 700; text-transform: uppercase; letter-spacing: .02em; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.cafe-menu .cafe-item-desc { font-size: 11px !important; line-height: 15px !important; color: #8A8A8A !important; -webkit-line-clamp: 2; }
+.cafe-menu .cafe-item-price { color: #111 !important; font-size: 13px !important; font-weight: 600 !important; padding-right: 40px; margin-top: auto; padding-top: 2px; line-height: 32px; }
+/* Nút thêm: góc phải dưới thẻ, cùng hàng giá; khi đã có trong giỏ → bộ đếm chiếm cả hàng dưới */
+.cafe-menu .cafe-item-controls { position: absolute; right: 0; bottom: 0; padding: 0 !important; }
+.cafe-menu .cafe-item-add { width: 32px !important; height: 32px !important; border: 1px solid #111 !important; background: transparent !important; color: #111 !important; }
+.cafe-menu .cafe-item-add svg { width: 16px; height: 16px; stroke-width: 1.5; }
+.cafe-menu .cafe-item { container-type: inline-size; }
+.cafe-menu .cafe-item.is-in-cart .cafe-item-price { padding-right: 0; }
+/* Đã có trong giỏ: bộ đếm nổi ở đáy ảnh (viên trắng), hàng giá các thẻ vẫn thẳng nhau */
+.cafe-menu .cafe-item.is-in-cart .cafe-item-controls { left: 8px; right: 8px; bottom: auto; top: calc(125cqw - 44px); display: flex; justify-content: center; }
+.cafe-menu .cafe-item.is-in-cart .cafe-item-stepper { padding: 2px; border-radius: 999px; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+.cafe-menu .cafe-item-stepper button { width: 32px !important; height: 32px !important; }
+.cafe-menu .cafe-item-stepper button[data-plus] { border-color: #111 !important; color: #fff !important; background: #111 !important; }
+.cafe-menu .cafe-item-soldout { font-size: 10px; }
+.cafe-menu .cafe-item.is-unavailable { background: #fff !important; }
+.cafe-menu .cafe-item.is-unavailable .cafe-item-price { padding-right: 64px; }
+
+/* Sheet chọn món: ảnh ly lớn phía trên, tên + giá bên dưới */
+.cafe-modifier-hero { grid-template-columns: 1fr !important; justify-items: stretch; gap: 12px !important; }
+.cafe-modifier-emoji { width: 100% !important; height: 240px !important; border-radius: 8px !important; font-size: 72px; background: #F3F2F0 !important; }
+.cafe-modifier-emoji.has-img img { padding: 14px 14px 10px; }
+/* Màn xem lại đơn: ảnh nhỏ nhưng hiện trọn ly */
+.cafe-review-line .cafe-item-img.has-img { width: 56px; height: 68px; flex: none; }
+/* Nút "Thêm vào giỏ · giá" trong sheet chọn món: không tràn chữ */
+.cafe-modifier-footer { display: flex; align-items: center; gap: 12px; }
+.cafe-modifier-footer #modifierAdd { flex: 1 1 0; min-width: 0; padding: 0 14px !important; font-size: 12px !important; letter-spacing: .04em !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cafe-modifier-footer .cafe-sheet-qty { flex: none; gap: 6px; }
+.cafe-modifier-footer .cafe-sheet-qty button { width: 36px; height: 36px; }

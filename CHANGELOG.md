@@ -1,5 +1,20 @@
 # COSMO8 User App — Changelog
 ## Vercel connect
+## 1.8.2 (04/12/2026)
+**Chuyển trang kiểu iOS — hết cảm giác "reload"**
+- Dùng View Transitions giữa các trang: đi tới thì trang mới trượt vào từ phải, trang cũ lùi sang trái và tối nhẹ; quay lại (nút ‹, nút Back của trình duyệt/vuốt back) thì ngược lại. Thời gian 0,42 giây, đường cong giống iOS.
+- Thanh trạng thái và Dynamic Island đứng yên. Đổi tab: thanh tab đứng yên, bong bóng chạy sang tab mới, nội dung trượt theo hướng tab (tab bên trái → trượt về, bên phải → trượt tới). Bỏ khoảng chờ bong bóng trước khi mở tab.
+- Trên desktop chỉ khung điện thoại trượt, bị cắt gọn trong khung bo góc.
+- Thanh tab vẽ ngay khi trang mở (không đợi ảnh tải xong) nên lúc trượt vào đã đúng giao diện.
+**Tải trước trang**
+- Chrome/Edge/Android: tải trước trang khi chạm hoặc rê chuột vào link (Speculation Rules). Trình duyệt khác: chạm/rê vào link thì tải trước vào bộ nhớ đệm. Bỏ qua link có màn chờ giả lập.
+**Ảnh đồ uống hiện trọn ly**
+- Thực đơn đặt nước đổi sang lưới 2 cột: ô ảnh dọc lớn (4:5), ảnh ly cosmo8.co hiện trọn (không cắt), tên IN HOA, mô tả 2 dòng, giá và nút + cùng hàng ở đáy thẻ. Món đã có trong giỏ: số lượng ở góc ảnh, bộ đếm nổi ở đáy ảnh.
+- Sheet chọn món: ảnh ly lớn phía trên, tên và giá bên dưới; nút "Thêm vào giỏ · giá" không còn tràn chữ.
+- Màn xem lại đơn: ảnh nhỏ nhưng hiện trọn ly.
+**Hỗ trợ trình duyệt**
+- Hiệu ứng trượt hai trang: Chrome/Edge 126+, Android Chrome, Safari iOS 18.2+. Trình duyệt cũ hơn vẫn chạy bình thường với hiệu ứng trượt vào như trước. Người dùng bật "Giảm chuyển động" thì không trượt.
+
 ## 1.8.1 (04/12/2026)
 **Sửa lệch khung**
 - Header tối thống nhất cho mọi màn (đúng frame Figma): nút quay lại và tiêu đề IN HOA canh trái cùng một hàng, không còn chữ đè lên nút quay lại (Lịch sử đơn hàng, Cài đặt, Yêu thích, Cửa hàng, Thông báo, Chi tiết sản phẩm, Giỏ hàng…); thanh trạng thái tối trên mọi màn.
