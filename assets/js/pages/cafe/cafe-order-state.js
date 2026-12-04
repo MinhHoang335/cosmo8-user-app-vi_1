@@ -7,7 +7,7 @@
   var ORDERS_KEY = 'cosmo8-cafe-orders-v2';
   var USED_PV_KEY = 'cosmo8-cafe-used-vouchers-v1';
   var STORE_ID_ALIASES = { 'landmark-81': 'landmark', 'crescent-mall': 'crescent' };
-  var DRINK_CATEGORIES = ['coffee', 'tea'];
+  var DRINK_CATEGORIES = ['inner-beauty', 'tea', 'smoothie', 'coffee'];
   var inFlightOrders = {};
 
   function clone(value) { return JSON.parse(JSON.stringify(value)); }

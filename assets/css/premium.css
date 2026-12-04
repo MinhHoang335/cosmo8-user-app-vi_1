@@ -291,33 +291,6 @@ input[type="checkbox"], input[type="radio"] { accent-color: #111; }
 .pd-photo { mix-blend-mode: multiply; object-fit: contain; }
 .mcard .mcard-brand { -webkit-mask: none !important; mask: none !important; background: url('../img/brand/cosmo8-wordmark.png') left center / contain no-repeat !important; width: 92px !important; height: 15px !important; }
 
-/* ══ v1.8 — Bố cục theo các frame Figma: header tối cho màn tab (QR, Ưu đãi, Tôi, Thành viên, Lịch sử…) ══ */
-.c8-dark-top .status-bar { background: #0D0D0D; color: #fff; }
-.c8-dark-top .status-bar svg { fill: #fff; stroke: #fff; }
-.c8-dark-top > .screen > .screen-title,
-.c8-dark-top .promotion-sticky-header,
-.c8-dark-top > .screen > .top-bar,
-.c8-dark-top .promotion-sticky-region > header {
-  background: linear-gradient(165.6deg, #0D0D0D 7.4%, #2B2A29 81.5%) !important; color: #fff !important; margin: 0 !important; padding: 10px 20px 18px !important; text-align: left !important; justify-content: space-between;
-}
-.c8-dark-top > .screen > .screen-title { font-size: 18px !important; letter-spacing: .06em !important; }
-.c8-dark-top .promotion-sticky-header .screen-title, .c8-dark-top .promotion-sticky-region > header .screen-title { color: #fff !important; font-size: 18px !important; letter-spacing: .06em !important; text-align: left !important; }
-.c8-dark-top .promotion-sticky-header .icon-btn, .c8-dark-top .promotion-sticky-region > header .icon-btn, .c8-dark-top > .screen > .top-bar .icon-btn { color: #fff !important; background: transparent !important; }
-.c8-dark-top .promotion-sticky-region > header .fav-back svg, .c8-dark-top .promotion-sticky-header svg { stroke: #fff !important; }
-.c8-dark-top .promotion-sticky-region { background: #fff; }
-.c8-dark-top > .screen > .top-bar .avatar { display: none; }
-.c8-page-title { color: #fff; font-size: 18px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
-.c8-dark-top > .screen > .top-bar .greeting-name { color: rgba(255,255,255,.62) !important; font-size: 11px !important; font-weight: 500 !important; letter-spacing: .07em; text-transform: uppercase; margin-top: 4px; }
-
-/* Segmented (Ưu đãi / Đổi điểm · Mỹ phẩm / Café): nền #F3F2F0, mục đang chọn là viên đen */
-.promotion-mode-tabs, .segmented:has(.segmented-btn), .segmented:has(.segmented-item) {
-  display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 0; margin: 16px 20px 0 !important; padding: 4px !important; border: 0 !important; border-radius: 999px !important; background: #F3F2F0 !important; box-shadow: none !important;
-}
-.promotion-mode-tab, .segmented-btn, .segmented-item { min-height: 36px; border: 0 !important; border-radius: 999px !important; background: transparent !important; color: #111 !important; font-family: 'Montserrat', sans-serif; font-size: 13px !important; font-weight: 500 !important; text-transform: none; box-shadow: none !important; }
-.promotion-mode-tab.is-active, .segmented-btn.is-active, .segmented-item.is-active { background: #111 !important; color: #fff !important; font-weight: 600 !important; }
-.promotion-mode-tab.is-active::after { display: none !important; }
-#langSeg { margin: 0 !important; width: 104px; }
-
 /* promo/CouponCard: cuống đen bên trái (giá trị lớn), thân xám #F3F2F0 */
 .promo-voucher { border: 0 !important; border-radius: 8px !important; background: #F3F2F0 !important; box-shadow: none !important; overflow: hidden; }
 .promo-voucher-stub { background: #111 !important; color: #fff !important; border: 0 !important; font-family: 'Montserrat', sans-serif; }
@@ -362,3 +335,105 @@ input[type="checkbox"], input[type="radio"] { accent-color: #111; }
 .catalog-product-name { color: #111 !important; font-size: 14px !important; font-weight: 500 !important; line-height: 20px !important; }
 .category-item { border-radius: 8px !important; background: #F3F2F0 !important; border: 0 !important; box-shadow: none !important; }
 .category-item.active, .category-item.is-active { background: #111 !important; color: #fff !important; }
+
+
+/* ══ v1.8.1 — Sửa lệch khung: header tối thống nhất cho MỌI màn (theo frame Figma: nút quay lại + tiêu đề IN HOA canh trái) ══ */
+.status-bar { background: #0D0D0D !important; color: #fff !important; }
+.status-bar svg, .status-bar svg * { fill: #fff; stroke: #fff; }
+.promotion-sticky-header, .screen > .top-bar, .products-sticky-header, .screen > .screen-title {
+  position: relative !important; display: flex !important; align-items: center !important; gap: 10px !important;
+  min-height: 60px; margin: 0 !important; padding: 6px 16px 16px 12px !important; border: 0 !important;
+  background: linear-gradient(165.6deg, #0D0D0D 7.4%, #2B2A29 81.5%) !important; color: #fff !important; text-align: left !important; box-shadow: none !important;
+}
+.screen > .screen-title, .products-sticky-header > .screen-title { padding-left: 20px !important; }
+.products-sticky-header { flex-wrap: wrap; padding: 6px 20px 16px !important; }
+.products-sticky-header > .screen-title { flex: 1 0 100%; padding: 0 !important; margin: 0 !important; min-height: 40px; display: flex; align-items: center; background: none !important; }
+.products-sticky-header .catalog-search-row { flex: 1 0 100%; }
+.promotion-sticky-header > div { flex: 1; min-width: 0; }
+.promotion-sticky-header .fav-back, .screen > .top-bar > .icon-btn:first-child, .promotion-sticky-header > a.icon-btn:first-child {
+  position: static !important; flex: none; width: 40px; height: 40px; margin: 0 !important; color: #fff !important; background: transparent !important; transform: none !important;
+}
+.promotion-sticky-header .icon-btn svg, .screen > .top-bar .icon-btn svg, .products-sticky-header .icon-btn svg { stroke: #fff !important; }
+.promotion-sticky-header .screen-title, .screen > .top-bar .top-bar-title, .screen > .screen-title, .products-sticky-header > .screen-title, .c8-page-title {
+  flex: 1; margin: 0 !important; color: #fff !important; font-family: 'Montserrat', sans-serif !important; font-size: 18px !important; font-weight: 600 !important; letter-spacing: .06em !important; text-transform: uppercase; text-align: left !important; line-height: 24px;
+}
+.promotion-sticky-header .promotion-wallet-link, .promotion-sticky-header #headerRight .icon-btn, .screen > .top-bar .top-bar-right .icon-btn, .products-sticky-header .icon-btn {
+  position: static !important; color: #fff !important; background: transparent !important;
+}
+.screen > .top-bar .top-bar-spacer { display: none; }
+.screen > .top-bar .top-bar-left { gap: 10px; }
+.screen > .top-bar .avatar { display: none; }
+.screen > .top-bar .greeting-name { color: rgba(255,255,255,.62) !important; font-size: 11px !important; font-weight: 500 !important; letter-spacing: .07em; text-transform: uppercase; margin-top: 4px; }
+.screen > .top-bar .top-bar-right .btn { color: #fff !important; border-color: #fff !important; }
+.promotion-sticky-region { background: #fff; }
+.home-erewhon .status-bar { background: #0D0D0D !important; }
+
+/* Segmented control dạng pill (Figma): full chiều ngang, không tràn */
+.promotion-mode-tabs, .segmented:has(.segmented-btn) {
+  display: grid !important; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0; box-sizing: border-box; width: auto !important; max-width: none;
+  margin: 16px var(--page-px) 4px !important; padding: 4px !important; border: 0 !important; border-radius: 999px !important; background: #F3F2F0 !important; box-shadow: none !important;
+}
+.segmented:has(.segmented-btn) { width: calc(100% - 2 * var(--page-px)) !important; margin: 16px auto 0 !important; }
+.segmented:has(.segmented-item) { display: inline-grid !important; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); flex: none; width: auto !important; margin: 0 !important; padding: 3px !important; border: 0 !important; border-radius: 999px !important; background: #F3F2F0 !important; }
+.promotion-mode-tab, .segmented-btn, .segmented-item {
+  min-width: 0; min-height: 36px; padding: 0 10px !important; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  border: 0 !important; border-radius: 999px !important; background: transparent !important; color: #111 !important;
+  font-family: 'Montserrat', sans-serif; font-size: 13px !important; font-weight: 500 !important; text-transform: none; box-shadow: none !important;
+}
+.segmented-item { min-height: 30px; padding: 0 12px !important; }
+.promotion-mode-tab.is-active, .segmented-btn.is-active, .segmented-item.is-active { background: #111 !important; color: #fff !important; font-weight: 600 !important; }
+.promotion-mode-tab.is-active::after { display: none !important; }
+.segmented-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+
+/* Voucher (promo/CouponCard): khía vé trắng đúng đường nối cuống/thân, không viền */
+.promo-voucher::before, .promo-voucher::after { left: 66px !important; border: 0 !important; background: #fff !important; }
+.promo-voucher-stub { border-right: 0 !important; }
+
+/* Lịch sử đơn hàng: thẻ xám #F3F2F0 như Figma, bỏ viền / vạch chia */
+.order-card { background: #F3F2F0 !important; border: 0 !important; border-radius: 8px !important; box-shadow: none !important; }
+.order-card-head, .order-card-foot, .order-card-items, .order-card-mode { border: 0 !important; background: transparent !important; }
+.order-icon { background: #fff !important; filter: grayscale(1); }
+.order-mode-chip { background: #fff !important; color: #111 !important; }
+.order-card .badge { background: #fff !important; color: #111 !important; }
+.order-filter-row .chip, [data-order-filter] { min-height: 32px; }
+
+/* Danh sách yêu thích / cửa hàng: thẻ tile xám bo 8, tim là IconButton S trắng */
+.fav-card { border: 0 !important; background: transparent !important; box-shadow: none !important; }
+.fav-card-visual { border-radius: 8px !important; background-color: #F3F2F0 !important; }
+.fav-heart { width: 32px !important; height: 32px !important; top: 8px !important; right: 8px !important; background: #fff !important; box-shadow: none !important; color: #111 !important; }
+.fav-heart svg { width: 16px !important; height: 16px !important; stroke-width: 1.5 !important; }
+.fav-badge { background: rgba(17,17,17,.78) !important; }
+.fav-card-name { font-family: 'Montserrat', sans-serif; font-size: 14px; font-weight: 500; color: #111; }
+.fav-card-sub { color: #8A8A8A !important; font-size: 12px; }
+
+/* Cài đặt: bỏ hàng "Màu giao diện" (thiết kế chỉ đen/trắng/xám) */
+.accent-row, .accent-hint, [data-accent-row] { display: none !important; }
+
+/* Nút LỌC (app/Button Secondary S có icon) & thêm nhanh vào giỏ (IconButton tròn, nét 1.5) */
+.catalog-filter-toggle { display: inline-flex !important; align-items: center; justify-content: center; gap: 6px; width: auto !important; min-width: 0; height: 40px !important; padding: 0 14px !important; border: 1px solid #fff !important; border-radius: 999px !important; background: transparent !important; color: #fff !important; box-shadow: none !important; }
+.catalog-filter-toggle svg { width: 18px; height: 18px; stroke: currentColor !important; stroke-width: 1.5; }
+.catalog-filter-toggle::after { content: 'Lọc'; font-family: 'Montserrat', sans-serif; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+.catalog-filter-count { background: #fff !important; color: #111 !important; }
+.products-sticky-header .catalog-search .field-input { background: rgba(255,255,255,.12) !important; color: #fff !important; }
+.products-sticky-header .catalog-search svg { stroke: rgba(255,255,255,.7) !important; }
+.products-sticky-header .catalog-search .field-input::placeholder { color: rgba(255,255,255,.6) !important; }
+.products-sticky-header .icon-btn, .products-sticky-header .shop-head-actions a { color: #fff !important; }
+.catalog-add { width: 32px !important; height: 32px !important; right: 6px !important; bottom: 6px !important; border-radius: 50% !important; background: transparent !important; color: #111 !important; box-shadow: none !important; border: 0 !important; }
+.catalog-add svg { width: 20px !important; height: 20px !important; stroke-width: 1.5 !important; }
+.catalog-add span { display: none; }
+.products-sticky-header .shop-title-row { flex: 1 0 100%; display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
+.products-sticky-header .shop-title-row .screen-title { color: #fff !important; font-size: 18px !important; font-weight: 600 !important; letter-spacing: .06em !important; text-transform: uppercase; text-align: left !important; margin: 0 !important; padding: 0 !important; background: none !important; }
+.products-sticky-header .shop-head-actions .icon-btn svg { stroke: #fff !important; }
+.shop-title-row .shop-cart-badge, .shop-head-actions .shop-cart-badge { background: #fff !important; color: #111 !important; }
+/* Ảnh đồ uống (cosmo8.co/fnb) */
+.cafe-item-img.has-img, .cafe-modifier-emoji.has-img { overflow: hidden; background: #F3F2F0 !important; padding: 0 !important; }
+.cafe-item-img.has-img img, .cafe-modifier-emoji.has-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.catalog-filter-toggle svg { display: block !important; flex: none; }
+/* Ảnh đồ uống (cosmo8.co/fnb) */
+.cafe-item-img.has-img, .cafe-modifier-emoji.has-img { overflow: hidden; background: #F3F2F0 !important; padding: 0 !important; }
+.cafe-item-img.has-img img, .cafe-modifier-emoji.has-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.catalog-filter-toggle svg { display: block !important; flex: none; }
+/* v1.8.1 — chống tràn ngang (Montserrat rộng hơn font cũ): phần tử con của lưới/flex được co lại */
+.rate-list > *, .rate-item, .order-list > *, .acct-list > *, .fav-grid > *, .shop-order-list > *, .catalog-grid > * { min-width: 0; max-width: 100%; box-sizing: border-box; }
+.promotion-sticky-header #headerRight, .promotion-sticky-header #headerRight * { color: #fff !important; }
+.promotion-sticky-header #headerRight .btn { border-color: #fff !important; background: transparent !important; }

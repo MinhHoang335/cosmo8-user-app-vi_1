@@ -204,7 +204,19 @@
   nav.insertBefore(bg, nav.firstChild); nav.appendChild(bubble);
   var bubbleSvg = bubble.firstChild;
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var activeIdx = Math.max(0, items.findIndex(function (l) { return l.classList.contains('active'); }));
+  var activeIdx = Math.max(0, items.findIndex(function (l) { return l.classList.contains('active'); })), rootIdx = -1;
+  /* v1.8.1 — Màn con (đơn hàng, cửa hàng, yêu thích, cài đặt…) giữ nguyên tab người dùng đang đứng, không tự nhảy sang tab khác.
+     5 màn gốc ghi lại tab của mình; màn con dùng tab gốc gần nhất (nếu chưa có thì theo khai báo trong trang). */
+  (function () {
+    var roots = [/\/home\/home(\.html)?$/, /\/products\/products(\.html)?$/, /\/qr\/member-card(\.html)?$/, /\/promotions\/promotions(\.html)?$/, /\/personal\/personal(\.html)?$/];
+    var path = location.pathname; rootIdx = -1;
+    roots.forEach(function (r, i) { if (r.test(path)) rootIdx = i; });
+    try {
+      if (rootIdx >= 0) { activeIdx = rootIdx; sessionStorage.setItem('cosmo8-tab-root', String(rootIdx)); }
+      else { var r = parseInt(sessionStorage.getItem('cosmo8-tab-root'), 10); if (!isNaN(r) && items[r]) activeIdx = r; }
+    } catch (e) {}
+    items.forEach(function (l, i) { l.classList.toggle('active', i === activeIdx); if (i === activeIdx) l.setAttribute('aria-current', 'page'); else l.removeAttribute('aria-current'); });
+  })();
   var R = 38, cur = 0, shown = -1;
 
   function centers() { var nr = nav.getBoundingClientRect(); return items.map(function (l) { var r = l.getBoundingClientRect(); return r.left - nr.left + r.width / 2; }); }
@@ -256,7 +268,7 @@
     e.preventDefault();
     if (drag && drag.moved) return;
     var i = items.indexOf(link);
-    if (i === activeIdx) { animate(cur, centers()[i]); return; }
+    if (i === activeIdx && rootIdx === i) { animate(cur, centers()[i]); return; }
     go(i);
   });
   nav.addEventListener('pointerdown', function (e) {
@@ -273,7 +285,7 @@
     var d = drag; nav.classList.remove('tb-dragging');
     if (d.moved) {
       var i = nearest(cur);
-      if (i === activeIdx) animate(cur, centers()[i]); else go(i);
+      if (i === activeIdx && rootIdx === i) animate(cur, centers()[i]); else go(i);
       setTimeout(function () { drag = null; }, 0);
     } else drag = null;
   });

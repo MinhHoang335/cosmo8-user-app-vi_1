@@ -64,7 +64,7 @@
     }
     return '<article class="cafe-item' + (item.available ? '' : ' is-unavailable') + (qty > 0 ? ' is-in-cart' : '') + '" data-product-id="' + esc(item.id) + '" data-category="' + esc(item.category) + '">' +
       '<button type="button" class="cafe-item-main" data-open' + (item.available ? '' : ' disabled aria-disabled="true"') + '>' +
-        '<span class="cafe-item-img ' + esc(item.tint) + '" aria-hidden="true">' + esc(item.emoji) + (qty > 0 ? '<span class="cafe-item-badge">' + qty + '</span>' : '') + '</span>' +
+        '<span class="cafe-item-img ' + esc(item.tint) + (item.image ? ' has-img' : '') + '" aria-hidden="true">' + (item.image ? '<img src="' + esc(item.image) + '" alt="" loading="lazy">' : esc(item.emoji)) + (qty > 0 ? '<span class="cafe-item-badge">' + qty + '</span>' : '') + '</span>' +
         '<span class="cafe-item-info"><strong class="cafe-item-name">' + esc(item.name) + '</strong><span class="cafe-item-desc">' + esc(item.description) + '</span>' +
         '<span class="cafe-item-price">' + (item.available ? 'Từ ' + fmt(item.price) : 'Tạm hết hôm nay') + '</span></span>' +
       '</button>' +
@@ -220,7 +220,8 @@
     var selected = lastSelectionsFor(activeItem);
     var inCart = state.productQty(activeItem.id);
     document.getElementById('modifierEmoji').className = 'cafe-modifier-emoji ' + activeItem.tint;
-    document.getElementById('modifierEmoji').textContent = activeItem.emoji;
+    var me = document.getElementById('modifierEmoji');
+    if (activeItem.image) { me.classList.add('has-img'); me.innerHTML = '<img src="' + esc(activeItem.image) + '" alt="">'; } else me.textContent = activeItem.emoji;
     document.getElementById('modifierProduct').textContent = activeItem.name;
     document.getElementById('modifierBase').innerHTML = 'Từ ' + fmt(activeItem.price) + (inCart ? ' <span class="cafe-modifier-incart">· Đã có ' + inCart + ' trong giỏ</span>' : '');
     document.getElementById('modifierGroups').innerHTML = activeItem.modifiers.length

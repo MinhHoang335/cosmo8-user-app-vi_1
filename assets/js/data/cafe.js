@@ -73,24 +73,26 @@
         { id: 'as-is', name: 'Để nguyên', price: 0 }
       ] }
     },
+    /* v1.8.1 — Thực đơn Inner Beauty Café theo cosmo8.co/fnb (tên, giá, mô tả, ảnh lấy từ website; ảnh tải trực tiếp từ cosmo8.co). Website ghi thực đơn có thể thay đổi — POS8 là nguồn đúng. */
     menuItems: [
-      { id: 'phin-sua-da', category: 'coffee', name: 'Cà phê sữa đá', description: 'Cà phê phin Robusta, sữa đặc, đậm vị truyền thống.', price: 39000, emoji: '🧋', tint: 'tint-champ', modifiers: ['size', 'ice', 'sweetness', 'extras'] },
-      { id: 'bac-xiu', category: 'coffee', name: 'Bạc xỉu', description: 'Nhiều sữa, ít cà phê, béo nhẹ dễ uống.', price: 42000, emoji: '🥛', tint: 'tint-rose', modifiers: ['size', 'temperature', 'ice', 'sweetness', 'extras'] },
-      { id: 'signature-espresso', category: 'coffee', name: 'Espresso Signature', description: 'Hai shot espresso với lớp crema dày.', price: 55000, emoji: '☕', tint: 'tint-rose', modifiers: ['size', 'temperature', 'ice', 'sweetness', 'extras'] },
-      { id: 'almond-latte', category: 'coffee', name: 'Latte hạnh nhân', description: 'Espresso, sữa nóng đánh mịn và hạnh nhân rang.', price: 65000, emoji: '🥛', tint: 'tint-champ', modifiers: ['size', 'temperature', 'ice', 'milk', 'sweetness', 'extras'] },
-      { id: 'coconut-cold-brew', category: 'coffee', name: 'Cold brew nước dừa', description: 'Cà phê ủ lạnh 18 giờ cùng nước dừa tươi.', price: 69000, emoji: '🥥', tint: 'tint-ice', modifiers: ['size', 'ice', 'sweetness', 'extras'] },
-      { id: 'jasmine-green-tea', category: 'tea', name: 'Trà xanh hoa nhài', description: 'Trà xanh tươi ướp hoa nhài thơm dịu.', price: 49000, emoji: '🍵', tint: 'tint-lav', modifiers: ['size', 'temperature', 'ice', 'sweetness', 'extras'] },
-      { id: 'peach-oolong', category: 'tea', name: 'Trà ô long đào', description: 'Ô long ủ lạnh cùng đào ngâm ngọt dịu.', price: 59000, emoji: '🍑', tint: 'tint-champ', modifiers: ['size', 'ice', 'sweetness', 'extras'] },
-      { id: 'lychee-black-tea', category: 'tea', name: 'Trà đen vải', description: 'Trà đen, vải thiều và chút chanh tươi.', price: 55000, emoji: '🫖', tint: 'tint-rose', modifiers: ['size', 'ice', 'sweetness', 'extras'] },
-      { id: 'butter-croissant', category: 'pastry', name: 'Croissant bơ', description: 'Vỏ giòn xốp, nướng mới mỗi sáng.', price: 45000, emoji: '🥐', tint: 'tint-champ', modifiers: ['pastryPrep'] },
-      { id: 'matcha-cheesecake', category: 'pastry', name: 'Cheesecake matcha', description: 'Phô mai mềm mịn trên đế bánh quy matcha.', price: 62000, emoji: '🍰', tint: 'tint-lav', modifiers: [] },
-      { id: 'almond-tart', category: 'pastry', name: 'Tart hạnh nhân', description: 'Vỏ tart giòn, nhân kem hạnh nhân frangipane.', price: 52000, emoji: '🥧', tint: 'tint-ice', modifiers: ['pastryPrep'] }
+      { id: 'spirulina-inner-b', category: 'inner-beauty', name: 'Spirulina Inner-B', description: 'Xanh biếc lấp lánh, mát lạnh và thanh nhẹ.', price: 89000, image: 'https://cosmo8.co/assets/photos/menu/spirulina.webp?v=54b7270c45', emoji: '🌿', tint: 'tint-champ', modifiers: ['ice', 'sweetness'] },
+      { id: 'collagen-inner-b', category: 'inner-beauty', name: 'Collagen Inner-B', description: 'Đỏ ruby tươi tắn, chua ngọt tràn đầy sức sống.', price: 89000, image: 'https://cosmo8.co/assets/photos/menu/collagen.webp?v=ab1a712a44', emoji: '✨', tint: 'tint-champ', modifiers: ['ice', 'sweetness'] },
+      { id: 'hyaluronic-inner-b', category: 'inner-beauty', name: 'Hyaluronic Acid Inner-B', description: 'Vàng óng trong veo, ngọt thanh và rạng rỡ.', price: 89000, image: 'https://cosmo8.co/assets/photos/menu/hyaluronic.webp?v=3828ec01f7', emoji: '💧', tint: 'tint-champ', modifiers: ['ice', 'sweetness'] },
+      { id: 'vitamin-inner-b', category: 'inner-beauty', name: 'Vitamin Inner-B', description: 'Hổ phách căng mọng, ngọt dịu từng ngụm.', price: 89000, image: 'https://cosmo8.co/assets/photos/menu/vitamin.webp?v=33f0b3a841', emoji: '🍊', tint: 'tint-champ', modifiers: ['ice', 'sweetness'] },
+      { id: 'calamansi-tea', category: 'tea', name: 'Calamansi Tea', description: 'Chua thanh tươi rói, sảng khoái tức thì.', price: 39000, image: 'https://cosmo8.co/assets/photos/menu/calamansi.webp?v=2066225916', emoji: '🍋', tint: 'tint-champ', modifiers: ['temperature', 'ice', 'sweetness'] },
+      { id: 'oolong-jeju', category: 'tea', name: 'Oolong Jeju', description: 'Êm và sâu, như buổi chiều lặng gió trên đảo.', price: 55000, image: 'https://cosmo8.co/assets/photos/menu/oolong.webp?v=bbeb5c58bd', emoji: '🍵', tint: 'tint-champ', modifiers: ['temperature', 'ice', 'sweetness'] },
+      { id: 'cherry-rooibos', category: 'tea', name: 'Cherry Rooibos', description: 'Đỏ ấm ngọt thơm, cho phút giây thả lỏng.', price: 55000, image: 'https://cosmo8.co/assets/photos/menu/rooibos.webp?v=1425b1c638', emoji: '🍒', tint: 'tint-champ', modifiers: ['temperature', 'ice', 'sweetness'] },
+      { id: 'chamomile-lavender', category: 'tea', name: 'Chamomile Lavender', description: 'Dịu êm hương hoa, như lời chúc ngủ ngon.', price: 55000, image: 'https://cosmo8.co/assets/photos/menu/chamomile.webp?v=942c4485ec', emoji: '🌼', tint: 'tint-champ', modifiers: ['temperature', 'ice', 'sweetness'] },
+      { id: 'pink-crush', category: 'smoothie', name: 'Pink Crush', description: 'Hồng phấn mềm mịn, ngọt dịu như nắng sớm.', price: 92000, image: 'https://cosmo8.co/assets/photos/menu/pink-crush.webp?v=3024a909e1', emoji: '🍓', tint: 'tint-champ', modifiers: ['size', 'sweetness'] },
+      { id: 'green-muse', category: 'smoothie', name: 'Green Muse', description: 'Xanh mát như khu vườn sau cơn mưa.', price: 109000, image: 'https://cosmo8.co/assets/photos/menu/green-muse.webp?v=3833126d49', emoji: '🥬', tint: 'tint-champ', modifiers: ['size', 'sweetness'] },
+      { id: 'rainbow-glow', category: 'smoothie', name: 'Rainbow Glow', description: 'Ba tầng sắc màu, một thiên đường nhỏ trong ly.', price: 99000, image: 'https://cosmo8.co/assets/photos/menu/rainbow-glow.webp?v=db3a9a0e4e', emoji: '🌈', tint: 'tint-champ', modifiers: ['size', 'sweetness'] },
+      { id: 'golden-hour', category: 'smoothie', name: 'Golden Hour', description: 'Sắc hoàng hôn béo nhẹ, cho buổi chiều chậm lại.', price: 99000, image: 'https://cosmo8.co/assets/photos/menu/golden-hour.webp?v=73a957c12b', emoji: '🥭', tint: 'tint-champ', modifiers: ['size', 'sweetness'] }
     ],
     /* Món nào có trong danh sách = còn phục vụ tại cửa hàng; món còn lại vẫn hiện trên menu nhưng mờ ("Tạm hết"). */
     storeAvailability: {
-      'nguyen-hue': ['phin-sua-da', 'bac-xiu', 'signature-espresso', 'almond-latte', 'coconut-cold-brew', 'jasmine-green-tea', 'peach-oolong', 'butter-croissant', 'matcha-cheesecake'],
-      'landmark': ['phin-sua-da', 'bac-xiu', 'signature-espresso', 'almond-latte', 'coconut-cold-brew', 'jasmine-green-tea', 'peach-oolong', 'butter-croissant', 'matcha-cheesecake'],
-      'thao-dien': ['phin-sua-da', 'signature-espresso', 'almond-latte', 'jasmine-green-tea', 'peach-oolong', 'lychee-black-tea', 'butter-croissant', 'almond-tart'],
+      'nguyen-hue': ['spirulina-inner-b', 'collagen-inner-b', 'hyaluronic-inner-b', 'vitamin-inner-b', 'calamansi-tea', 'oolong-jeju', 'cherry-rooibos', 'chamomile-lavender', 'pink-crush', 'green-muse', 'rainbow-glow', 'golden-hour'],
+      'landmark': ['spirulina-inner-b', 'collagen-inner-b', 'hyaluronic-inner-b', 'vitamin-inner-b', 'calamansi-tea', 'oolong-jeju', 'cherry-rooibos', 'chamomile-lavender', 'pink-crush', 'rainbow-glow', 'golden-hour'],
+      'thao-dien': ['spirulina-inner-b', 'collagen-inner-b', 'hyaluronic-inner-b', 'vitamin-inner-b', 'calamansi-tea', 'oolong-jeju', 'chamomile-lavender', 'pink-crush', 'green-muse', 'golden-hour'],
       'crescent': []
     },
 

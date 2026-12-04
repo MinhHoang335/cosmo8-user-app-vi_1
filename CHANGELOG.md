@@ -1,5 +1,23 @@
 # COSMO8 User App — Changelog
 ## Vercel connect
+## 1.8.1 (04/12/2026)
+**Sửa lệch khung**
+- Header tối thống nhất cho mọi màn (đúng frame Figma): nút quay lại và tiêu đề IN HOA canh trái cùng một hàng, không còn chữ đè lên nút quay lại (Lịch sử đơn hàng, Cài đặt, Yêu thích, Cửa hàng, Thông báo, Chi tiết sản phẩm, Giỏ hàng…); thanh trạng thái tối trên mọi màn.
+- Segmented (Đang xử lý / Hoàn thành / Đã hủy, Ưu đãi / Đổi điểm, Cửa hàng / Sản phẩm, Mã của tôi / Quét mã): chia đều, không còn tràn mép phải; nút chuyển ở màn QR canh giữa.
+- Voucher: khía vé nằm đúng đường nối cuống/thân. Lịch sử đơn hàng: thẻ nền xám như Figma. Yêu thích / Cửa hàng: tim là nút tròn nhỏ, thẻ bo 8 giữ nguyên ảnh cửa hàng.
+- Cài đặt: các nút chọn Giao diện / Ngôn ngữ gọn trong hàng; ẩn hàng "Màu giao diện" (thiết kế chỉ đen/trắng/xám).
+- Chống tràn ngang cho danh sách (Đánh giá đơn hàng bị tràn do font Montserrat rộng hơn).
+- Màn Sản phẩm: tiêu đề hiện lại trên header tối, nút **Lọc** dạng Secondary có icon, nút thêm nhanh vào giỏ dạng nút icon tròn nét 1.5 (component Figma).
+
+**Thanh điều hướng**
+- Vào màn con (đơn hàng, cửa hàng, yêu thích, cài đặt…) thì giữ nguyên tab đang đứng, không còn nhảy về "Tôi"; chạm lại tab đó sẽ về màn gốc của tab.
+
+**Thực đơn cafe theo cosmo8.co/fnb**
+- 12 món thật: Inner Beauty (Spirulina, Collagen, Hyaluronic Acid, Vitamin Inner-B · 89.000đ), Wellness Tea (Calamansi 39.000đ; Oolong Jeju, Cherry Rooibos, Chamomile Lavender 55.000đ · nóng/đá), Smoothie (Pink Crush 92.000đ, Green Muse 109.000đ, Rainbow Glow, Golden Hour 99.000đ); mô tả lấy nguyên văn từ website, ảnh hiển thị trực tiếp từ cosmo8.co. Nhóm lọc: Inner Beauty · Wellness Tea · Smoothie. Bỏ cà phê/bánh ngọt demo.
+
+**Lưu ý**
+- Ảnh đồ uống đang tải trực tiếp từ cosmo8.co (máy chủ của mình chặn tải về repo). Nếu website đổi đường dẫn ảnh thì app mất ảnh; nên chép ảnh vào repo khi có thể.
+
 ## 1.8.0 (04/12/2026)
 **Ảnh từ Figma**
 - Thêm ảnh sản phẩm thật (30 ảnh, assets/img/products), banner Nổi bật (Your Lens, 3CE, cửa hàng — assets/img/banners) và wordmark COSMO8 (assets/img/brand) xuất từ file Figma.
