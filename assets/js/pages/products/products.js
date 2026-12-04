@@ -9,6 +9,25 @@
     var filterCount = document.getElementById('catalogFilterCount');
     var clearFilters = document.getElementById('clearCatalogFilters');
     var sheetActions = document.getElementById('catalogSheetActions');
+    /* v1.8 — đồng bộ thẻ sản phẩm tĩnh với catalog Figma (cosmo8.co): tên, thương hiệu, danh mục, ảnh; bộ lọc thương hiệu dựng lại từ dữ liệu. */
+    (function syncCatalog() {
+      var P = window.COSMO8_PRODUCTS; if (!P) return;
+      var slug = function (v) { return String(v || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, ''); };
+      var esc = function (v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+      Array.prototype.forEach.call(document.querySelectorAll('[data-product-card]'), function (card) {
+        var b = card.querySelector('.catalog-product-brand'), n = card.querySelector('.catalog-product-name');
+        var p = b && n && P.find(b.textContent.trim() + ' ' + n.textContent.trim()); if (!p) return;
+        b.textContent = p.brand; n.textContent = p.name; card.dataset.brand = slug(p.brand); card.dataset.category = p.category || card.dataset.category;
+        card.dataset.keywords = (card.dataset.keywords || '') + ' ' + p.brand + ' ' + p.name;
+        var v = card.querySelector('.catalog-product-visual');
+        if (v && p.image) { v.classList.add('has-img'); v.innerHTML = '<img src="' + esc(p.image) + '" alt="" loading="lazy">'; }
+      });
+      var host = document.getElementById('brandSheetOptions');
+      if (host) {
+        var seen = {}, brands = P.all().map(function (p) { return p.brand; }).filter(function (x) { if (seen[x]) return false; seen[x] = 1; return true; }).sort(function (a, c) { return a.localeCompare(c); });
+        host.innerHTML = brands.map(function (x) { return '<button class="catalog-filter-option" type="button" data-brand-filter="' + slug(x) + '" data-filter-label="' + esc(x) + '" aria-pressed="false"><span>' + esc(x) + '</span><span class="catalog-option-check"></span></button>'; }).join('');
+      }
+    })();
     var brandFilters = Array.prototype.slice.call(document.querySelectorAll('[data-brand-filter]'));
     var filterGroups = Array.prototype.slice.call(document.querySelectorAll('[data-filter-group]'));
     var filterHeads = Array.prototype.slice.call(document.querySelectorAll('.catalog-filter-group-head'));

@@ -1,5 +1,36 @@
 # COSMO8 User App — Changelog
 ## Vercel connect
+## 1.8.0 (04/12/2026)
+**Ảnh từ Figma**
+- Thêm ảnh sản phẩm thật (30 ảnh, assets/img/products), banner Nổi bật (Your Lens, 3CE, cửa hàng — assets/img/banners) và wordmark COSMO8 (assets/img/brand) xuất từ file Figma.
+- Catalog demo đổi sang sản phẩm cosmo8.co như trong Figma (Anua PDRN, JUMISO Niacinamide, Anua 77% Toner, La Roche-Posay Anthelios/Hyalu B5/Cicaplast B5, mixsoon, CeraVe, Cocoon, USOLAB, 3CE…). Giữ nguyên mã sản phẩm nên tồn kho, yêu thích, đơn cũ, link không đổi; tên cũ vẫn tìm được. Giá theo Figma khi màn có hiện giá, còn lại giữ giá demo cũ (chờ đối chiếu POS8).
+- Ảnh sản phẩm hiện ở: Trang chủ (Khám phá mỹ phẩm), danh mục Sản phẩm, Chi tiết sản phẩm, sheet chọn phân loại, giỏ hàng, thanh toán, đơn mua, chi tiết đơn và hồ sơ đổi/trả. Bộ lọc thương hiệu dựng lại theo catalog mới.
+- Banner Nổi bật chỉ là ảnh (đúng ghi chú PM), wordmark COSMO8 dạng ảnh ở Trang chủ và thẻ thành viên.
+
+**Bố cục theo từng frame Figma**
+- Header tối (tiêu đề IN HOA) cho QR tích điểm, Ưu đãi, Ví ưu đãi, Tôi, Thành viên, Lịch sử điểm, Lịch sử đơn.
+- Tôi: hàng menu kiểu app/ListRow (không khung, kẻ dưới), nút Đăng xuất chuyển xuống cuối dạng Secondary full chiều ngang.
+- Ưu đãi: segmented Ưu đãi / Đổi điểm nền xám, mục chọn là viên đen; voucher kiểu promo/CouponCard (cuống đen, thân xám).
+- QR tích điểm: thẻ vé nền xám, QR trên nền trắng; segmented Mã của tôi / Quét mã cùng kiểu.
+- Chi tiết sản phẩm: ô ưu đãi viền xám, thanh dưới 2 nút pill Thêm vào giỏ / Mua ngay.
+- Danh mục Sản phẩm: thẻ sản phẩm kiểu home/ProductCard, cột danh mục nền xám.
+
+**Còn lại**
+- Luồng duyệt sản phẩm mới trong Figma (trang hub danh mục Chăm sóc da / Trang điểm, trang danh mục dạng rail, thanh "Giao đến Quận 1") chưa làm vì đổi cấu trúc điều hướng; màn Sản phẩm hiện vẫn là lưới + cột danh mục với style mới.
+- Các màn con còn lại (Đổi điểm · sheet / thành công, Chi tiết ưu đãi, Chi tiết voucher, Quyền lợi các hạng, Chính sách, Thông tin & chỉnh sửa hồ sơ, Yêu thích, Đánh giá đơn, Cài đặt, Cửa hàng, Về chúng tôi, Trợ giúp, Phản hồi, Điều khoản) mới nhận style chung + header tối ở một số màn, chưa chỉnh bố cục từng frame.
+
+## 1.7.0 (04/12/2026)
+**Giao diện theo Figma "COSMO8 User App (Erewhon style)"**
+- Hệ thiết kế dùng chung cho mọi màn (kể cả luồng đổi/trả): chỉ đen · trắng · xám (ink #111111, tile #F3F2F0, viền #E6E6E1, chữ phụ #8A8A8A), font Montserrat, tiêu đề IN HOA; bỏ hồng, gradient, bóng đổ. Bộ màu nhấn cũ trong Cài đặt không còn đổi màu; chế độ tối đảo đen/trắng.
+- Nút theo "00 · Quy tắc nút": bo pill, IN HOA giãn chữ 8%, 3 cỡ L 52 / M 40 / S 32; Primary đen, Secondary viền đen (kể cả nút hủy/nguy hiểm), Disabled nền #E6E6E1 chữ #A8A6A3. Chip nền #F3F2F0, chọn thì đen. Ô nhập nền #F3F2F0, nhãn IN HOA; thẻ/tile bo 8.
+- Trang chủ dựng lại theo frame Figma: header tối (COSMO8, chuông, lời chào, 4 lối tắt Đặt nước · Cửa hàng · Yêu thích · Đơn hàng), thẻ hạng nền xám (hạng, điểm khả dụng, thanh Bạc · Vàng · Kim cương, "Còn X điểm lên…" + nút Quyền lợi), Nổi bật, rail mới **Khám phá mỹ phẩm** (home/ProductCard), Bài viết.
+- Thẻ thành viên (member/Card) kiểu thẻ kim loại đen ở Tôi / Thành viên; nhãn giảm giá, khối trạng thái đơn, tab, badge chuyển sang đen/xám.
+- **Thanh điều hướng mới (app/TabBar)**: nền đen, tab đang mở nằm trong bong bóng đen nổi trên khuyết của thanh; chạm tab khác thì khuyết + bong bóng trượt tới (ease-out 350ms) rồi mới chuyển trang, sang trang mới bong bóng trượt tiếp từ vị trí cũ. **Vuốt kiểu iOS**: kéo ngón tay dọc thanh, bong bóng chạy theo, thả ra dừng ở tab gần nhất và mở tab đó. Icon Lucide nét 1.5.
+
+**Giới hạn còn lại**
+- Ảnh từ Figma (wordmark COSMO8, banner, ảnh sản phẩm cosmo8.co) chưa tải được vào repo do mạng chặn máy chủ ảnh của Figma: tạm dùng chữ COSMO8 Montserrat 800 và hình minh họa sẵn có.
+- Các màn Sản phẩm (danh mục/chăm sóc da), Chi tiết sản phẩm, QR tích điểm, Ưu đãi, các màn con của Tôi mới nhận hệ thiết kế chung; bố cục riêng từng frame làm ở lượt sau.
+
 ## 1.6.1 (03/12/2026)
 **Sửa lỗi: không thấy lối vào đổi/trả ngoài thông báo**
 - Lịch sử đơn: đơn mỹ phẩm còn hạn có nút **Đổi/trả** cạnh Đánh giá (mở thẳng form yêu cầu); đơn đã có hồ sơ có nút **Xem đổi/trả**; đơn Đã giao có nút **Xác nhận nhận hàng**.

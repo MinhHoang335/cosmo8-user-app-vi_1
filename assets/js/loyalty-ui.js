@@ -28,6 +28,11 @@
       var ps = el.querySelector('.tier-band-points span'); if (ps) ps.textContent = 'điểm';
       var note = el.querySelector('.tier-band-note'); if (note) note.textContent = 'Điểm khả dụng · tích lũy ' + fmt(t.lifetime);
       var cta = el.querySelector('.tier-band-cta'); if (cta) cta.textContent = nextText;
+      /* v1.7 — thẻ hạng kiểu Figma (member card Erewhon): tên hạng không kèm chữ "Hạng", số điểm còn thiếu in đậm. */
+      if (el.classList.contains('c8-tier')) {
+        if (n) n.textContent = t.name;
+        if (cta) cta.innerHTML = t.next ? 'Còn <b>' + fmt(t.toNext) + '</b> điểm lên ' + t.next.name : 'Bạn đang ở hạng cao nhất';
+      }
       var fill = el.querySelector('.tier-rail-fill'); if (fill) fill.style.width = Math.min(100, Math.round(t.lifetime / top * 100)) + '%';
       el.querySelectorAll('.tier-step').forEach(function (s, i) {
         var tr = tiers[i]; if (!tr) return;

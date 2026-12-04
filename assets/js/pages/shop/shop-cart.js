@@ -11,7 +11,7 @@
   document.getElementById('headerRight').innerHTML = '<button class="co-link" type="button" id="cartEdit">Sửa</button>';
   document.getElementById('cartEdit').addEventListener('click', function () { editing = !editing; this.textContent = editing ? 'Xong' : 'Sửa'; render(); });
 
-  function thumb(p) { return '<span class="shop-thumb tint-' + esc(p.tint || 'rose') + '" aria-hidden="true"><span class="shop-thumb-shape is-' + esc(p.shape || 'bottle') + '"></span></span>'; }
+  function thumb(p) { return (p.image ? '<span class="shop-thumb has-img" aria-hidden="true"><img src="' + esc(p.image) + '" alt="" loading="lazy"></span>' : '<span class="shop-thumb tint-' + esc(p.tint || 'rose') + '" aria-hidden="true"><span class="shop-thumb-shape is-' + esc(p.shape || 'bottle') + '"></span></span>'); }
   function lineMarkup(l) {
     var cov = S.coverage(l.product, l.variantId);
     return '<article class="shop-line' + (l.available ? '' : ' is-out') + '" data-key="' + esc(l.key) + '">' +

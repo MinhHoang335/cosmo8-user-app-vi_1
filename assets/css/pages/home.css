@@ -667,3 +667,96 @@
 .tone-ice .promo-banner-cta { background: #2f6f8e; }
 .promo-banner-all { flex: 0 0 38%; display: grid; place-items: center; border-radius: var(--r-xl); border: 1px dashed var(--line); font-size: 13px; font-weight: 700; color: var(--rose-pearl); scroll-snap-align: start; }
 :root[data-theme=dark] .promo-banner-v2 { color: #2a1f24; }
+
+/* ══ v1.7 — Trang chủ theo Figma "COSMO8 · Trang chủ (Erewhon style)" ══ */
+.home-erewhon { background: #fff !important; }
+.home-erewhon .status-bar { background: #0D0D0D; color: #fff; }
+.home-erewhon .status-bar svg { fill: #fff; stroke: #fff; }
+.home-erewhon .screen { background: #fff; }
+.home-hero { background: linear-gradient(165.6deg, #0D0D0D 7.4%, #2B2A29 81.5%); color: #fff; margin-top: -1px; }
+.home-hero-top { display: flex; align-items: center; justify-content: space-between; padding: 6px 14px 6px 20px; }
+.home-wordmark { color: #fff; font-family: 'Montserrat', sans-serif; font-size: 22px; font-weight: 800; letter-spacing: .02em; text-decoration: none; line-height: 1; }
+.home-hero .icon-btn { color: #fff !important; }
+.home-hero .icon-btn:active { background: rgba(255,255,255,.12) !important; }
+.home-hero .notif-badge { background: #fff !important; color: #111 !important; box-shadow: none !important; }
+.home-hero-greet { display: grid; gap: 8px; padding: 22px 20px; text-transform: uppercase; }
+.home-hero .greeting-name { color: #fff; font-family: 'Montserrat', sans-serif; font-size: 18px; font-weight: 600; letter-spacing: .06em; }
+.home-hero .greeting-sub { color: rgba(255,255,255,.62); font-family: 'Montserrat', sans-serif; font-size: 11px; font-weight: 500; letter-spacing: .07em; }
+.home-hero-line { height: 1px; margin: 0 20px; background: rgba(255,255,255,.14); }
+.home-hero .quick-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; margin: 0; padding: 20px 12px 24px; background: none; border: 0; }
+.home-hero .quick-item { display: grid; justify-items: center; gap: 10px; background: none !important; box-shadow: none; padding: 0; }
+.home-hero .quick-icon { width: 26px; height: 26px; padding: 0; background: none !important; color: #fff !important; border-radius: 0; box-shadow: none; }
+.home-hero .quick-icon svg { width: 26px; height: 26px; stroke: #fff; stroke-width: 1.5; fill: none; }
+.home-hero .quick-icon svg * { fill: none !important; }
+.home-hero .quick-label { color: rgba(255,255,255,.78) !important; font-family: 'Montserrat', sans-serif; font-size: 10px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
+.home-erewhon .screen-content { padding-top: 20px; }
+
+/* Thẻ hạng (member card): nền #F3F2F0, chữ đen */
+.home-erewhon .tier-band.c8-tier {
+  display: grid; gap: 14px; margin: 0; padding: 18px 20px 20px; border-radius: 8px; background: #F3F2F0 !important; color: #111 !important;
+  box-shadow: none !important; text-decoration: none; overflow: hidden;
+}
+.home-erewhon .c8-tier .tier-band-sheen, .home-erewhon .c8-tier .tier-band-go, .home-erewhon .c8-tier .tier-band-note { display: none !important; }
+.c8-tier .tier-band-head { display: flex; align-items: flex-end; justify-content: space-between; margin: 0; }
+.c8-kicker { color: rgba(17,17,17,.6); font-family: 'Montserrat', sans-serif; font-size: 10px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 4px; }
+.c8-tier .tier-band-name { color: #111 !important; font-family: 'Montserrat', sans-serif !important; font-size: 30px !important; font-weight: 800 !important; line-height: 36px; letter-spacing: .03em; text-transform: uppercase; }
+.c8-tier-pts { text-align: right; }
+.c8-tier .tier-band-points { display: inline-flex; align-items: center; gap: 6px; margin: 0; color: #111 !important; }
+.c8-tier .tier-band-points strong { color: #111 !important; font-family: 'Montserrat', sans-serif !important; font-size: 30px !important; font-weight: 800 !important; line-height: 36px; }
+.c8-tier .tier-band-points .ui-ic { width: 20px; height: 20px; stroke: #111; stroke-width: 1.5; }
+.c8-tier .tier-rail { margin: 0; }
+.c8-tier .tier-rail-track { position: relative; height: 2px; margin: 5px 4px; background: rgba(17,17,17,.18) !important; border-radius: 0; }
+.c8-tier .tier-rail-fill { height: 2px; background: #111 !important; border-radius: 0; }
+.c8-tier .tier-rail-steps { position: relative; display: flex; justify-content: space-between; margin-top: -9px; }
+.c8-tier .tier-step { display: grid; gap: 2px; opacity: 1 !important; color: rgba(17,17,17,.7); text-align: left; justify-items: start; }
+.c8-tier .tier-step:nth-child(2) { justify-items: center; text-align: center; }
+.c8-tier .tier-step:last-child { justify-items: end; text-align: right; }
+.c8-tier .tier-step-dot { width: 8px; height: 8px; margin-bottom: 10px; border-radius: 50%; background: #F3F2F0 !important; box-shadow: inset 0 0 0 1.5px rgba(17,17,17,.4) !important; }
+.c8-tier .tier-step.is-passed .tier-step-dot, .c8-tier .tier-step.is-current .tier-step-dot { background: #111 !important; box-shadow: none !important; }
+.c8-tier .tier-step-name { color: rgba(17,17,17,.7); font-family: 'Montserrat', sans-serif; font-size: 10px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; text-decoration: none !important; }
+.c8-tier .tier-step.is-current .tier-step-name { color: #111; font-weight: 700; }
+.c8-tier .tier-step-goal { color: rgba(17,17,17,.6); font-family: 'Montserrat', sans-serif; font-size: 11px; font-weight: 500; }
+.c8-tier-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 4px; }
+.c8-tier .tier-band-cta { margin: 0; padding: 0; background: none !important; border: 0; color: #111 !important; font-family: 'Montserrat', sans-serif; font-size: 13px; font-weight: 500; line-height: 18px; text-align: left; }
+.c8-tier .tier-band-cta b { font-weight: 700; }
+.home-erewhon .home-sheet { margin-top: 0; padding-top: 0; border-radius: 0; background: #fff; box-shadow: none; }
+.home-erewhon .section { margin-top: 32px; }
+.home-erewhon .section-header { align-items: center; margin-bottom: 16px; }
+.home-erewhon .section-title { font-size: 20px !important; letter-spacing: .03em !important; }
+.c8-chev { display: grid; place-items: center; width: 24px; height: 24px; text-decoration: none !important; }
+.c8-chev .ui-ic { width: 24px; height: 24px; stroke: #111; stroke-width: 1.5; }
+
+/* Banner Nổi bật: chỉ ảnh, bo 8, không viền/bóng */
+.home-erewhon .promo-banner { border-radius: 8px !important; border: 0 !important; box-shadow: none !important; }
+
+/* home/ProductCard & home/ArticleCard */
+.c8-prod-rail { display: flex; gap: 12px; overflow-x: auto; margin: 0 calc(-1 * var(--page-px)); padding: 0 var(--page-px); scroll-padding: 0 var(--page-px); scroll-snap-type: x mandatory; scrollbar-width: none; }
+.c8-prod-rail::-webkit-scrollbar { display: none; }
+.c8-pcard { display: grid; flex: 0 0 160px; gap: 6px; color: #111; text-decoration: none; scroll-snap-align: start; }
+.c8-pcard-tile { position: relative; display: grid; place-items: center; height: 172px; margin-bottom: 6px; border-radius: 8px; background: #F3F2F0; overflow: hidden; }
+.c8-pcard-tile .cosmetic-bottle { transform: scale(.9); mix-blend-mode: multiply; }
+.c8-pcard-tag { position: absolute; top: 12px; left: 12px; color: rgba(17,17,17,.62); font-size: 10px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; }
+.c8-pcard-add { position: absolute; right: 4px; bottom: 4px; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; }
+.c8-pcard-add svg { width: 20px; height: 20px; fill: none; stroke: #111; stroke-width: 1.5; stroke-linecap: round; }
+.c8-pcard-brand { color: #8A8A8A; font-size: 12px; font-weight: 500; }
+.c8-pcard-name { display: -webkit-box; overflow: hidden; color: #111; font-size: 14px; font-weight: 500; line-height: 20px; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.c8-pcard-price { color: #111; font-size: 14px; font-weight: 600; }
+.home-erewhon .explore-item { flex: 0 0 160px; width: 160px; background: none !important; box-shadow: none !important; border: 0 !important; }
+.home-erewhon .explore-img { height: 172px !important; border-radius: 8px !important; background: #F3F2F0 !important; }
+.home-erewhon .explore-title { color: #111; font-size: 14px !important; font-weight: 500 !important; line-height: 20px !important; }
+.home-erewhon .explore-date { color: #8A8A8A; font-size: 12px !important; }
+.home-erewhon .explore-tag, .home-erewhon .explore-cat { color: #8A8A8A !important; background: none !important; font-size: 12px; font-weight: 500; padding: 0; }
+/* v1.8 — ảnh từ Figma: wordmark, banner Nổi bật (chỉ ảnh), ảnh sản phẩm */
+.home-wordmark img { display: block; width: 108px; height: 17px; object-fit: contain; }
+.c8-banner-rail { display: flex; gap: 8px; overflow-x: auto; margin: 0 calc(-1 * var(--page-px)); padding: 0 var(--page-px); scroll-snap-type: x mandatory; scrollbar-width: none; }
+.c8-banner-rail::-webkit-scrollbar { display: none; }
+.c8-banner { position: relative; flex: 0 0 330px; height: 184px; border-radius: 8px; overflow: hidden; scroll-snap-align: center; background: #111; }
+.c8-banner .promo-banner-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.c8-pcard-img { width: 150px; height: 150px; margin-top: 10px; object-fit: contain; mix-blend-mode: multiply; }
+/* v1.8 — ảnh từ Figma: wordmark, banner Nổi bật (chỉ ảnh), ảnh sản phẩm */
+.home-wordmark img { display: block; width: 108px; height: 17px; object-fit: contain; }
+.c8-banner-rail { display: flex; gap: 8px; overflow-x: auto; margin: 0 calc(-1 * var(--page-px)); padding: 0 var(--page-px); scroll-snap-type: x mandatory; scrollbar-width: none; }
+.c8-banner-rail::-webkit-scrollbar { display: none; }
+.c8-banner { position: relative; flex: 0 0 330px; height: 184px; border-radius: 8px; overflow: hidden; scroll-snap-align: center; background: #111; }
+.c8-banner .promo-banner-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.c8-pcard-img { width: 150px; height: 150px; margin-top: 10px; object-fit: contain; mix-blend-mode: multiply; }

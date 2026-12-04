@@ -152,6 +152,62 @@
     }
   ];
 
+  /* v1.8 — Catalog theo Figma "COSMO8 User App (Erewhon style)": sản phẩm thật trên cosmo8.co + ảnh sản phẩm
+     (assets/img/products/*.jpg, xuất từ frame "_assets · ảnh sản phẩm"). Giữ nguyên ID cũ để tồn kho, yêu thích,
+     đơn hàng và link cũ không vỡ; tên cũ được giữ làm alias để tìm kiếm / thẻ tĩnh vẫn khớp.
+     Giá: theo Figma khi màn có hiện giá; sản phẩm Figma không ghi giá thì giữ giá demo cũ (chờ đối chiếu POS8). */
+  var IMG = '../../assets/img/products/';
+  var FIGMA_CATALOG = {
+    'beauty-of-joseon-glow-deep-serum-rice-arbutin': { brand: 'Anua', name: 'PDRN Hyaluronic Acid Capsule 100 Serum 30ml', price: '829,000 VND', image: '03ab1d69',
+      description: 'Serum cấp ẩm với PDRN và hyaluronic acid dạng viên nang, giúp da căng mọng, mềm mịn và trông tươi tắn hơn.',
+      badges: ['Cấp ẩm', 'Mọi loại da'], ingredients: [['PDRN', 'Hỗ trợ phục hồi, làm da căng mọng', '', true], ['Hyaluronic Acid', 'Cấp ẩm nhiều tầng', '', true], ['Niacinamide', 'Hỗ trợ đều màu da', '', true], ['Panthenol', 'Làm dịu'], ['Glycerin', 'Giữ ẩm']] },
+    'torriden-dive-in-low-molecular-serum': { brand: 'JUMISO', name: 'Niacinamide 10% Serum 40ml', price: '589,000 VND', image: '264adcfc',
+      description: 'Serum niacinamide 10% giúp làm đều màu da, se lỗ chân lông và kiểm soát dầu nhờn.',
+      badges: ['Làm sáng', 'Da dầu · hỗn hợp'], ingredients: [['Niacinamide', 'Làm đều màu, se lỗ chân lông', '10%', true], ['Panthenol', 'Làm dịu', '', true], ['Glycerin', 'Giữ ẩm']] },
+    'anua-heartleaf-77-soothing-toner': { price: '659,000 VND', image: '9fe37a94', name: 'Heartleaf 77% Soothing Toner 250ml',
+      description: 'Toner dạng nước dùng hằng ngày với 77% chiết xuất diếp cá, giúp làm tươi, làm dịu và chuẩn bị da cho các bước dưỡng tiếp theo. Dùng được cho mọi loại da, kể cả da dầu và da nhạy cảm.',
+      badges: ['Mọi loại da', 'Làm dịu', 'Diếp cá 77%'] },
+    'round-lab-birch-juice-sunscreen-spf50': { brand: 'La Roche-Posay', name: 'Anthelios UVAir SPF50+ 50ml', price: '629,000 VND', image: 'e6b61d08',
+      description: 'Kem chống nắng phổ rộng SPF50+ kết cấu mỏng nhẹ như không khí, khô thoáng, phù hợp da nhạy cảm.',
+      badges: ['SPF50+', 'Da nhạy cảm'], ingredients: [['Bộ lọc UVA/UVB phổ rộng', 'Bảo vệ khỏi tia UV', '', true], ['La Roche-Posay Thermal Water', 'Làm dịu', '', true], ['Glycerin', 'Giữ ẩm']] },
+    'dr-g-red-blemish-clear-soothing-cream': { brand: 'mixsoon', name: 'Bean Cream 50ml', price: '829,000 VND', image: 'ae76ec7e',
+      description: 'Kem dưỡng từ đậu nành lên men, nuôi dưỡng và làm mềm da, cho bề mặt da mịn màng hơn.',
+      badges: ['Nuôi dưỡng', 'Da khô · thường'], ingredients: [['Chiết xuất đậu nành lên men', 'Nuôi dưỡng, làm mềm da', '', true], ['Ceramide', 'Củng cố hàng rào da', '', true], ['Glycerin', 'Giữ ẩm']] },
+    'skin1004-madagascar-centella-ampoule': { brand: 'La Roche-Posay', name: 'Hyalu B5 Serum 30ml', image: '98d75341',
+      description: 'Serum hyaluronic acid kết hợp vitamin B5 giúp cấp ẩm, làm dịu và hỗ trợ da trông đầy đặn hơn.',
+      badges: ['Cấp ẩm', 'Da nhạy cảm'], ingredients: [['Hyaluronic Acid', 'Cấp ẩm', '', true], ['Vitamin B5 (Panthenol)', 'Làm dịu, phục hồi', '', true], ['Madecassoside', 'Làm dịu']] },
+    'cosrx-advanced-snail-96-mucin-essence': { brand: 'mixsoon', name: 'Galactomyces Ferment Essence 100ml', price: '659,000 VND', image: '95e90359',
+      description: 'Tinh chất lên men galactomyces giúp da sáng, mịn và căng bóng tự nhiên.',
+      badges: ['Làm sáng', 'Mọi loại da'], ingredients: [['Galactomyces Ferment Filtrate', 'Làm sáng, làm mịn', '', true], ['Glycerin', 'Giữ ẩm']] },
+    'laneige-water-sleeping-mask-ex': { brand: 'Cocoon', name: 'Mặt nạ bí đao 100ml', image: 'd70560d9',
+      description: 'Mặt nạ bí đao giúp giảm dầu, làm thông thoáng lỗ chân lông và làm dịu da mụn.',
+      badges: ['Giảm dầu', 'Da dầu · mụn'], ingredients: [['Chiết xuất bí đao', 'Giảm dầu, làm dịu', '', true], ['Rau má', 'Làm dịu', '', true], ['Tràm trà', 'Hỗ trợ da mụn']] },
+    'senka-perfect-whip-cleansing-foam': { brand: 'CeraVe', name: 'Foaming Cleanser 236ml', price: '359,000 VND', image: '7254c8e8',
+      description: 'Sữa rửa mặt tạo bọt cho da thường đến da dầu, làm sạch dầu thừa mà không làm khô da.',
+      badges: ['Làm sạch', 'Da thường · dầu'], ingredients: [['Ceramide 1, 3, 6-II', 'Củng cố hàng rào da', '', true], ['Niacinamide', 'Làm dịu', '', true], ['Hyaluronic Acid', 'Giữ ẩm']] },
+    'im-from-mugwort-essence-160ml': { brand: 'USOLAB', name: 'Bio Renaturation Repair Ampoule', image: 'c0c95301',
+      description: 'Ampoule phục hồi giúp da khỏe hơn, giảm cảm giác khô căng sau các bước điều trị.',
+      badges: ['Phục hồi', 'Da nhạy cảm'], ingredients: [['Peptide complex', 'Hỗ trợ phục hồi', '', true], ['Panthenol', 'Làm dịu', '', true]] },
+    'paula-s-choice-2-bha-liquid-exfoliant': { brand: 'Anua', name: 'Heartleaf Pore Control Cleansing Oil 200ml', price: '569,000 VND', image: '65292c3a', category: 'cleanser',
+      description: 'Dầu tẩy trang diếp cá giúp hòa tan lớp trang điểm, kem chống nắng và bã nhờn trong lỗ chân lông.',
+      badges: ['Tẩy trang', 'Mọi loại da'], ingredients: [['Chiết xuất diếp cá', 'Làm dịu', '', true], ['Dầu hạt jojoba', 'Hòa tan bã nhờn', '', true]] },
+    'beauty-of-joseon-revive-eye-serum-ginseng-retinal': { brand: 'La Roche-Posay', name: 'Cicaplast B5 Serum 30ml', image: '1b1d185c', category: 'serum',
+      description: 'Serum phục hồi với vitamin B5 và madecassoside, giúp da dịu và khỏe hơn.',
+      badges: ['Phục hồi', 'Da nhạy cảm'], ingredients: [['Panthenol 10%', 'Phục hồi', '10%', true], ['Madecassoside', 'Làm dịu', '', true]] },
+    'laneige-lip-sleeping-mask-berry': { brand: '3CE', name: 'Gummy Oil Tint #09 Taupe Drop', price: '359,000 VND', image: 'e10a63d0',
+      description: 'Son tint dạng dầu bóng nhẹ, lên màu trong trẻo và giữ môi mềm.',
+      badges: ['Son môi', 'Bóng nhẹ'], ingredients: [['Hệ dầu dưỡng', 'Giữ môi mềm', '', true]] },
+    'vaseline-gluta-hya-serum-burst-lotion': { brand: 'Cocoon', name: 'Gel bí đao rửa mặt 140ml', price: '199,000 VND', image: '12393c2e', category: 'cleanser',
+      description: 'Gel rửa mặt bí đao làm sạch dịu nhẹ, giảm dầu cho da dầu và da mụn.',
+      badges: ['Làm sạch', 'Da dầu · mụn'], ingredients: [['Chiết xuất bí đao', 'Giảm dầu', '', true], ['Rau má', 'Làm dịu']] }
+  };
+  products.forEach(function (p) {
+    var o = FIGMA_CATALOG[p.id]; if (!o) return;
+    p.aliases = (p.aliases || []).concat([p.brand + ' ' + p.name]);
+    Object.keys(o).forEach(function (k) { if (k !== 'image') p[k] = o[k]; });
+    if (o.image) p.image = IMG + o.image + '.jpg';
+  });
+
   function normalize(value) {
     return String(value || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
       .replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');

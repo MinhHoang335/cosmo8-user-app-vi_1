@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="../../assets/css/premium.css"></head>
 <body>
 
-<div class="device" style="background: var(--canvas);">
+<div class="device home-erewhon">
   <!-- Dynamic Island -->
   <div class="dynamic-island"></div>
   <!-- Status Bar -->
@@ -23,28 +23,21 @@
   </div>
 
   <div class="screen">
-    <!-- Top Bar -->
-    <div class="top-bar">
-      <div class="top-bar-left">
-        <a href="../personal/personal.html" class="avatar" aria-label="Open personal page">H</a>
-        <div>
-          <div class="greeting-name">Hi, Homa</div>
-          <div class="greeting-sub">Your glow journey starts here ✦</div>
-        </div>
-      </div>
-      <div class="top-bar-right">
+    <!-- v1.7 · Figma "Trang chủ (Erewhon style)": header tối — wordmark, chuông, lời chào, lối tắt -->
+    <header class="home-hero">
+      <div class="home-hero-top">
+        <a href="../personal/personal.html" class="home-wordmark" aria-label="COSMO8 — mở trang cá nhân"><img src="../../assets/img/brand/cosmo8-wordmark.png" alt="COSMO8" width="108" height="17"></a>
         <a href="./notifications.html" class="icon-btn" data-notif-bell aria-label="Thông báo">
           <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
           <span class="notif-badge" data-notif-badge hidden></span>
         </a>
       </div>
-    </div>
-
-    <div class="screen-content">
-
-      <!-- Quick actions — tinted tile + glyph, no card chrome. -->
-      <section class="section">
-        <div class="quick-grid">
+      <div class="home-hero-greet">
+        <div class="greeting-name">Chào Homa</div>
+        <div class="greeting-sub">Hành trình rạng rỡ của bạn bắt đầu từ đây</div>
+      </div>
+      <div class="home-hero-line"></div>
+      <div class="quick-grid">
           <!-- Đặt nước — order trước tại quầy cafe; tab Sản phẩm đã chuyển xuống thanh điều hướng. -->
           <a href="../cafe/cafe-start.html" class="quick-item">
             <span class="quick-icon champ">
@@ -74,7 +67,11 @@
             <span class="quick-label">Orders</span>
           </a>
         </div>
-      </section>
+    </header>
+
+    <div class="screen-content">
+
+
 
       <!-- Tier band — layout follows the Starbucks VN home screen captured in
            docs/research/apps/starbucks-vn-screens (01–04): quick actions first, then a
@@ -85,42 +82,20 @@
            points. This rail measures TIER progress instead (LY16), which is a different
            thing and is a readout, ⛔ never a control.
            The member's card itself lives on Personal, ⛔ not here. -->
-      <a href="../loyalty/membership.html" class="tier-band tier-gold" aria-label="Gold tier — open membership">
-        <span class="tier-band-sheen" aria-hidden="true"></span>
-
+      <a href="../loyalty/membership.html" class="tier-band tier-gold c8-tier" aria-label="Hạng thành viên — xem thành viên">
         <div class="tier-band-head">
-          <div>
-            <div class="tier-band-name">Gold Level</div>
-            <div class="tier-band-points"><strong>450</strong> <span>points</span></div>
-            <div class="tier-band-note">Points you can redeem</div>
-          </div>
-          <span class="tier-band-go" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
-          </span>
+          <div><div class="c8-kicker">Hạng thành viên</div><div class="tier-band-name">Vàng</div></div>
+          <div class="c8-tier-pts"><div class="c8-kicker">Điểm khả dụng</div><div class="tier-band-points"><strong>450</strong><span hidden>điểm</span><svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></div></div>
         </div>
-
         <div class="tier-rail" aria-hidden="true">
           <div class="tier-rail-track"><div class="tier-rail-fill"></div></div>
           <div class="tier-rail-steps">
-            <div class="tier-step is-passed">
-              <span class="tier-step-dot"></span>
-              <span class="tier-step-name">Silver</span>
-              <span class="tier-step-goal">0</span>
-            </div>
-            <div class="tier-step is-current">
-              <span class="tier-step-dot"></span>
-              <span class="tier-step-name">Gold</span>
-              <span class="tier-step-goal">300</span>
-            </div>
-            <div class="tier-step">
-              <span class="tier-step-dot"></span>
-              <span class="tier-step-name">Diamond</span>
-              <span class="tier-step-goal">600</span>
-            </div>
+            <div class="tier-step is-passed"><span class="tier-step-dot"></span><span class="tier-step-name">Bạc</span><span class="tier-step-goal">0</span></div>
+            <div class="tier-step is-current"><span class="tier-step-dot"></span><span class="tier-step-name">Vàng</span><span class="tier-step-goal">300</span></div>
+            <div class="tier-step"><span class="tier-step-dot"></span><span class="tier-step-name">Kim cương</span><span class="tier-step-goal">600</span></div>
           </div>
         </div>
-
-        <div class="tier-band-cta">720 more points to reach Diamond</div>
+        <div class="c8-tier-foot"><span class="tier-band-cta">Còn 150 điểm lên Kim cương</span><span class="btn btn-sm btn-primary">Quyền lợi</span></div>
       </a>
 
       <!-- Content sheet — rides over the band, the way Starbucks lifts Recommendations
@@ -149,56 +124,31 @@
       <section class="section" data-home-section="banners">
         <div class="section-header">
           <span class="section-title">Featured</span>
-          <a href="../promotions/promotions.html" class="section-link">Tất cả ưu đãi</a>
+          <a href="../promotions/promotions.html" class="section-link c8-chev" aria-label="Tất cả ưu đãi"><svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
         </div>
-        <div class="banner-rail">
-          <a class="promo-banner promo-banner-v2 tone-rose" href="../products/products.html?category=serum" aria-label="Tuần lễ serum giảm 15% — Giảm 15% trên giá từng serum">
-            <img class="promo-banner-img" src="../../assets/img/banners/serum-week.svg" alt="" loading="lazy">
-            <span class="promo-banner-copy">
-              <span class="promo-banner-kicker">MỸ PHẨM · TỰ ĐỘNG ÁP DỤNG</span>
-              <strong class="promo-banner-title">Tuần lễ serum giảm 15%</strong>
-              <span class="promo-banner-desc">Giảm 15% trên giá từng serum</span>
-              <span class="promo-banner-cta">Mua serum →</span>
-            </span>
-          </a>
-          <a class="promo-banner promo-banner-v2 tone-champ" href="../cafe/cafe-start.html" aria-label="Giảm 10% khi đặt nước trước — Đơn từ 100.000 ₫ · giảm tối đa 30.000 ₫">
-            <img class="promo-banner-img" src="../../assets/img/banners/cafe-preorder.svg" alt="" loading="lazy">
-            <span class="promo-banner-copy">
-              <span class="promo-banner-kicker">CAFE · ĐẶT TRƯỚC QUA APP</span>
-              <strong class="promo-banner-title">Giảm 10% khi đặt nước trước</strong>
-              <span class="promo-banner-desc">Đơn từ 100.000 ₫ · giảm tối đa 30.000 ₫</span>
-              <span class="promo-banner-cta">Đặt nước →</span>
-            </span>
-          </a>
-          <a class="promo-banner promo-banner-v2 tone-lav" href="../products/products.html?category=mask" aria-label="Mặt nạ mua 2 tặng 1 — Cứ 3 mặt nạ, miễn phí 1 cái giá thấp nhất">
-            <img class="promo-banner-img" src="../../assets/img/banners/mask-2-1.svg" alt="" loading="lazy">
-            <span class="promo-banner-copy">
-              <span class="promo-banner-kicker">MỸ PHẨM · COMBO</span>
-              <strong class="promo-banner-title">Mặt nạ mua 2 tặng 1</strong>
-              <span class="promo-banner-desc">Cứ 3 mặt nạ, miễn phí 1 cái giá thấp nhất</span>
-              <span class="promo-banner-cta">Chọn mặt nạ →</span>
-            </span>
-          </a>
-          <a class="promo-banner promo-banner-v2 tone-ice" href="../products/products.html?category=cleanser" aria-label="Sữa rửa mặt giảm 25% — Áp dụng cho mọi dòng sữa rửa mặt">
-            <img class="promo-banner-img" src="../../assets/img/banners/cleanser-25.svg" alt="" loading="lazy">
-            <span class="promo-banner-copy">
-              <span class="promo-banner-kicker">MỸ PHẨM · ƯU ĐÃI</span>
-              <strong class="promo-banner-title">Sữa rửa mặt giảm 25%</strong>
-              <span class="promo-banner-desc">Áp dụng cho mọi dòng sữa rửa mặt</span>
-              <span class="promo-banner-cta">Xem ngay →</span>
-            </span>
-          </a>
-          <a class="promo-banner-all" href="../promotions/promotions.html">Xem tất cả ưu đãi →</a>
+        <div class="banner-rail c8-banner-rail">
+          <a class="promo-banner c8-banner" href="../promotions/promotions.html" aria-label="Cuộc thi sáng tạo nội dung Your Lens, our glow — giải thưởng lên đến 100.000.000 VND"><img class="promo-banner-img" src="../../assets/img/banners/banner-your-lens.jpg" alt="" loading="lazy"></a>
+          <a class="promo-banner c8-banner" href="../products/products.html" aria-label="3CE — trang điểm"><img class="promo-banner-img" src="../../assets/img/banners/banner-3ce.jpg" alt="" loading="lazy"></a>
+          <a class="promo-banner c8-banner" href="../stores/stores.html" aria-label="Ghé cửa hàng COSMO8"><img class="promo-banner-img" src="../../assets/img/banners/banner-store.jpg" alt="" loading="lazy"></a>
         </div>
       </section>
 
       <!-- ═══ CỤM 2/2 TRÊN HOME: ARTICLES ═══
            Bài đọc TRONG app (mở trình đọc dạng sheet), trộn cả 3 phân loại, mới nhất trước. Khác cụm Banner ở HÀNH VI: banner đưa người ta RỜI app,
            bài viết giữ họ lại. "View all" mở màn Explore (2 tab). -->
+      <!-- v1.7 · Figma: rail "Khám phá mỹ phẩm" (home/ProductCard) — dữ liệu từ COSMO8_PRODUCTS, vẽ bởi home.js -->
+      <section class="section" data-home-section="products">
+        <div class="section-header">
+          <span class="section-title">Khám phá mỹ phẩm</span>
+          <a href="../products/products.html" class="section-link c8-chev" aria-label="Xem tất cả sản phẩm"><svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
+        </div>
+        <div class="h-scroll c8-prod-rail" id="homeProducts"></div>
+      </section>
+
       <section class="section" data-home-section="articles">
         <div class="section-header">
           <span class="section-title">Articles</span>
-          <a href="../content/blog.html" class="section-link">View all</a>
+          <a href="../content/blog.html" class="section-link c8-chev" aria-label="Xem tất cả bài viết"><svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
         </div>
 
         <!-- Explore items — tap to open the article reader (bottom sheet) -->
@@ -284,7 +234,7 @@
   </nav>
 </div>
 
-<script src="../../assets/js/pages/home/home.js"></script>
+<script src="../../assets/js/data/products.js"></script><script src="../../assets/js/pages/home/home.js"></script>
 <script src="../../assets/js/data/articles.js"></script>
 <script src="../../assets/js/i18n-vi.js"></script><script src="../../assets/js/user-app.js"></script>
 <script src="../../assets/js/data/loyalty-store.js"></script><script src="../../assets/js/loyalty-ui.js"></script>

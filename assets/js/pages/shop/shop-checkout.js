@@ -18,7 +18,7 @@
   function pmName(m) { return m.id === 'cod' ? 'Thanh toán khi nhận hàng (COD)' : m.name; }
   function pmNote(m) { return m.id === 'cod' ? 'Trả tiền mặt cho shipper hoặc tại quầy khi nhận' : m.note; }
   function pmIcon(m) { return '<span class="pm-icon pm-' + m.icon + '" aria-hidden="true">' + PM_ICONS[m.icon] + '</span>'; }
-  function thumb(p) { return '<span class="shop-thumb is-sm tint-' + esc(p.tint || 'rose') + '" aria-hidden="true"><span class="shop-thumb-shape is-' + esc(p.shape || 'bottle') + '"></span></span>'; }
+  function thumb(p) { return (p.image ? '<span class="shop-thumb is-sm has-img" aria-hidden="true"><img src="' + esc(p.image) + '" alt="" loading="lazy"></span>' : '<span class="shop-thumb is-sm tint-' + esc(p.tint || 'rose') + '" aria-hidden="true"><span class="shop-thumb-shape is-' + esc(p.shape || 'bottle') + '"></span></span>'); }
   var CHEV = '<svg class="co-row-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>';
 
   /* Nếu chế độ nhận tại cửa hàng mà chưa chọn / cửa hàng không đủ hàng → chọn cửa hàng gần nhất đủ hàng. */

@@ -20,7 +20,7 @@
     cancelled: 'Đơn đã bị hủy'
   };
   function time(iso) { var d = new Date(iso); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ' ' + String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0'); }
-  function thumb(t) { return '<span class="shop-thumb is-sm tint-' + esc(t || 'rose') + '"><span class="shop-thumb-shape is-bottle"></span></span>'; }
+  function thumb(t, pid) { var pp = pid && S.product(pid); if (pp && pp.image) return '<span class="shop-thumb is-sm has-img"><img src="' + esc(pp.image) + '" alt=""></span>'; return '<span class="shop-thumb is-sm tint-' + esc(t || 'rose') + '"><span class="shop-thumb-shape is-bottle"></span></span>'; }
 
   function render() {
     o = S.getOrder(id);
@@ -54,7 +54,7 @@
     }).join('');
     /* Sản phẩm */
     document.getElementById('soItems').innerHTML = o.lines.map(function (l) {
-      return '<a class="shop-co-item" href="../products/product-detail.html?product=' + encodeURIComponent(l.productId) + '">' + thumb(l.tint) + '<div class="shop-co-item-main"><strong>' + esc(l.name) + '</strong><span>' + esc(l.brand) + (l.variantName ? ' · ' + esc(l.variantName) : '') + '</span></div><div class="shop-co-item-price"><span>' + fmt(l.unit) + '</span><span class="shop-muted">x' + l.qty + '</span></div></a>';
+      return '<a class="shop-co-item" href="../products/product-detail.html?product=' + encodeURIComponent(l.productId) + '">' + thumb(l.tint, l.productId) + '<div class="shop-co-item-main"><strong>' + esc(l.name) + '</strong><span>' + esc(l.brand) + (l.variantName ? ' · ' + esc(l.variantName) : '') + '</span></div><div class="shop-co-item-price"><span>' + fmt(l.unit) + '</span><span class="shop-muted">x' + l.qty + '</span></div></a>';
     }).join('');
     /* Thanh toán */
     var t = o.totals, ps = PAY[o.payment.status] || PAY.pending;
@@ -258,7 +258,7 @@
       '<div class="rt-evidence">' + r.evidence.map(function (f) { return '<figure class="rt-ev">' + (f.thumb ? '<img src="' + f.thumb + '" alt="">' : '<span class="rt-ev-ic">' + (/video/.test(f.type) ? IC_VIDEO : IC_CAM) + '</span>') + '<figcaption>' + esc(f.name) + '<br><small>' + esc(vt(f.uploadedAt)) + '</small></figcaption></figure>'; }).join('') + '</div></section>';
     /* Sản phẩm */
     h += '<section class="co-section"><div class="co-head"><h2 class="co-title">Sản phẩm ' + (r.type === 'exchange' ? 'đổi' : 'trả') + '</h2></div>' + r.items.map(function (it) {
-      return '<div class="shop-co-item">' + thumb(it.tint) + '<div class="shop-co-item-main"><strong>' + esc(it.name) + '</strong><span>' + esc(it.brand) + (it.variantName ? ' · ' + esc(it.variantName) : '') + '</span></div><div class="shop-co-item-price"><span>' + fmt(it.unit) + '</span><span class="shop-muted">×' + it.qty + '</span></div></div>';
+      return '<div class="shop-co-item">' + thumb(it.tint, it.productId) + '<div class="shop-co-item-main"><strong>' + esc(it.name) + '</strong><span>' + esc(it.brand) + (it.variantName ? ' · ' + esc(it.variantName) : '') + '</span></div><div class="shop-co-item-price"><span>' + fmt(it.unit) + '</span><span class="shop-muted">×' + it.qty + '</span></div></div>';
     }).join('') + (r.exchange ? '<div class="rt-swap">Đổi sang <strong>' + esc(r.exchange.name + (r.exchange.variantName ? ' · ' + r.exchange.variantName : '')) + '</strong> · ' + fmt(r.exchange.unit) + '</div>' : '') + '</section>';
     /* Cách gửi / lịch hẹn */
     var how = '';
@@ -368,7 +368,7 @@
     /* 1. Sản phẩm */
     h += '<section class="co-section"><div class="co-head"><h2 class="co-title">1. Sản phẩm muốn đổi/trả</h2></div>' + lines.map(function (x) {
       var q0 = F.items[x.idx] || 0, l = x.line;
-      return '<div class="rt-pick' + (q0 ? ' is-on' : '') + (x.max ? '' : ' is-off') + '"><label class="shop-check"><input type="checkbox" data-pick="' + x.idx + '"' + (q0 ? ' checked' : '') + (x.max ? '' : ' disabled') + ' aria-label="Chọn ' + esc(l.name) + '"><span></span></label>' + thumb(l.tint) +
+      return '<div class="rt-pick' + (q0 ? ' is-on' : '') + (x.max ? '' : ' is-off') + '"><label class="shop-check"><input type="checkbox" data-pick="' + x.idx + '"' + (q0 ? ' checked' : '') + (x.max ? '' : ' disabled') + ' aria-label="Chọn ' + esc(l.name) + '"><span></span></label>' + thumb(l.tint, l.productId) +
         '<div class="shop-co-item-main"><strong>' + esc(l.name) + '</strong><span>' + esc(l.brand) + (l.variantName ? ' · ' + esc(l.variantName) : '') + ' · ' + fmt(l.unit) + '</span><span class="shop-muted">' + (x.max ? 'Đã mua ' + l.qty + (x.max < l.qty ? ' · còn đổi/trả được ' + x.max : '') : 'Đã có yêu cầu đổi/trả') + '</span></div>' +
         (q0 && x.max > 1 ? '<div class="cafe-stepper shop-stepper"><button type="button" data-dec="' + x.idx + '" aria-label="Giảm"' + (q0 <= 1 ? ' disabled' : '') + '>' + ICON_MINUS + '</button><output>' + q0 + '</output><button type="button" data-inc="' + x.idx + '" aria-label="Tăng"' + (q0 >= x.max ? ' disabled' : '') + '>' + ICON_PLUS + '</button></div>' : '') + '</div>';
     }).join('') + '</section>';

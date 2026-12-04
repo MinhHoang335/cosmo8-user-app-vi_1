@@ -164,50 +164,120 @@
   var nav = document.querySelector('.tab-bar');
   if (!nav) return;
 
-  /* One geometry for all five: 24×24 box, glyph inside a 3px inset, flat ends and
-     square corners so the icons read with the same squared language as the chrome. */
-  /* v2: icon kiểu viền mảnh, trang đang mở tô đặc (class .cut giữ chi tiết bên trong). */
+  /* v1.7 — Thanh điều hướng theo Figma app/TabBar (Erewhon): nền đen, tab đang mở nằm trong
+     bong bóng đen nổi trên "khuyết" của thanh; chạm tab khác → khuyết + bong bóng trượt tới (ease-out 350ms).
+     Vuốt kiểu iOS: kéo ngón tay dọc thanh, bong bóng chạy theo ngón tay; thả ra thì dừng ở tab gần nhất và mở tab đó.
+     Icon: bộ Lucide nét 1.5 (house, shopping-bag, qr-code, ticket-percent, user) như trong Figma. */
   var icons = {
-    Home:
-      '<path d="M4 10.4 12 4l8 6.4V19a1.3 1.3 0 0 1-1.3 1.3H5.3A1.3 1.3 0 0 1 4 19z"/>',
-    Products:
-      '<circle cx="9" cy="10.2" r="5.6"/><circle class="cut" cx="9" cy="10.2" r="3.4"/>' +
-      '<path d="M3.2 17.2h11.6v2.6H3.2z"/>' +
-      '<path d="M17.4 10.4h3.2v9.4h-3.2z"/><path d="M17.9 10.4V6.2l2.2-1.6v5.8"/>',
-    QR:
-      '<rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/>' +
-      '<rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><path d="M13.6 13.6h2.2v2.2h-2.2zM18 14.2v2.4M13.8 19.6h1.6M17.6 18.8h2.4v1.2"/>',
-    Promotion:
-      '<path d="M3.5 8A1.5 1.5 0 0 1 5 6.5h14A1.5 1.5 0 0 1 20.5 8v2.2a1.8 1.8 0 0 0 0 3.6V16a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 16v-2.2a1.8 1.8 0 0 0 0-3.6z"/>' +
-      '<path class="cut" d="M9.6 14.6l4.8-5.2"/><circle class="cut" cx="9.8" cy="9.9" r=".9"/><circle class="cut" cx="14.2" cy="14.1" r=".9"/>',
-    Personal:
-      '<circle cx="12" cy="8.2" r="3.9"/><path d="M4.6 20.4a7.4 7.4 0 0 1 14.8 0z"/>'
+    Home: '<path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path class="d" d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/>',
+    Products: '<path d="M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z"/><path class="d" d="M3.103 6.034h17.794"/><path class="d" d="M16 10a4 4 0 0 1-8 0"/>',
+    QR: '<rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path class="o" d="M21 16h-3a2 2 0 0 0-2 2v3M21 21v.01M12 7v3a2 2 0 0 1-2 2H7M3 12h.01M12 3h.01M12 16v.01M16 12h1M21 12v.01M12 21v-1"/>',
+    Promotion: '<path d="M2 9a3 3 0 1 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 1 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path class="d" d="M9 9h.01M15 9l-6 6M15 15h.01"/>',
+    Personal: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>'
   };
   var labels = { Home: 'Trang chủ', Products: 'Sản phẩm', QR: 'QR', Promotion: 'Ưu đãi', Personal: 'Tôi' };
   var vi = (function () { try { return (localStorage.getItem('cosmo8-lang') || 'vi') === 'vi'; } catch (e) { return true; } })();
-
-  Array.prototype.slice.call(nav.querySelectorAll('.tab-item')).forEach(function (link) {
+  var items = Array.prototype.slice.call(nav.querySelectorAll('.tab-item'));
+  items.forEach(function (link) {
     var label = link.getAttribute('aria-label');
     var svg = link.querySelector('svg');
+    var old = link.querySelector('.tab-qr-bubble'); if (old && svg) { link.insertBefore(svg, old); old.remove(); }
+    link.classList.remove('tab-qr');
     if (svg && icons[label]) {
-      svg.setAttribute('viewBox', '0 0 24 24');
-      svg.setAttribute('aria-hidden', 'true');
-      svg.setAttribute('focusable', 'false');
+      svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('focusable', 'false');
+      svg.removeAttribute('fill'); svg.removeAttribute('stroke'); svg.removeAttribute('stroke-width');
       svg.innerHTML = icons[label];
     }
     var span = link.querySelector('span');
     if (span && vi && labels[label]) span.textContent = labels[label];
     if (label === 'Personal' && !vi && span) span.textContent = 'Me';
-    if (label === 'QR' && svg && !link.querySelector('.tab-qr-bubble')) {
-      link.classList.add('tab-qr');
-      var bubble = document.createElement('span');
-      bubble.className = 'tab-qr-bubble';
-      link.insertBefore(bubble, svg);
-      bubble.appendChild(svg);
-    }
     if (link.classList.contains('active')) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   });
+
+  nav.classList.add('tb-erewhon');
+  var NS = 'http://www.w3.org/2000/svg';
+  var bg = document.createElementNS(NS, 'svg'); bg.setAttribute('class', 'tb-bg'); bg.setAttribute('aria-hidden', 'true');
+  var bgPath = document.createElementNS(NS, 'path'); bg.appendChild(bgPath);
+  var bubble = document.createElement('span'); bubble.className = 'tb-bubble'; bubble.setAttribute('aria-hidden', 'true');
+  bubble.innerHTML = '<svg viewBox="0 0 24 24"></svg>';
+  nav.insertBefore(bg, nav.firstChild); nav.appendChild(bubble);
+  var bubbleSvg = bubble.firstChild;
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var activeIdx = Math.max(0, items.findIndex(function (l) { return l.classList.contains('active'); }));
+  var R = 38, cur = 0, shown = -1;
+
+  function centers() { var nr = nav.getBoundingClientRect(); return items.map(function (l) { var r = l.getBoundingClientRect(); return r.left - nr.left + r.width / 2; }); }
+  function nearest(x) { var c = centers(), b = 0; c.forEach(function (v, i) { if (Math.abs(v - x) < Math.abs(c[b] - x)) b = i; }); return b; }
+  /* Thanh có khuyết tròn ôm lấy bong bóng tại vị trí x. */
+  function draw(x) {
+    var W = nav.clientWidth, H = nav.clientHeight;
+    x = Math.max(R + 14, Math.min(W - R - 14, x)); cur = x;
+    bg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); bg.setAttribute('width', W); bg.setAttribute('height', H);
+    bgPath.setAttribute('d', 'M0,0 H' + (x - R - 14) + ' C' + (x - R - 4) + ',0 ' + (x - R + 1) + ',4 ' + (x - R + 3) + ',10 A' + R + ',' + R + ' 0 0 0 ' + (x + R - 3) + ',10 C' + (x + R - 1) + ',4 ' + (x + R + 4) + ',0 ' + (x + R + 14) + ',0 H' + W + ' V' + H + ' H0 Z');
+    bubble.style.transform = 'translateX(' + (x - 30) + 'px)';
+    var n = nearest(x);
+    if (n !== shown) {
+      shown = n; var src = items[n].querySelector('svg'); bubbleSvg.innerHTML = src ? src.innerHTML : '';
+      items.forEach(function (l, i) { l.classList.toggle('tb-under', i === n); });
+    }
+  }
+  var raf = 0;
+  function animate(from, to, done) {
+    cancelAnimationFrame(raf);
+    if (reduce || Math.abs(to - from) < 1) { draw(to); if (done) done(); return; }
+    var t0 = performance.now(), D = 350;
+    (function step(t) {
+      var k = Math.min(1, (t - t0) / D), e = 1 - Math.pow(1 - k, 3);
+      draw(from + (to - from) * e);
+      if (k < 1) raf = requestAnimationFrame(step); else if (done) done();
+    })(t0);
+  }
+  function go(i) {
+    var link = items[i]; if (!link) return;
+    try { sessionStorage.setItem('cosmo8-tab-from', String(cur)); } catch (e) {}
+    animate(cur, centers()[i], function () { window.location.href = link.href; });
+  }
+  /* Lần đầu: bong bóng xuất phát từ tab trước đó (lưu khi rời trang) rồi trượt về tab hiện tại. */
+  function init() {
+    var to = centers()[activeIdx], from = to;
+    try { var f = parseFloat(sessionStorage.getItem('cosmo8-tab-from')); sessionStorage.removeItem('cosmo8-tab-from'); if (!isNaN(f)) from = f; } catch (e) {}
+    draw(from); if (from !== to) requestAnimationFrame(function () { animate(from, to); });
+    nav.classList.add('tb-ready');
+  }
+  if (document.readyState === 'complete') init(); else window.addEventListener('load', init);
+  window.addEventListener('resize', function () { draw(centers()[activeIdx]); });
+
+  /* Chạm: trượt tới rồi mới chuyển trang. Vuốt: bong bóng theo ngón tay. */
+  var drag = null;
+  nav.addEventListener('click', function (e) {
+    var link = e.target.closest('.tab-item'); if (!link) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
+    if (drag && drag.moved) return;
+    var i = items.indexOf(link);
+    if (i === activeIdx) { animate(cur, centers()[i]); return; }
+    go(i);
+  });
+  nav.addEventListener('pointerdown', function (e) {
+    if (e.button && e.button !== 0) return;
+    drag = { x0: e.clientX, moved: false, left: nav.getBoundingClientRect().left };
+  });
+  window.addEventListener('pointermove', function (e) {
+    if (!drag) return;
+    if (!drag.moved && Math.abs(e.clientX - drag.x0) > 8) { drag.moved = true; nav.classList.add('tb-dragging'); cancelAnimationFrame(raf); }
+    if (drag.moved) draw(e.clientX - drag.left);
+  });
+  window.addEventListener('pointerup', function () {
+    if (!drag) return;
+    var d = drag; nav.classList.remove('tb-dragging');
+    if (d.moved) {
+      var i = nearest(cur);
+      if (i === activeIdx) animate(cur, centers()[i]); else go(i);
+      setTimeout(function () { drag = null; }, 0);
+    } else drag = null;
+  });
+  window.addEventListener('pointercancel', function () { if (drag && drag.moved) animate(cur, centers()[activeIdx]); drag = null; nav.classList.remove('tb-dragging'); });
 })();
 
 /* ───────────────────────────────────────────────────────────────
