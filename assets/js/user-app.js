@@ -227,7 +227,9 @@
     var W = nav.clientWidth, H = nav.clientHeight;
     x = Math.max(R + 14, Math.min(W - R - 14, x)); cur = x;
     bg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); bg.setAttribute('width', W); bg.setAttribute('height', H);
-    bgPath.setAttribute('d', 'M0,0 H' + (x - R - 14) + ' C' + (x - R - 4) + ',0 ' + (x - R + 1) + ',4 ' + (x - R + 3) + ',10 A' + R + ',' + R + ' 0 0 0 ' + (x + R - 3) + ',10 C' + (x + R - 1) + ',4 ' + (x + R + 4) + ',0 ' + (x + R + 14) + ',0 H' + W + ' V' + H + ' H0 Z');
+    /* v1.8.5 — khuyết đồng tâm với bong bóng (tâm y=2, bán kính 30): khe hở đều 4px (viền trắng mảnh) quanh bong bóng, bo mềm ở mép thanh. */
+    var cy = 2, Rn = 34, yp = 7, dx = Math.sqrt(Rn * Rn - (yp - cy) * (yp - cy));
+    bgPath.setAttribute('d', 'M0,0 H' + (x - Rn - 9) + ' C' + (x - Rn - 3) + ',0 ' + (x - dx - 1.5) + ',' + (yp - 4) + ' ' + (x - dx) + ',' + yp + ' A' + Rn + ',' + Rn + ' 0 0 0 ' + (x + dx) + ',' + yp + ' C' + (x + dx + 1.5) + ',' + (yp - 4) + ' ' + (x + Rn + 3) + ',0 ' + (x + Rn + 9) + ',0 H' + W + ' V' + H + ' H0 Z');
     bubble.style.transform = 'translateX(' + (x - 30) + 'px)';
     var n = nearest(x);
     if (n !== shown) {

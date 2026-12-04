@@ -1,5 +1,12 @@
 # COSMO8 User App — Changelog
 ## Vercel connect
+## 1.8.5 (04/12/2026)
+**Sửa tỉ lệ và chồng lấn**
+- Sản phẩm: nội dung cách header tối 12px; thẻ sản phẩm cột hẹp gọn lại — tên 2 dòng, giá 1 dòng, giá gốc bên dưới, bỏ nhãn −15% trùng lặp, nút giỏ không còn đè lên giá; bỏ bóng hồng của nhãn giảm giá; số lượng giỏ trên header nằm gọn trong nút.
+- Thanh điều hướng: khuyết của thanh vẽ đồng tâm với bong bóng tab đang chọn, tạo viền trắng mảnh 4px đều quanh bong bóng.
+- Mã QR: sửa header bị phình to ở chế độ Quét mã; nút chuyển "Mã của tôi / Quét mã" chuyển lên trên khung mã/camera.
+- Đặt nước: thẻ cửa hàng không còn dính vào header, cách 12px.
+
 ## 1.8.4 (04/12/2026)
 **Hướng chuyển trang**
 - Chỉ khi BACK (nút ‹, nút Back của trình duyệt, vuốt back) trang mới trượt từ trái sang. Mọi thao tác VÀO trang, kể cả đổi tab ở thanh điều hướng, đều trượt từ phải sang.

@@ -527,3 +527,38 @@ html[data-nav="back"]::view-transition-old(c8-page) { animation-name: c8-pop-out
 .cafe-modifier-footer #modifierAdd { flex: 1 1 0; min-width: 0; padding: 0 14px !important; font-size: 12px !important; letter-spacing: .04em !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cafe-modifier-footer .cafe-sheet-qty { flex: none; gap: 6px; }
 .cafe-modifier-footer .cafe-sheet-qty button { width: 36px; height: 36px; }
+
+/* ═══ v1.8.5 — sửa tỉ lệ / chồng lấn ═══ */
+/* Thanh điều hướng: bong bóng có viền trắng mảnh, cách đều khuyết của thanh (khuyết vẽ đồng tâm trong user-app.js) */
+.tb-bubble { box-sizing: border-box; }
+
+/* Header tối: không cho tiêu đề giãn chiếm chiều cao (màn QR ở chế độ Quét mã bị header phình to) */
+.screen > .screen-title, .screen > .top-bar, .promotion-sticky-header, .products-sticky-header { flex: none !important; }
+
+/* Khoảng cách giữa header tối và nội dung (trước đây nội dung dính sát/chồng vào header) */
+.cafe-store-banner { margin-top: 12px !important; }
+.promotion-sticky-region:has(.cafe-store-banner) { background: #fff; }
+.products-content .catalog-layout { padding-top: 12px; }
+.products-content .category-sidebar { top: 12px; }
+
+/* Màn QR: nút chuyển "Mã của tôi / Quét mã" nằm TRÊN khung, nội dung có lề trên */
+.screen-content.is-fill:has(.qr-modes) { display: flex; flex-direction: column; padding-top: 12px !important; }
+.screen-content.is-fill:has(.qr-modes) > .segmented { order: -1; margin: 0 auto 12px !important; flex: none; }
+.screen-content.is-fill:has(.qr-modes) > .qr-modes { flex: 1 1 auto; min-height: 0; }
+
+/* Thẻ sản phẩm trong danh mục (cột hẹp cạnh thanh danh mục): giá 1 dòng, không chồng nút giỏ */
+.catalog-product { position: relative; min-width: 0; }
+.catalog-product-body { position: relative; padding-bottom: 4px; }
+.catalog-product-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: 12px !important; line-height: 16px !important; min-height: 32px; }
+.catalog-product-brand { font-size: 11px !important; }
+.catalog-product-price { display: flex; flex-direction: column; align-items: flex-start; gap: 0; padding-right: 34px; }
+.catalog-product-price .px-sale, .catalog-product-price:not(.has-sale-price) { font-size: 12.5px !important; font-weight: 700; white-space: nowrap; }
+.catalog-product-price .px-list { font-size: 10.5px !important; color: #8A8A8A; white-space: nowrap; }
+.catalog-product .px-off { display: none !important; }
+.catalog-add { position: absolute !important; right: 0 !important; bottom: 0 !important; }
+.catalog-product > * { min-width: 0; max-width: 100%; width: 100%; box-sizing: border-box; }
+.catalog-product { overflow: hidden; }
+.pf-sale-badge { box-shadow: none !important; }
+/* Badge số lượng giỏ ở header Sản phẩm: nằm gọn trong nút */
+.shop-head-actions .shop-cart-btn { position: relative; }
+.shop-head-actions .shop-cart-badge { top: 2px !important; right: 0 !important; }
