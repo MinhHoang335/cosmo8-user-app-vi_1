@@ -66,7 +66,7 @@
       '<button type="button" class="cafe-item-main" data-open' + (item.available ? '' : ' disabled aria-disabled="true"') + '>' +
         '<span class="cafe-item-img ' + esc(item.tint) + (item.image ? ' has-img' : '') + '" aria-hidden="true">' + (item.image ? '<img src="' + esc(item.image) + '" alt="" loading="lazy">' : esc(item.emoji)) + (qty > 0 ? '<span class="cafe-item-badge">' + qty + '</span>' : '') + '</span>' +
         '<span class="cafe-item-info"><strong class="cafe-item-name">' + esc(item.name) + '</strong><span class="cafe-item-desc">' + esc(item.description) + '</span>' +
-        '<span class="cafe-item-price">' + (item.available ? 'Từ ' + fmt(item.price) : 'Tạm hết hôm nay') + '</span></span>' +
+        '<span class="cafe-item-price">' + (item.available ? '<span class="cafe-item-from">Từ </span>' + fmt(item.price) : 'Tạm hết hôm nay') + '</span></span>' +
       '</button>' +
       '<div class="cafe-item-controls">' + controls + '</div>' +
     '</article>';

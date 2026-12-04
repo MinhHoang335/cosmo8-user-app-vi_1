@@ -501,12 +501,17 @@ html[data-nav="back"]::view-transition-old(c8-page) { animation-name: c8-pop-out
 .cafe-menu .cafe-item-add { width: 32px !important; height: 32px !important; border: 1px solid #111 !important; background: transparent !important; color: #111 !important; }
 .cafe-menu .cafe-item-add svg { width: 16px; height: 16px; stroke-width: 1.5; }
 .cafe-menu .cafe-item { container-type: inline-size; }
-.cafe-menu .cafe-item.is-in-cart .cafe-item-price { padding-right: 0; }
-/* Đã có trong giỏ: bộ đếm nổi ở đáy ảnh (viên trắng), hàng giá các thẻ vẫn thẳng nhau */
-.cafe-menu .cafe-item.is-in-cart .cafe-item-controls { left: 8px; right: 8px; bottom: auto; top: calc(125cqw - 44px); display: flex; justify-content: center; }
-.cafe-menu .cafe-item.is-in-cart .cafe-item-stepper { padding: 2px; border-radius: 999px; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
-.cafe-menu .cafe-item-stepper button { width: 32px !important; height: 32px !important; }
-.cafe-menu .cafe-item-stepper button[data-plus] { border-color: #111 !important; color: #fff !important; background: #111 !important; }
+/* v1.8.2 — Đã có trong giỏ: nút + đứng NGUYÊN chỗ (góc phải dưới, cùng kiểu); nút bớt/xóa và số lượng mở ra bên trái nó.
+   Chữ "Từ" ẩn đi để giá vẫn nằm vừa hàng, hàng giá các thẻ vẫn thẳng nhau. */
+.cafe-menu .cafe-item.is-in-cart .cafe-item-from { display: none; }
+.cafe-menu .cafe-item.is-in-cart .cafe-item-price { padding-right: 88px; white-space: nowrap; }
+.cafe-menu .cafe-item-stepper { display: flex; align-items: center; justify-content: flex-end; gap: 2px !important; padding: 0; background: transparent; border: 0; }
+.cafe-menu .cafe-item-stepper button { width: 32px !important; height: 32px !important; border-radius: 50%; }
+.cafe-menu .cafe-item-stepper button[data-minus] { width: 28px !important; height: 28px !important; border: 1px solid #E6E6E1 !important; color: #111 !important; background: #fff !important; }
+.cafe-menu .cafe-item-stepper button[data-minus] svg { width: 14px; height: 14px; stroke-width: 1.5; }
+.cafe-menu .cafe-item-stepper output { min-width: 22px; text-align: center; font-size: 13px; font-weight: 700; }
+.cafe-menu .cafe-item-stepper button[data-plus] { border: 1px solid #111 !important; color: #111 !important; background: transparent !important; }
+.cafe-menu .cafe-item-stepper button[data-plus] svg { width: 16px; height: 16px; stroke-width: 1.5; }
 .cafe-menu .cafe-item-soldout { font-size: 10px; }
 .cafe-menu .cafe-item.is-unavailable { background: #fff !important; }
 .cafe-menu .cafe-item.is-unavailable .cafe-item-price { padding-right: 64px; }

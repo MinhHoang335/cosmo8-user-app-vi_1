@@ -1,5 +1,9 @@
 # COSMO8 User App — Changelog
 ## Vercel connect
+## 1.8.3 (04/12/2026)
+**Thực đơn đặt nước — nút + đứng yên**
+- Bấm + để thêm món: nút + giữ nguyên vị trí góc phải dưới thẻ, cùng kiểu nút (trước đó cả cụm nhảy vào giữa đáy ảnh). Nút bớt/xóa và số lượng mở ra ngay bên trái nút +, cùng hàng giá; chữ "Từ" tạm ẩn khi món đã có trong giỏ để giá vẫn vừa hàng. Hàng giá giữa các thẻ vẫn thẳng nhau.
+
 ## 1.8.2 (04/12/2026)
 **Chuyển trang kiểu iOS — hết cảm giác "reload"**
 - Dùng View Transitions giữa các trang: đi tới thì trang mới trượt vào từ phải, trang cũ lùi sang trái và tối nhẹ; quay lại (nút ‹, nút Back của trình duyệt/vuốt back) thì ngược lại. Thời gian 0,42 giây, đường cong giống iOS.
