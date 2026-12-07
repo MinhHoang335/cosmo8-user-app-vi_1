@@ -885,3 +885,48 @@ html[data-nav="back"]::view-transition-old(c8-page) { animation-name: c8-pop-out
 :root[data-theme="dark"] .so-bubble-icon { background: #111; color: #fff; }
 :root[data-theme="dark"] .so-loc { border-color: #3A3A3A; background: #1C1C1C; }
 :root[data-theme="dark"] .so-demo-pill { background: rgba(20,20,20,.92); color: #BDBDBD; }
+
+/* ═══ v1.9.2 — Thanh điều hướng: QR luôn là bong bóng tròn ở giữa; tab đang chọn có trạng thái riêng ═══ */
+.tab-bar.tb-erewhon .tab-item.tb-under, .tab-bar.tb-erewhon .tab-item.tb-under span { color: #8C8C8C !important; font-weight: 500 !important; }
+.tab-bar.tb-erewhon .tab-item.tb-active, .tab-bar.tb-erewhon .tab-item.tb-active span { color: #fff !important; font-weight: 700 !important; }
+.tab-bar.tb-erewhon .tab-item.tb-active:not(.tb-under)::after { content: ''; position: absolute; top: 6px; left: 50%; width: 18px; height: 3px; margin-left: -9px; border-radius: 3px; background: #fff; animation: tbActiveIn .25s ease-out; }
+.tab-bar.tb-erewhon .tab-item.tb-active:not(.tb-under) svg { animation: tbIconIn .25s ease-out !important; }
+.tab-bar.tb-qr-active .tb-bubble { box-shadow: 0 0 0 2px #fff; }
+@keyframes tbActiveIn { from { transform: scaleX(0); opacity: 0; } to { transform: scaleX(1); opacity: 1; } }
+@keyframes tbIconIn { from { transform: translateY(2px); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .tab-bar.tb-erewhon .tab-item.tb-active::after, .tab-bar.tb-erewhon .tab-item.tb-active svg { animation: none !important; } }
+
+/* ═══ v1.9.2 — Thanh trạng thái Trang chủ (đơn nước đang xử lý + giỏ Đặt món tại quán) & nút Gọi NV gộp ═══ */
+.home-dock { position: absolute; z-index: 94; left: 16px; right: 16px; bottom: calc(88px + 36px); display: grid; gap: 8px; animation: soBubbleIn .28s ease-out; }
+.home-dock[hidden] { display: none !important; }
+.home-dock-row { display: flex; align-items: stretch; gap: 6px; min-height: 56px; padding: 6px; border: 1px solid #E6E6E1; border-radius: 999px; background: rgba(255,255,255,.97); box-shadow: 0 8px 22px rgba(0,0,0,.12); }
+.home-dock-row.is-onsite { border-color: #111; background: #111; color: #fff; }
+.home-dock-main { display: flex; flex: 1; align-items: center; gap: 10px; min-width: 0; padding: 0 8px 0 2px; color: inherit; text-decoration: none; }
+.home-dock-icon { display: grid; flex: none; width: 40px; height: 40px; place-items: center; border-radius: 50%; background: #F3F2F0; color: #111; }
+.home-dock-row.is-onsite .home-dock-icon { background: #fff; }
+.home-dock-icon svg, .home-dock-chev { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.home-dock-chev { flex: none; width: 16px; height: 16px; opacity: .6; }
+.home-dock-copy { display: grid; flex: 1; min-width: 0; gap: 1px; font-family: 'Montserrat', sans-serif; }
+.home-dock-copy strong { overflow: hidden; font-size: 12px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.home-dock-copy span { overflow: hidden; font-size: 11px; opacity: .7; text-overflow: ellipsis; white-space: nowrap; }
+.home-dock-cta { flex: none; font: 700 10px/1 'Montserrat', sans-serif; letter-spacing: .08em; text-transform: uppercase; }
+.device.has-home-dock .screen-content { padding-bottom: 210px !important; }
+.device.has-home-dock-2 .screen-content { padding-bottom: 274px !important; }
+.so-merge-call { display: flex; flex: none; align-items: center; gap: 8px; padding: 0 14px 0 6px; border: 0; border-radius: 999px; background: #fff; color: #111; font-family: 'Montserrat', sans-serif; cursor: pointer; }
+.so-merge-call[hidden] { display: none !important; }
+.so-merge-call-icon { display: grid; width: 32px; height: 32px; place-items: center; border-radius: 50%; background: #111; color: #fff; }
+.so-merge-call-icon svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.so-merge-call-copy { display: grid; gap: 1px; text-align: left; }
+.so-merge-call-copy strong { font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+.so-merge-call-copy span { font-size: 10px; opacity: .7; font-variant-numeric: tabular-nums; }
+.so-merge-call.is-called .so-merge-call-icon { background: #3DBA6F; }
+/* Thanh giỏ tại quán: [Xem giỏ hàng] + [Gọi NV] trên cùng một thanh */
+.so-cart-action { display: flex; align-items: stretch; gap: 6px; padding: 6px !important; border-radius: 999px !important; background: #111 !important; box-shadow: 0 10px 24px rgba(0,0,0,.22) !important; }
+.so-cart-action[hidden] { display: none !important; }
+.so-cart-action > .cafe-cart-bar { flex: 1; min-width: 0; box-shadow: none !important; }
+.so-cart-action .so-merge-call { background: #fff; }
+:root[data-theme="dark"] .home-dock-row { border-color: #2A2A2A; background: rgba(20,20,20,.97); color: #F5F5F5; }
+:root[data-theme="dark"] .home-dock-icon { background: #1C1C1C; color: #F5F5F5; }
+:root[data-theme="dark"] .home-dock-row.is-onsite { border-color: #F5F5F5; background: #F5F5F5; color: #111; }
+:root[data-theme="dark"] .home-dock-row.is-onsite .home-dock-icon { background: #111; color: #fff; }
+:root[data-theme="dark"] .so-cart-action { background: #1C1C1C !important; }

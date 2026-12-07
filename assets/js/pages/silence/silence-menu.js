@@ -22,10 +22,6 @@
   }
   render();
   window.addEventListener('storage', render);
-  document.getElementById('soLeave').addEventListener('click', function (e) {
-    e.preventDefault();
-    var href = this.getAttribute('href');
-    window.cafeUi.confirm({ title: 'Rời Đặt món tại quán?', text: 'Giỏ hàng vẫn được giữ. Muốn quay lại đặt món, bạn cần quét lại mã QR tại bàn hoặc quầy.', confirmLabel: 'Rời đi', cancelLabel: 'Ở lại' })
-      .then(function (yes) { if (yes) { svc.endFlow(); window.location.href = href; } });
-  });
+  /* v1.9.2: quay lại không kết thúc phiên — Trang chủ có thanh "Đặt tại quán" để vào lại giỏ. */
+  document.getElementById('soLeave').addEventListener('click', function () { if (window.appToast) window.appToast.flash('Giỏ tại quán vẫn được giữ — chạm thanh "Đặt tại quán" ở Trang chủ để quay lại', 'info'); });
 })();

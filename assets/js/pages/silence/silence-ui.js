@@ -48,19 +48,48 @@
     else toast(r.message, r.code === 'OUT_OF_RANGE' ? 'error' : 'warning');
     renderBubble();
   }
+  /* v1.9.2: nút gọi nhân viên gộp vào thanh giỏ hàng / thanh trạng thái Trang chủ ([data-so-call]).
+     Khi có thanh gộp đang hiện → ẩn bubble nổi để không có 2 nút gọi cùng lúc. */
+  function mergedVisible() {
+    return Array.prototype.some.call(document.querySelectorAll('[data-so-call]'), function (el) {
+      if (el.hidden) return false;
+      for (var n = el.parentElement; n && n !== document.body; n = n.parentElement) if (n.hidden) return false;
+      return true;
+    });
+  }
   function renderBubble() {
     var b = svc.bubble();
     var el = ensureBubble();
-    if (!b.visible) { el.hidden = true; return; }
-    el.hidden = false;
-    var call = b.openCall;
-    el.classList.toggle('is-called', !!call);
-    el.querySelector('strong').textContent = call ? svc.CALL_STATUS[call.status] : 'Gọi nhân viên';
-    el.querySelector('.so-bubble-sub').textContent = (call ? b.location.short + ' · ' : b.location.short + ' · còn ') + mmss(b.remainingMs);
-    el.setAttribute('aria-label', (call ? 'Yêu cầu hỗ trợ: ' + svc.CALL_STATUS[call.status] : 'Gọi nhân viên tới ' + b.location.label) + ', còn ' + mmss(b.remainingMs));
+    var call = b.visible ? b.openCall : null;
+    Array.prototype.forEach.call(document.querySelectorAll('[data-so-call]'), function (m) {
+      m.hidden = !b.visible;
+      if (!b.visible) return;
+      m.classList.toggle('is-called', !!call);
+      var t = m.querySelector('[data-so-call-title]'), sub = m.querySelector('[data-so-call-sub]');
+      if (t) t.textContent = call ? svc.CALL_STATUS[call.status] : 'Gọi NV';
+      if (sub) sub.textContent = mmss(b.remainingMs);
+      m.setAttribute('aria-label', (call ? 'Yêu cầu hỗ trợ: ' + svc.CALL_STATUS[call.status] : 'Gọi nhân viên tới ' + b.location.label) + ', còn ' + mmss(b.remainingMs));
+    });
+    if (!b.visible || mergedVisible()) { el.hidden = true; }
+    else {
+      el.hidden = false;
+      el.classList.toggle('is-called', !!call);
+      el.querySelector('strong').textContent = call ? svc.CALL_STATUS[call.status] : 'Gọi nhân viên';
+      el.querySelector('.so-bubble-sub').textContent = (call ? b.location.short + ' · ' : b.location.short + ' · còn ') + mmss(b.remainingMs);
+      el.setAttribute('aria-label', (call ? 'Yêu cầu hỗ trợ: ' + svc.CALL_STATUS[call.status] : 'Gọi nhân viên tới ' + b.location.label) + ', còn ' + mmss(b.remainingMs));
+    }
     if (call && lastCallStatus && lastCallStatus !== call.status) toast('Yêu cầu hỗ trợ: ' + svc.CALL_STATUS[call.status], 'info');
     lastCallStatus = call ? call.status : null;
   }
+  function callBtnHtml() {
+    return '<button type="button" class="so-merge-call" data-so-call hidden><span class="so-merge-call-icon">' + ICON_BELL + '</span><span class="so-merge-call-copy"><strong data-so-call-title>Gọi NV</strong><span data-so-call-sub></span></span></button>';
+  }
+  document.addEventListener('click', function (e) {
+    var m = e.target.closest && e.target.closest('[data-so-call]');
+    if (!m) return;
+    e.preventDefault(); e.stopPropagation();
+    onBubble();
+  });
 
   /* ── Nhãn demo → panel nhân viên ─────────────────────── */
   function addDemoPill() {
@@ -84,7 +113,7 @@
     window.location.href = SCREENS + 'silence-order.html?t=' + encodeURIComponent(token);
   });
 
-  window.silenceUi = { esc: esc, mmss: mmss, locationHtml: locationHtml, renderBubble: renderBubble, addDemoPill: addDemoPill, SCREENS: SCREENS, ROOT: ROOT };
+  window.silenceUi = { esc: esc, mmss: mmss, locationHtml: locationHtml, renderBubble: renderBubble, callBtnHtml: callBtnHtml, addDemoPill: addDemoPill, SCREENS: SCREENS, ROOT: ROOT };
   function boot() {
     if (/silence-staff/.test(window.location.pathname)) return; /* panel nhân viên: không có bubble/nhãn demo */
     renderBubble();

@@ -125,7 +125,8 @@
   function flowActive() {
     var ses = session(); var v = null;
     try { v = sessionStorage.getItem(FLOW_KEY); } catch (e) {}
-    return !!(ses && v === ses.sessionId + '|' + ses.customerId);
+    /* v1.9.2: phiên còn hiệu lực tối đa D.flowTtlMs (2 giờ, giả định) kể từ lần quét gần nhất; rời sang tab khác vẫn giữ phiên. */
+    return !!(ses && v === ses.sessionId + '|' + ses.customerId && now() - ses.scannedAt < (D.flowTtlMs || 7200000));
   }
 
   /* ── Bubble gọi nhân viên ──────────────────────────────── */

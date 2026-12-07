@@ -2,7 +2,8 @@
     /* Tab switch — same behavior as Promotions */
     var modeButtons = Array.prototype.slice.call(document.querySelectorAll('[data-fav-mode]'));
     var panels = Array.prototype.slice.call(document.querySelectorAll('.fav-panel'));
-    var activeMode = 'stores';
+    /* v1.9.2: ?mode=products mở thẳng tab Sản phẩm yêu thích. */
+    var activeMode = /[?&]mode=products/.test(location.search) ? 'products' : 'stores';
 
     function syncPanels() {
       modeButtons.forEach(function (button) {
@@ -15,6 +16,7 @@
       });
     }
 
+    syncPanels();
     modeButtons.forEach(function (button) {
       button.addEventListener('click', function () {
         activeMode = button.dataset.favMode;

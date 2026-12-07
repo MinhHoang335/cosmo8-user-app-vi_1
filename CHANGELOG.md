@@ -1,5 +1,12 @@
 # COSMO8 User App — Changelog
 ## Vercel connect
+## 1.9.2 (07/12/2026)
+- Thanh điều hướng: bỏ hiệu ứng bong bóng tròn trượt theo tab. QR luôn là bong bóng tròn ở giữa; tab đang chọn sáng trắng, chữ đậm, có vạch chỉ báo nhỏ phía trên icon.
+- Lối tắt Trang chủ: "Hẹn lấy" đổi thành "Sản phẩm"; "Cửa hàng yêu thích" đổi tên thành "Yêu thích", vào trong chọn Cửa hàng yêu thích / Sản phẩm yêu thích.
+- Trang chủ có thanh trạng thái ngay trên thanh điều hướng: (1) đang trong phiên Đặt món tại quán → hiện vị trí + giỏ (số món, tạm tính), chạm để quay lại giỏ/menu không cần quét lại; (2) có đơn nước đang xử lý (đặt qua app hoặc tại quán) → hiện đơn gần nhất hoặc số đơn, chạm để theo dõi.
+- Có giỏ tại quán và bubble Gọi nhân viên cùng lúc → gộp thành 1 thanh (nút Gọi NV nằm trong thanh giỏ ở menu tại quán và trong thanh trạng thái Trang chủ), không còn bubble nổi riêng.
+- Đặt món tại quán: nút quay lại / chuyển tab không kết thúc phiên; phiên giữ tối đa 2 giờ kể từ lần quét gần nhất (giả định).
+
 ## 1.9.1 (07/12/2026)
 - Đặt món tại quán: dùng được voucher đổi điểm trong Ví (dùng kèm 1 voucher/mã khác, giống đặt nước thường); hủy đơn thì voucher được hoàn lại ví.
 

@@ -19,6 +19,8 @@
     ],
     tokenTtlMs: 3 * 60 * 1000,
     bubbleTtlMs: 3 * 60 * 1000,
+    /* v1.9.2: phiên đặt món tại quán (giỏ, quay lại từ Trang chủ) giữ tối đa 2 giờ kể từ lần quét gần nhất — GIẢ ĐỊNH. */
+    flowTtlMs: 2 * 60 * 60 * 1000,
     /* Món tạm hết tại quầy tầng 2 (demo) — nhân viên bật/tắt trong panel demo. */
     defaultSoldOut: ['green-muse', 'cherry-rooibos'],
     unserveReasons: ['Khách không còn ở bàn', 'Yêu cầu trùng', 'Ngoài phạm vi phục vụ', 'Lý do khác'],
