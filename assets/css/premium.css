@@ -930,3 +930,11 @@ html[data-nav="back"]::view-transition-old(c8-page) { animation-name: c8-pop-out
 :root[data-theme="dark"] .home-dock-row.is-onsite { border-color: #F5F5F5; background: #F5F5F5; color: #111; }
 :root[data-theme="dark"] .home-dock-row.is-onsite .home-dock-icon { background: #111; color: #fff; }
 :root[data-theme="dark"] .so-cart-action { background: #1C1C1C !important; }
+
+/* ═══ v1.9.4 — Đặt món tại quán: nhãn "Demo nhân viên" nằm trong header (canh giữa với tiêu đề), thanh vị trí không cắt chữ ═══ */
+.promotion-sticky-header .so-demo-pill.is-inline { position: static; flex: none; margin-left: auto; padding: 6px 9px; border-color: rgba(255,255,255,.55); background: transparent; color: rgba(255,255,255,.85); font-size: 9px; }
+.so-loc { padding: 12px 14px; }
+.so-loc-copy span { white-space: normal; line-height: 15px; }
+.so-loc-tag { align-self: center; padding: 4px 7px; font-size: 8px; }
+.so-loc-wrap { margin: 12px 20px 12px !important; }
+.promotion-sticky-header .so-demo-pill.is-inline { margin-right: 4px; }

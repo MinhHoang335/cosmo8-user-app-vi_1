@@ -19,9 +19,9 @@
   function locationHtml(loc, opts) {
     opts = opts || {};
     if (!loc) return '<div class="so-loc is-empty">' + ICON_PIN + '<span class="so-loc-copy"><strong>Chưa xác định vị trí</strong><span>Quét mã QR tại bàn hoặc quầy</span></span></div>';
-    var sub = loc.type === 'TABLE' ? 'Nhân viên mang món tới bàn' : 'Nhận món tại quầy tầng 1 · ' + (svc.station(loc.stationId) || {}).zone;
+    var sub = loc.type === 'TABLE' ? 'Nhân viên mang món tới bàn' : 'Nhận món tại quầy · ' + (svc.station(loc.stationId) || {}).zone;
     return '<div class="so-loc' + (opts.compact ? ' is-compact' : '') + '">' + ICON_PIN +
-      '<span class="so-loc-copy"><strong>' + esc(loc.label) + '</strong><span>' + esc(opts.sub || (svc.data.branch.name + ' · ' + sub)) + '</span></span>' +
+      '<span class="so-loc-copy"><strong>' + esc(loc.label) + '</strong><span>' + esc(opts.sub || (svc.data.branch.short + ' · ' + sub)) + '</span></span>' +
       (opts.hideTag ? '' : '<span class="so-loc-tag">Đặt tại quán</span>') + '</div>';
   }
 
@@ -99,7 +99,9 @@
     a.href = SCREENS + 'silence-staff.html';
     a.textContent = 'Demo nhân viên';
     a.setAttribute('aria-label', 'Mở chế độ demo nhân viên (chỉ có trong bản demo)');
-    device().appendChild(a);
+    /* v1.9.4: nằm trong header, canh giữa theo chiều dọc với tiêu đề (trước đây nổi đè lên header). */
+    var head = document.querySelector('.promotion-sticky-header');
+    if (head) { a.classList.add('is-inline'); head.appendChild(a); } else device().appendChild(a);
   }
 
   /* ── Mô phỏng quét QR (trình quét của app) ───────────── */

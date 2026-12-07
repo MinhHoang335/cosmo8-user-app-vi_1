@@ -1369,3 +1369,26 @@
     var el = document.createElement('script'); el.src = base + f; el.async = false; document.body.appendChild(el);
   });
 })();
+
+/* ───────────────────────────────────────────────────────────────
+   v1.9.5 — Đặt món tại quán: ghi nhận "có hoạt động trong app" (chạm, cuộn, gõ, mở trang) để giữ phiên.
+   Không thao tác 30 phút → phiên đóng (silence-state.js flowActive). Chỉ ghi khi tab đang có phiên; tối đa 1 lần / 15 giây.
+   ─────────────────────────────────────────────────────────────── */
+(function () {
+  var last = 0;
+  function mark() {
+    try {
+      if (!sessionStorage.getItem('cosmo8-silence-flow')) return;
+      var s = JSON.parse(localStorage.getItem('cosmo8-silence-v1') || 'null');
+      var t = Date.now() + ((s && s.clockOffset) || 0);
+      if (t - last < 15000) return;
+      /* Phiên đã quá hạn thì không "hồi sinh" bằng thao tác mới. */
+      var prev = parseInt(localStorage.getItem('cosmo8-silence-activity'), 10) || 0;
+      if (prev && t - prev >= 30 * 60 * 1000) return;
+      last = t; localStorage.setItem('cosmo8-silence-activity', String(t));
+    } catch (e) {}
+  }
+  mark();
+  ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach(function (ev) { window.addEventListener(ev, mark, { passive: true, capture: true }); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) mark(); });
+})();

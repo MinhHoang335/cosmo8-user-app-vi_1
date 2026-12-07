@@ -1,5 +1,15 @@
 # COSMO8 User App — Changelog
 ## Vercel connect
+## 1.9.5 (07/12/2026)
+- Đặt món tại quán: phiên đóng khi không có thao tác nào trong app 30 phút (chạm, cuộn, gõ, mở trang — tính trên toàn app); có thao tác thì giữ tối đa 2 giờ kể từ lần quét QR gần nhất. Phiên đóng chỉ mất quyền đặt món: đơn đã đặt vẫn theo dõi được, giỏ hàng vẫn giữ — quét lại QR là tiếp tục.
+
+## 1.9.4 (07/12/2026)
+**Sửa giao diện — Đặt món tại quán**
+- Nhãn "Demo nhân viên" nằm gọn trong header, canh giữa với tiêu đề và căn lề phải 20px (trước đây nổi đè lên header).
+- Thanh vị trí cách header 12px, mô tả không còn bị cắt chữ (tên chi nhánh rút gọn "Flagship Nguyễn Huệ", cho xuống dòng).
+**Sửa lỗi**
+- Vừa quét QR bàn đã thấy "Đã gọi": do yêu cầu gọi nhân viên cũ (từ phiên trước, chưa được xử lý) bị chuyển sang lần quét mới. Nay chỉ chuyển khi khách đổi bàn trong lúc phiên gọi 3 phút còn hiệu lực; yêu cầu cũ hơn tự đóng với trạng thái "Hết phiên".
+
 ## 1.9.3 (07/12/2026)
 **Sửa lỗi**
 - Theo dõi đơn: mục "Món đã đặt" bị trống với đơn đặt trước khi đổi thực đơn (mã món cũ không còn). Đơn mới lưu kèm tên và đơn giá món lúc đặt; đơn cũ hiện "Món không còn trong thực đơn" kèm tùy chọn, số lượng, giá. Áp dụng cả lịch sử đơn, đơn tại quán và màn demo nhân viên.

@@ -10,6 +10,7 @@
   var KEY = 'cosmo8-silence-v1';
   var ACC_KEY = 'cosmo8-silence-account';
   var FLOW_KEY = 'cosmo8-silence-flow';
+  var ACT_KEY = 'cosmo8-silence-activity';
   var SECRET = 'cosmo8-demo-qr-signing-key'; /* demo — production ký ở backend, app không giữ khóa */
   var OPEN_CALL = ['called', 'accepted', 'serving'];
 
@@ -103,14 +104,21 @@
         callBubbleExpiresAt: st.servicePointType === 'TABLE' ? t + D.bubbleTtlMs : null
       };
       s.sessions[cust] = ses;
-      var movedCall = null;
+      var movedCall = null, closedCall = null;
+      /* v1.9.5: chỉ chuyển yêu cầu gọi NV đang mở sang vị trí mới khi khách đổi bàn TRONG phiên gọi còn hiệu lực (3 phút).
+         Yêu cầu cũ hơn (phiên trước đã hết) tự đóng "Hết phiên" — tránh việc vừa quét QR đã thấy "Đã gọi". */
+      var prevActive = prev && prev.callBubbleExpiresAt && t <= prev.callBubbleExpiresAt;
       s.calls.forEach(function (c) {
-        if (c.customerId === cust && OPEN_CALL.indexOf(c.status) !== -1) {
+        if (c.customerId !== cust || OPEN_CALL.indexOf(c.status) === -1) return;
+        if (prevActive && c.onsiteSessionId === prev.sessionId) {
           c.stationId = st.stationId; c.currentTableId = loc.tableId; c.currentTableLabel = loc.label; c.locationUpdatedAt = t; movedCall = c.serviceCallId;
+        } else {
+          c.status = 'expired'; c.completedAt = t; c.staffResolution = 'Hết phiên — khách đã quét QR mới'; closedCall = c.serviceCallId;
         }
       });
+      if (closedCall) log(s, 'CALL_EXPIRED', closedCall, cust, 'qr-scan');
       log(s, 'QR_SCAN', st.stationId, cust, 'qr-scan');
-      return { session: clone(ses), prevLocation: prev ? prev.location : null, movedCall: movedCall };
+      return { session: clone(ses), prevLocation: prev ? prev.location : null, movedCall: movedCall, closedCall: closedCall };
     });
     result.changedOrders = window.cafeOrderService && window.cafeOrderService.updateOnsiteLocation ? window.cafeOrderService.updateOnsiteLocation(cust, loc) : [];
     if (result.changedOrders.length) mutate(function (s) { log(s, 'LOCATION_UPDATED', result.changedOrders.join(', '), cust, 'qr-scan'); });
@@ -120,13 +128,18 @@
   function currentLocation() { var ses = session(); return ses ? ses.location : null; }
 
   /* Phiên luồng: sống trong tab hiện tại (sessionStorage). Rời app / mở tab mới → phải quét QR lại. */
-  function beginFlow(ses) { try { sessionStorage.setItem(FLOW_KEY, ses.sessionId + '|' + ses.customerId); } catch (e) {} }
+  function beginFlow(ses) { try { sessionStorage.setItem(FLOW_KEY, ses.sessionId + '|' + ses.customerId); localStorage.setItem(ACT_KEY, String(now())); } catch (e) {} }
   function endFlow() { try { sessionStorage.removeItem(FLOW_KEY); } catch (e) {} }
   function flowActive() {
     var ses = session(); var v = null;
     try { v = sessionStorage.getItem(FLOW_KEY); } catch (e) {}
-    /* v1.9.2: phiên còn hiệu lực tối đa D.flowTtlMs (2 giờ, giả định) kể từ lần quét gần nhất; rời sang tab khác vẫn giữ phiên. */
-    return !!(ses && v === ses.sessionId + '|' + ses.customerId && now() - ses.scannedAt < (D.flowTtlMs || 7200000));
+    /* v1.9.5: phiên còn hiệu lực khi (1) chưa quá 2 giờ kể từ lần quét gần nhất VÀ (2) có thao tác trong app trong 30 phút gần nhất.
+       Thao tác được user-app.js ghi vào localStorage 'cosmo8-silence-activity' trên mọi màn. */
+    if (!(ses && v === ses.sessionId + '|' + ses.customerId)) return false;
+    var t = now(), act = 0;
+    try { act = parseInt(localStorage.getItem(ACT_KEY), 10) || 0; } catch (e) {}
+    var lastActive = Math.max(ses.scannedAt, act);
+    return t - ses.scannedAt < (D.flowTtlMs || 7200000) && t - lastActive < (D.idleTtlMs || 1800000);
   }
 
   /* ── Bubble gọi nhân viên ──────────────────────────────── */
@@ -140,7 +153,7 @@
     cust = cust || accountId();
     return load().calls.find(function (c) { return c.customerId === cust && OPEN_CALL.indexOf(c.status) !== -1; }) || null;
   }
-  var CALL_STATUS = { called: 'Đã gọi', accepted: 'Nhân viên đã nhận', serving: 'Đang hỗ trợ', done: 'Đã hoàn tất', unserved: 'Không thể phục vụ' };
+  var CALL_STATUS = { called: 'Đã gọi', accepted: 'Nhân viên đã nhận', serving: 'Đang hỗ trợ', done: 'Đã hoàn tất', unserved: 'Không thể phục vụ', expired: 'Hết phiên' };
   function callStaff() {
     var s = load(), cust = accountId(), ses = s.sessions[cust];
     if (!ses || !ses.location || ses.location.type !== 'TABLE') return { ok: false, code: 'NOT_TABLE', message: 'Chỉ gọi nhân viên được sau khi quét QR tại bàn tầng 2.' };

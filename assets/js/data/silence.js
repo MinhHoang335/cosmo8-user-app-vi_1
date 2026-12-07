@@ -21,6 +21,8 @@
     bubbleTtlMs: 3 * 60 * 1000,
     /* v1.9.2: phiên đặt món tại quán (giỏ, quay lại từ Trang chủ) giữ tối đa 2 giờ kể từ lần quét gần nhất — GIẢ ĐỊNH. */
     flowTtlMs: 2 * 60 * 60 * 1000,
+    /* v1.9.5: không có thao tác nào trong app 30 phút → đóng phiên (giỏ vẫn giữ, quét lại QR là tiếp tục). */
+    idleTtlMs: 30 * 60 * 1000,
     /* Món tạm hết tại quầy tầng 2 (demo) — nhân viên bật/tắt trong panel demo. */
     defaultSoldOut: ['green-muse', 'cherry-rooibos'],
     unserveReasons: ['Khách không còn ở bàn', 'Yêu cầu trùng', 'Ngoài phạm vi phục vụ', 'Lý do khác'],
