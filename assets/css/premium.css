@@ -773,3 +773,36 @@ html[data-nav="back"]::view-transition-old(c8-page) { animation-name: c8-pop-out
 :root[data-theme="dark"] .segmented { background: #1C1C1C !important; }
 :root[data-theme="dark"] .segmented-item, :root[data-theme="dark"] .segmented-btn { color: #F5F5F5 !important; }
 :root[data-theme="dark"] .segmented-item.is-active, :root[data-theme="dark"] .segmented-btn.is-active { background: #F5F5F5 !important; color: #111 !important; }
+
+/* ═══ v1.8.7 — sửa lỗi ═══ */
+/* Ưu đãi / Ví / Chi tiết: vùng nội dung cuộn được */
+.pv-screen { display: flex !important; flex-direction: column; overflow: hidden; }
+.pv-screen > .promotion-sticky-region { flex: none; }
+.pv-screen > .screen-content { flex: 1 1 auto; min-height: 0; overflow-y: auto !important; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+/* Chi tiết sản phẩm: nội dung bên trong các mục thu gọn căn đều 2 bên (không thụt vào như mục con) */
+.pd-acc-body { padding: 0 0 16px !important; }
+.pd-acc-body .pd-fold-body { padding: 0 !important; margin: 0 !important; }
+.pd-acc-body .pd-steps { margin: 0 !important; padding: 0 !important; }
+.pd-acc-body .coverage-summary { margin: 0 0 10px !important; }
+.pd-acc-body .coverage-list { display: grid; gap: 8px; margin: 0 !important; }
+.pd-acc-body .coverage-row { display: flex !important; align-items: center; justify-content: space-between; gap: 12px; width: 100% !important; box-sizing: border-box; padding: 12px 14px !important; margin: 0 !important; border: 1px solid #E6E6E1; border-radius: 8px; }
+.pd-acc-body .coverage-variant { flex: 1; min-width: 0; white-space: normal; }
+.pd-acc-body .coverage-value { flex: none; display: inline-flex; align-items: center; gap: 4px; }
+.pd-tab .pd-fold-body { padding: 0 !important; margin: 0 !important; }
+.pd-also { padding-left: 0 !important; }
+.pd-also-head { padding: 0 20px !important; }
+.pd-also .pd-fold-body { padding: 0 !important; margin: 0 !important; }
+.pd-also .pd-related { display: flex; gap: 12px; margin: 0 !important; padding: 0 20px 4px !important; scroll-padding: 0 20px; overflow-x: auto; scroll-snap-type: x mandatory; }
+.pd-also .pd-related::after { content: ''; flex: 0 0 8px; }
+.pd-also .pd-related-card { flex: 0 0 calc((100% - 12px) / 2.35); scroll-snap-align: start; }
+.pd-also ~ .pd-disclaimer, .pd86-blocks > .pd-disclaimer { margin-top: 18px; }
+:root[data-theme="dark"] .pd-acc-body .coverage-row { border-color: #2A2A2A; }
+/* Cài đặt: các hàng thẳng cột — nhãn không xuống dòng ở hàng có điều khiển, phần mô tả màu thẳng với nhãn */
+#themeSeg, #langSeg { flex: none; margin-left: auto !important; }
+.acct-row:has(#themeSeg) .acct-row-label, .acct-row:has(#langSeg) .acct-row-label, .accent-row .acct-row-label { flex: 1 1 auto; min-width: 0; white-space: nowrap; }
+#themeSeg .segmented-item { padding: 0 12px !important; min-width: 0; }
+.acct-row:has(.switch) .acct-row-label { flex: 1 1 auto; min-width: 0; }
+.acct-row .switch { flex: none; margin-left: auto; }
+.accent-row.c8-accent-on { column-gap: 12px !important; row-gap: 2px !important; padding-top: 10px !important; padding-bottom: 10px !important; }
+.c8-accent-on .accent-name { padding-left: 36px !important; margin-top: 0 !important; }
+.pd86-blocks { padding: 0 0 24px !important; }

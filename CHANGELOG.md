@@ -1,5 +1,14 @@
 # COSMO8 User App — Changelog
 ## Vercel connect
+## 1.8.7 (07/12/2026)
+**Sửa lỗi**
+- Ưu đãi / Đổi điểm / Ví ưu đãi / màn chi tiết: cuộn trang được (trước đó bị khóa cuộn).
+- Chi tiết sản phẩm: nội dung trong Cách dùng, Tình trạng hàng (box từng phiên bản), tab Mô tả / Thành phần và dải Thường mua cùng căn đều 2 bên như các khối khác, không còn thụt vào như mục con.
+- Cài đặt: các hàng thẳng cột — nhãn "Chế độ", "Màu chủ đạo", "Ngôn ngữ" không xuống dòng, nút chọn và công tắc dồn phải, dòng "Đang dùng" thẳng với nhãn.
+- Đổi Tối → Sáng có lúc mất chữ: khi đổi chế độ, app gắn lại màu chủ đạo và tính lại giao diện ngay; trang mở lại bằng nút Back cũng áp lại chế độ/màu đã lưu.
+**Thay đổi**
+- Lịch sử đơn hàng chuyển từ Cài đặt sang trang Tôi.
+
 ## 1.8.6 (07/12/2026)
 **Cấu trúc điều hướng**
 - Thanh điều hướng: Trang chủ · QR · Đặt nước · Sản phẩm · Ưu đãi. "Tôi" rời thanh điều hướng, vào bằng avatar bên phải chuông thông báo trên header Trang chủ.

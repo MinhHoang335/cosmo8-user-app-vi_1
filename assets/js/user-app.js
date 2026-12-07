@@ -767,7 +767,15 @@
     } else {
       root.removeAttribute('data-theme');   /* system → CSS media query decides */
     }
+    /* v1.8.7 — đổi Tối → Sáng có lúc mất chữ tới khi chọn lại màu: gắn lại màu chủ đạo và ép trình duyệt tính lại style ngay. */
+    var acc = read('cosmo8-accent');
+    root.removeAttribute('data-accent');
+    void root.offsetWidth;
+    if (acc && acc !== 'rose') root.setAttribute('data-accent', acc);
+    root.classList.add('c8-restyle'); void document.body.offsetHeight; root.classList.remove('c8-restyle');
   }
+  /* Trang khôi phục từ bộ nhớ đệm (Back) có thể còn chế độ/màu cũ → áp lại theo lựa chọn đã lưu. */
+  window.addEventListener('pageshow', function (e) { if (e.persisted) applyTheme(read(THEME_KEY) || 'system'); });
 
   window.appTheme = {
     get: function () { return read(THEME_KEY) || 'system'; },
