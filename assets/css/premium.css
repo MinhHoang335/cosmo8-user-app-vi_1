@@ -858,3 +858,30 @@ html[data-nav="back"]::view-transition-old(c8-page) { animation-name: c8-pop-out
 .tier-demo-seg button.is-active { background: #111; color: #fff; font-weight: 600; }
 :root[data-theme="dark"] .tier-demo-seg { background: #1C1C1C; } :root[data-theme="dark"] .tier-demo-seg button { color: #F5F5F5; } :root[data-theme="dark"] .tier-demo-seg button.is-active { background: #F5F5F5; color: #111; }
 .tier-demo-seg button { white-space: nowrap; font-size: 11px; padding: 0 4px; }
+
+/* ═══ v1.9.0 — Đặt món tại quán: bubble Gọi nhân viên (toàn app), nhãn demo, thanh vị trí ═══ */
+.so-bubble { position: absolute; z-index: 120; right: 16px; bottom: calc(18px + 66px + 74px); display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 8px 16px 8px 8px; border: 0; border-radius: 999px; background: #111; color: #fff; box-shadow: 0 10px 24px rgba(0,0,0,.22); font-family: 'Montserrat', sans-serif; cursor: pointer; animation: soBubbleIn .28s ease-out; }
+.so-bubble[hidden] { display: none !important; }
+.so-bubble-icon { display: grid; width: 36px; height: 36px; place-items: center; border-radius: 50%; background: #fff; color: #111; }
+.so-bubble-icon svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.so-bubble-copy { display: grid; gap: 1px; text-align: left; }
+.so-bubble-copy strong { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.so-bubble-sub { font-size: 11px; opacity: .78; font-variant-numeric: tabular-nums; }
+.so-bubble.is-called .so-bubble-icon { background: #E6E6E1; }
+.so-bubble.is-called::after { content: ''; position: absolute; top: 8px; left: 36px; width: 8px; height: 8px; border-radius: 50%; background: #3DBA6F; box-shadow: 0 0 0 2px #111; }
+/* Có thanh hành động cố định (giỏ / đặt món) → bubble nâng lên trên, không che nút. */
+.device:has(.cafe-fixed-action:not([hidden])) .so-bubble { bottom: calc(18px + 66px + 84px + 64px); }
+@keyframes soBubbleIn { from { opacity: 0; transform: translateY(8px) scale(.96); } to { opacity: 1; transform: none; } }
+.so-demo-pill { position: absolute; z-index: 119; top: 58px; right: 16px; padding: 6px 10px; border: 1px dashed #8A8A8A; border-radius: 999px; background: rgba(255,255,255,.92); color: #555; font: 600 10px/1 'Montserrat', sans-serif; letter-spacing: .1em; text-transform: uppercase; text-decoration: none; }
+.so-loc-wrap { margin: 0 20px 12px; }
+.so-loc { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid #111; border-radius: 8px; background: #111; color: #fff; }
+.so-loc > svg { flex: none; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.5; }
+.so-loc-copy { display: grid; flex: 1; min-width: 0; gap: 2px; }
+.so-loc-copy strong { font-size: 15px; font-weight: 700; letter-spacing: .02em; }
+.so-loc-copy span { overflow: hidden; font-size: 11px; opacity: .75; text-overflow: ellipsis; white-space: nowrap; }
+.so-loc-tag { flex: none; padding: 4px 8px; border: 1px solid rgba(255,255,255,.5); border-radius: 999px; font-size: 9px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.so-loc.is-empty { border-color: #E6E6E1; background: #F3F2F0; color: #111; }
+:root[data-theme="dark"] .so-bubble { background: #F5F5F5; color: #111; }
+:root[data-theme="dark"] .so-bubble-icon { background: #111; color: #fff; }
+:root[data-theme="dark"] .so-loc { border-color: #3A3A3A; background: #1C1C1C; }
+:root[data-theme="dark"] .so-demo-pill { background: rgba(20,20,20,.92); color: #BDBDBD; }

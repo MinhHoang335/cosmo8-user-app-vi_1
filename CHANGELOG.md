@@ -1,5 +1,20 @@
 # COSMO8 User App — Changelog
 ## Vercel connect
+## 1.9.1 (07/12/2026)
+- Đặt món tại quán: dùng được voucher đổi điểm trong Ví (dùng kèm 1 voucher/mã khác, giống đặt nước thường); hủy đơn thì voucher được hoàn lại ví.
+
+## 1.9.0 (07/12/2026)
+**Tính năng mới — Đặt món tại quán (Silence Order)**
+- Chỉ mở bằng quét QR động tại cửa hàng (QR quầy tầng 1 khu mỹ phẩm, QR từng bàn tầng 2). Không có lối vào từ trang chủ / thanh điều hướng; mở URL trực tiếp, QR hết hạn (quá 3 phút), QR giả, bàn tạm đóng/đang dọn → bị chặn kèm hướng dẫn quét lại. Chưa đăng nhập → đăng nhập rồi xác minh lại QR (quá hạn thì không tự gắn vị trí cũ).
+- Sau khi quét vào thẳng menu nước của chi nhánh (khóa theo QR), đầu trang luôn có thanh vị trí "Tầng 2 · Bàn 08" / "Tầng 1 · Nhận tại quầy". Giỏ riêng theo tài khoản, không hẹn giờ.
+- Chỉ áp dụng ưu đãi kênh "Tại cửa hàng": giảm 10% đặt trước qua app, mã COSMO8NEW, voucher cuối tuần không áp; thêm ưu đãi tại quán giảm 8% (giả định).
+- Thanh toán: online dùng lại màn thanh toán hiện có (giữ đơn 10 phút); tiền mặt tại bàn/quầy → đơn "Đã đặt · Chờ thu tiền", nhân viên xác nhận đã thu tiền thì quầy mới được xác nhận đơn. Hủy sau khi đã trả tiền mặt → nhân viên hoàn tiền và ghi nhận. Đơn 0 ₫ gửi thẳng.
+- Quét QR mới cùng tài khoản → cập nhật ngay vị trí mọi đơn đang mở và yêu cầu gọi nhân viên; đơn của tài khoản khác cùng bàn không đổi.
+- Bubble "Gọi nhân viên" nổi toàn app sau khi quét QR bàn tầng 2, tự ẩn sau 3 phút; chạm là gửi (không hỏi lý do), không tạo trùng; ngoài phạm vi cửa hàng → từ chối.
+- Theo dõi đơn: vị trí hiện tại, trạng thái đơn và trạng thái thanh toán là 2 nhãn riêng; vòng đời cafe giữ nguyên (không có bước giao món). Lịch sử đơn hiện "Đặt tại quán · Bàn 08".
+- Màn QR: trình quét có thêm mẫu QR bàn 08, bàn 12, quầy tầng 1, ảnh QR cũ.
+- Chế độ demo nhân viên: hàng đợi đơn theo trạng thái (nhóm theo bàn), hàng đợi gọi nhân viên, mô phỏng tài khoản / hiện diện / đóng quán / trạng thái bàn / tua thời gian / món hết / khôi phục dữ liệu demo.
+
 ## 1.8.9 (07/12/2026)
 - Lối tắt Trang chủ: Đặt ngay · Hẹn lấy · Cửa hàng yêu thích · Đơn hàng (thay Sản phẩm bằng Cửa hàng yêu thích).
 - Thanh điều hướng: Trang chủ · Sản phẩm · QR (giữa) · Đặt nước · Ưu đãi.

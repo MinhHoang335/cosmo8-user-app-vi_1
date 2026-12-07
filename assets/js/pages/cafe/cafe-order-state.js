@@ -3,7 +3,11 @@
    Trạng thái đơn: placed (Đã đặt) → making (Thực hiện món) → ready (Sẵn sàng) → done (Hoàn thành); cancelled (Đã hủy). */
 (function () {
   var data = window.COSMO8_CAFE_DATA;
-  var DRAFT_KEY = 'cosmo8-cafe-draft-v2';
+  /* v1.9.0: trang Đặt món tại quán khai báo giỏ riêng theo tài khoản (window.COSMO8_CAFE_DRAFT_KEY) và kênh 'onsite'. */
+  var DRAFT_KEY = window.COSMO8_CAFE_DRAFT_KEY || 'cosmo8-cafe-draft-v2';
+  var CHANNEL = window.COSMO8_CAFE_CHANNEL || 'app';
+  var ONSITE_ACCOUNT_KEY = 'cosmo8-silence-account';
+  var DEFAULT_CUSTOMER = 'C8-1024';
   var ORDERS_KEY = 'cosmo8-cafe-orders-v2';
   var USED_PV_KEY = 'cosmo8-cafe-used-vouchers-v1';
   var STORE_ID_ALIASES = { 'landmark-81': 'landmark', 'crescent-mall': 'crescent' };
@@ -11,6 +15,10 @@
   var inFlightOrders = {};
 
   function clone(value) { return JSON.parse(JSON.stringify(value)); }
+  function channelAllowed(offer) { return ((offer && offer.channels) || ['app']).indexOf(CHANNEL) !== -1; }
+  /* Tài khoản đang đăng nhập trên máy (demo có thể đổi để mô phỏng khách khác). Đơn của tài khoản khác không báo/tích điểm trên máy này. */
+  function currentCustomerId() { try { return localStorage.getItem(ONSITE_ACCOUNT_KEY) || DEFAULT_CUSTOMER; } catch (e) { return DEFAULT_CUSTOMER; } }
+  function isMine(order) { return !order || !order.customerId || order.customerId === currentCustomerId(); }
   function read(key, fallback) {
     try {
       var value = JSON.parse(window.localStorage.getItem(key));
@@ -158,7 +166,7 @@
   }
   function bestAutoPromotion(subtotal, lines) {
     var best = null;
-    (data.autoPromotions || []).forEach(function (promo) {
+    (data.autoPromotions || []).filter(channelAllowed).forEach(function (promo) {
       var result = offerDiscount(promo, subtotal, lines);
       if (result.ok && (!best || result.amount > best.amount)) best = { id: promo.id, title: promo.title, desc: promo.desc, amount: result.amount };
     });
@@ -166,7 +174,7 @@
   }
   function nextAutoPromotionHint(subtotal, lines) {
     var hint = null;
-    (data.autoPromotions || []).forEach(function (promo) {
+    (data.autoPromotions || []).filter(channelAllowed).forEach(function (promo) {
       var result = offerDiscount(promo, subtotal, lines);
       if (!result.ok && !hint) hint = promo.title + ' — ' + result.reason.toLowerCase();
     });
@@ -189,7 +197,7 @@
   /* Danh sách voucher riêng của khách: voucher seed + voucher đổi điểm trong ví. */
   function availableVouchers() {
     var used = usedPersonalVouchers();
-    var personal = (data.personalVouchers || []).filter(function (v) { return used.indexOf(v.id) === -1; }).filter(function (v) { return !window.COSMO8_LOYALTY || window.COSMO8_LOYALTY.tierAllows(v); }).map(function (v) {
+    var personal = (data.personalVouchers || []).filter(function (v) { return used.indexOf(v.id) === -1; }).filter(channelAllowed).filter(function (v) { return !window.COSMO8_LOYALTY || window.COSMO8_LOYALTY.tierAllows(v); }).map(function (v) {
       return Object.assign({ source: 'personal', scope: 'cafe', stack: false, scopeLabel: 'Chỉ cafe · chọn 1, dùng kèm voucher đổi điểm' }, v);
     });
     return personal.concat(walletVouchers());
@@ -198,6 +206,7 @@
     if (!selection) return null;
     if (selection.kind === 'code') {
       var code = data.promoCodes[String(selection.code || '').toUpperCase()];
+      if (code && !channelAllowed(code)) return { source: 'code', id: 'code:' + code.code, code: code.code, title: code.title, notAllowed: true };
       return code ? Object.assign({ source: 'code', id: 'code:' + code.code }, code) : null;
     }
     return availableVouchers().find(function (v) { return v.id === selection.id; }) || null;
@@ -212,7 +221,8 @@
     var offer = resolveSelectedOffer(selection);
     var voucher = null;
     var voucherError = '';
-    if (offer) {
+    if (offer && offer.notAllowed) voucherError = CHANNEL === 'onsite' ? 'Mã này không áp dụng cho đặt món tại quán' : 'Mã này không áp dụng cho đặt trước qua app';
+    else if (offer) {
       var result = offerDiscount(offer, subtotal, lines);
       if (result.ok) voucher = { id: offer.id, source: offer.source, walletId: offer.walletId, code: offer.code, title: offer.title, amount: Math.min(result.amount, afterAuto) };
       else voucherError = result.reason;
@@ -423,7 +433,7 @@
           o.status = 'cancelled'; o.cancelReason = 'Quá hạn thanh toán'; o.cancelledBy = 'payment'; o.cancelledAt = new Date().toISOString();
           o.voucherReturned = returnVoucher(o.voucher); if (o.pointVoucher) o.voucherReturned = returnVoucher(o.pointVoucher) || o.voucherReturned;
           o.payment.status = 'failed'; o.history = (o.history || []).concat([{ status: 'cancelled', at: o.cancelledAt }]); changed = true;
-          if (window.COSMO8_NOTIFY) { try { window.COSMO8_NOTIFY.orderStatus(o, 'cafe', 'awaiting_payment'); } catch (e) {} }
+          if (window.COSMO8_NOTIFY && isMine(o)) { try { window.COSMO8_NOTIFY.orderStatus(o, 'cafe', 'awaiting_payment'); } catch (e) {} }
         }
       });
       if (changed) write(ORDERS_KEY, list);
@@ -439,7 +449,7 @@
       if (index === -1) orders.unshift(order); else orders[index] = order;
       write(ORDERS_KEY, orders);
       /* Thông báo khi trạng thái đơn đổi (đã đặt, đang làm, sẵn sàng, hoàn thành, hủy). */
-      if (window.COSMO8_NOTIFY) { try { var st = storeById(order.storeId); window.COSMO8_NOTIFY.orderStatus(order, 'cafe', prevStatus, st && (st.shortName || st.name)); } catch (e) {} }
+      if (window.COSMO8_NOTIFY && isMine(order)) { try { var st = storeById(order.storeId); window.COSMO8_NOTIFY.orderStatus(order, 'cafe', prevStatus, st && (st.shortName || st.name)); } catch (e) {} }
       return clone(order);
     },
     /* Khôi phục các món của một đơn cũ vào giỏ (Đặt lại). Món đã hết sẽ bị bỏ qua. */
@@ -483,6 +493,8 @@
     setDemoNewCustomer: function (on) { try { if (on) localStorage.setItem(DEMO_NEW_KEY, '1'); else localStorage.removeItem(DEMO_NEW_KEY); } catch (e) {} },
     getDemoNow: function () { try { return localStorage.getItem(DEMO_NOW_KEY) || ''; } catch (e) { return ''; } },
     setDemoNow: function (v) { try { if (v) localStorage.setItem(DEMO_NOW_KEY, v); else localStorage.removeItem(DEMO_NOW_KEY); } catch (e) {} },
+    currentCustomerId: currentCustomerId,
+    channel: CHANNEL,
     statusLabel: function (status) {
       return { awaiting_payment: 'Chờ thanh toán', placed: 'Đã đặt', making: 'Thực hiện món', ready: 'Sẵn sàng', done: 'Hoàn thành', cancelled: 'Đã hủy' }[status] || 'Đã đặt';
     }
@@ -613,7 +625,9 @@
       order.cancelledAt = new Date().toISOString();
       order.voucherReturned = returnVoucher(order.voucher);
       if (order.pointVoucher) order.voucherReturned = returnVoucher(order.pointVoucher) || order.voucherReturned;
-      if (order.payment.status === 'paid' && !order.payment.zeroTotal) order.payment.status = 'refunding';
+      if (order.payment.status === 'paid_cash') order.payment.status = 'refund_cash_pending';
+      else if (order.payment.status === 'pending_collection') order.payment.status = 'not_collected';
+      else if (order.payment.status === 'paid' && !order.payment.zeroTotal) order.payment.status = 'refunding';
       else if (order.payment.status === 'pending') order.payment.status = 'failed';
       order.history = (order.history || []).concat([{ status: 'cancelled', at: order.cancelledAt }]);
       return state.saveOrder(order);
@@ -621,7 +635,8 @@
     progressOrder: function (orderId) {
       var order = state.getOrder(orderId);
       if (!order) return null;
-      if ((order.payment && order.payment.status === 'pending') || order.status === 'awaiting_payment') return order;
+      /* v1.9.0: đơn tiền mặt tại quán chưa thu tiền → cửa hàng chưa được xác nhận/bắt đầu pha. */
+      if ((order.payment && (order.payment.status === 'pending' || order.payment.status === 'pending_collection')) || order.status === 'awaiting_payment') return order;
       var statuses = ['placed', 'making', 'ready', 'done'];
       var index = statuses.indexOf(order.status);
       if (index >= 0 && index < statuses.length - 1) {
@@ -639,7 +654,7 @@
       while (order && statuses.indexOf(order.status) < statuses.indexOf(status)) {
         var before = order.status;
         order = this.progressOrder(orderId);
-        if (order.payment && order.payment.status === 'pending') break;
+        if (order.payment && (order.payment.status === 'pending' || order.payment.status === 'pending_collection')) break;
         if (order.status === before) break;
       }
       return order;
@@ -653,9 +668,127 @@
       order.payment.method = m.id; order.payment.label = m.name;
       return state.saveOrder(order);
     },
+    /* ── v1.9.0 Đặt món tại quán (Silence Order) ──────────────────────────
+       Đơn kênh SILENCE_QR: gắn tài khoản + vị trí phục vụ hiện tại (có thể bị ghi đè khi cùng tài khoản quét QR mới).
+       Online: Chờ thanh toán → Đã đặt khi cổng xác nhận. Tiền mặt: Đã đặt + pending_collection; nhân viên xác nhận thu tiền
+       rồi cửa hàng mới xác nhận đơn (progressOrder bị khóa). Không có hẹn giờ, không có bước giao món. */
+    placeOnsiteOrder: function (idempotencyKey, checkout) {
+      idempotencyKey = idempotencyKey || ('onsite-' + Date.now());
+      checkout = checkout || {};
+      var existing = state.getOrders().find(function (order) { return order.idempotencyKey === idempotencyKey; });
+      if (existing) return Promise.resolve(clone(existing));
+      if (inFlightOrders[idempotencyKey]) return inFlightOrders[idempotencyKey];
+      var draft = state.getDraft();
+      var store = storeById(draft.storeId);
+      var loc = checkout.location;
+      if (!checkout.customerId) return Promise.reject(new Error('Vui lòng đăng nhập để đặt món.'));
+      if (!loc || !loc.stationId) return Promise.reject(new Error('Chưa xác định vị trí phục vụ. Vui lòng quét lại mã QR tại bàn/quầy.'));
+      if (!store || checkout.onsiteOpen === false) return Promise.reject(new Error('Cửa hàng đang tạm ngừng nhận đơn tại quán.'));
+      if (!draft.lines.length) return Promise.reject(new Error('Giỏ hàng đang trống.'));
+      var bad = draft.lines.filter(function (line) { return !isAvailable(draft.storeId, line.productId); });
+      if (bad.length) return Promise.reject(new Error('Có món vừa tạm hết: ' + bad.map(function (l) { var it = itemById(l.productId); return it ? it.name : 'Món'; }).join(', ') + '. Vui lòng sửa giỏ hàng.'));
+      var totals = computeTotals(draft.lines, checkout.voucherSelection || null, checkout.pointSelection || null);
+      if (checkout.expectedTotal != null && checkout.expectedTotal !== totals.total) {
+        var err = new Error('Tổng tiền vừa thay đổi: ' + formatVnd(checkout.expectedTotal) + ' → ' + formatVnd(totals.total) + '. Vui lòng xem lại trước khi đặt.');
+        err.code = 'TOTAL_CHANGED'; err.total = totals.total; return Promise.reject(err);
+      }
+      var zero = totals.total <= 0;
+      var cash = checkout.paymentMethod === 'cash';
+      var method = cash ? { id: 'cash', name: 'Tiền mặt', online: false } : paymentMethodById(checkout.paymentMethod);
+      if (!zero && (!method || (!cash && !method.online))) return Promise.reject(new Error('Vui lòng chọn phương thức thanh toán.'));
+      if (!zero && cash && checkout.presenceVerified === false) return Promise.reject(new Error('Không xác minh được bạn đang ở cửa hàng nên chưa thể chọn tiền mặt. Hãy dùng thanh toán online.'));
+      var payNow = !zero && !cash;
+      var st0 = payNow ? 'awaiting_payment' : 'placed';
+      var summary = cartSummary(draft);
+      var now = new Date().toISOString();
+      var order = {
+        id: makeOrderId(),
+        orderChannel: 'SILENCE_QR',
+        customerId: checkout.customerId,
+        customerName: checkout.customerName || '',
+        onsiteSessionId: checkout.sessionId || null,
+        pickupCode: 'C8-' + String(Math.floor(100 + Math.random() * 900)),
+        storeId: draft.storeId,
+        lines: clone(draft.lines),
+        itemCount: summary.count,
+        subtotal: totals.subtotal,
+        autoPromotion: totals.autoPromotion,
+        voucher: totals.voucher,
+        pointVoucher: totals.pointVoucher,
+        discount: totals.discount,
+        total: totals.total,
+        pointsEarned: totals.pointsEarned,
+        pointsCredited: false,
+        pickupMode: 'onsite',
+        pickup: { mode: 'onsite' },
+        serviceLocation: clone(loc),
+        locationUpdatedAt: now,
+        idempotencyKey: idempotencyKey,
+        status: st0,
+        payment: zero
+          ? { method: 'none', label: 'Không cần thanh toán (0 ₫)', online: false, status: 'paid', zeroTotal: true, paidAt: now, expiresAt: null }
+          : cash
+            ? { method: 'cash', label: 'Tiền mặt', online: false, status: 'pending_collection', expiresAt: null }
+            : { method: method.id, label: method.name, online: true, status: 'pending', expiresAt: new Date(Date.now() + 10 * 60 * 1000).toISOString() },
+        history: [{ status: st0, at: now }],
+        events: [{ type: 'ORDER_CREATED', at: now, actor: checkout.customerId, source: 'app' }],
+        createdAt: now
+      };
+      inFlightOrders[idempotencyKey] = new Promise(function (resolve) {
+        setTimeout(function () {
+          consumeVoucher(order.voucher); consumeVoucher(order.pointVoucher);
+          state.saveOrder(order);
+          state.clearDraft();
+          resolve(clone(order));
+          delete inFlightOrders[idempotencyKey];
+        }, 600);
+      });
+      return inFlightOrders[idempotencyKey];
+    },
+    /* Nhân viên xác nhận đã thu tiền mặt tại bàn/quầy → mở khóa "Xác nhận đơn". */
+    confirmCashPayment: function (orderId, staffId) {
+      var order = state.getOrder(orderId);
+      if (!order || order.status === 'cancelled') throw new Error('Đơn không còn hiệu lực.');
+      if (order.payment.status !== 'pending_collection') return order;
+      var now = new Date().toISOString();
+      order.payment.status = 'paid_cash'; order.payment.paidAt = now; order.payment.collectedBy = staffId || 'staff-demo';
+      order.payment.collectedAt = order.serviceLocation ? order.serviceLocation.label : '';
+      order.events = (order.events || []).concat([{ type: 'CASH_COLLECTED', at: now, actor: staffId || 'staff-demo', source: 'staff' }]);
+      return state.saveOrder(order);
+    },
+    /* Khách hủy sau khi đã đưa tiền mặt (trước khi quán xác nhận) → nhân viên hoàn tiền tại bàn/quầy rồi ghi nhận. */
+    confirmCashRefund: function (orderId, staffId) {
+      var order = state.getOrder(orderId);
+      if (!order || order.payment.status !== 'refund_cash_pending') return order;
+      var now = new Date().toISOString();
+      order.payment.status = 'refunded_cash'; order.payment.refundedAt = now;
+      order.events = (order.events || []).concat([{ type: 'CASH_REFUNDED', at: now, actor: staffId || 'staff-demo', source: 'staff' }]);
+      return state.saveOrder(order);
+    },
+    /* Cùng tài khoản quét QR mới → ghi đè vị trí trên MỌI đơn tại quán chưa kết thúc (không giữ snapshot vị trí cũ). */
+    updateOnsiteLocation: function (customerId, loc) {
+      var list = state.getOrders(), now = new Date().toISOString(), changed = [];
+      list.forEach(function (o) {
+        if (o.orderChannel !== 'SILENCE_QR' || o.customerId !== customerId) return;
+        if (o.status === 'done' || o.status === 'cancelled') return;
+        o.serviceLocation = clone(loc); o.locationUpdatedAt = now;
+        o.events = (o.events || []).concat([{ type: 'LOCATION_UPDATED', at: now, actor: customerId, source: 'qr-scan' }]);
+        changed.push(o.id);
+      });
+      if (changed.length) write(ORDERS_KEY, list);
+      return changed;
+    },
+    /* Demo: cổng không phản hồi quá 10 phút. */
+    expirePayment: function (orderId) {
+      var list = read(ORDERS_KEY, []);
+      var o = list.find(function (x) { return x.id === orderId; });
+      if (o && o.status === 'awaiting_payment') { o.payment.expiresAt = new Date(Date.now() - 1000).toISOString(); write(ORDERS_KEY, list); }
+      return state.getOrder(orderId);
+    },
     /* Tích điểm khi đơn Hoàn thành (một lần). COD được xem như đã thu tiền tại quầy. */
     creditPoints: function (order) {
       if (order.pointsCredited || !order.pointsEarned) return;
+      if (!isMine(order)) { order.pointsCredited = true; return; } /* demo: điểm của tài khoản khác tích ở máy của họ */
       if (order.payment.status === 'cod') order.payment.status = 'paid-at-counter';
       if (window.COSMO8_LOYALTY && window.COSMO8_LOYALTY.earn) {
         var st0 = storeById(order.storeId);

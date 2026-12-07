@@ -23,6 +23,7 @@
     return (same ? 'Hôm nay' : pad(d.getDate()) + '/' + pad(d.getMonth() + 1)) + ', ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
   }
   function modeLabel(o) {
+    if (o.channel === 'cafe' && o.mode === 'onsite') return 'Đặt tại quán · ' + (o.locLabel || '');
     if (o.channel === 'cafe') return o.mode === 'counter' ? 'Mua tại quầy' : o.mode === 'scheduled' ? 'Đặt qua app · Hẹn lấy ' + (o.time || '') : 'Đặt qua app · Lấy ngay';
     return o.mode === 'instore' ? 'Mua tại cửa hàng' : o.mode === 'pickup' ? 'Đặt online · Nhận tại cửa hàng' : 'Đặt online · Giao tận nơi' + (o.carrier ? ' (' + o.carrier + ')' : '');
   }
@@ -40,8 +41,20 @@
   function cafeOrders() {
     if (!window.cafeOrderState) return [];
     var statusMap = { awaiting_payment: 'awaiting', placed: 'placed', received: 'placed', making: 'preparing', ready: 'ready', done: 'completed', cancelled: 'cancelled' };
-    return window.cafeOrderState.getOrders().map(function (order) {
+    /* v1.9.0: đơn Đặt món tại quán (SILENCE_QR) chỉ hiện với đúng tài khoản đã đặt; mở màn theo dõi riêng. */
+    var me = window.cafeOrderState.currentCustomerId ? window.cafeOrderState.currentCustomerId() : null;
+    return window.cafeOrderState.getOrders().filter(function (order) { return !order.customerId || order.customerId === me; }).map(function (order) {
       var store = window.cafeOrderState.storeById(order.storeId);
+      if (order.orderChannel === 'SILENCE_QR') {
+        return decorate({
+          id: order.id, channel: 'cafe', mode: 'onsite', locLabel: order.serviceLocation ? order.serviceLocation.label : '', local: true,
+          href: '../silence/silence-order-status.html?order=' + encodeURIComponent(order.id),
+          payHref: '../silence/silence-payment.html?order=' + encodeURIComponent(order.id), payExpiresAt: order.payment && order.payment.expiresAt,
+          store: store ? store.name.replace('COSMO8 ', '') : 'Cafe', createdAt: order.createdAt,
+          date: when(order.createdAt), status: statusMap[order.status] || 'placed', pickupCode: order.pickupCode, total: order.total,
+          items: order.lines.map(function (line) { var item = window.cafeOrderState.itemById(line.productId); return [item ? item.name : 'Món cafe', line.qty, window.cafeOrderState.lineUnitPrice(line)]; })
+        });
+      }
       var sched = order.pickup && order.pickup.mode === 'scheduled';
       return decorate({
         id: order.id, channel: 'cafe', mode: sched ? 'scheduled' : 'asap', time: order.pickup && order.pickup.time + (order.pickup.date && window.cafeOrderState.dayOffset(order.pickup.date) !== 0 ? ' · ' + window.cafeOrderState.dayLabel(order.pickup.date) : ''), local: true,

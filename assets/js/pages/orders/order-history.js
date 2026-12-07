@@ -37,6 +37,8 @@
       return '<span class="order-mode-chip mode-' + o.mode + '">' + escapeHtml(o.modeLabel) + '</span>';
     }
     function actionHtml(o) {
+      /* v1.9.0: đơn Đặt món tại quán chỉ đặt lại được sau khi quét QR tại cửa hàng → mở xem đơn. */
+      if (o.mode === 'onsite' && o.href && (o.status === 'cancelled' || o.status === 'ready')) return '<a class="btn btn-sm btn-secondary order-action" href="' + o.href + '">Xem đơn tại quán</a>';
       if (o.status === 'cancelled') return '<button class="btn btn-sm btn-secondary order-action" type="button" data-order-reorder>Đặt lại</button>';
       if (o.status === 'awaiting' && o.payHref) return '<a class="btn btn-sm btn-primary order-action" href="' + o.payHref + '">Thanh toán tiếp</a>';
       if (o.status === 'completed' || o.status === 'purchased') {

@@ -10,6 +10,9 @@
   var params = new URLSearchParams(window.location.search);
   var requestedStore = params.get('store');
   var draft = state.getDraft();
+  /* v1.9.0: Đặt món tại quán — chi nhánh khóa theo QR, không đổi cửa hàng (silence-menu.js khai báo COSMO8_SILENCE_MENU). */
+  var silence = window.COSMO8_SILENCE_MENU;
+  if (silence) { if (!silence.storeId) return; draft = state.selectStore(silence.storeId); requestedStore = null; }
   if (requestedStore) {
     var targetStore = state.storeById(requestedStore);
     if (!targetStore || !targetStore.cafeEnabled || !targetStore.isOpen) {
@@ -251,11 +254,13 @@
     if (event.key === 'Escape' && sheet.classList.contains('is-open')) { event.preventDefault(); closeModifier(); }
   });
 
+  var bannerIcon = document.querySelector('.cafe-store-banner .cafe-store-icon');
+  if (bannerIcon) {
   document.getElementById('cafeMenuStoreName').textContent = store.name;
   document.getElementById('cafeMenuStoreMeta').textContent = store.address + ' · ' + store.eta;
-  var bannerIcon = document.querySelector('.cafe-store-banner .cafe-store-icon');
   bannerIcon.className = 'cafe-store-icon ' + store.tint;
-  setTimeout(function () { if (window.cosmoStoreAvatarHtml) { var h = window.cosmoStoreAvatarHtml(store.id || store.name); if (h) { bannerIcon.innerHTML = h; bannerIcon.classList.add('has-avatar'); } } }, 0);
+  }
+  if (bannerIcon) setTimeout(function () { if (window.cosmoStoreAvatarHtml) { var h = window.cosmoStoreAvatarHtml(store.id || store.name); if (h) { bannerIcon.innerHTML = h; bannerIcon.classList.add('has-avatar'); } } }, 0);
   Array.prototype.slice.call(document.querySelectorAll('[data-cafe-cat]')).forEach(function (chip) {
     chip.addEventListener('click', function () {
       activeCategory = chip.dataset.cafeCat;

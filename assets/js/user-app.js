@@ -1395,3 +1395,23 @@
     } catch (err) {}
   }, true);
 })();
+
+/* ───────────────────────────────────────────────────────────────
+   v1.9.0 — Đặt món tại quán: bubble "Gọi nhân viên" nổi toàn app.
+   Sau khi quét QR bàn tầng 2, bubble sống tới scannedAt + 3 phút trên MỌI màn. Trang thường không nạp sẵn
+   module tại quán → chỉ nạp khi tài khoản đang có bubble còn hạn.
+   ─────────────────────────────────────────────────────────────── */
+(function () {
+  if (window.silenceUi) return;
+  try {
+    var s = JSON.parse(localStorage.getItem('cosmo8-silence-v1') || 'null');
+    var acc = localStorage.getItem('cosmo8-silence-account') || 'C8-1024';
+    var ses = s && s.sessions && s.sessions[acc];
+    if (!ses || !ses.callBubbleExpiresAt || ses.callBubbleExpiresAt <= Date.now() + (s.clockOffset || 0)) return;
+  } catch (e) { return; }
+  var me = document.querySelector('script[src*="user-app.js"]');
+  var base = me ? me.getAttribute('src').replace(/user-app\.js.*$/, '') : '../../assets/js/';
+  ['data/silence.js', 'pages/silence/silence-state.js', 'pages/silence/silence-ui.js'].forEach(function (f) {
+    var el = document.createElement('script'); el.src = base + f; el.async = false; document.body.appendChild(el);
+  });
+})();
