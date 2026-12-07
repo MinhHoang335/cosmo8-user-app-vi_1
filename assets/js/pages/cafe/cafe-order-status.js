@@ -123,11 +123,12 @@
     document.getElementById('statusBill').innerHTML = bill;
 
     document.getElementById('statusItems').innerHTML = order.lines.map(function (line) {
+      /* v1.9.3: món đã rời thực đơn vẫn hiện (tên lưu lúc đặt; đơn cũ chưa lưu tên → "Món không còn trong thực đơn"). */
       var item = state.itemById(line.productId);
-      if (!item) return '';
       var detail = state.modifierSummary(line) || 'Tiêu chuẩn';
       if (line.note) detail += ' · Ghi chú: ' + line.note;
-      return '<article class="cafe-status-order-line"><div class="cafe-status-order-main"><strong>' + esc(item.name) + '</strong><span>' + esc(detail) + '</span></div><div class="cafe-status-order-price"><span>×' + line.qty + '</span><strong>' + fmt(state.lineUnitPrice(line) * line.qty) + '</strong></div></article>';
+      var price = item || line.unitPrice != null ? fmt(state.lineUnitPrice(line) * line.qty) : (order.lines.length === 1 ? fmt(order.subtotal) : '—');
+      return '<article class="cafe-status-order-line"><div class="cafe-status-order-main"><strong>' + esc(state.lineName ? state.lineName(line) : (item ? item.name : 'Món')) + '</strong><span>' + esc(detail) + '</span></div><div class="cafe-status-order-price"><span>×' + line.qty + '</span><strong>' + price + '</strong></div></article>';
     }).join('');
 
     document.getElementById('statusDemo').hidden = status === 'done' || status === 'cancelled';

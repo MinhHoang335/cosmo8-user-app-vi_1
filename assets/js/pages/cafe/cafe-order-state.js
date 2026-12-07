@@ -71,8 +71,13 @@
     draft.updatedAt = new Date().toISOString();
     return write(DRAFT_KEY, draft);
   }
+  /* v1.9.3: đơn lưu kèm tên + đơn giá món lúc đặt (line.name / line.unitPrice). Món đã rời thực đơn (đơn cũ trước khi đổi menu)
+     vẫn hiển thị được trong theo dõi đơn / lịch sử. */
+  function lineName(line) { var it = itemById(line.productId); return it ? it.name : (line.name || 'Món không còn trong thực đơn'); }
+  function snapshotLines(lines) { return clone(lines).map(function (l) { var it = itemById(l.productId); if (it) l.name = it.name; l.unitPrice = lineUnitPrice(l); return l; }); }
   function lineUnitPrice(line) {
     var item = itemById(line.productId);
+    if (!item && line.unitPrice != null) return line.unitPrice;
     var total = item ? item.price : 0;
     Object.keys(line.modifiers || {}).forEach(function (groupId) {
       var group = groupById(groupId);
@@ -469,6 +474,7 @@
     groupVisible: groupVisible,
     isAvailable: isAvailable,
     lineUnitPrice: lineUnitPrice,
+    lineName: lineName,
     modifierSummary: modifierSummary,
     cartSummary: cartSummary,
     validateModifiers: validateModifiers,
@@ -560,7 +566,7 @@
         pickupCode: 'C8-' + String(Math.floor(100 + Math.random() * 900)),
         callName: String(checkout.callName || '').replace(/\s+/g, ' ').trim().slice(0, 30),
         storeId: draft.storeId,
-        lines: clone(draft.lines),
+        lines: snapshotLines(draft.lines),
         itemCount: summary.count,
         subtotal: totals.subtotal,
         autoPromotion: totals.autoPromotion,
@@ -709,7 +715,7 @@
         onsiteSessionId: checkout.sessionId || null,
         pickupCode: 'C8-' + String(Math.floor(100 + Math.random() * 900)),
         storeId: draft.storeId,
-        lines: clone(draft.lines),
+        lines: snapshotLines(draft.lines),
         itemCount: summary.count,
         subtotal: totals.subtotal,
         autoPromotion: totals.autoPromotion,

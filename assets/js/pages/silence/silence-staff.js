@@ -14,7 +14,7 @@
   function ago(ms) { var m = Math.max(0, Math.floor(ms / 60000)); var s = Math.max(0, Math.floor(ms / 1000) % 60); return m + ' phút ' + String(s).padStart(2, '0') + 's'; }
   function toast(m, t) { if (window.appToast) window.appToast.show(m, t || 'success'); }
   function acc(id) { var a = svc.accountById(id); return a.short + ' · ' + a.id; }
-  function items(o) { return o.lines.map(function (l) { var it = state.itemById(l.productId); return l.qty + '× ' + (it ? it.name : 'Món'); }).join(', '); }
+  function items(o) { return o.lines.map(function (l) { var it = state.itemById(l.productId); return l.qty + '× ' + state.lineName(l); }).join(', '); }
   function locKey(o) { var l = o.serviceLocation || {}; return (l.type === 'TABLE' ? '2-' : '1-') + (l.tableId || 'Z'); }
 
   function orderCard(o) {

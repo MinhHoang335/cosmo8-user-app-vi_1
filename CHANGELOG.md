@@ -1,5 +1,9 @@
 # COSMO8 User App — Changelog
 ## Vercel connect
+## 1.9.3 (07/12/2026)
+**Sửa lỗi**
+- Theo dõi đơn: mục "Món đã đặt" bị trống với đơn đặt trước khi đổi thực đơn (mã món cũ không còn). Đơn mới lưu kèm tên và đơn giá món lúc đặt; đơn cũ hiện "Món không còn trong thực đơn" kèm tùy chọn, số lượng, giá. Áp dụng cả lịch sử đơn, đơn tại quán và màn demo nhân viên.
+
 ## 1.9.2 (07/12/2026)
 - Thanh điều hướng: bỏ hiệu ứng bong bóng tròn trượt theo tab. QR luôn là bong bóng tròn ở giữa; tab đang chọn sáng trắng, chữ đậm, có vạch chỉ báo nhỏ phía trên icon.
 - Lối tắt Trang chủ: "Hẹn lấy" đổi thành "Sản phẩm"; "Cửa hàng yêu thích" đổi tên thành "Yêu thích", vào trong chọn Cửa hàng yêu thích / Sản phẩm yêu thích.

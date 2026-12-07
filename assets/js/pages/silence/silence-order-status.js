@@ -55,7 +55,7 @@
     var l = o.serviceLocation;
     var lines = o.lines.map(function (line) {
       var it = state.itemById(line.productId), mod = state.modifierSummary(line);
-      return '<div class="so-oline"><span>' + line.qty + ' × ' + esc(it ? it.name : 'Món') + (mod ? '<small>' + esc(mod) + '</small>' : '') + '</span><b>' + fmt(state.lineUnitPrice(line) * line.qty) + '</b></div>';
+      return '<div class="so-oline"><span>' + line.qty + ' × ' + esc(state.lineName(line)) + (mod ? '<small>' + esc(mod) + '</small>' : '') + '</span><b>' + fmt(state.lineUnitPrice(line) * line.qty) + '</b></div>';
     }).join('');
     var canCancel = o.status === 'placed' || o.status === 'awaiting_payment';
     var actions = '';

@@ -52,7 +52,7 @@
           payHref: '../silence/silence-payment.html?order=' + encodeURIComponent(order.id), payExpiresAt: order.payment && order.payment.expiresAt,
           store: store ? store.name.replace('COSMO8 ', '') : 'Cafe', createdAt: order.createdAt,
           date: when(order.createdAt), status: statusMap[order.status] || 'placed', pickupCode: order.pickupCode, total: order.total,
-          items: order.lines.map(function (line) { var item = window.cafeOrderState.itemById(line.productId); return [item ? item.name : 'Món cafe', line.qty, window.cafeOrderState.lineUnitPrice(line)]; })
+          items: order.lines.map(function (line) { var item = window.cafeOrderState.itemById(line.productId); return [item ? item.name : (line.name || 'Món không còn trong thực đơn'), line.qty, window.cafeOrderState.lineUnitPrice(line)]; })
         });
       }
       var sched = order.pickup && order.pickup.mode === 'scheduled';
@@ -64,7 +64,7 @@
         date: when(order.createdAt), status: statusMap[order.status] || 'placed', pickupCode: order.pickupCode, total: order.total,
         items: order.lines.map(function (line) {
           var item = window.cafeOrderState.itemById(line.productId);
-          return [item ? item.name : 'Món cafe', line.qty, window.cafeOrderState.lineUnitPrice(line)];
+          return [item ? item.name : (line.name || 'Món không còn trong thực đơn'), line.qty, window.cafeOrderState.lineUnitPrice(line)];
         })
       });
     });
