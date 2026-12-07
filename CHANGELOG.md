@@ -1,5 +1,14 @@
 # COSMO8 User App — Changelog
 ## Vercel connect
+## 2.0.0 (07/12/2026)
+**Điều hướng**
+- Thanh điều hướng: Trang chủ · Sản phẩm · QR (giữa) · Đặt nước · Tôi — "Tôi" thế chỗ "Ưu đãi".
+- Lối tắt Trang chủ: Ưu đãi · Yêu thích · Đơn hàng · Cài đặt.
+**Đơn nước tự chạy trạng thái (bản demo)**
+- Bỏ bảng mô phỏng phía cửa hàng ở màn theo dõi đơn và lối vào "Demo nhân viên". Đơn tự chuyển trạng thái, mỗi bước cách 5 giây: Đã đặt → Thực hiện món → Sẵn sàng → Hoàn thành (đơn online bắt đầu đếm sau khi thanh toán thành công; đơn tiền mặt tại quán tự ghi nhận "Đã thu tiền mặt" sau 5 giây rồi mới chạy tiếp). Mỗi bước có thông báo; hoàn thành thì tự tích điểm.
+**Dọn dữ liệu cũ**
+- Xóa đơn cafe mẫu của thực đơn cũ (Oat Latte, Matcha Latte, Americano…), đơn đặt trên máy chứa món của thực đơn cũ, khách/đơn/yêu cầu gọi nhân viên mẫu tại quán, và thông báo trỏ tới các đơn đó (chạy 1 lần khi mở app).
+
 ## 1.9.9 (07/12/2026)
 **Sửa giao diện — Demo nhân viên**
 - Khoảng cách thống nhất: header → tab 16px, tab → hàng lọc trạng thái 12px, hàng lọc → đường kẻ 12px, đường kẻ → nội dung 16px; lề trái/phải 20px. Tab Gọi NV và Mô phỏng cùng nhịp với tab Đơn (trước đây dính sát / lệch nhau).

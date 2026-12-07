@@ -119,7 +119,7 @@
   function boot() {
     if (/silence-staff/.test(window.location.pathname)) return; /* panel nhân viên: không có bubble/nhãn demo */
     renderBubble();
-    if (window.COSMO8_SILENCE_PAGE) addDemoPill();
+    /* v2.0.0: bỏ lối vào "Demo nhân viên" — đơn tại quán tự chạy trạng thái. Panel vẫn mở được bằng URL screens/silence/silence-staff.html để thử tình huống. */
     setInterval(renderBubble, 1000);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();

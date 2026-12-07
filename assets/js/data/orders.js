@@ -4,14 +4,11 @@
      retail : instore (mua tại cửa hàng) · pickup (đặt app, nhận tại cửa hàng) · delivery (đặt app, giao tận nơi)
    Đơn mua tại chỗ (counter / instore) KHÔNG có tiến trình thực hiện: status = 'purchased'. */
 (function () {
+  /* v2.0.0: bỏ các đơn cafe mẫu của thực đơn cũ (Oat Latte, Matcha Latte, Americano…) — đơn cafe giờ lấy từ đơn thật đặt trong app. */
   var staticOrders = [
-    { id: 'CF2607-0421', channel: 'cafe', mode: 'asap', store: 'Nguyễn Huệ', date: 'Hôm nay, 10:23', status: 'preparing', items: [['Oat Latte', 1, 55000], ['Bánh bông lan', 1, 34000]] },
     { id: 'RT2607-1180', channel: 'retail', mode: 'pickup', store: 'Thảo Điền', date: 'Hôm nay, 09:12', status: 'ready', items: [['COSRX Advanced Snail 96 Mucin', 1, 315000], ['Anua Heartleaf 77% Soothing Toner', 1, 240000], ['Torriden Cellmazing Firming Cream', 1, 150000]] },
     { id: 'RT2507-1402', channel: 'retail', mode: 'delivery', store: 'Kho online', date: '25/07, 14:02', status: 'shipping', carrier: 'GHN Express', items: [['Beauty of Joseon Relief Sun SPF50+', 2, 320000]] },
     { id: 'RT0307-0915', channel: 'retail', mode: 'instore', store: 'Nguyễn Huệ', date: '03/07, 09:15', status: 'purchased', items: [['Skin1004 Madagascar Centella Ampoule', 1, 385000], ['Beauty of Joseon Glow Deep Serum', 1, 360000]] },
-    { id: 'CF0107-1432', channel: 'cafe', mode: 'scheduled', time: '14:45', store: 'Landmark 81', date: '01/07, 14:32', status: 'cancelled', items: [['Matcha Latte', 2, 69000]] },
-    { id: 'CF2806-1105', channel: 'cafe', mode: 'counter', store: 'Crescent Mall', date: '28/06, 11:05', status: 'purchased', items: [['Americano đá', 1, 40000], ['Cookie', 1, 25000]] },
-    { id: 'CF2706-0830', channel: 'cafe', mode: 'scheduled', time: '08:45', store: 'Thảo Điền', date: '27/06, 08:30', status: 'completed', items: [['Cà phê sữa đá', 2, 39000]] },
     { id: 'RT2506-1648', channel: 'retail', mode: 'delivery', store: 'Kho online', date: '25/06, 16:48', status: 'completed', carrier: 'Giao Hàng Tiết Kiệm', items: [['Round Lab Birch Juice Sunscreen SPF50+', 1, 295000], ['Torriden Dive-In Low Molecular Serum', 1, 330000], ['Isntree Hyaluronic Acid Toner Plus', 1, 260000], ['Abib Gummy Sheet Mask Heartleaf', 1, 235000]] }
   ];
 

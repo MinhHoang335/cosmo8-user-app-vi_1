@@ -8,6 +8,32 @@
   var CHANNEL = window.COSMO8_CAFE_CHANNEL || 'app';
   var ONSITE_ACCOUNT_KEY = 'cosmo8-silence-account';
   var DEFAULT_CUSTOMER = 'C8-1024';
+  var AUTO_STEP_MS = 5000;
+  /* v2.0.0 — Dọn dữ liệu cũ không hợp với luồng mới (chạy 1 lần): đơn có món của thực đơn cũ (không còn mã món, chưa lưu tên),
+     đơn/yêu cầu mẫu của các khách giả lập tại quán, và thông báo trỏ tới các đơn đó. */
+  var CLEANUP_KEY = 'cosmo8-cleanup-v200';
+  function cleanupLegacy() {
+    try { if (localStorage.getItem(CLEANUP_KEY)) return; } catch (e) { return; }
+    var removed = [];
+    var list = read(ORDERS_KEY, []).filter(function (o) {
+      var legacy = (o.lines || []).some(function (l) { return !itemById(l.productId) && !l.name; });
+      var seed = String(o.idempotencyKey || '').indexOf('seed-') === 0;
+      if (legacy || seed) removed.push(o.id);
+      return !(legacy || seed);
+    });
+    write(ORDERS_KEY, list);
+    try {
+      var so = JSON.parse(localStorage.getItem('cosmo8-silence-v1') || 'null');
+      if (so) {
+        so.calls = (so.calls || []).filter(function (c) { return c.customerId === DEFAULT_CUSTOMER && String(c.onsiteSessionId || '').indexOf('OS-SEED') !== 0; });
+        Object.keys(so.sessions || {}).forEach(function (k) { if (String(so.sessions[k].sessionId).indexOf('OS-SEED') === 0) delete so.sessions[k]; });
+        so.seeded = true; localStorage.setItem('cosmo8-silence-v1', JSON.stringify(so));
+      }
+      var nt = JSON.parse(localStorage.getItem('cosmo8-notifs-v1') || 'null');
+      if (nt && Array.isArray(nt.items) && removed.length) { nt.items = nt.items.filter(function (n) { return !removed.some(function (id) { return String(n.id || '').indexOf(id) !== -1 || String(n.href || '').indexOf(id) !== -1; }); }); localStorage.setItem('cosmo8-notifs-v1', JSON.stringify(nt)); }
+      localStorage.setItem(CLEANUP_KEY, '1');
+    } catch (e) {}
+  }
   var ORDERS_KEY = 'cosmo8-cafe-orders-v2';
   var USED_PV_KEY = 'cosmo8-cafe-used-vouchers-v1';
   var STORE_ID_ALIASES = { 'landmark-81': 'landmark', 'crescent-mall': 'crescent' };
@@ -432,6 +458,7 @@
     },
     /* v1.4: đơn online chưa thanh toán ở trạng thái "Chờ thanh toán" (chưa gửi quầy); quá hạn → tự hủy, trả voucher. */
     getOrders: function () {
+      cleanupLegacy();
       var list = read(ORDERS_KEY, []), changed = false, nowMs = Date.now();
       list.forEach(function (o) {
         if (o.status === 'awaiting_payment' && o.payment && o.payment.expiresAt && Date.parse(o.payment.expiresAt) < nowMs) {
@@ -441,7 +468,37 @@
           if (window.COSMO8_NOTIFY && isMine(o)) { try { window.COSMO8_NOTIFY.orderStatus(o, 'cafe', 'awaiting_payment'); } catch (e) {} }
         }
       });
+      /* v2.0.0 — Bản demo tự chạy luồng chính (thay nút demo phía cửa hàng/nhân viên): mỗi bước cách 5 giây
+         Đã đặt → (tiền mặt tại quán: đã thu tiền) → Thực hiện món → Sẵn sàng → Hoàn thành.
+         Tính theo mốc thời gian lưu trong đơn nên mở màn nào (Trang chủ, theo dõi đơn, lịch sử) cũng ra cùng kết quả. */
+      var moved = [];
+      list.forEach(function (o) {
+        if (['placed', 'making', 'ready'].indexOf(o.status) === -1 || !o.payment || o.payment.status === 'pending') return;
+        for (var guard = 0; guard < 6; guard += 1) {
+          var hist = o.history || [], lastAt = hist.length ? Date.parse(hist[hist.length - 1].at) : Date.parse(o.createdAt);
+          if (o.payment.paidAt) lastAt = Math.max(lastAt, Date.parse(o.payment.paidAt) || 0);
+          if (nowMs - lastAt < AUTO_STEP_MS) break;
+          var at = new Date(lastAt + AUTO_STEP_MS).toISOString(), prev = o.status;
+          if (o.payment.status === 'pending_collection') {
+            o.payment.status = 'paid_cash'; o.payment.paidAt = at; o.payment.collectedBy = 'auto';
+            o.events = (o.events || []).concat([{ type: 'CASH_COLLECTED', at: at, actor: 'auto', source: 'demo-auto' }]);
+            changed = true; continue;
+          }
+          var next = { placed: 'making', making: 'ready', ready: 'done' }[o.status];
+          if (!next) break;
+          o.status = next; o.history = hist.concat([{ status: next, at: at }]);
+          moved.push({ o: o, prev: prev }); changed = true;
+          if (next === 'done') break;
+        }
+      });
+      /* Tích điểm cho đơn hoàn thành (chờ tới khi trang đã nạp module điểm). */
+      list.forEach(function (o) {
+        if (o.status === 'done' && !o.pointsCredited && window.COSMO8_LOYALTY && window.cafeOrderService) { window.cafeOrderService.creditPoints(o); changed = true; }
+      });
       if (changed) write(ORDERS_KEY, list);
+      moved.forEach(function (m) {
+        if (window.COSMO8_NOTIFY && isMine(m.o)) { try { var st = storeById(m.o.storeId); window.COSMO8_NOTIFY.orderStatus(m.o, 'cafe', m.prev, st && (st.shortName || st.name)); } catch (e) {} }
+      });
       return list;
     },
     getOrder: function (orderId) {
@@ -795,6 +852,7 @@
     creditPoints: function (order) {
       if (order.pointsCredited || !order.pointsEarned) return;
       if (!isMine(order)) { order.pointsCredited = true; return; } /* demo: điểm của tài khoản khác tích ở máy của họ */
+      if (!window.COSMO8_LOYALTY || !window.COSMO8_LOYALTY.earn) return; /* v2.0.0: trang chưa nạp module điểm → tích sau */
       if (order.payment.status === 'cod') order.payment.status = 'paid-at-counter';
       if (window.COSMO8_LOYALTY && window.COSMO8_LOYALTY.earn) {
         var st0 = storeById(order.storeId);

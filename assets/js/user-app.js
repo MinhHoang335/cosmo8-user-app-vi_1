@@ -190,7 +190,15 @@
       if (!p.querySelector('svg')) p.insertAdjacentHTML('afterbegin', '<svg viewBox="0 0 24 24"></svg>');
       by.Cafe = p;
     }
-    ['Home', 'Products', 'QR', 'Cafe', 'Promotion'].forEach(function (k) { if (by[k]) nav.appendChild(by[k]); });
+    /* v2.0.0 — "Tôi" quay lại thanh điều hướng, thế chỗ "Ưu đãi" (Ưu đãi vào bằng lối tắt Trang chủ). */
+    var pr = by.Promotion;
+    if (pr) {
+      pr.setAttribute('aria-label', 'Personal'); pr.setAttribute('href', '../personal/personal.html'); pr.classList.remove('active');
+      var sp2 = pr.querySelector('span'); if (sp2) sp2.textContent = 'Tôi';
+      if (!pr.querySelector('svg')) pr.insertAdjacentHTML('afterbegin', '<svg viewBox="0 0 24 24"></svg>');
+      by.Personal = pr;
+    }
+    ['Home', 'Products', 'QR', 'Cafe', 'Personal'].forEach(function (k) { if (by[k]) nav.appendChild(by[k]); });
   })();
   var vi = (function () { try { return (localStorage.getItem('cosmo8-lang') || 'vi') === 'vi'; } catch (e) { return true; } })();
   var items = Array.prototype.slice.call(nav.querySelectorAll('.tab-item'));
@@ -224,7 +232,7 @@
   /* v1.8.1 — Màn con (đơn hàng, cửa hàng, yêu thích, cài đặt…) giữ nguyên tab người dùng đang đứng, không tự nhảy sang tab khác.
      5 màn gốc ghi lại tab của mình; màn con dùng tab gốc gần nhất (nếu chưa có thì theo khai báo trong trang). */
   (function () {
-    var roots = [/\/home\/home(\.html)?$/, /\/products\/products(\.html)?$/, /\/qr\/member-card(\.html)?$/, /\/cafe\/order-cafe(\.html)?$/, /\/promotions\/promotions(\.html)?$/];
+    var roots = [/\/home\/home(\.html)?$/, /\/products\/products(\.html)?$/, /\/qr\/member-card(\.html)?$/, /\/cafe\/order-cafe(\.html)?$/, /\/personal\/personal(\.html)?$/];
     var path = location.pathname; rootIdx = -1;
     roots.forEach(function (r, i) { if (r.test(path)) rootIdx = i; });
     try {
@@ -1260,7 +1268,7 @@
       title: row[0],
       text: row[1](order, w),
       href: channel === 'cafe'
-        ? '../cafe/cafe-order-status.html?order=' + encodeURIComponent(order.id) + '&from=history'
+        ? (order.orderChannel === 'SILENCE_QR' ? '../silence/silence-order-status.html?order=' + encodeURIComponent(order.id) : '../cafe/cafe-order-status.html?order=' + encodeURIComponent(order.id) + '&from=history')
         : '../shop/shop-order.html?order=' + encodeURIComponent(order.id)
     });
   }

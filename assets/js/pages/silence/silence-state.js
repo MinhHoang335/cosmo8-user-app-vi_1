@@ -307,5 +307,5 @@
     resetDemo: resetDemo
   };
   applySoldOut();
-  seedIfNeeded();
+  /* v2.0.0: không tạo khách/đơn mẫu nữa (seedIfNeeded giữ lại cho panel thử nghiệm, không gọi). */
 })();

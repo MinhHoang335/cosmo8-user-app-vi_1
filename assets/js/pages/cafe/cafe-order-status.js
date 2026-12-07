@@ -131,7 +131,7 @@
       return '<article class="cafe-status-order-line"><div class="cafe-status-order-main"><strong>' + esc(state.lineName ? state.lineName(line) : (item ? item.name : 'Món')) + '</strong><span>' + esc(detail) + '</span></div><div class="cafe-status-order-price"><span>×' + line.qty + '</span><strong>' + price + '</strong></div></article>';
     }).join('');
 
-    document.getElementById('statusDemo').hidden = status === 'done' || status === 'cancelled';
+    /* v2.0.0: bỏ bảng mô phỏng phía cửa hàng — đơn tự chạy trạng thái (5 giây / bước, xem cafe-order-state.js). */
     /* Quán chỉ hủy được khi chưa xác nhận: ẩn nút hủy của cửa hàng từ lúc đã xác nhận trở đi. */
     var soldBtn = document.querySelector('[data-demo="soldout"]');
     if (soldBtn) soldBtn.hidden = !(status === 'placed');
@@ -181,10 +181,10 @@
   if (query.get('placed') && window.appToast) window.appToast.success('Đặt đơn thành công');
   toastShown[order.status] = true;
   render();
-  /* Không tự chuyển trạng thái: chỉ cửa hàng xác nhận (nút demo bên trên) mới đổi trạng thái. Chỉ làm mới màn hình khi trạng thái đổi. */
+  /* v2.0.0: trạng thái tự chạy 5 giây / bước; màn kiểm tra mỗi giây và chỉ vẽ lại khi trạng thái đổi. */
   var lastSeen = order.status;
   window.setInterval(function () {
     var o = state.getOrder(orderId);
     if (o && o.status !== lastSeen) { lastSeen = o.status; order = o; render(); }
-  }, 3000);
+  }, 1000);
 })();
