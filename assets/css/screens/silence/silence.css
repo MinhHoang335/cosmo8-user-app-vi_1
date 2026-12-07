@@ -126,3 +126,7 @@
 :root[data-theme="dark"] .so-dot { background: #111; }
 :root[data-theme="dark"] .so-group-head { border-color: #F5F5F5; }
 :root[data-theme="dark"] .so-oline, :root[data-theme="dark"] .so-station, :root[data-theme="dark"] .so-events li { border-color: #2A2A2A; }
+/* v1.9.8 — hàng lọc trạng thái (Đã đặt / Thực hiện món / …) ghim dưới tab Đơn · Gọi NV · Mô phỏng */
+.so-staff-sub:empty { display: none; }
+.so-staff-sub .so-chips { margin: 0; padding: 0 20px 12px !important; }
+.so-staff-sub .chip { flex: none; }

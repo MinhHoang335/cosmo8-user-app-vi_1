@@ -8,6 +8,7 @@
   var state = window.cafeOrderState, service = window.cafeOrderService;
   var esc = ui.esc, fmt = state.formatVnd;
   var root = document.getElementById('soStaff');
+  var sub = document.getElementById('soStaffSub');
   var tab = 'orders', filter = 'placed';
   try { tab = sessionStorage.getItem('so-staff-tab') || 'orders'; filter = sessionStorage.getItem('so-staff-filter') || 'placed'; } catch (e) {}
   var STATUS = [['placed', 'Đã đặt'], ['making', 'Thực hiện món'], ['ready', 'Sẵn sàng'], ['done', 'Hoàn thành']];
@@ -51,7 +52,8 @@
     var refunds = all.filter(function (o) { return o.payment && o.payment.status === 'refund_cash_pending'; });
     var waitingPay = all.filter(function (o) { return o.status === 'awaiting_payment'; }).length;
     return (refunds.length ? '<div class="so-group is-alert"><div class="so-group-head"><strong>Cần hoàn tiền mặt</strong><span>' + refunds.length + '</span></div>' + refunds.map(orderCard).join('') + '</div>' : '') +
-      '<div class="cafe-chips so-chips">' + chips + '</div>' +
+      /* v1.9.8: hàng lọc trạng thái nằm trong vùng ghim dưới tab (trước đây cuộn chui dưới header, bị che chữ). */
+      (sub.innerHTML !== '<div class="cafe-chips so-chips">' + chips + '</div>' ? (sub.innerHTML = '<div class="cafe-chips so-chips">' + chips + '</div>', '') : '') +
       (waitingPay ? '<p class="so-hint">' + waitingPay + ' đơn online đang chờ thanh toán — chưa vào hàng đợi quầy.</p>' : '') +
       (shown.length ? grouped(shown, orderCard, function (o) { return (o.serviceLocation || {}).label || '—'; }, locKey) : '<p class="so-empty">Không có đơn ở trạng thái này.</p>');
   }
@@ -114,6 +116,7 @@
     document.getElementById('soCntOrders').textContent = '(' + all.filter(function (o) { return ['placed', 'making', 'ready'].indexOf(o.status) !== -1; }).length + ')';
     document.getElementById('soCntCalls').textContent = '(' + openCalls + ')';
     Array.prototype.forEach.call(document.querySelectorAll('[data-tab]'), function (b) { var on = b.getAttribute('data-tab') === tab; b.classList.toggle('is-active', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
+    if (tab !== 'orders') sub.innerHTML = '';
     var html = tab === 'orders' ? ordersTab(all) : tab === 'calls' ? callsTab() : simTab(all);
     if (html !== lastHtml) { root.innerHTML = html; lastHtml = html; }
     tick();
@@ -129,7 +132,7 @@
   document.querySelector('.so-staff-tabs').addEventListener('click', function (e) {
     var b = e.target.closest('[data-tab]'); if (!b) return;
     tab = b.getAttribute('data-tab'); try { sessionStorage.setItem('so-staff-tab', tab); } catch (x) {}
-    render(true); root.scrollTop = 0;
+    render(true); root.scrollTop = 0; var scr = document.querySelector('.screen'); if (scr) scr.scrollTop = 0;
   });
   function act(fn, okMsg) { try { fn(); if (okMsg) toast(okMsg); } catch (err) { toast(err.message, 'error'); } render(true); }
   root.addEventListener('click', function (e) {
@@ -164,6 +167,10 @@
     if (t.hasAttribute('data-soldout')) act(function () { svc.toggleSoldOut(t.getAttribute('data-soldout')); });
     if (t.hasAttribute('data-reset')) cui.confirm({ title: 'Khôi phục dữ liệu demo?', text: 'Xóa mọi đơn tại quán, yêu cầu gọi nhân viên và cài đặt mô phỏng; tạo lại 2 khách mẫu ở Bàn 08.', confirmLabel: 'Khôi phục', cancelLabel: 'Quay lại' })
       .then(function (y) { if (y) { svc.resetDemo(); window.location.reload(); } });
+  });
+  sub.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-filter]'); if (!t) return;
+    filter = t.getAttribute('data-filter'); try { sessionStorage.setItem('so-staff-filter', filter); } catch (x) {} render(true);
   });
   root.addEventListener('change', function (e) {
     var s = e.target.getAttribute('data-table');
