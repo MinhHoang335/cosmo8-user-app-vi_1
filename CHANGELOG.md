@@ -1,5 +1,9 @@
 # COSMO8 User App — Changelog
 ## Vercel connect
+## 1.9.6 (07/12/2026)
+**Sửa lỗi**
+- Demo nhân viên: màn không còn tự tải lại mỗi giây. Đồng hồ (thời gian chờ của đơn / yêu cầu gọi, mã QR đổi sau…) cập nhật tại chỗ; danh sách chỉ vẽ lại khi dữ liệu đổi.
+
 ## 1.9.5 (07/12/2026)
 - Đặt món tại quán: phiên đóng khi không có thao tác nào trong app 30 phút (chạm, cuộn, gõ, mở trang — tính trên toàn app); có thao tác thì giữ tối đa 2 giờ kể từ lần quét QR gần nhất. Phiên đóng chỉ mất quyền đặt món: đơn đã đặt vẫn theo dõi được, giỏ hàng vẫn giữ — quét lại QR là tiếp tục.
 

@@ -26,7 +26,7 @@
     else if (o.status === 'ready') btns = '<button class="btn btn-sm btn-primary" data-act="done" data-id="' + o.id + '">Hoàn thành</button>';
     else if (pay.status === 'refund_cash_pending') btns = '<button class="btn btn-sm btn-primary" data-act="refund" data-id="' + o.id + '">Xác nhận đã hoàn tiền mặt</button>';
     var lockHint = o.status === 'placed' && pay.status === 'pending_collection' ? '<p class="so-card-hint">Khóa xác nhận đơn/bắt đầu pha tới khi thu tiền ' + svc.collectPoint(o) + '.</p>' : '';
-    return '<article class="so-card"><div class="so-card-top"><strong>' + esc(o.id) + '</strong><span>' + ago(Date.now() - Date.parse(o.createdAt)) + '</span></div>' +
+    return '<article class="so-card"><div class="so-card-top"><strong>' + esc(o.id) + '</strong><span data-ago="' + Date.parse(o.createdAt) + '"></span></div>' +
       '<div class="so-card-loc">' + esc((o.serviceLocation || {}).label || '') + '</div>' +
       '<div class="so-card-meta">' + esc(acc(o.customerId)) + '</div><div class="so-card-items">' + esc(items(o)) + '</div>' +
       '<div class="so-badges"><span class="so-badge is-status">' + esc(state.statusLabel(o.status)) + '</span><span class="so-badge is-' + pb.tone + '">' + esc(pb.label) + '</span></div>' +
@@ -61,7 +61,7 @@
     if (c.status === 'called' || c.status === 'accepted') btns += '<button class="btn btn-sm btn-secondary" data-call="start" data-id="' + c.serviceCallId + '">Bắt đầu hỗ trợ</button>';
     if (open) btns += '<button class="btn btn-sm btn-secondary" data-call="complete" data-id="' + c.serviceCallId + '">Hoàn tất</button><button class="btn btn-sm so-link-btn" data-call="unserve" data-id="' + c.serviceCallId + '">Không thể phục vụ</button>';
     var mine = svc.onsiteOrders().filter(function (o) { return o.customerId === c.customerId && o.status !== 'done' && o.status !== 'cancelled'; }).map(function (o) { return o.id; });
-    return '<article class="so-card' + (open ? '' : ' is-closed') + '"><div class="so-card-top"><strong>' + esc(c.serviceCallId) + '</strong><span>' + (open ? 'Chờ ' + ago(svc.now() - c.createdAt) : esc(svc.CALL_STATUS[c.status])) + '</span></div>' +
+    return '<article class="so-card' + (open ? '' : ' is-closed') + '"><div class="so-card-top"><strong>' + esc(c.serviceCallId) + '</strong><span>' + (open ? 'Chờ <span data-wait="' + c.createdAt + '"></span>' : esc(svc.CALL_STATUS[c.status])) + '</span></div>' +
       '<div class="so-card-loc">' + esc(c.currentTableLabel) + '</div><div class="so-card-meta">' + esc(acc(c.customerId)) + (mine.length ? ' · Đơn: ' + esc(mine.join(', ')) : ' · Chưa có đơn') + '</div>' +
       '<div class="so-badges"><span class="so-badge is-status">' + esc(svc.CALL_STATUS[c.status]) + '</span>' + (c.staffResolution ? '<span class="so-badge is-muted">' + esc(c.staffResolution) + '</span>' : '') + '</div>' +
       (btns ? '<div class="so-card-actions">' + btns + '</div>' : '') + '</article>';
@@ -82,7 +82,7 @@
     var stations = svc.stations().map(function (s) {
       var ts = svc.tableStatus(s.stationId), rv = svc.isRevoked(s.stationId);
       return '<div class="so-station"><div class="so-station-head"><strong>' + esc(s.label) + '</strong><code>' + esc(s.stationId) + '</code></div>' +
-        '<div class="so-card-meta">' + (rv ? 'Đã thu hồi' : 'Mã đổi sau ' + ui.mmss(cyc.remainingMs)) + (s.servicePointType === 'TABLE' ? ' · Bàn: ' + svc.TABLE_STATUS[ts] : ' · Tầng 1 không có gọi NV tại bàn') + '</div>' +
+        '<div class="so-card-meta">' + (rv ? 'Đã thu hồi' : 'Mã đổi sau <span data-cycle></span>') + (s.servicePointType === 'TABLE' ? ' · Bàn: ' + svc.TABLE_STATUS[ts] : ' · Tầng 1 không có gọi NV tại bàn') + '</div>' +
         '<div class="so-card-actions"><button class="btn btn-sm btn-primary" data-silence-station="' + s.stationId + '">Quét QR này</button>' +
         (s.servicePointType === 'TABLE' ? '<select class="field-input so-select" data-table="' + s.stationId + '" aria-label="Trạng thái ' + esc(s.label) + '">' + Object.keys(svc.TABLE_STATUS).map(function (k) { return '<option value="' + k + '"' + (k === ts ? ' selected' : '') + '>' + svc.TABLE_STATUS[k] + '</option>'; }).join('') + '</select>' : '') +
         '<button class="btn btn-sm so-link-btn" data-revoke="' + s.stationId + '">' + (rv ? 'Khôi phục' : 'Thu hồi') + '</button></div></div>';
@@ -116,6 +116,15 @@
     Array.prototype.forEach.call(document.querySelectorAll('[data-tab]'), function (b) { var on = b.getAttribute('data-tab') === tab; b.classList.toggle('is-active', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
     var html = tab === 'orders' ? ordersTab(all) : tab === 'calls' ? callsTab() : simTab(all);
     if (html !== lastHtml) { root.innerHTML = html; lastHtml = html; }
+    tick();
+  }
+  /* v1.9.6: đồng hồ (thời gian chờ, mã QR đổi sau…) cập nhật tại chỗ mỗi giây; chỉ vẽ lại danh sách khi dữ liệu đổi
+     → màn không còn nháy / tự tải lại mỗi giây. */
+  function tick() {
+    Array.prototype.forEach.call(root.querySelectorAll('[data-ago]'), function (el) { el.textContent = ago(Date.now() - Number(el.getAttribute('data-ago'))); });
+    Array.prototype.forEach.call(root.querySelectorAll('[data-wait]'), function (el) { el.textContent = ago(svc.now() - Number(el.getAttribute('data-wait'))); });
+    var cyc = null;
+    Array.prototype.forEach.call(root.querySelectorAll('[data-cycle]'), function (el) { cyc = cyc || svc.displayCycle(); el.textContent = ui.mmss(cyc.remainingMs); });
   }
   document.querySelector('.so-staff-tabs').addEventListener('click', function (e) {
     var b = e.target.closest('[data-tab]'); if (!b) return;
@@ -162,6 +171,7 @@
   });
   document.getElementById('soStaffBack').addEventListener('click', function (e) { if (window.history.length > 1) { e.preventDefault(); window.history.back(); } });
   render(true);
-  setInterval(render, 1000);
+  setInterval(tick, 1000);
+  setInterval(render, 2000);
   window.addEventListener('storage', function () { render(true); });
 })();
