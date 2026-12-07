@@ -35,6 +35,11 @@
     <div class="screen-content">
 
       <div class="acct-list" style="margin-top: var(--sp-4);">
+        <a href="../orders/order-history.html" class="acct-row">
+          <span class="acct-row-icon lav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6.6 3.4h10.8v17.2l-2.7-1.8-2.7 1.8-2.7-1.8-2.7 1.8z"/><path d="M9.6 8.4h4.8M9.6 12.4h4.8"/></svg></span>
+          <span class="acct-row-label">Lịch sử đơn hàng</span>
+          <span class="acct-row-chevron"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></span>
+        </a>
 
         <div class="acct-row is-static">
           <span class="acct-row-icon rose">
@@ -74,25 +79,25 @@
           <span class="acct-row-icon lav">
             <svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
           </span>
-          <span class="acct-row-label">Theme</span>
+          <span class="acct-row-label">Chế độ</span>
           <div class="segmented" role="group" aria-label="Theme" id="themeSeg">
-            <button class="segmented-item" type="button" data-theme-value="light">Light</button>
-            <button class="segmented-item" type="button" data-theme-value="dark">Dark</button>
-            <button class="segmented-item" type="button" data-theme-value="system">Auto</button>
+            <button class="segmented-item" type="button" data-theme-value="light">Sáng</button>
+            <button class="segmented-item" type="button" data-theme-value="dark">Tối</button>
+            <button class="segmented-item" type="button" data-theme-value="system">Tự động</button>
           </div>
         </div>
 
-        <div class="acct-row is-static accent-row">
+        <div class="acct-row is-static accent-row c8-accent-on">
           <span class="acct-row-icon rose">
             <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1.3"/><circle cx="12" cy="7.5" r="1.3"/><circle cx="15.5" cy="10" r="1.3"/><path d="M12 21a3 3 0 0 1 0-6h1.5"/></svg>
           </span>
-          <span class="acct-row-label">Màu giao diện</span>
+          <span class="acct-row-label">Màu chủ đạo</span>
           <div class="accent-swatches" role="radiogroup" aria-label="Màu giao diện">
-            <button class="accent-swatch" type="button" role="radio" data-accent-value="rose" style="--sw:#C43D6E" aria-label="Hồng Cosmo"></button>
-            <button class="accent-swatch" type="button" role="radio" data-accent-value="ocean" style="--sw:#3D6BF5" aria-label="Xanh công nghệ"></button>
-            <button class="accent-swatch" type="button" role="radio" data-accent-value="lavender" style="--sw:#7C5CE6" aria-label="Tím lavender"></button>
-            <button class="accent-swatch" type="button" role="radio" data-accent-value="mint" style="--sw:#0E9F8E" aria-label="Xanh mint"></button>
-            <button class="accent-swatch" type="button" role="radio" data-accent-value="peach" style="--sw:#E8684A" aria-label="Cam đào"></button>
+            <button class="accent-swatch" type="button" role="radio" data-accent-value="rose" style="--sw:#111111" aria-label="Đen"></button>
+            <button class="accent-swatch" type="button" role="radio" data-accent-value="ocean" style="--sw:#1F3A5F" aria-label="Xanh navy"></button>
+            <button class="accent-swatch" type="button" role="radio" data-accent-value="lavender" style="--sw:#5B4B8A" aria-label="Tím"></button>
+            <button class="accent-swatch" type="button" role="radio" data-accent-value="mint" style="--sw:#2F5D50" aria-label="Xanh rêu"></button>
+            <button class="accent-swatch" type="button" role="radio" data-accent-value="peach" style="--sw:#B83A66" aria-label="Hồng Cosmo"></button>
           </div>
           <span class="accent-name" id="accentName"></span>
         </div>

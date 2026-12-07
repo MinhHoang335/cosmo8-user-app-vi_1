@@ -24,7 +24,6 @@
       for (var y = 0; y < cells; y++) {
         for (var x = 0; x < cells; x++) {
           /* Leave the center open for the badge */
-          if (x >= 14 && x <= 21 && y >= 14 && y <= 21) continue;
           var tl = x < 7 && y < 7;
           var tr = x >= cells - 7 && y < 7;
           var bl = x < 7 && y >= cells - 7;
@@ -46,7 +45,7 @@
       var n = Math.floor(100000 + Math.random() * 900000);
       var s = String(n);
       if (codeEl) codeEl.innerHTML = s.slice(0, 3) + '&thinsp;' + s.slice(3);
-      draw(n % 97);
+      draw((n + kindSeed) % 97);
       expiresAt = Date.now() + CYCLE * 1000;
       tick();
     }
@@ -57,29 +56,37 @@
       if (left === 0) issue();
     }
 
+    var kindSeed = 0;
+    window.c8QrIssue = function (kind) { kindSeed = kind === 'cafe' ? 41 : 0; issue(); };
     issue();
     setInterval(tick, 1000);
   })();
 
-  /* Toggle: My code <-> Scan */
+  /* v1.8.6 — Tab chọn mã QR Mỹ phẩm / Café (mỗi loại một mã riêng, cùng xoay vòng 5 phút).
+     Nút "Quét mã" nằm dưới thẻ → mở camera; "Quay lại mã QR" để về. */
   (function () {
-    var btns = Array.prototype.slice.call(document.querySelectorAll('.segmented-btn'));
-    var show = document.getElementById('mode-show');
-    var scan = document.getElementById('mode-scan');
-    if (!btns.length || !show || !scan) return;
-
+    var btns = Array.prototype.slice.call(document.querySelectorAll('.qr-kind .segmented-btn'));
+    var show = document.getElementById('mode-show'), scan = document.getElementById('mode-scan');
+    var open = document.getElementById('qrScanOpen'), close = document.getElementById('qrScanClose'), kind = document.querySelector('.qr-kind');
     btns.forEach(function (b) {
       b.addEventListener('click', function () {
-        btns.forEach(function (x) {
-          var on = x === b;
-          x.classList.toggle('is-active', on);
-          x.setAttribute('aria-selected', on ? 'true' : 'false');
-        });
-        var scanMode = b.dataset.mode === 'scan';
-        show.style.display = scanMode ? 'none' : '';
-        scan.style.display = scanMode ? '' : 'none';
+        btns.forEach(function (x) { var on = x === b; x.classList.toggle('is-active', on); x.setAttribute('aria-selected', on ? 'true' : 'false'); });
+        if (window.c8QrIssue) window.c8QrIssue(b.dataset.kind);
       });
     });
+    function setScan(on) {
+      show.style.display = on ? 'none' : ''; scan.style.display = on ? '' : 'none';
+      kind.hidden = on; open.hidden = on; close.hidden = !on;
+    }
+    if (open) open.addEventListener('click', function () { setScan(true); });
+    if (close) close.addEventListener('click', function () { setScan(false); });
+    if (/[?&]mode=scan/.test(location.search)) setScan(true);
+    window.addEventListener('load', function () { setTimeout(function () {
+      var L = window.COSMO8_LOYALTY; if (!L) return;
+      var st = L.getState(), who = document.getElementById('qrWho'), pts = document.getElementById('qrPoints');
+      if (who) who.textContent = 'Homa Đoàn · Hạng ' + L.tier().name;
+      if (pts) pts.textContent = st.balance.toLocaleString('vi-VN');
+    }, 0); });
   })();
 
   /* Scan: flash toggle */

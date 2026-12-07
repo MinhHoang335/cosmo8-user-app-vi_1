@@ -319,7 +319,7 @@
       Array.prototype.slice.call(document.querySelectorAll('[data-order-reorder]')).forEach(function (button) {
         button.addEventListener('click', function () {
           var card = button.closest('.order-card[data-order]'); var o = card && ORDERS[card.dataset.order];
-          if (o && o.channel === 'cafe') { window.location.href = '../cafe/cafe-start.html'; return; }
+          if (o && o.channel === 'cafe') { window.location.href = '../cafe/order-cafe.html'; return; }
           if (o && o.channel === 'retail') { window.location.href = '../products/products.html'; return; }
         });
       });

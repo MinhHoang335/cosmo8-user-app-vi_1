@@ -12,7 +12,7 @@
     'Information': 'Thông tin', 'Status': 'Trạng thái', 'Name': 'Tên', 'New': 'Mới', 'Link': 'Liên kết', 'Tools': 'Dụng cụ',
     'Coming soon': 'Sắp ra mắt', 'Copied': 'Đã sao chép', 'Copy all': 'Sao chép tất cả', 'Got it': 'Đã hiểu', 'Today': 'Hôm nay',
     'Just now': 'Vừa xong', 'Earlier': 'Trước đó', 'Done': 'Xong', 'Standard': 'Tiêu chuẩn', 'Verify': 'Xác minh', 'Resend': 'Gửi lại',
-    'Open personal page': 'Mở trang cá nhân', 'Version 1.8.5': 'Phiên bản 1.8.5', 'OR': 'HOẶC', 'or read your member code': 'hoặc đọc mã thành viên',
+    'Open personal page': 'Mở trang cá nhân', 'Version 1.8.6': 'Phiên bản 1.8.6', 'OR': 'HOẶC', 'or read your member code': 'hoặc đọc mã thành viên',
     'Featured': 'Nổi bật', 'Articles': 'Bài viết', 'View all': 'Xem tất cả', 'Explore': 'Khám phá', 'Article': 'Bài viết',
     'Featured 1 — opens Facebook in a new tab': 'Nổi bật 1 — mở Facebook trong tab mới',
     'Featured 2 — opens Facebook in a new tab': 'Nổi bật 2 — mở Facebook trong tab mới',

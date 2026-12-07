@@ -125,3 +125,90 @@
     if (window.appToast) window.appToast.info('Product link copied');
   });
 })();
+
+/* v1.8.6 — Bố cục chi tiết sản phẩm theo thiết kế PM: header chỉ có quay lại + giỏ; chia sẻ / yêu thích nằm trên ảnh;
+   thương hiệu "ANUA ›", tên, dung tích, giá, dòng tích điểm theo hạng; 2 thẻ ưu đãi; nhãn; Cách dùng / Tình trạng hàng (thu gọn, dấu +);
+   tab Mô tả / Thành phần; "Thường mua cùng"; ghi chú; thanh dưới Thêm vào giỏ / Mua ngay. Chạy sau shop-entry.js (DOMContentLoaded). */
+document.addEventListener('DOMContentLoaded', function () {
+  var product = window.COSMO8_CURRENT_PRODUCT; if (!product) return;
+  var $ = function (s) { return document.querySelector(s); };
+  function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var screen = $('.product-detail-screen'); if (!screen) return;
+  screen.classList.add('pd86');
+  document.querySelector('.device').classList.add('pv-no-tabbar');
+  var CHEV = '<svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>', PLUS = '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>';
+  var INFO = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>';
+
+  /* Header: bỏ tiêu đề; chia sẻ + yêu thích chuyển xuống ảnh */
+  var title = $('.top-bar-title'); if (title) title.textContent = '';
+  var hero = $('#productHero'), share = $('#pdShare'), fav = $('#pdFav');
+  if (hero && share && fav) { var tools = document.createElement('div'); tools.className = 'pd-hero-tools'; tools.appendChild(share); tools.appendChild(fav); hero.appendChild(tools); }
+
+  /* Thương hiệu ›, tên không kèm dung tích, dòng dung tích */
+  var brand = $('.pd-brand'), name = $('.pd-name');
+  if (brand) brand.innerHTML = '<a href="./products.html?brand=' + encodeURIComponent(product.brand) + '">' + esc(product.brand) + CHEV + '</a>';
+  var m = /\s*(\d+(?:[.,]\d+)?)\s?(ml|g|gr|miếng|pcs)$/i.exec(product.name);
+  if (name && m) { name.textContent = product.name.slice(0, m.index); name.insertAdjacentHTML('afterend', '<div class="pd-size">' + m[1] + ' ' + m[2].toLowerCase() + '</div>'); }
+
+  /* Tích điểm theo hạng */
+  var L = window.COSMO8_LOYALTY, priceEl = $('.pd-price');
+  var vnd = parseInt(String(product.price).replace(/\D/g, ''), 10) || 0;
+  if (priceEl && vnd) {
+    var tierName = L ? L.tier().name : 'Vàng', pts = L ? L.pointsFor(vnd) : Math.floor(vnd / 10000 * 1.2);
+    priceEl.insertAdjacentHTML('afterend', '<a class="pd-earn" href="../loyalty/membership.html"><span class="pd-earn-c8">C8</span><span><u>Hạng ' + esc(tierName) + '</u> tích <b>+' + pts + ' điểm</b> cho sản phẩm này</span></a>');
+  }
+
+  /* Thẻ ưu đãi: nút XEM cho combo, (i) cho giao hàng */
+  Array.prototype.forEach.call(document.querySelectorAll('.pd-promo'), function (row) {
+    if (row.classList.contains('is-ship')) row.insertAdjacentHTML('beforeend', '<button type="button" class="pd-promo-info" aria-label="Chi tiết giao hàng">' + INFO + '</button>');
+    else row.insertAdjacentHTML('beforeend', '<a class="pd-promo-cta" href="../promotions/promotions.html">Xem</a>');
+  });
+  var shipInfo = document.querySelector('.pd-promo-info');
+  if (shipInfo) shipInfo.addEventListener('click', function () { if (window.appToast) window.appToast.info('Miễn phí giao Tiêu chuẩn, Tiết kiệm, Nhanh cho đơn từ 500.000đ. Hoả tốc tính phí.'); });
+
+  /* Khối gập + tab + thường mua cùng */
+  var folds = $('.pd-folds'); if (!folds) return;
+  var det = folds.querySelectorAll('details.pd-fold');   /* 0 Mô tả · 1 Thành phần · 2 Cách dùng · 3 Tồn kho · 4 Liên quan */
+  var bodies = Array.prototype.map.call(det, function (d) { return d.querySelector('.pd-fold-body'); });
+  var verdict = window.COSMO8_STOCK ? window.COSMO8_STOCK.productVerdict(product) : 'in';
+  var how = (product.howTo && product.howTo[0]) || '';
+  function acc(cls, icon, ttl, sub, body) {
+    var d = document.createElement('details'); d.className = 'pd-acc ' + cls;
+    d.innerHTML = '<summary><span class="pd-acc-ic">' + icon + '</span><span class="pd-acc-copy"><strong>' + ttl + '</strong><small>' + esc(sub) + '</small></span><span class="pd-acc-plus">' + PLUS + '</span></summary>';
+    var wrap = document.createElement('div'); wrap.className = 'pd-acc-body'; if (body) wrap.appendChild(body); d.appendChild(wrap); return d;
+  }
+  var box = document.createElement('div'); box.className = 'pd86-blocks';
+  box.appendChild(acc('is-how', '<svg viewBox="0 0 24 24"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/></svg>', 'Cách dùng', /sáng|tối/i.test(how) ? how : 'Sáng & tối, ngay sau bước làm sạch', bodies[2]));
+  box.appendChild(acc('is-stock', '<svg viewBox="0 0 24 24"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg>', 'Tình trạng hàng', verdict === 'in' ? 'Còn hàng · giao tiêu chuẩn' : 'Tạm hết · xem chi nhánh khác', bodies[3]));
+  var tabs = document.createElement('div'); tabs.className = 'pd-tabs';
+  tabs.innerHTML = '<div class="pd-tabs-head" role="tablist"><button type="button" class="is-active" data-pdtab="0">Mô tả</button><button type="button" data-pdtab="1">Thành phần</button></div><div class="pd-tab" data-pane="0"></div><div class="pd-tab" data-pane="1" hidden></div>';
+  if (bodies[0]) tabs.querySelector('[data-pane="0"]').appendChild(bodies[0]);
+  if (bodies[1]) tabs.querySelector('[data-pane="1"]').appendChild(bodies[1]);
+  tabs.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-pdtab]'); if (!b) return;
+    tabs.querySelectorAll('[data-pdtab]').forEach(function (x) { x.classList.toggle('is-active', x === b); });
+    tabs.querySelectorAll('[data-pane]').forEach(function (p) { p.hidden = p.getAttribute('data-pane') !== b.getAttribute('data-pdtab'); });
+  });
+  box.appendChild(tabs);
+  var rel = document.createElement('section'); rel.className = 'pd-also';
+  rel.innerHTML = '<a class="pd-also-head" href="./products.html"><h2>Thường mua cùng</h2>' + CHEV + '</a>';
+  if (bodies[4]) rel.appendChild(bodies[4]);
+  box.appendChild(rel);
+  Array.prototype.forEach.call(rel.querySelectorAll('.pd-related-card'), function (c) {
+    var id = new URLSearchParams(c.getAttribute('href').split('?')[1] || '').get('product');
+    var vis = c.querySelector('.pd-related-visual');
+    if (vis && id) vis.insertAdjacentHTML('beforeend', '<button type="button" class="pd-related-add" data-add="' + esc(id) + '" aria-label="Thêm vào giỏ">' + PLUS + '</button>');
+  });
+  rel.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-add]'); if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    var S = window.shopState;
+    try { if (S) { S.addToCart(b.getAttribute('data-add'), null, 1); if (window.appToast) window.appToast.success('Đã thêm vào giỏ'); var badge = document.getElementById('shopCartBadge'); if (badge) { var n = S.cartCount(); badge.hidden = !n; badge.textContent = n; } } }
+    catch (err) { location.href = b.closest('a').href; }
+  });
+  var note = document.createElement('p'); note.className = 'pd-disclaimer';
+  note.textContent = 'Thông tin sản phẩm có thể được nhà sản xuất thay đổi mà không báo trước. Vui lòng đọc kỹ nhãn, cảnh báo và hướng dẫn trước khi dùng. Giá, ưu đãi và tình trạng hàng có thể thay đổi; nếu có sai lệch về giá, COSMO8 sẽ liên hệ để bạn xác nhận lại đơn.';
+  box.appendChild(note);
+  folds.parentNode.insertBefore(box, folds);
+  folds.remove();
+});

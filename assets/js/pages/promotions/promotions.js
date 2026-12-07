@@ -1,349 +1,182 @@
-  (function () {
-    /* LY51a (2026-10-06): the redeem cards are GENERATED from the published policy —
-       first card = one step, each next card = one more step, last card = the cap.
-       Value = points × rate. No reward catalog, no hand-typed name or description. */
-    /* v5: mỗi mức đổi điểm có trạng thái rõ ràng — ĐỔI ĐƯỢC (viền xanh, badge ✓) hoặc CHƯA ĐỦ ĐIỂM
-       (xám, khóa, thanh tiến độ + số điểm còn thiếu). Trạng thái được vẽ lại tại chỗ sau mỗi lần đổi. */
-    function paintRedeemStates() {
-      var list = document.getElementById('redeemLevels');
-      if (!list || !window.COSMO8_LOYALTY) return;
-      var balance = window.COSMO8_LOYALTY.getState().balance;
-      var ok = 0, lock = 0;
-      list.querySelectorAll('.promotion-ticket[data-points]').forEach(function (t) {
-        var pts = +t.getAttribute('data-points');
-        var missing = Math.max(0, pts - balance);
-        var can = missing === 0;
-        if (can) ok++; else lock++;
-        t.classList.toggle('is-redeemable', can);
-        t.classList.toggle('is-locked', !can);
-        t.setAttribute('data-missing', String(missing));
-        t.setAttribute('aria-label', (can ? 'Đổi được: ' : 'Chưa đủ điểm: ') + t.querySelector('.promotion-ticket-title').textContent);
-        var desc = t.querySelector('.promotion-ticket-desc');
-        desc.textContent = can ? '' : 'Thiếu ' + missing.toLocaleString('vi-VN') + ' điểm'; desc.hidden = can;
-        t.querySelector('.redeem-state').innerHTML = can ? 'Đổi được' : 'Chưa đủ điểm';
-        t.querySelector('.redeem-progress > i').style.width = Math.min(100, Math.round(balance / pts * 100)) + '%';
-        t.querySelector('.redeem-progress').hidden = can;
-        /* nhóm: đổi được lên trước, chưa đủ điểm xuống sau (giữ thứ tự điểm tăng dần trong từng nhóm) */
-        list.appendChild(t);
-      });
-      var lockHead = document.getElementById('redeemLockHead');
-      var firstLocked = list.querySelector('.promotion-ticket.is-locked');
-      list.querySelectorAll('.promotion-ticket.is-locked').forEach(function (t) { list.appendChild(t); });
-      if (lockHead) { lockHead.hidden = !lock || !ok; if (lock) list.insertBefore(lockHead, list.querySelector('.promotion-ticket.is-locked')); }
-      var legend = document.getElementById('redeemLegend');
-      if (legend) legend.remove();
-    }
-    window.paintRedeemStates = paintRedeemStates;
+/* v1.8.6 — Ưu đãi (dựng lại theo thiết kế của PM):
+   • Trang Ưu đãi: 2 tab "Ưu đãi" (khuyến mãi đang chạy, chia nhóm Mỹ phẩm / Café / Dịch vụ) và "Đổi điểm".
+   • Voucher RIÊNG của khách nằm trong Ví (icon góc phải header) → wallet.html, chia "Đang có" / "Đã dùng".
+   • Đổi điểm: voucher đổi được hiện bình thường, chưa đủ điểm thì xám mờ; bấm ĐỔI hoặc nút ĐỔI ĐIỂM → sheet chọn số điểm.
+   • Chi tiết ưu đãi: promotions.html?promo=<id>. Chi tiết voucher: wallet.html?v=<id> (wallet.js).
+   File này cũng khai báo window.C8Promo (dữ liệu + hàm vẽ dùng chung) cho wallet.js. */
+(function () {
+  var L = window.COSMO8_LOYALTY;
+  function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function vnd(n) { return Number(n || 0).toLocaleString('vi-VN') + 'đ'; }
+  function read(k, f) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? f : v; } catch (e) { return f; } }
+  function dmy(iso) { var d = new Date(iso); return ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + '/' + d.getFullYear(); }
+  function kShort(n) { return n >= 1000000 ? (n / 1000000) + 'TR' : Math.round(n / 1000) + 'K'; }
 
-    (function buildRedeemLevels() {
-      var list = document.getElementById('redeemLevels');
-      if (!list || !window.COSMO8_LOYALTY || !window.COSMO8_LOYALTY.levels) return;
-      var levels = window.COSMO8_LOYALTY.levels();
-      list.querySelectorAll('.promotion-ticket').forEach(function (n) { n.remove(); });
-      var legend = document.createElement('div'); legend.className = 'redeem-legend'; legend.id = 'redeemLegend'; list.appendChild(legend);
-      var lockHead = document.createElement('div'); lockHead.className = 'redeem-group-title'; lockHead.id = 'redeemLockHead'; lockHead.textContent = 'Chưa đủ điểm'; list.appendChild(lockHead);
-      levels.forEach(function (level) {
-        var short = level.vnd >= 1000 ? Math.round(level.vnd / 1000) + 'k' : String(level.vnd);
-        var article = document.createElement('article');
-        article.className = 'promotion-ticket';
-        article.setAttribute('role', 'button');
-        article.setAttribute('tabindex', '0');
-        article.setAttribute('data-voucher-id', 'level-' + level.points);
-        article.setAttribute('data-points', String(level.points));
-        article.innerHTML =
-          '<div class="promotion-ticket-stub"><div class="promotion-ticket-value">' + short + '</div>' +
-          '<div class="promotion-ticket-unit">VND</div></div>' +
-          '<div class="promotion-ticket-body">' +
-          '<div class="promotion-ticket-title">Voucher ' + level.vnd.toLocaleString('vi-VN') + ' ₫</div>' +
-          '<div class="promotion-ticket-meta">' + level.points.toLocaleString('vi-VN') + ' điểm</div>' +
-          '<div class="promotion-ticket-desc"></div>' +
-          '<div class="redeem-progress"><i></i></div>' +
-          '<span class="redeem-state"></span>' +
-          '</div>';
-        list.appendChild(article);
-      });
-      var count = document.getElementById('redeemLevelCount');
-      if (count) count.textContent = String(levels.length);
-      paintRedeemStates();
-    })();
+  var IC = {
+    back: '<svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>',
+    wallet: '<svg viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>',
+    truck: '<svg viewBox="0 0 24 24"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>',
+    close: '<svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>',
+    minus: '<svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg>',
+    plus: '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
+    check: '<svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>'
+  };
 
-    var modeButtons = Array.prototype.slice.call(document.querySelectorAll('[data-promo-mode]'));
-    var panels = Array.prototype.slice.call(document.querySelectorAll('.promotion-panel'));
-    var actionCards = Array.prototype.slice.call(document.querySelectorAll('[data-promo-action]'));
-    var tickets = Array.prototype.slice.call(document.querySelectorAll('.promotion-ticket'));
-    var detail = document.getElementById('voucherDetail');
-    var detailBackdrop = document.getElementById('voucherDetailBackdrop');
-    var detailClose = document.getElementById('voucherDetailClose');
-    var detailTitle = document.getElementById('voucherDetailTitle');
-    var detailDesc = document.getElementById('voucherDetailDesc');
-    var detailMeta = document.getElementById('voucherDetailMeta');
-    var detailProgram = document.getElementById('voucherDetailProgram');
-    var detailTerms = document.getElementById('voucherDetailTerms');
-    var detailCta = document.getElementById('voucherDetailCta');
-    var detailExpiry = document.getElementById('voucherDetailExpiry');
-    var detailCard = document.getElementById('voucherDetailCard');
-    var activeMode = 'offers';
-    var detailMode = 'offers';
-    var detailName = '';
-    var detailValue = '';
-    var detailOfferId = '';
-    var detailPoints = 0;
+  /* Khuyến mãi đang chạy (Portal quản lý; prototype khai báo tại đây). */
+  var PROMOS = [
+    { id: 'mp-10', group: 'Mỹ phẩm', big: '10%', unit: 'GIẢM', kind: 'GIẢM HOÁ ĐƠN', title: 'Giảm 10% hoá đơn từ 500K', desc: 'Hoá đơn mỹ phẩm từ 500.000đ, áp dụng mọi cửa hàng.', long: 'Áp dụng cho hoá đơn mỹ phẩm từ 500.000đ tại mọi cửa hàng COSMO8.', hsd: '01/01/2027', where: 'MỌI CH', type: 'Ưu đãi thành viên', scope: 'Mọi cửa hàng · Mỹ phẩm' },
+    { id: 'mp-15', group: 'Mỹ phẩm', big: '15%', unit: 'THÀNH VIÊN', kind: 'ƯU ĐÃI THÀNH VIÊN', title: 'Ưu đãi thành viên — giảm 15%', desc: 'Giảm 15% hoá đơn cho thành viên app, tự áp dụng khi quét QR.', long: 'Giảm 15% hoá đơn mỹ phẩm cho thành viên app COSMO8, tự áp dụng khi đưa mã QR tích điểm cho thu ngân.', hsd: '01/01/2027', where: 'MỌI CH', type: 'Ưu đãi thành viên', scope: 'Mọi cửa hàng · Mỹ phẩm' },
+    { id: 'mp-mask', group: 'Mỹ phẩm', big: '2+1', unit: 'MẶT NẠ', kind: 'MUA 2 TẶNG 1', title: 'Mua 2 mặt nạ tặng 1', desc: 'Mua 2 mặt nạ bất kỳ, tặng thêm 1 mặt nạ cùng loại.', long: 'Mua 2 mặt nạ bất kỳ, tặng thêm 1 mặt nạ cùng loại có giá thấp nhất.', hsd: '01/01/2027', where: '2 CH', type: 'Khuyến mãi sản phẩm', scope: 'Nguyễn Huệ, Thảo Điền · Mặt nạ' },
+    { id: 'mp-sale', group: 'Mỹ phẩm', big: 'SALE', unit: 'SKINCARE', kind: 'SALE SKINCARE', title: 'Sale skincare — riêng Quận 1', desc: 'Giảm giá skincare chọn lọc, chỉ tại cửa hàng Quận 1.', long: 'Giảm giá các sản phẩm skincare chọn lọc, chỉ áp dụng tại cửa hàng COSMO8 Quận 1.', hsd: '01/01/2027', where: 'Q.1', type: 'Khuyến mãi cửa hàng', scope: 'Cửa hàng Quận 1 · Skincare' },
+    { id: 'mp-free', group: 'Mỹ phẩm', big: 'FREE', unit: 'ĐỒ UỐNG', kind: 'TẶNG ĐỒ UỐNG', title: 'Tặng 1 đồ uống cho bill 500K', desc: 'Hoá đơn từ 500.000đ được tặng 1 đồ uống tại quầy café.', long: 'Hoá đơn mỹ phẩm từ 500.000đ được tặng 1 đồ uống tại quầy café cùng cửa hàng.', hsd: '31/12/2026', where: '1 CH', type: 'Quà tặng', scope: 'Nguyễn Huệ · Mỹ phẩm + Café' },
+    { id: 'cf-30', group: 'Café', big: '30%', unit: 'GIẢM', kind: 'GIẢM ĐỒ UỐNG', title: 'Giảm 30% đồ uống', desc: 'Giảm 30% toàn bộ đồ uống tại quầy café.', long: 'Giảm 30% toàn bộ đồ uống tại quầy café COSMO8.', hsd: '31/12/2026', where: 'MỌI CH', type: 'Khuyến mãi café', scope: 'Mọi cửa hàng · Café' },
+    { id: 'cf-25', group: 'Café', big: '25K', unit: 'VNĐ', kind: 'VOUCHER ĐỒ UỐNG', title: 'Voucher 25K đồ uống', desc: 'Giảm 25.000đ cho hoá đơn café đủ điều kiện.', long: 'Giảm 25.000đ cho hoá đơn café đủ điều kiện tại quầy hoặc đặt qua app.', hsd: '31/12/2026', where: 'MỌI CH', type: 'Khuyến mãi café', scope: 'Mọi cửa hàng · Café' }
+  ];
+  var SERVICES = [{ title: 'Chuyển hàng giữa cửa hàng', desc: 'Đặt sản phẩm từ cửa hàng COSMO8 khác và nhận tại cửa hàng bạn chọn.', note: 'PHÍ & TỒN KHO DO NHÂN VIÊN XÁC NHẬN' }];
+  var REDEEM_POINTS = [100, 200, 300, 500, 1000, 2000, 5000];
 
-    function loyaltyState() {
-      return window.COSMO8_LOYALTY ? window.COSMO8_LOYALTY.getState() : { balance: 0, vouchers: [] };
-    }
-
-    function paintBalance() {
-      var value = document.querySelector('.promotion-points-value');
-      if (value) value.textContent = loyaltyState().balance.toLocaleString('vi-VN');
-      var sheetValue = document.getElementById('redeemBalance');
-      if (sheetValue) sheetValue.textContent = loyaltyState().balance.toLocaleString('vi-VN');
-    }
-
-    function syncPanels() {
-      modeButtons.forEach(function (button) {
-        var active = button.dataset.promoMode === activeMode;
-        button.classList.toggle('is-active', active);
-        button.setAttribute('aria-selected', active ? 'true' : 'false');
-      });
-
-      panels.forEach(function (panel) {
-        var modeMatch = panel.dataset.promoPanel === activeMode;
-        panel.classList.toggle('is-active', modeMatch);
-      });
-
-      actionCards.forEach(function (card) {
-        card.classList.toggle('is-active', card.dataset.promoAction === activeMode);
-      });
-    }
-
-    modeButtons.forEach(function (button) {
-      button.addEventListener('click', function () {
-        activeMode = button.dataset.promoMode;
-        syncPanels();
-      });
+  /* Voucher riêng của khách: voucher đổi điểm + voucher cá nhân (café, mỹ phẩm theo hạng). */
+  function walletVouchers() {
+    var active = [], used = [];
+    if (L) L.getState().vouchers.forEach(function (v) {
+      var amount = v.points ? L.vndForPoints(v.points) : 0;
+      var item = { id: v.id, big: kShort(amount), unit: 'VNĐ', kind: 'VOUCHER ĐỔI ĐIỂM', head: vnd(amount), title: 'Voucher ' + vnd(amount),
+        desc: 'Đổi từ ' + (v.points || 0) + ' điểm · ' + dmy(v.redeemedAt) + '. Dùng cho 1 hoá đơn.', long: 'Giảm ' + vnd(amount) + ' cho 1 hoá đơn mỹ phẩm hoặc café tại COSMO8.',
+        source: 'Đổi ' + (v.points || 0) + ' điểm · ' + dmy(v.redeemedAt), hsd: v.expiresAt ? dmy(v.expiresAt) : '—' };
+      if (v.used) { item.state = 'ĐÃ DÙNG ' + (v.usedAt ? dmy(v.usedAt) : ''); used.push(item); }
+      else if (L.isExpired(v)) { item.state = 'HẾT HẠN ' + item.hsd; used.push(item); }
+      else active.push(item);
     });
-
-    function normalizeExpiry(meta) {
-      if (!meta) return '31/07/2026 23:59';
-      if (meta.indexOf('Jul 14') >= 0) return '14/07/2026 23:59';
-      if (meta.indexOf('Jul 18') >= 0) return '18/07/2026 23:59';
-      return '31/07/2026 23:59';
-    }
-
-    function setTerms(mode) {
-      var terms = mode === 'redeem'
-        ? [
-            'Points are deducted after the voucher is issued.',
-            'Voucher is valid for one checkout only.',
-            'Cannot be exchanged for cash or transferred.',
-            'Show your member code at the counter — the voucher applies automatically.'
-          ]
-        : [
-            'Show your member code at the counter — the offer applies automatically.',
-            'Valid for one use only and cannot be exchanged for cash.',
-            'Cannot be combined with selected campaigns unless stated.',
-            'Available at participating COSMO8 retail and cafe counters.'
-          ];
-      detailTerms.innerHTML = terms.map(function (term) {
-        return '<li>' + term + '</li>';
-      }).join('');
-    }
-
-    function openDetail(ticket) {
-      var title = ticket.querySelector('.promotion-ticket-title');
-      var desc = ticket.querySelector('.promotion-ticket-desc');
-      var meta = ticket.querySelector('.promotion-ticket-meta');
-      var mode = ticket.closest('[data-promo-panel]')?.dataset.promoPanel || activeMode;
-      var value = ticket.querySelector('.promotion-ticket-value');
-      detailMode = mode;
-      detailName = title ? title.textContent.trim() : 'COSMO8 offer';
-      detailValue = value ? value.textContent.trim() : '';
-      detailPoints = parseInt((meta ? meta.textContent : '').replace(/[^0-9]/g, ''), 10) || 0;
-      detailOfferId = ticket.getAttribute('data-voucher-id') ||
-        detailName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
-
-      detailTitle.textContent = title ? title.textContent.trim() : 'COSMO8 offer';
-      detailDesc.textContent = desc ? desc.textContent.trim() : 'Use this offer at checkout.';
-      detailMeta.textContent = meta ? meta.textContent.trim() : '';
-      detailExpiry.textContent = normalizeExpiry(detailMeta.textContent);
-      detailProgram.textContent = mode === 'redeem' ? 'POINT REWARD VOUCHER' : 'KHUYẾN MÃI · TỰ ĐỘNG ÁP DỤNG';
-      /* 2026-10-02 (BR-06 PV1h): ưu đãi ở tab Offers CHỈ ĐỂ XEM — chi tiết ⛔ nút hành động nào.
-         Nút chỉ còn ở tab Redeem (đổi điểm). */
-      detailCta.hidden = mode !== 'redeem';
-      detailCta.textContent = 'Redeem now';
-      detailCta.disabled = false;
-      if (mode === 'redeem' && ticket.classList.contains('is-locked')) {
-        detailCta.disabled = true;
-        detailCta.textContent = 'Chưa đủ điểm · thiếu ' + (+ticket.getAttribute('data-missing')).toLocaleString('vi-VN') + ' điểm';
-      } else if (mode === 'redeem') {
-        detailCta.textContent = 'Đổi ngay';
-      }
-      detailCta.classList.remove('voucher-detail-cta-ghost');
-      setTerms(mode);
-
-      detailCard.classList.remove('is-flipped');   /* always open on the front face */
-      detail.classList.add('is-open');
-      detailBackdrop.classList.add('is-open');
-    }
-
-    function closeDetail() {
-      detail.classList.remove('is-open');
-      detailBackdrop.classList.remove('is-open');
-    }
-
-    tickets.forEach(function (ticket) {
-      var title = ticket.querySelector('.promotion-ticket-title');
-      if (!ticket.getAttribute('data-voucher-id') && title) {
-        ticket.setAttribute('data-voucher-id', title.textContent.trim().toLowerCase()
-          .replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, ''));
-      }
-      ticket.addEventListener('click', function () {
-        openDetail(ticket);
-      });
-      ticket.addEventListener('keydown', function (event) {
-        if (event.key === 'Enter' || event.key === ' ') {
-          event.preventDefault();
-          openDetail(ticket);
-        }
-      });
+    var usedCafe = read('cosmo8-cafe-used-vouchers-v1', []), usedShop = read('cosmo8-shop-used-vouchers-v1', []);
+    ((window.COSMO8_CAFE_DATA || {}).personalVouchers || []).filter(function (v) { return !L || L.tierAllows(v); }).forEach(function (v) {
+      var big = v.type === 'free-drink' ? 'GIFT' : v.percent ? v.percent + '%' : kShort(v.amount), unit = v.type === 'free-drink' ? 'ĐỒ UỐNG' : v.percent ? 'GIẢM' : 'VNĐ';
+      var item = { id: v.id, big: big, unit: unit, kind: 'VOUCHER CAFÉ', head: big === 'GIFT' ? 'Tặng đồ uống' : big, title: v.title, desc: v.desc, long: v.desc + ' Áp dụng cho đơn café tại quầy hoặc đặt qua app.', source: 'Quà thành viên COSMO8', hsd: v.expires };
+      if (usedCafe.indexOf(v.id) > -1) { item.state = 'ĐÃ DÙNG'; used.push(item); } else active.push(item);
     });
-
-    if (detailClose) detailClose.addEventListener('click', closeDetail);
-    if (detailBackdrop) detailBackdrop.addEventListener('click', closeDetail);
-
-    // Voucher CTA — only the Redeem tab has one (BR-06 PV1h, 2026-10-02): an
-    // offer in the Offers tab is information only and applies itself at the till.
-    if (detailCta) detailCta.addEventListener('click', function () {
-      if (detailMode === 'redeem') {
-        var result = window.COSMO8_LOYALTY.redeem({
-          offerId: detailOfferId + '-' + Date.now(),
-          title: detailName,
-          desc: detailDesc.textContent.trim(),
-          meta: detailMeta.textContent.trim(),
-          value: detailValue,
-          points: detailPoints
-        });
-        if (!result.ok) {
-          window.appToast.error(result.reason === 'duplicate'
-            ? 'This voucher is already in your wallet'
-            : 'Not enough points available');
-          return;
-        }
-        closeDetail();
-        paintBalance();
-        paintRedeemStates();
-        window.appToast.success('Redeemed — voucher added to your wallet');
-      }
+    ((window.COSMO8_SHOP_DATA || {}).shopVouchers || []).filter(function (v) { return v.personal && (!L || L.tierAllows(v)); }).forEach(function (v) {
+      var big = v.percent ? v.percent + '%' : kShort(v.amount);
+      var item = { id: v.id, big: big, unit: v.percent ? 'GIẢM' : 'VNĐ', kind: 'VOUCHER MỸ PHẨM', head: big, title: v.title, desc: v.desc, long: v.desc + ' Áp dụng cho đơn mỹ phẩm tại cửa hàng hoặc online.', source: 'Ưu đãi hạng thành viên', hsd: v.expires };
+      if (usedShop.indexOf(v.id) > -1) { item.state = 'ĐÃ DÙNG'; used.push(item); } else active.push(item);
     });
-
-    // Collapsible offer sections — tap the header to fold a type in/out.
-    Array.prototype.slice.call(document.querySelectorAll('[data-collapsible] .promotion-section-header'))
-      .forEach(function (header) {
-        header.addEventListener('click', function () {
-          var section = header.closest('[data-collapsible]');
-          var collapsed = section.classList.toggle('is-collapsed');
-          header.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
-        });
-      });
-
-    // ── Redeem points sheet ──────────────────────────────────────────
-    //  The Redeem CTA opens a sheet where the member enters how many
-    //  points to convert. Below the input, a summary previews the voucher
-    //  value at the policy rate (BR-05 LY9b — never hard-coded).
-    function vndFor(points) { return window.COSMO8_LOYALTY.vndForPoints(points); }
-
-    var rateEl = document.getElementById('redeemRate');
-    if (rateEl) {
-      var rate = window.COSMO8_LOYALTY.redemption();
-      rateEl.textContent = rate.points_per_voucher.toLocaleString('en-US') + ' points = ' +
-        rate.voucher_value_vnd.toLocaleString('en-US') + '\u00a0₫';
-    }
-
-    var rule = window.COSMO8_LOYALTY.redemption();
-    var ruleEl = document.getElementById('redeemRule');
-    if (ruleEl) ruleEl.textContent = 'Multiples of ' + rule.step_points.toLocaleString('en-US') +
-      ' points, up to ' + rule.cap_points.toLocaleString('en-US') + ' points per redemption.';
-
-    var redeemCta = document.querySelector('.promotion-points-cta');
-    var redeemSheet = document.getElementById('redeemSheet');
-    var redeemBackdrop = document.getElementById('redeemBackdrop');
-    var redeemClose = document.getElementById('redeemClose');
-    var redeemInput = document.getElementById('redeemInput');
-    var redeemError = document.getElementById('redeemError');
-    var redeemValue = document.getElementById('redeemValue');
-    var redeemConfirm = document.getElementById('redeemConfirm');
-
-    function formatVnd(n) { return n.toLocaleString('en-US') + ' ₫'; }
-
-    function refreshRedeem() {
-      var pts = parseInt(redeemInput.value, 10);
-      var availablePoints = loyaltyState().balance;
-      var onStep = !isNaN(pts) && pts > 0 && pts % rule.step_points === 0 && pts <= rule.cap_points;
-      var over = !isNaN(pts) && pts > availablePoints;
-      var valid = onStep && !over;
-
-      redeemValue.textContent = formatVnd(isNaN(pts) || pts < 0 ? 0 : vndFor(pts));
-      redeemError.hidden = !over;
-      redeemInput.classList.toggle('error', over);
-      redeemConfirm.disabled = !valid;
-    }
-
-    function openRedeem() {
-      redeemInput.value = '';
-      refreshRedeem();
-      redeemSheet.classList.add('is-open');
-      redeemBackdrop.classList.add('is-open');
-    }
-
-    function closeRedeem() {
-      redeemSheet.classList.remove('is-open');
-      redeemBackdrop.classList.remove('is-open');
-    }
-
-    if (redeemCta) redeemCta.addEventListener('click', openRedeem);
-    if (redeemClose) redeemClose.addEventListener('click', closeRedeem);
-    if (redeemBackdrop) redeemBackdrop.addEventListener('click', closeRedeem);
-    if (redeemInput) redeemInput.addEventListener('input', refreshRedeem);
-    // Confirm — simulate the exchange, then confirm what was applied.
-    if (redeemConfirm) redeemConfirm.addEventListener('click', function () {
-      var pts = parseInt(redeemInput.value, 10);
-      if (isNaN(pts) || pts <= 0 || pts > loyaltyState().balance ||
-          pts % rule.step_points !== 0 || pts > rule.cap_points) return;
-      window.appLoading.show('Redeeming points…');
-      setTimeout(function () {
-        var result = window.COSMO8_LOYALTY.redeemCustom(pts);
-        window.appLoading.hide();
-        if (!result.ok) {
-          window.appToast.error('Not enough points available');
-          return;
-        }
-        closeRedeem();
-        paintBalance(); paintRedeemStates();
-        window.appToast.success(
-          pts.toLocaleString('en-US') + ' points redeemed — ' +
-          vndFor(pts).toLocaleString('en-US') + '₫ off your next bill'
-        );
-      }, 900);
+    /* Lịch sử mẫu (prototype) để tab "Đã dùng" có dữ liệu minh hoạ. */
+    [{ id: 'h-30', amount: 30000, pts: 300, at: '02/11/2026', state: 'ĐÃ DÙNG 28/11/2026', hsd: '02/12/2026' },
+     { id: 'h-10', amount: 10000, pts: 100, at: '20/10/2026', state: 'ĐÃ DÙNG 15/11/2026', hsd: '19/11/2026' },
+     { id: 'h-20', amount: 20000, pts: 200, at: '01/10/2026', state: 'HẾT HẠN 31/10/2026', hsd: '31/10/2026' }].forEach(function (h) {
+      used.push({ id: h.id, big: kShort(h.amount), unit: 'VNĐ', kind: 'VOUCHER ĐỔI ĐIỂM', head: vnd(h.amount), title: 'Voucher ' + vnd(h.amount), desc: 'Đổi từ ' + h.pts + ' điểm · ' + h.at + '.', long: 'Giảm ' + vnd(h.amount) + ' cho 1 hoá đơn mỹ phẩm hoặc café tại COSMO8.', source: 'Đổi ' + h.pts + ' điểm · ' + h.at, hsd: h.hsd, state: h.state });
     });
+    return { active: active, used: used };
+  }
 
-    paintBalance();
-    var query = new URLSearchParams(window.location.search);
-    if (query.get('mode') === 'redeem') activeMode = 'redeem';
-    syncPanels();
-    var requestedVoucher = query.get('voucher');
-    var requestedTicket = requestedVoucher
-      ? tickets.filter(function (ticket) { return ticket.getAttribute('data-voucher-id') === requestedVoucher; })[0]
-      : null;
-    if (requestedTicket) {
-      activeMode = requestedTicket.closest('[data-promo-panel]').dataset.promoPanel;
-      syncPanels();
-      openDetail(requestedTicket);
-    } else if (query.get('points')) {
-      activeMode = 'redeem';
-      syncPanels();
-      openRedeem();
-      redeemInput.value = query.get('points');
-      refreshRedeem();
+  function card(o, extra) {
+    return '<span class="pv-stub"><strong>' + esc(o.big) + '</strong><small>' + esc(o.unit) + '</small></span>' +
+      '<span class="pv-body"><strong>' + esc(o.title) + '</strong><span>' + esc(o.desc) + '</span>' + (extra || '') + '</span>';
+  }
+  function conditions(list) { return '<div class="pv-cond"><h3>Điều kiện</h3><ul>' + list.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') + '</ul></div>'; }
+  function detail(o, rows, conds) {
+    return '<div class="pv-detail"><div class="pv-ticket"><div class="pv-ticket-top"><div class="pv-ticket-big">' + esc(o.head || o.big) + '</div><div class="pv-ticket-kind">' + esc(o.kind) + '</div>' +
+      '<h2>' + esc(o.title) + '</h2><p>' + esc(o.long || o.desc) + '</p></div><div class="pv-ticket-cut"></div><dl class="pv-ticket-rows">' +
+      rows.map(function (r) { return '<div><dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd></div>'; }).join('') + '</dl></div>' + conditions(conds) + '</div>' +
+      '<div class="pv-detail-cta"><a class="btn btn-lg btn-primary btn-block" href="../qr/member-card.html">Mở mã QR tích điểm</a></div>';
+  }
+  function header(title, sub, backHref, right) {
+    return '<div class="promotion-sticky-region"><div class="promotion-sticky-header">' +
+      (backHref ? '<a href="' + backHref + '" data-back class="icon-btn fav-back" aria-label="Quay lại">' + IC.back + '</a>' : '') +
+      '<div class="pv-head"><div class="screen-title">' + esc(title) + '</div>' + (sub ? '<div class="pv-sub">' + esc(sub) + '</div>' : '') + '</div>' + (right || '') + '</div></div>';
+  }
+  window.C8Promo = { esc: esc, vnd: vnd, IC: IC, walletVouchers: walletVouchers, card: card, detail: detail, header: header };
+
+  var screen = document.getElementById('pvScreen');
+  if (!screen) return;   /* wallet.html chỉ dùng phần khai báo phía trên */
+  var q = new URLSearchParams(location.search);
+
+  /* ── Chi tiết ưu đãi ── */
+  var promoId = q.get('promo');
+  if (promoId) {
+    var p = PROMOS.filter(function (x) { return x.id === promoId; })[0] || PROMOS[0];
+    document.querySelector('.device').classList.add('pv-no-tabbar');
+    screen.classList.add('is-subpage');
+    screen.innerHTML = header('Chi tiết ưu đãi', '', './promotions.html?back') + '<div class="screen-content pv-content">' +
+      detail(p, [['Hạn dùng', p.hsd + ' 23:59'], ['Loại', p.type], ['Áp dụng', p.scope]],
+        ['Đưa mã QR tích điểm cho thu ngân — ưu đãi tự áp dụng.', 'Mỗi hoá đơn dùng 1 lần, không quy đổi thành tiền mặt.', 'Không áp dụng cùng chương trình khác trừ khi có ghi chú.']) + '</div>';
+    return;
+  }
+
+  /* ── Trang Ưu đãi ── */
+  var mode = q.get('mode') === 'redeem' ? 'redeem' : 'offers';
+  function state() { return L ? L.getState() : { balance: 0, lifetime: 0, vouchers: [] }; }
+  function render() {
+    var st = state(), tier = L ? L.tier() : { name: '' }, wallet = walletVouchers().active.length;
+    var groups = {};
+    PROMOS.forEach(function (p) { (groups[p.group] = groups[p.group] || []).push(p); });
+    var offers = Object.keys(groups).map(function (g) {
+      return '<section class="pv-group"><h2>' + esc(g) + ' <small>' + groups[g].length + '</small></h2>' + groups[g].map(function (p) {
+        return '<a class="pv-card" href="./promotions.html?promo=' + p.id + '">' + card(p, '<em>HSD ' + esc(p.hsd) + ' · ' + esc(p.where) + '</em>') + '</a>';
+      }).join('') + '</section>';
+    }).join('') + '<section class="pv-group"><h2>Dịch vụ <small>' + SERVICES.length + '</small></h2>' + SERVICES.map(function (s) {
+      return '<div class="pv-service"><span class="pv-service-ic">' + IC.truck + '</span><span class="pv-body"><strong>' + esc(s.title) + '</strong><span>' + esc(s.desc) + '</span><em>' + esc(s.note) + '</em></span></div>';
+    }).join('') + '</section>';
+    var rate = L ? L.vndForPoints(100) : 10000;
+    var redeem = '<div class="pv-points"><div><small>Điểm khả dụng</small><strong>' + st.balance.toLocaleString('vi-VN') + '</strong><span>≈ ' + vnd(L ? L.vndForPoints(st.balance) : 0) + ' · Hạng ' + esc(tier.name) + '</span></div>' +
+      '<button class="pv-points-btn" type="button" data-redeem="0"' + (st.balance < 100 ? ' disabled' : '') + '>Đổi điểm</button></div>' +
+      '<p class="pv-note">100 điểm = ' + vnd(rate) + ' · đổi theo bội số 100 điểm, tối đa 5.000 điểm mỗi lần. Voucher vào Ví ưu đãi.</p>' +
+      '<section class="pv-group"><h2>Voucher đổi điểm <small>' + REDEEM_POINTS.length + '</small></h2>' + REDEEM_POINTS.map(function (pts) {
+        var amount = L ? L.vndForPoints(pts) : pts * 100, ok = pts <= st.balance;
+        return '<div class="pv-card pv-redeem' + (ok ? '' : ' is-locked') + '">' + card({ big: kShort(amount), unit: 'VNĐ', title: 'Voucher ' + vnd(amount), desc: '' },
+          '<em>' + (ok ? pts.toLocaleString('vi-VN') + ' điểm' : 'Cần thêm ' + (pts - st.balance).toLocaleString('vi-VN') + ' điểm') + '</em>') +
+          '<button class="pv-redeem-btn" type="button" data-redeem="' + pts + '"' + (ok ? '' : ' disabled') + '>Đổi</button></div>';
+      }).join('') + '</section>';
+    screen.innerHTML = header('Ưu đãi', PROMOS.length + ' ưu đãi đang chạy', '',
+      '<a href="./wallet.html" class="icon-btn pv-wallet-link" aria-label="Ví ưu đãi">' + IC.wallet + (wallet ? '<span class="pv-badge">' + wallet + '</span>' : '') + '</a>') +
+      '<div class="screen-content pv-content"><div class="pv-tabs" role="tablist"><button type="button" role="tab" data-mode="offers" class="' + (mode === 'offers' ? 'is-active' : '') + '">Ưu đãi</button>' +
+      '<button type="button" role="tab" data-mode="redeem" class="' + (mode === 'redeem' ? 'is-active' : '') + '">Đổi điểm</button></div>' +
+      '<div class="pv-panel">' + (mode === 'offers' ? offers : redeem) + '</div></div>';
+  }
+  screen.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-mode]');
+    if (t) { mode = t.getAttribute('data-mode'); render(); try { history.replaceState(null, '', mode === 'redeem' ? '?mode=redeem' : location.pathname); } catch (x) {} return; }
+    var r = e.target.closest('[data-redeem]');
+    if (r && !r.disabled) openRedeem(+r.getAttribute('data-redeem'));
+  });
+
+  /* ── Sheet đổi điểm + màn thành công ── */
+  var backdrop = document.createElement('div'); backdrop.className = 'sheet-backdrop';
+  var sheet = document.createElement('section'); sheet.className = 'sheet pv-sheet'; sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-hidden', 'true');
+  var device = document.querySelector('.device'); device.appendChild(backdrop); device.appendChild(sheet);
+  var pts = 0;
+  function maxPts() { return Math.min(5000, Math.floor(state().balance / 100) * 100); }
+  function open() { sheet.classList.add('is-open'); backdrop.classList.add('is-open'); sheet.setAttribute('aria-hidden', 'false'); }
+  function close() { sheet.classList.remove('is-open'); backdrop.classList.remove('is-open'); sheet.setAttribute('aria-hidden', 'true'); }
+  function paintRedeem() {
+    var bal = state().balance, rate = L ? L.vndForPoints(100) : 10000;
+    sheet.innerHTML = '<div class="sheet-handle"></div><div class="sheet-header"><div class="sheet-title">Đổi điểm</div><button class="sheet-close" type="button" data-close aria-label="Đóng">' + IC.close + '</button></div>' +
+      '<div class="sheet-body"><div class="pv-avail"><span>Điểm khả dụng</span><strong>' + bal.toLocaleString('vi-VN') + '</strong></div>' +
+      '<div class="pv-step-label">Số điểm muốn đổi</div><div class="pv-stepper"><button type="button" data-step="-100" aria-label="Bớt 100 điểm"' + (pts <= 100 ? ' disabled' : '') + '>' + IC.minus + '</button>' +
+      '<div><strong>' + pts.toLocaleString('vi-VN') + '</strong><small>điểm</small></div><button type="button" data-step="100" aria-label="Thêm 100 điểm"' + (pts >= maxPts() ? ' disabled' : '') + '>' + IC.plus + '</button></div>' +
+      '<p class="pv-step-hint">Bội số 100 điểm, tối đa 5.000 điểm mỗi lần.</p>' +
+      '<dl class="pv-sum"><div><dt>Tỉ lệ quy đổi</dt><dd>100 điểm = ' + vnd(rate) + '</dd></div><div><dt>Điểm còn lại sau khi đổi</dt><dd>' + (bal - pts).toLocaleString('vi-VN') + '</dd></div><div><dt>Giá trị voucher</dt><dd>' + vnd(L ? L.vndForPoints(pts) : 0) + '</dd></div></dl></div>' +
+      '<div class="sheet-footer"><button class="btn btn-lg btn-primary btn-block" type="button" data-confirm>Xác nhận đổi ' + pts.toLocaleString('vi-VN') + ' điểm</button></div>';
+  }
+  function openRedeem(preset) {
+    var m = maxPts(); if (m < 100) return;
+    pts = preset && preset <= m ? preset : m;
+    paintRedeem(); open();
+  }
+  sheet.addEventListener('click', function (e) {
+    if (e.target.closest('[data-close]')) { close(); return; }
+    if (e.target.closest('[data-goto-wallet]')) { location.href = './wallet.html'; return; }
+    var s = e.target.closest('[data-step]');
+    if (s && !s.disabled) { pts = Math.max(100, Math.min(maxPts(), pts + +s.getAttribute('data-step'))); paintRedeem(); return; }
+    if (e.target.closest('[data-confirm]')) {
+      var res = L.redeemCustom(pts);
+      if (!res.ok) { if (window.appToast) window.appToast.error('Không đủ điểm để đổi'); return; }
+      var amount = L.vndForPoints(pts), left = res.state.balance;
+      sheet.innerHTML = '<div class="sheet-handle"></div><div class="sheet-body pv-done"><span class="pv-done-ic">' + IC.check + '</span><h2>Đổi điểm thành công</h2>' +
+        '<p>Voucher ' + vnd(amount) + ' đã vào Ví ưu đãi. Bạn còn ' + left.toLocaleString('vi-VN') + ' điểm.</p>' +
+        '<div class="pv-card pv-mini">' + card({ big: kShort(amount), unit: '', title: 'Voucher ' + vnd(amount), desc: '' }, '<em>HSD ' + dmy(res.voucher.expiresAt) + '</em>') + '</div></div>' +
+        '<div class="sheet-footer pv-done-actions"><button class="btn btn-lg btn-secondary" type="button" data-close>Đóng</button><button class="btn btn-lg btn-primary" type="button" data-goto-wallet>Xem ví</button></div>';
+      render();
     }
-  })();
+  });
+  backdrop.addEventListener('click', close);
+  render();
+})();

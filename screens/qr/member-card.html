@@ -24,7 +24,7 @@
 
   <div class="screen">
     <!-- Screen title -->
-    <div class="screen-title">QR Code</div>
+    <div class="screen-title qr-title"><span>Mã QR tích điểm</span><small id="qrWho">Homa Đoàn</small></div>
 
     <div class="screen-content is-fill">
 
@@ -34,23 +34,20 @@
         <div id="mode-show" class="qr-mode">
           <div class="qr-card">
             <div class="qr-card-top">
-              <div class="qr-card-hint">Show this code to staff</div>
+              <div class="qr-card-hint">Đưa mã này cho nhân viên</div>
 
               <div class="qr-code">
                 <canvas id="qr-canvas" width="280" height="280"></canvas>
                 <div class="qr-badge">C8</div>
               </div>
 
-              <div class="qr-card-sub">or read your member code</div>
-              <div class="member-code-pill" id="memberCode">840&thinsp;632</div>
-              <div class="qr-code-timer" id="codeTimer">New code in 5:00</div>
             </div>
 
             <div class="ticket-divider"></div>
 
             <div class="qr-card-bottom">
-              <div class="qr-points-label">Points <span class="info-i" id="pointsInfo" role="button" aria-label="Points policy">i</span></div>
-              <div class="qr-points-value">450 ✦</div>
+              <div class="qr-points-label">Điểm <span class="info-i" id="pointsInfo" role="button" aria-label="Points policy">i</span></div>
+              <div class="qr-points-value" id="qrPoints">450</div>
             </div>
           </div>
         </div>
@@ -75,16 +72,12 @@
       </div>
 
       <!-- Toggle: My code to Scan -->
-      <div class="segmented" role="tablist">
-        <button class="segmented-btn is-active" data-mode="show" role="tab" aria-selected="true">
-          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM17 17h3v3h-3z"/></svg>
-          My code
-        </button>
-        <button class="segmented-btn" data-mode="scan" role="tab" aria-selected="false">
-          <svg viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="3" y1="12" x2="21" y2="12"/></svg>
-          Scan
-        </button>
+      <div class="segmented qr-kind" role="tablist" aria-label="Loại mã QR">
+        <button class="segmented-btn is-active" data-kind="cosmetic" role="tab" aria-selected="true">Mỹ phẩm</button>
+        <button class="segmented-btn" data-kind="cafe" role="tab" aria-selected="false">Café</button>
       </div>
+      <button class="btn btn-lg btn-secondary btn-block qr-scan-open" type="button" id="qrScanOpen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"/></svg><span>Quét mã</span></button>
+      <button class="btn btn-lg btn-secondary btn-block qr-scan-close" type="button" id="qrScanClose" hidden><span>Quay lại mã QR</span></button>
 
     </div>
   </div>

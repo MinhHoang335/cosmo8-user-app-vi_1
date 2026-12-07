@@ -1,5 +1,25 @@
 # COSMO8 User App — Changelog
 ## Vercel connect
+## 1.8.6 (07/12/2026)
+**Cấu trúc điều hướng**
+- Thanh điều hướng: Trang chủ · QR · Đặt nước · Sản phẩm · Ưu đãi. "Tôi" rời thanh điều hướng, vào bằng avatar bên phải chuông thông báo trên header Trang chủ.
+- Lối tắt Trang chủ: Đặt ngay (lấy ngay) · Hẹn lấy (hẹn giờ) · Sản phẩm · Đơn hàng.
+- Bỏ màn chọn "Lấy ngay / Hẹn giờ": lối tắt thay thế, khách vẫn chọn hẹn giờ ở bước xác nhận đơn. Link cũ tới màn này tự chuyển sang thực đơn.
+**Thanh toán**
+- Thêm nút "Ngừng thanh toán & hủy đơn" ngay dưới khu vực thanh toán (QR, thông tin thẻ, ví…) cho đơn cafe và mỹ phẩm; hỏi xác nhận, hủy đơn và hoàn voucher/điểm.
+**Mã QR tích điểm**
+- Tab Mỹ phẩm / Café (mỗi loại một mã), bỏ dòng đọc mã thành viên, nút Quét mã chuyển xuống dưới thẻ; header hiện tên và hạng.
+**Ưu đãi (dựng lại theo thiết kế)**
+- Tab Ưu đãi: khuyến mãi đang chạy chia nhóm Mỹ phẩm / Café / Dịch vụ; bấm vào xem Chi tiết ưu đãi.
+- Voucher riêng của khách nằm trong Ví (icon góc phải header, có số lượng): tab Đang có / Đã dùng, bấm vào xem Chi tiết voucher.
+- Đổi điểm: thẻ điểm khả dụng, voucher đổi được hiện bình thường, chưa đủ điểm thì xám mờ; sheet chọn số điểm (bội số 100, tối đa 5.000) và màn đổi thành công có nút Xem ví.
+**Chi tiết sản phẩm (theo thiết kế)**
+- Header chỉ có quay lại + giỏ; chia sẻ/yêu thích trên ảnh; thương hiệu ›, tên, dung tích, giá, dòng tích điểm theo hạng; thẻ Trọn bộ chu trình (Xem) và Miễn phí giao hàng (i); Cách dùng / Tình trạng hàng thu gọn; tab Mô tả / Thành phần; Thường mua cùng (nút + thêm vào giỏ); ghi chú; thanh Thêm vào giỏ / Mua ngay, ẩn thanh điều hướng.
+**Cài đặt**
+- Thêm Lịch sử đơn hàng. Chế độ Sáng / Tối / Tự động và Màu chủ đạo (Đen, Xanh navy, Tím, Xanh rêu, Hồng Cosmo) đổi màu header, thanh điều hướng, nút chính, tab đang chọn; bổ sung màu chế độ Tối cho các màn mới.
+**Chưa làm**
+- Silence order (đặt món tại quán sau khi quét QR) — chờ đặc tả.
+
 ## 1.8.5 (04/12/2026)
 **Sửa tỉ lệ và chồng lấn**
 - Sản phẩm: nội dung cách header tối 12px; thẻ sản phẩm cột hẹp gọn lại — tên 2 dòng, giá 1 dòng, giá gốc bên dưới, bỏ nhãn −15% trùng lặp, nút giỏ không còn đè lên giá; bỏ bóng hồng của nhãn giảm giá; số lượng giỏ trên header nằm gọn trong nút.

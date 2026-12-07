@@ -562,3 +562,214 @@ html[data-nav="back"]::view-transition-old(c8-page) { animation-name: c8-pop-out
 /* Badge số lượng giỏ ở header Sản phẩm: nằm gọn trong nút */
 .shop-head-actions .shop-cart-btn { position: relative; }
 .shop-head-actions .shop-cart-badge { top: 2px !important; right: 0 !important; }
+
+/* ═══════════════════════════════════════════════════════════════
+   v1.8.6 — Ưu đãi / Ví ưu đãi / Chi tiết (theo ảnh thiết kế PM)
+   ═══════════════════════════════════════════════════════════════ */
+.pv-head { display: grid; gap: 2px; min-width: 0; flex: 1; }
+.pv-sub { color: rgba(255,255,255,.62); font-size: 10px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; }
+.pv-wallet-link { position: relative; color: #fff !important; }
+.pv-wallet-link svg { width: 24px; height: 24px; fill: none; stroke: #fff; stroke-width: 1.5; }
+.pv-badge { position: absolute; top: 2px; right: 0; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 999px; background: #fff; color: #111; font-size: 10px; font-weight: 700; line-height: 16px; text-align: center; }
+.pv-content { padding: 16px 20px 120px !important; display: block; }
+.pv-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin-bottom: 18px; border-radius: 999px; background: #F3F2F0; }
+.pv-tabs button { height: 36px; border: 0; border-radius: 999px; background: transparent; color: #111; font: 500 13px/1 'Montserrat', sans-serif; cursor: pointer; }
+.pv-tabs button.is-active { background: #111; color: #fff; font-weight: 600; }
+.pv-group { margin-bottom: 18px; }
+.pv-group h2 { display: flex; align-items: baseline; gap: 6px; margin: 0 0 10px; font: 700 17px/1.2 'Montserrat', sans-serif; text-transform: none; letter-spacing: 0; color: #111; }
+.pv-group h2 small { color: #8A8A8A; font-size: 11px; font-weight: 500; }
+.pv-card { position: relative; display: grid; grid-template-columns: 76px minmax(0,1fr); align-items: stretch; min-height: 88px; margin-bottom: 10px; border-radius: 8px; background: #F3F2F0; color: #111; text-decoration: none; overflow: hidden; }
+.pv-card::before, .pv-card::after { content: ''; position: absolute; left: 70px; width: 12px; height: 12px; border-radius: 50%; background: #fff; }
+.pv-card::before { top: -6px; } .pv-card::after { bottom: -6px; }
+.pv-stub { display: grid; place-content: center; justify-items: center; gap: 2px; padding: 8px 4px; background: #111; color: #fff; border-radius: 8px 0 0 8px; }
+.pv-stub strong { font: 800 22px/1 'Montserrat', sans-serif; letter-spacing: -.01em; }
+.pv-stub small { font-size: 8px; font-weight: 600; letter-spacing: .1em; opacity: .85; }
+.pv-body { display: grid; align-content: center; gap: 3px; padding: 10px 12px 10px 16px; min-width: 0; }
+.pv-body strong { font-size: 13px; font-weight: 700; line-height: 1.3; }
+.pv-body > span { color: #6B6B6B; font-size: 11px; line-height: 1.4; }
+.pv-body em { margin-top: 3px; color: #111; font-size: 9.5px; font-style: normal; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.pv-service { display: grid; grid-template-columns: 52px minmax(0,1fr); align-items: center; gap: 4px; padding: 12px; border-radius: 8px; background: #F3F2F0; }
+.pv-service-ic { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 8px; background: #fff; }
+.pv-service-ic svg { width: 20px; height: 20px; fill: none; stroke: #111; stroke-width: 1.5; }
+.pv-service .pv-body { padding: 0; }
+/* Đổi điểm */
+.pv-points { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px; border-radius: 8px; background: #111; color: #fff; }
+.pv-points small { display: block; font-size: 9px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; opacity: .7; }
+.pv-points strong { display: block; margin: 4px 0; font: 800 34px/1 'Montserrat', sans-serif; }
+.pv-points span { font-size: 11px; opacity: .7; }
+.pv-points-btn { flex: none; height: 36px; padding: 0 18px; border: 0; border-radius: 999px; background: #fff; color: #111; font: 700 11px/1 'Montserrat', sans-serif; letter-spacing: .06em; text-transform: uppercase; cursor: pointer; }
+.pv-points-btn:disabled { opacity: .4; }
+.pv-note { margin: 10px 0 18px; color: #8A8A8A; font-size: 11px; line-height: 1.5; }
+.pv-center { text-align: center; margin-top: 14px; }
+.pv-redeem { grid-template-columns: 76px minmax(0,1fr) auto; }
+.pv-redeem .pv-body > span:empty { display: none; }
+.pv-redeem-btn { align-self: center; margin-right: 12px; height: 30px; padding: 0 16px; border: 1px solid #111; border-radius: 999px; background: #fff; color: #111; font: 700 10px/1 'Montserrat', sans-serif; letter-spacing: .06em; text-transform: uppercase; cursor: pointer; }
+.pv-card.is-locked .pv-stub { background: #DADAD5; color: #A8A6A3; }
+.pv-card.is-locked .pv-body, .pv-card.is-locked .pv-redeem-btn { opacity: .45; }
+.pv-card.is-used .pv-stub { background: #DADAD5; color: #A8A6A3; }
+.pv-card.is-used .pv-body { opacity: .55; }
+.pv-sheet .sheet-body { padding-bottom: 8px; }
+.pv-avail { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-radius: 8px; background: #F3F2F0; }
+.pv-avail span, .pv-step-label { color: #8A8A8A; font-size: 10px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; }
+.pv-avail strong { font-size: 15px; }
+.pv-step-label { margin: 18px 0 8px; }
+.pv-stepper { display: grid; grid-template-columns: 40px 1fr 40px; align-items: center; text-align: center; }
+.pv-stepper button { width: 40px; height: 40px; border: 1px solid #111; border-radius: 50%; background: #fff; display: grid; place-items: center; cursor: pointer; }
+.pv-stepper button:disabled { opacity: .3; }
+.pv-stepper svg { width: 18px; height: 18px; fill: none; stroke: #111; stroke-width: 1.5; }
+.pv-stepper strong { display: block; font: 800 40px/1 'Montserrat', sans-serif; }
+.pv-stepper small { color: #8A8A8A; font-size: 11px; }
+.pv-step-hint { margin: 10px 0 14px; color: #8A8A8A; font-size: 11px; text-align: center; }
+.pv-sum { margin: 0; border-top: 1px solid #E6E6E1; }
+.pv-sum div { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #E6E6E1; font-size: 12px; }
+.pv-sum dd { margin: 0; font-weight: 700; }
+.pv-done { text-align: center; padding-top: 8px; }
+.pv-done-ic { display: inline-grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: #111; }
+.pv-done-ic svg { width: 26px; height: 26px; fill: none; stroke: #fff; stroke-width: 2; }
+.pv-done h2 { margin: 12px 0 6px; font: 700 18px/1.3 'Montserrat', sans-serif; text-transform: none; }
+.pv-done p { margin: 0 0 14px; color: #6B6B6B; font-size: 12px; }
+.pv-mini { min-height: 56px; text-align: left; }
+.pv-mini .pv-stub strong { font-size: 16px; }
+.pv-done-actions { display: grid !important; grid-template-columns: 1fr 1fr; gap: 10px; }
+/* Chi tiết ưu đãi / voucher */
+.pv-ticket { position: relative; border-radius: 8px; background: #F3F2F0; overflow: hidden; }
+.pv-ticket-top { padding: 20px 16px 16px; text-align: center; }
+.pv-ticket-big { font: 800 44px/1 'Montserrat', sans-serif; letter-spacing: -.02em; }
+.pv-ticket-kind { margin: 6px 0 10px; color: #8A8A8A; font-size: 10px; font-weight: 600; letter-spacing: .12em; }
+.pv-ticket h2 { margin: 0 0 6px; font: 700 18px/1.3 'Montserrat', sans-serif; text-transform: none; letter-spacing: 0; }
+.pv-ticket p { margin: 0; color: #6B6B6B; font-size: 12px; line-height: 1.5; }
+.pv-ticket-cut { position: relative; height: 1px; margin: 0 14px; border-top: 1.5px dashed #CFCFCA; }
+.pv-ticket-cut::before, .pv-ticket-cut::after { content: ''; position: absolute; top: -8px; width: 16px; height: 16px; border-radius: 50%; background: #fff; }
+.pv-ticket-cut::before { left: -22px; } .pv-ticket-cut::after { right: -22px; }
+.pv-ticket-rows { margin: 0; padding: 10px 16px 14px; }
+.pv-ticket-rows div { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; font-size: 12px; }
+.pv-ticket-rows dt { color: #6B6B6B; } .pv-ticket-rows dd { margin: 0; font-weight: 700; text-align: right; }
+.pv-cond { margin-top: 18px; }
+.pv-cond h3 { margin: 0 0 8px; color: #8A8A8A; font-size: 10px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; }
+.pv-cond ul { margin: 0; padding-left: 16px; color: #444; font-size: 12px; line-height: 1.6; }
+.pv-detail-cta { position: absolute; left: 0; right: 0; bottom: 0; padding: 12px 20px 30px; background: #fff; box-shadow: 0 -1px 0 #E6E6E1; z-index: 5; }
+.device.pv-no-tabbar > .tab-bar { display: none !important; }
+/* QR tích điểm: tiêu đề + tên/hạng, tab Mỹ phẩm/Café, nút Quét mã dưới thẻ */
+.screen > .screen-title.qr-title { display: grid !important; gap: 2px; align-content: center; }
+.qr-title span { font-size: 18px; }
+.qr-title small { color: rgba(255,255,255,.62); font-size: 10px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; }
+.screen-content.is-fill:has(.qr-modes) > .qr-kind { width: 100%; max-width: none; display: grid !important; grid-template-columns: 1fr 1fr; }
+.qr-kind[hidden], .qr-scan-open[hidden], .qr-scan-close[hidden] { display: none !important; }
+.qr-scan-open, .qr-scan-close { flex: none; margin-top: 12px; gap: 8px; }
+.qr-scan-open svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.5; }
+.qr-points-value { font-size: 40px !important; font-weight: 800 !important; }
+.pv-sheet .sheet-title { text-transform: none !important; letter-spacing: 0 !important; font-size: 18px !important; }
+.screen-content.is-fill:has(.qr-modes) > .qr-kind[hidden] { display: none !important; }
+.qr-badge { display: none !important; }
+#mode-show .qr-card { padding: 0 !important; }
+#mode-show .qr-card-top { padding: 18px 16px 14px !important; gap: 12px; }
+#mode-show .qr-code { width: 200px !important; height: 200px !important; margin: 0 auto; padding: 12px; background: #fff; border-radius: 8px; box-sizing: content-box; }
+#mode-show .qr-code canvas { width: 200px !important; height: 200px !important; }
+#mode-show .qr-card-bottom { padding: 12px 16px 16px !important; text-align: center; }
+.screen-content.is-fill:has(.qr-modes) > .qr-modes { flex: none; }
+#mode-show, #mode-show .qr-card, .qr-modes { height: auto !important; min-height: 0 !important; flex: none !important; }
+#mode-show .qr-card-top, #mode-show .qr-card-bottom { flex: none !important; justify-content: flex-start !important; display: flex; flex-direction: column; align-items: center; }
+/* Trang chủ: avatar "Tôi" bên phải chuông thông báo */
+.home-hero-actions { display: flex; align-items: center; gap: 6px; }
+.home-avatar { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; border: 1.5px solid #fff; background: #2A2A2A; color: #fff; font: 700 13px/1 'Montserrat', sans-serif; text-decoration: none; }
+/* Thanh toán: nút ngừng thanh toán & hủy đơn */
+.pay-abort { margin: 14px 0 0; text-align: center; }
+.pay-abort[hidden] { display: none !important; }
+.pay-abort .btn { width: 100%; border: 1px solid #E6E6E1 !important; background: #fff !important; color: #111 !important; }
+.pay-abort p { margin: 8px 4px 0; color: #8A8A8A; font-size: 11px; line-height: 1.5; }
+/* ═══ v1.8.6 — Chi tiết sản phẩm (theo ảnh thiết kế PM) ═══ */
+.pd86 .top-bar { justify-content: space-between; }
+.pd86 .top-bar-title { display: none; }
+.pd86 .pd-hero { position: relative; background: #fff !important; }
+.pd-hero-tools { position: absolute; top: 12px; right: 12px; z-index: 2; display: grid; gap: 6px; }
+.pd-hero-tools .icon-btn { width: 36px; height: 36px; background: transparent !important; color: #111 !important; }
+.pd-hero-tools .icon-btn svg { width: 22px; height: 22px; stroke: #111 !important; fill: none; stroke-width: 1.5; }
+.pd-hero-tools .pd-fav.is-on svg { fill: #111 !important; }
+.pd86 .pd-brand a { display: inline-flex; align-items: center; gap: 2px; color: #6B6B6B; font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
+.pd86 .pd-brand svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+.pd86 .pd-name { margin: 6px 0 2px !important; font-size: 22px !important; font-weight: 500 !important; line-height: 1.3 !important; }
+.pd-size { color: #8A8A8A; font-size: 13px; margin-bottom: 14px; }
+.pd86 .pd-price { font-size: 22px !important; font-weight: 700 !important; }
+.pd-earn { display: flex; align-items: center; gap: 8px; margin: 10px 0 16px; color: #111; font-size: 12px; text-decoration: none; }
+.pd-earn-c8 { display: grid; place-items: center; width: 22px; height: 16px; border-radius: 3px; background: #111; color: #fff; font-size: 8px; font-weight: 800; }
+.pd-earn u { font-weight: 600; }
+.pd86 .pd-promo { position: relative; display: grid !important; grid-template-columns: 28px minmax(0,1fr) auto; align-items: center; gap: 10px; padding: 12px 14px !important; margin-bottom: 10px; border: 1px solid #E6E6E1 !important; border-radius: 8px !important; background: #fff !important; }
+.pd86 .pd-promo-copy strong { display: block; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; text-decoration: underline; text-underline-offset: 3px; }
+.pd86 .pd-promo-copy small { color: #6B6B6B; font-size: 11px; }
+.pd-promo-cta { height: 30px; padding: 0 16px; border: 1px solid #111; border-radius: 999px; color: #111; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; text-decoration: none; display: inline-flex; align-items: center; }
+.pd-promo-info { width: 28px; height: 28px; border: 0; background: none; display: grid; place-items: center; cursor: pointer; }
+.pd-promo-info svg { width: 18px; height: 18px; fill: none; stroke: #6B6B6B; stroke-width: 1.5; }
+.pd86 .pd-badge { border-radius: 999px !important; background: #F3F2F0 !important; color: #111 !important; border: 0 !important; padding: 7px 14px !important; font-size: 11px !important; }
+.pd86-blocks { padding: 0 20px 24px; }
+.pd-acc { border-top: 1px solid #E6E6E1; }
+.pd-acc:last-of-type { border-bottom: 1px solid #E6E6E1; }
+.pd-acc summary { display: grid; grid-template-columns: 28px minmax(0,1fr) 24px; align-items: center; gap: 10px; padding: 14px 0; list-style: none; cursor: pointer; }
+.pd-acc summary::-webkit-details-marker { display: none; }
+.pd-acc-ic svg, .pd-acc-plus svg { width: 20px; height: 20px; fill: none; stroke: #111; stroke-width: 1.4; }
+.pd-acc-copy strong { display: block; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.pd-acc-copy small { color: #8A8A8A; font-size: 11px; }
+.pd-acc[open] .pd-acc-plus { transform: rotate(45deg); }
+.pd-acc-plus { transition: transform .2s; }
+.pd-acc-body { padding: 0 0 14px 38px; }
+.pd-tabs { margin: 22px -20px 0; }
+.pd-tabs-head { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid #E6E6E1; }
+.pd-tabs-head button { height: 44px; border: 0; background: none; color: #8A8A8A; font: 600 13px/1 'Montserrat', sans-serif; letter-spacing: .1em; text-transform: uppercase; cursor: pointer; }
+.pd-tabs-head button.is-active { color: #111; box-shadow: inset 0 -2px 0 #111; }
+.pd-tab { padding: 16px 20px 6px; }
+.pd-tab .pd-desc { font-size: 13px; line-height: 1.6; color: #333; }
+.pd-also { margin-top: 20px; padding-top: 20px; border-top: 8px solid #F3F2F0; margin-left: -20px; margin-right: -20px; padding-left: 20px; }
+.pd-also-head { display: flex; justify-content: space-between; align-items: center; padding-right: 20px; margin-bottom: 12px; color: #111; text-decoration: none; }
+.pd-also-head h2 { margin: 0; font: 700 18px/1.2 'Montserrat', sans-serif; text-transform: uppercase; letter-spacing: .04em; }
+.pd-also-head svg { width: 20px; height: 20px; fill: none; stroke: #111; stroke-width: 1.6; }
+.pd-also .pd-related-visual { position: relative; border-radius: 8px; background: #F3F2F0 !important; }
+.pd-related-add { position: absolute; right: 6px; bottom: 6px; width: 28px; height: 28px; border: 0; background: none; display: grid; place-items: center; cursor: pointer; }
+.pd-related-add svg { width: 18px; height: 18px; fill: none; stroke: #111; stroke-width: 1.6; }
+.pd-also .pd-related-brand { font-size: 10px !important; letter-spacing: .12em; text-transform: uppercase; color: #6B6B6B !important; }
+.pd-disclaimer { margin: 18px 0 0; color: #8A8A8A; font-size: 11px; line-height: 1.6; }
+.pd86 ~ .shop-buybar .shop-buybar-chat { display: none !important; }
+.pd86 ~ .shop-buybar, .device.pv-no-tabbar .shop-buybar { bottom: 0 !important; padding-bottom: 28px !important; }
+
+/* ═══ v1.8.6 — Cài đặt: Màu chủ đạo (5 màu) + Chế độ Sáng / Tối ═══ */
+.accent-row.c8-accent-on { display: flex !important; flex-wrap: wrap; row-gap: 8px; }
+.c8-accent-on .accent-swatches { display: flex; gap: 8px; margin-left: auto; }
+.c8-accent-on .accent-swatch { width: 26px; height: 26px; border-radius: 50%; border: 2px solid #fff; background: var(--sw); box-shadow: 0 0 0 1px #E6E6E1; cursor: pointer; }
+.c8-accent-on .accent-swatch.is-active { box-shadow: 0 0 0 2px var(--sw); }
+.c8-accent-on .accent-name { flex-basis: 100%; padding-left: 44px; color: #8A8A8A; font-size: 11px; }
+/* Màu chủ đạo thay cho đen ở: header, thanh điều hướng, nút chính, tab đang chọn, cuống voucher, thẻ điểm */
+:root[data-accent="ocean"] { --c8-acc: #1F3A5F; --c8-acc-2: #34557F; }
+:root[data-accent="lavender"] { --c8-acc: #5B4B8A; --c8-acc-2: #7A6AA8; }
+:root[data-accent="mint"] { --c8-acc: #2F5D50; --c8-acc-2: #4B7D6F; }
+:root[data-accent="peach"] { --c8-acc: #B83A66; --c8-acc-2: #D25C86; }
+:root[data-accent]:not([data-theme="dark"]) { --c8-ink: var(--c8-acc) !important; --rose-pearl: var(--c8-acc) !important; }
+:root[data-accent] .promotion-sticky-header, :root[data-accent] .screen > .top-bar, :root[data-accent] .products-sticky-header, :root[data-accent] .screen > .screen-title, :root[data-accent] .home-hero, :root[data-accent] .device.c8-dark-top .status-bar, :root[data-accent] .device .status-bar { background: linear-gradient(165.6deg, var(--c8-acc) 7.4%, var(--c8-acc-2) 81.5%) !important; }
+:root[data-accent] .tb-bg path { fill: var(--c8-acc) !important; }
+:root[data-accent] .tb-bubble { background: var(--c8-acc) !important; }
+:root[data-accent] .pv-tabs button.is-active, :root[data-accent] .pv-stub, :root[data-accent] .pv-points, :root[data-accent] .pv-done-ic, :root[data-accent] .segmented-btn.is-active, :root[data-accent] .segmented-item.is-active, :root[data-accent] .chip.active, :root[data-accent] .cafe-chips .chip.active, :root[data-accent] .category-item.active { background: var(--c8-acc) !important; border-color: var(--c8-acc) !important; color: #fff !important; }
+:root[data-accent] .pv-card.is-locked .pv-stub, :root[data-accent] .pv-card.is-used .pv-stub { background: #DADAD5 !important; color: #A8A6A3 !important; }
+
+/* Chế độ Tối cho các khối dựng mới (v1.8.x) vốn dùng màu cố định */
+:root[data-theme="dark"] .device, :root[data-theme="dark"] .screen, :root[data-theme="dark"] .screen-content { background: #0D0D0D !important; color: #F5F5F5; }
+:root[data-theme="dark"] .pv-card, :root[data-theme="dark"] .pv-service, :root[data-theme="dark"] .pv-ticket, :root[data-theme="dark"] .pv-avail, :root[data-theme="dark"] .pv-tabs,
+:root[data-theme="dark"] .cafe-menu .cafe-item-img, :root[data-theme="dark"] .catalog-product-visual, :root[data-theme="dark"] .pd-also .pd-related-visual,
+:root[data-theme="dark"] .qr-card, :root[data-theme="dark"] .order-card, :root[data-theme="dark"] .pd86 .pd-badge { background: #1C1C1C !important; color: #F5F5F5 !important; }
+:root[data-theme="dark"] .pv-card::before, :root[data-theme="dark"] .pv-card::after, :root[data-theme="dark"] .pv-ticket-cut::before, :root[data-theme="dark"] .pv-ticket-cut::after { background: #0D0D0D; }
+:root[data-theme="dark"] .pv-stub, :root[data-theme="dark"] .pv-points { background: #F5F5F5 !important; color: #111 !important; }
+:root[data-theme="dark"] .pv-points-btn { background: #111; color: #fff; }
+:root[data-theme="dark"] .pv-tabs button, :root[data-theme="dark"] .pv-group h2, :root[data-theme="dark"] .pv-body em, :root[data-theme="dark"] .pd-acc-copy strong, :root[data-theme="dark"] .pd-also-head, :root[data-theme="dark"] .pd-also-head h2, :root[data-theme="dark"] .pd-earn, :root[data-theme="dark"] .cafe-menu .cafe-item-price { color: #F5F5F5 !important; }
+:root[data-theme="dark"] .pv-tabs button.is-active { background: #F5F5F5 !important; color: #111 !important; }
+:root[data-theme="dark"] .pv-redeem-btn, :root[data-theme="dark"] .pd-promo-cta, :root[data-theme="dark"] .cafe-menu .cafe-item-add, :root[data-theme="dark"] .cafe-menu .cafe-item-stepper button[data-plus] { background: transparent !important; border-color: #F5F5F5 !important; color: #F5F5F5 !important; }
+:root[data-theme="dark"] .pv-stepper button, :root[data-theme="dark"] .pd86 .pd-promo, :root[data-theme="dark"] .cafe-menu .cafe-item, :root[data-theme="dark"] .pv-detail-cta { background: #0D0D0D !important; border-color: #2A2A2A !important; }
+:root[data-theme="dark"] .pv-stepper svg, :root[data-theme="dark"] .pd-acc-ic svg, :root[data-theme="dark"] .pd-acc-plus svg, :root[data-theme="dark"] .pd-also-head svg, :root[data-theme="dark"] .pd-related-add svg, :root[data-theme="dark"] .pd-hero-tools .icon-btn svg { stroke: #F5F5F5 !important; }
+:root[data-theme="dark"] .pd-tabs-head button.is-active { color: #F5F5F5; box-shadow: inset 0 -2px 0 #F5F5F5; }
+:root[data-theme="dark"] .pd-also { border-top-color: #1C1C1C; }
+:root[data-theme="dark"] .pd-acc, :root[data-theme="dark"] .pd-tabs-head, :root[data-theme="dark"] .pv-sum, :root[data-theme="dark"] .pv-sum div { border-color: #2A2A2A !important; }
+:root[data-theme="dark"] .home-avatar { background: #F5F5F5; color: #111; }
+:root[data-theme="dark"] .pay-abort .btn { background: transparent !important; color: #F5F5F5 !important; border-color: #2A2A2A !important; }
+:root[data-theme="dark"] .pd86 .pd-hero { background: #F3F2F0 !important; }
+:root[data-theme="dark"] .pd-hero-tools .icon-btn svg { stroke: #111 !important; }
+:root[data-theme="dark"] .acct-list, :root[data-theme="dark"] .acct-row { background: transparent !important; border-color: #2A2A2A !important; color: #F5F5F5 !important; }
+:root[data-theme="dark"] .acct-row-label, :root[data-theme="dark"] .acct-row-icon, :root[data-theme="dark"] .acct-row-chevron, :root[data-theme="dark"] .section-title, :root[data-theme="dark"] .acct-row .field-hint { color: #F5F5F5 !important; }
+:root[data-theme="dark"] .acct-row-icon svg, :root[data-theme="dark"] .acct-row-chevron svg { stroke: #F5F5F5 !important; }
+:root[data-theme="dark"] .segmented { background: #1C1C1C !important; }
+:root[data-theme="dark"] .segmented-item, :root[data-theme="dark"] .segmented-btn { color: #F5F5F5 !important; }
+:root[data-theme="dark"] .segmented-item.is-active, :root[data-theme="dark"] .segmented-btn.is-active { background: #F5F5F5 !important; color: #111 !important; }

@@ -33,6 +33,16 @@
   var finished = false;
   var timer = null;
   var otpTries = 0;
+  /* v1.8.6 — Khách đổi ý / không còn nhu cầu: nút "Ngừng thanh toán & hủy đơn" luôn có ngay dưới khu vực thanh toán
+     (QR, thông tin thẻ, ví…). Ẩn khi đang xử lý / đã có kết quả (các màn đó có nút riêng). */
+  var abortBox = document.createElement('div');
+  abortBox.className = 'pay-abort';
+  abortBox.innerHTML = '<button class="btn btn-lg btn-block" type="button" id="payAbort">Ngừng thanh toán & hủy đơn</button><p>Đổi ý hoặc không còn nhu cầu? Đơn sẽ được hủy, voucher và điểm đã dùng (nếu có) được hoàn lại.</p>';
+  panel.parentNode.insertBefore(abortBox, panel.nextSibling);
+  abortBox.querySelector('#payAbort').addEventListener('click', function () {
+    ui.confirm({ title: 'Ngừng thanh toán và hủy đơn?', text: 'Đơn #' + order.id + ' sẽ bị hủy, voucher và điểm đã dùng (nếu có) được hoàn lại.', confirmLabel: 'Hủy đơn', cancelLabel: 'Tiếp tục', danger: true })
+      .then(function (yes) { if (yes) hardFail('Khách ngừng thanh toán và hủy đơn'); });
+  });
 
   document.getElementById('payOrderLabel').textContent = 'Đơn #' + order.id + ' · ' + order.itemCount + ' món';
   document.getElementById('payAmount').textContent = fmt(order.total);
@@ -55,9 +65,11 @@
 
   /* ── Kết quả ── */
   function busy(message) {
+    abortBox.hidden = true;
     panel.innerHTML = '<div class="pay-wallet"><div class="pay-spinner" aria-hidden="true"></div><p>' + esc(message) + '</p></div>';
   }
   function succeed(detail) {
+    abortBox.hidden = true;
     if (finished) return;
     finished = true;
     window.clearInterval(timer);
@@ -67,13 +79,14 @@
     window.setTimeout(function () { window.location.replace(A.successUrl(order.id)); }, 1400);
   }
   function hardFail(reason) {
+    abortBox.hidden = true;
     if (finished) return;
     finished = true;
     window.clearInterval(timer);
     var failed = A.fail(order.id, reason) || {};
     order.voucherReturned = failed.voucherReturned;
     document.getElementById('payTimer').hidden = true;
-    panel.innerHTML = '<div class="pay-result"><div class="cafe-status-icon is-cancelled"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/><circle cx="12" cy="12" r="9"/></svg></div><h2>Thanh toán không thành công</h2><p>Lý do: <strong>' + esc(reason) + '</strong></p><p>Đơn #' + esc(order.id) + ' đã chuyển sang trạng thái <strong>Đã hủy</strong>. Bạn chưa bị trừ tiền' + (order.voucherReturned ? ', voucher đã được trả lại vào ví' : '') + '.</p></div>' +
+    panel.innerHTML = '<div class="pay-result"><div class="cafe-status-icon is-cancelled"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/><circle cx="12" cy="12" r="9"/></svg></div><h2>' + (/^Khách/.test(reason) ? 'Đã hủy đơn' : 'Thanh toán không thành công') + '</h2><p>Lý do: <strong>' + esc(reason) + '</strong></p><p>Đơn #' + esc(order.id) + ' đã chuyển sang trạng thái <strong>Đã hủy</strong>. Bạn chưa bị trừ tiền' + (order.voucherReturned ? ', voucher đã được trả lại vào ví' : '') + '.</p></div>' +
       '<div class="pay-actions"><button class="btn btn-lg btn-primary btn-block" type="button" id="payRetry">Đặt lại đơn này</button><a class="btn btn-lg btn-secondary btn-block" href="' + A.viewUrl(order.id) + '">Xem đơn đã hủy</a></div>';
     document.getElementById('payRetry').addEventListener('click', function () {
       try { A.retry(order.id); } catch (error) { if (window.appToast) window.appToast.error(error.message); }
@@ -82,6 +95,7 @@
 
   /* Giao dịch lỗi / khách hủy giao dịch: KHÔNG hủy đơn. Đơn vẫn "Chờ thanh toán" tới hết hạn (10 phút) để thử lại hoặc đổi phương thức. */
   function fail(reason) {
+    abortBox.hidden = true;
     if (finished) return;
     var until = new Date(order.payment.expiresAt).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
     var others = ((window.COSMO8_CAFE_DATA && window.COSMO8_CAFE_DATA.paymentMethods) || []).filter(function (m) { return m.online && m.id !== method.id; });
@@ -321,6 +335,7 @@
 
   /* Màn chọn phương thức khác (từ nút quay lại): đổi cùng đơn, cùng hạn thanh toán. */
   function showChange() {
+    abortBox.hidden = true;
     if (finished) return;
     var until = new Date(order.payment.expiresAt).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
     var others = ((window.COSMO8_CAFE_DATA && window.COSMO8_CAFE_DATA.paymentMethods) || []).filter(function (m) { return m.online && m.id !== method.id; });
@@ -334,7 +349,7 @@
     document.getElementById('payKeep').addEventListener('click', function () { otpTries = 0; startRenderer(); });
   }
 
-  function startRenderer() { ({ vietqr: renderVietQr, momo: renderWallet, zalopay: renderWallet, shopeepay: renderWallet, applepay: renderApplePay, card: renderCard, atm: renderCard })[method.id](); }
+  function startRenderer() { abortBox.hidden = false; ({ vietqr: renderVietQr, momo: renderWallet, zalopay: renderWallet, shopeepay: renderWallet, applepay: renderApplePay, card: renderCard, atm: renderCard })[method.id](); }
   startTimer();
   startRenderer();
 })();

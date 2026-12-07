@@ -174,9 +174,24 @@
     Products: '<path d="M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z"/><path class="d" d="M3.103 6.034h17.794"/><path class="d" d="M16 10a4 4 0 0 1-8 0"/>',
     QR: '<rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path class="o" d="M21 16h-3a2 2 0 0 0-2 2v3M21 21v.01M12 7v3a2 2 0 0 1-2 2H7M3 12h.01M12 3h.01M12 16v.01M16 12h1M21 12v.01M12 21v-1"/>',
     Promotion: '<path d="M2 9a3 3 0 1 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 1 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path class="d" d="M9 9h.01M15 9l-6 6M15 15h.01"/>',
-    Personal: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>'
+    Personal: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+    Cafe: '<path d="m6 8 1.75 12.28a2 2 0 0 0 2 1.72h4.54a2 2 0 0 0 2-1.72L18 8"/><path d="M5 8h14"/><path class="d" d="M7 15a6.47 6.47 0 0 1 5 0 6.47 6.47 0 0 0 5 0"/><path class="o" d="m12 8 1-6h2"/>'
   };
-  var labels = { Home: 'Trang chủ', Products: 'Sản phẩm', QR: 'QR', Promotion: 'Ưu đãi', Personal: 'Tôi' };
+  var labels = { Home: 'Trang chủ', Products: 'Sản phẩm', QR: 'QR', Promotion: 'Ưu đãi', Personal: 'Tôi', Cafe: 'Đặt nước' };
+  /* v1.8.6 — Thứ tự mới: Trang chủ · QR · Đặt nước · Sản phẩm · Ưu đãi. "Tôi" rời thanh điều hướng (vào bằng avatar trên header Trang chủ);
+     ô "Tôi" có sẵn trong HTML từng trang được đổi thành "Đặt nước". */
+  (function () {
+    var by = {};
+    Array.prototype.forEach.call(nav.querySelectorAll('.tab-item'), function (l) { by[l.getAttribute('aria-label')] = l; });
+    var p = by.Personal;
+    if (p) {
+      p.setAttribute('aria-label', 'Cafe'); p.setAttribute('href', '../cafe/order-cafe.html'); p.classList.remove('active');
+      var sp = p.querySelector('span'); if (sp) sp.textContent = 'Đặt nước';
+      if (!p.querySelector('svg')) p.insertAdjacentHTML('afterbegin', '<svg viewBox="0 0 24 24"></svg>');
+      by.Cafe = p;
+    }
+    ['Home', 'QR', 'Cafe', 'Products', 'Promotion'].forEach(function (k) { if (by[k]) nav.appendChild(by[k]); });
+  })();
   var vi = (function () { try { return (localStorage.getItem('cosmo8-lang') || 'vi') === 'vi'; } catch (e) { return true; } })();
   var items = Array.prototype.slice.call(nav.querySelectorAll('.tab-item'));
   items.forEach(function (link) {
@@ -191,7 +206,7 @@
     }
     var span = link.querySelector('span');
     if (span && vi && labels[label]) span.textContent = labels[label];
-    if (label === 'Personal' && !vi && span) span.textContent = 'Me';
+    if (label === 'Cafe' && !vi && span) span.textContent = 'Drinks';
     if (link.classList.contains('active')) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   });
@@ -209,7 +224,7 @@
   /* v1.8.1 — Màn con (đơn hàng, cửa hàng, yêu thích, cài đặt…) giữ nguyên tab người dùng đang đứng, không tự nhảy sang tab khác.
      5 màn gốc ghi lại tab của mình; màn con dùng tab gốc gần nhất (nếu chưa có thì theo khai báo trong trang). */
   (function () {
-    var roots = [/\/home\/home(\.html)?$/, /\/products\/products(\.html)?$/, /\/qr\/member-card(\.html)?$/, /\/promotions\/promotions(\.html)?$/, /\/personal\/personal(\.html)?$/];
+    var roots = [/\/home\/home(\.html)?$/, /\/qr\/member-card(\.html)?$/, /\/cafe\/order-cafe(\.html)?$/, /\/products\/products(\.html)?$/, /\/promotions\/promotions(\.html)?$/];
     var path = location.pathname; rootIdx = -1;
     roots.forEach(function (r, i) { if (r.test(path)) rootIdx = i; });
     try {
@@ -770,7 +785,8 @@
 
   /* Màu giao diện (5 theme). Lưu localStorage, áp ngay. */
   var ACCENT_KEY = 'cosmo8-accent';
-  var ACCENT_NAMES = { rose: 'Hồng Cosmo', ocean: 'Xanh công nghệ', lavender: 'Tím lavender', mint: 'Xanh mint', peach: 'Cam đào' };
+  /* v1.8.6 — Màu chủ đạo trên nền thiết kế đen/trắng: mặc định Đen (mã 'rose' giữ tương thích, không gắn data-accent). */
+  var ACCENT_NAMES = { rose: 'Đen', ocean: 'Xanh navy', lavender: 'Tím', mint: 'Xanh rêu', peach: 'Hồng Cosmo' };
   window.appAccent = {
     get: function () { return read(ACCENT_KEY) || 'rose'; },
     set: function (code) { write(ACCENT_KEY, code); if (code === 'rose') root.removeAttribute('data-accent'); else root.setAttribute('data-accent', code); },
@@ -1353,4 +1369,21 @@
   }
   document.addEventListener('touchstart', warm, { passive: true });
   document.addEventListener('mouseover', warm, { passive: true });
+})();
+
+/* ───────────────────────────────────────────────────────────────
+   v1.8.6 — Lối tắt đặt nước [data-cafe-intent="asap|scheduled"] (Trang chủ: Đặt ngay / Hẹn lấy).
+   Ghi ý định trước khi mở thực đơn; màn xác nhận đơn tự mở bộ chọn giờ khi "scheduled" (vẫn đổi lại được).
+   ─────────────────────────────────────────────────────────────── */
+(function () {
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('[data-cafe-intent]'); if (!a) return;
+    var intent = a.getAttribute('data-cafe-intent');
+    try {
+      localStorage.setItem('cosmo8-cafe-intent', intent);
+      var co = JSON.parse(localStorage.getItem('cosmo8-cafe-checkout-v1') || '{}');
+      if (intent === 'asap' || !co.pickup || co.pickup.mode !== 'scheduled') co.pickup = { mode: 'asap' };
+      localStorage.setItem('cosmo8-cafe-checkout-v1', JSON.stringify(co));
+    } catch (err) {}
+  }, true);
 })();
