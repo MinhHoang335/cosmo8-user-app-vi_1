@@ -43,16 +43,42 @@
       });
     });
 
-    // Member cards (membership + personal)
+    // Member cards (membership + personal) — v1.8.9: thẻ 3 hạng theo thiết kế (Bạc bạc ánh kim · Vàng vàng ánh kim · Kim cương đen).
+    // Demo đổi hạng (màn Hội viên): chỉ đổi giao diện thẻ + điểm mẫu, không đụng dữ liệu điểm thật.
+    var demoKey = ''; try { demoKey = localStorage.getItem('cosmo8-demo-tier') || ''; } catch (e) {}
+    var demoTier = demoKey ? tiers.filter(function (x) { return x.key === demoKey; })[0] : null;
+    var DEMO_PTS = { silver: 120, gold: 550, diamond: 860 };
+    var ct = demoTier || t, cardPts = demoTier ? DEMO_PTS[demoTier.key] : st.balance;
+    var ctIdx = tiers.map(function (x) { return x.key; }).indexOf(ct.key), ctNext = tiers[ctIdx + 1];
+    var caption = ct.name.toUpperCase() + ' · ' + (ctNext ? fmt(ct.min) + ' – ' + fmt(ctNext.min - 1) + ' điểm' : 'từ ' + fmt(ct.min) + ' điểm') + ' · tích điểm ×' + ct.multiplier;
     $$('.mcard:not(.tier-card)').forEach(function (el) {
-      swapTier(el, 'mcard-', t.key);
-      var tier = el.querySelector('.mcard-tier'); if (tier) tier.textContent = t.name.toUpperCase();
+      swapTier(el, 'mcard-', ct.key);
+      var tier = el.querySelector('.mcard-tier'); if (tier) tier.textContent = ct.name.toUpperCase();
       var lab = el.querySelector('.mcard-label'); if (lab) lab.textContent = 'Điểm khả dụng';
-      var v = el.querySelector('.mcard-value strong'); if (v) v.textContent = fmt(st.balance);
+      var v = el.querySelector('.mcard-value strong'); if (v) v.textContent = fmt(cardPts);
+      var cap = el.nextElementSibling && el.nextElementSibling.classList.contains('mcard-caption') ? el.nextElementSibling : null;
+      if (!cap) { cap = document.createElement('div'); cap.className = 'mcard-caption'; el.parentNode.insertBefore(cap, el.nextSibling); }
+      cap.textContent = caption + (demoTier ? ' · đang xem thử' : '');
       var vs = el.querySelector('.mcard-value span'); if (vs) vs.textContent = 'điểm';
       var fill = el.querySelector('.mcard-fill'); if (fill) fill.style.width = pct + '%';
       var nx = el.querySelector('.mcard-next'); if (nx) nx.textContent = nextText;
     });
+
+    // Demo đổi hạng thẻ — chỉ trên màn Hội viên
+    var rw = document.querySelector('.rw-card');
+    if (rw && !document.getElementById('tierDemo')) {
+      var box = document.createElement('div'); box.className = 'tier-demo'; box.id = 'tierDemo';
+      box.innerHTML = '<span>Xem thử hạng thẻ (demo)</span><div class="tier-demo-seg" role="group" aria-label="Xem thử hạng thẻ">' +
+        [['', 'Thật'], ['silver', 'Bạc'], ['gold', 'Vàng'], ['diamond', 'Kim cương']].map(function (o) { return '<button type="button" data-demo-tier="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div>';
+      var capEl = rw.nextElementSibling && rw.nextElementSibling.classList.contains('mcard-caption') ? rw.nextElementSibling : rw;
+      capEl.parentNode.insertBefore(box, capEl.nextSibling);
+      box.addEventListener('click', function (e) {
+        var b2 = e.target.closest('[data-demo-tier]'); if (!b2) return;
+        try { var k = b2.getAttribute('data-demo-tier'); if (k) localStorage.setItem('cosmo8-demo-tier', k); else localStorage.removeItem('cosmo8-demo-tier'); } catch (err) {}
+        paint();
+      });
+    }
+    $$('[data-demo-tier]').forEach(function (b3) { b3.classList.toggle('is-active', b3.getAttribute('data-demo-tier') === demoKey); });
 
     // QR card
     $$('.qr-points-value').forEach(function (el) { el.textContent = fmt(st.balance) + ' ✦'; });

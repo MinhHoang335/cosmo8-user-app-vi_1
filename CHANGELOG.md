@@ -1,5 +1,16 @@
 # COSMO8 User App — Changelog
 ## Vercel connect
+## 1.8.9 (07/12/2026)
+- Lối tắt Trang chủ: Đặt ngay · Hẹn lấy · Cửa hàng yêu thích · Đơn hàng (thay Sản phẩm bằng Cửa hàng yêu thích).
+- Thanh điều hướng: Trang chủ · Sản phẩm · QR (giữa) · Đặt nước · Ưu đãi.
+- Thẻ thành viên 3 hạng theo thiết kế: Bạc (bạc ánh kim), Vàng (vàng ánh kim), Kim cương (đen, nhãn hạng nền trắng); COSMO8 + nhãn hạng ở trên, "Thành viên" + tên bên trái, "Điểm khả dụng" + số điểm lớn bên phải, chữ COSMO chìm. Hiển thị ở Hội viên và trang Tôi, dưới thẻ có dòng hạng · khoảng điểm · hệ số tích điểm.
+- Màn Hội viên có khối "Xem thử hạng thẻ (demo)": Thật / Bạc / Vàng / Kim cương — chỉ đổi giao diện thẻ và điểm mẫu (120 / 550 / 860), không đổi điểm thật; áp cả cho thẻ ở trang Tôi.
+
+## 1.8.8 (07/12/2026)
+**Cài đặt — Xóa tài khoản**
+- Nút "Xóa tài khoản" (viền đỏ) ở cuối Cài đặt. Mở sheet liệt kê những gì sẽ mất (điểm, hạng, voucher, lịch sử đơn, yêu thích, địa chỉ); phải tích "Tôi hiểu…" mới bấm Xóa được; có nút Giữ tài khoản.
+- Xác nhận → gửi yêu cầu, xóa dữ liệu trên máy và về màn đăng nhập kèm thông báo. Thời hạn xử lý 30 ngày và việc đăng nhập lại để hủy yêu cầu là GIẢ ĐỊNH — chờ PM/pháp chế chốt.
+
 ## 1.8.7 (07/12/2026)
 **Sửa lỗi**
 - Ưu đãi / Đổi điểm / Ví ưu đãi / màn chi tiết: cuộn trang được (trước đó bị khóa cuộn).

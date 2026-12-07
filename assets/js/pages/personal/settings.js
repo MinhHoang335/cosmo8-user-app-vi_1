@@ -86,3 +86,36 @@
       });
     });
   })();
+
+/* v1.8.8 — Xóa tài khoản: sheet cảnh báo những gì sẽ mất + ô xác nhận "Tôi hiểu…" → nút Xóa mới bấm được.
+   Prototype: xóa dữ liệu lưu trên máy (localStorage cosmo8-*) rồi về màn đăng nhập. Production: gọi API xóa tài khoản
+   (thời gian xử lý / khả năng khôi phục do PM & pháp chế chốt — đang để giả định 30 ngày). */
+(function () {
+  var btn = document.getElementById('deleteAccountBtn'); if (!btn) return;
+  var device = document.querySelector('.device');
+  var backdrop = document.createElement('div'); backdrop.className = 'sheet-backdrop';
+  var sheet = document.createElement('section'); sheet.className = 'sheet c8-delete-sheet'; sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-modal', 'true'); sheet.setAttribute('aria-hidden', 'true');
+  var pts = 0; try { var st = JSON.parse(localStorage.getItem('cosmo8-loyalty-v3') || 'null'); pts = st ? st.balance : 450; } catch (e) { pts = 450; }
+  sheet.innerHTML = '<div class="sheet-handle"></div><div class="sheet-header"><div class="sheet-title">Xóa tài khoản?</div><button class="sheet-close" type="button" data-close aria-label="Đóng"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>' +
+    '<div class="sheet-body"><p class="c8-del-lead">Sau khi xóa, bạn sẽ mất:</p><ul class="c8-del-list">' +
+    '<li><strong>' + pts.toLocaleString('vi-VN') + ' điểm</strong> và hạng thành viên hiện tại</li><li>Toàn bộ voucher trong Ví ưu đãi</li><li>Lịch sử đơn hàng, đổi/trả và đánh giá</li><li>Danh sách yêu thích và địa chỉ đã lưu</li></ul>' +
+    '<p class="c8-del-note">Đơn đang xử lý vẫn được hoàn tất. Yêu cầu được xử lý trong 30 ngày — đăng nhập lại trong thời gian này để hủy yêu cầu xóa.</p>' +
+    '<label class="c8-del-ack"><input type="checkbox" id="delAck"><span>Tôi hiểu tài khoản và dữ liệu trên sẽ bị xóa vĩnh viễn.</span></label></div>' +
+    '<div class="sheet-footer c8-del-actions"><button class="btn btn-lg btn-secondary" type="button" data-close>Giữ tài khoản</button><button class="btn btn-lg btn-primary c8-del-confirm" type="button" id="delConfirm" disabled>Xóa tài khoản</button></div>';
+  device.appendChild(backdrop); device.appendChild(sheet);
+  function open() { sheet.querySelector('#delAck').checked = false; sheet.querySelector('#delConfirm').disabled = true; sheet.classList.add('is-open'); backdrop.classList.add('is-open'); sheet.setAttribute('aria-hidden', 'false'); }
+  function close() { sheet.classList.remove('is-open'); backdrop.classList.remove('is-open'); sheet.setAttribute('aria-hidden', 'true'); }
+  btn.addEventListener('click', open);
+  backdrop.addEventListener('click', close);
+  sheet.addEventListener('change', function (e) { if (e.target.id === 'delAck') sheet.querySelector('#delConfirm').disabled = !e.target.checked; });
+  sheet.addEventListener('click', function (e) {
+    if (e.target.closest('[data-close]')) { close(); return; }
+    if (e.target.closest('#delConfirm') && !e.target.closest('#delConfirm').disabled) {
+      if (window.appLoading) window.appLoading.show('Đang gửi yêu cầu xóa tài khoản…');
+      setTimeout(function () {
+        try { Object.keys(localStorage).filter(function (k) { return k.indexOf('cosmo8') === 0; }).forEach(function (k) { localStorage.removeItem(k); }); sessionStorage.clear(); } catch (err) {}
+        window.location.replace('../auth/login.html?deleted=1');
+      }, 1200);
+    }
+  });
+})();

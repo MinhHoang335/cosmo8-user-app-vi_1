@@ -806,3 +806,55 @@ html[data-nav="back"]::view-transition-old(c8-page) { animation-name: c8-pop-out
 .accent-row.c8-accent-on { column-gap: 12px !important; row-gap: 2px !important; padding-top: 10px !important; padding-bottom: 10px !important; }
 .c8-accent-on .accent-name { padding-left: 36px !important; margin-top: 0 !important; }
 .pd86-blocks { padding: 0 0 24px !important; }
+/* v1.8.8 — Xóa tài khoản (cuối Cài đặt) */
+.c8-delete-acct { margin: 28px 0 8px; text-align: center; }
+.c8-delete-btn { width: 100%; border: 1px solid #C0392B !important; background: transparent !important; color: #C0392B !important; }
+.c8-delete-acct p { margin: 8px 0 0; color: #8A8A8A; font-size: 11px; }
+.c8-delete-sheet .sheet-title { text-transform: none !important; letter-spacing: 0 !important; font-size: 18px !important; }
+.c8-del-lead { margin: 0 0 8px; font-size: 13px; font-weight: 600; }
+.c8-del-list { margin: 0 0 12px; padding-left: 18px; font-size: 13px; line-height: 1.7; }
+.c8-del-note { margin: 0 0 14px; padding: 10px 12px; border-radius: 8px; background: #F3F2F0; color: #6B6B6B; font-size: 11.5px; line-height: 1.5; }
+.c8-del-ack { display: flex; gap: 10px; align-items: flex-start; font-size: 12.5px; line-height: 1.5; cursor: pointer; }
+.c8-del-ack input { width: 18px; height: 18px; margin-top: 1px; accent-color: #111; flex: none; }
+.c8-del-actions { display: grid !important; grid-template-columns: 1fr 1fr; gap: 10px; }
+.c8-del-confirm { background: #C0392B !important; border-color: #C0392B !important; color: #fff !important; }
+.c8-del-confirm:disabled { background: #E6E6E1 !important; border-color: #E6E6E1 !important; color: #A8A6A3 !important; }
+:root[data-theme="dark"] .c8-del-note { background: #1C1C1C; color: #9A9A9A; }
+
+/* ═══ v1.8.9 — Thẻ thành viên 3 hạng (theo thiết kế PM) ═══ */
+.mcard { position: relative; display: flex !important; flex-direction: column; justify-content: space-between; aspect-ratio: 1.66 / 1; height: auto !important; min-height: 0 !important; padding: 20px 22px 18px !important; border-radius: 14px !important; overflow: hidden; text-decoration: none; box-sizing: border-box; }
+.mcard::after { content: 'COSMO' !important; right: -14px !important; bottom: 14px !important; font: 800 92px/1 'Montserrat', sans-serif !important; letter-spacing: -.02em; opacity: .07 !important; pointer-events: none; }
+.mcard .mcard-head { display: flex; align-items: center; justify-content: space-between; position: relative; z-index: 1; }
+.mcard .mcard-tier { font-size: 9px !important; font-weight: 600; letter-spacing: .14em !important; padding: 4px 10px !important; }
+.mcard .mcard-panel { position: relative; z-index: 1; padding: 0 !important; margin: 0 !important; }
+.mcard .mcard-row { display: flex !important; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.mcard .mcard-owner { order: -1; display: grid; gap: 4px; font-size: 14px !important; letter-spacing: .1em !important; text-transform: uppercase; }
+.mcard .mcard-owner::before { content: 'Thành viên'; font-size: 9px; font-weight: 500; letter-spacing: .14em; opacity: .65; }
+.mcard .mcard-points { text-align: right; }
+.mcard .mcard-label { font-size: 9px !important; letter-spacing: .14em !important; text-transform: uppercase; }
+.mcard .mcard-value { margin-top: 2px; }
+.mcard .mcard-value strong { font-size: 34px !important; font-weight: 800 !important; line-height: 1 !important; letter-spacing: -.01em; }
+.mcard .mcard-value span, .mcard .mcard-track, .mcard .mcard-next { display: none !important; }
+/* Bạc */
+.mcard.mcard-silver { background: linear-gradient(125deg, #F1F2F3 0%, #D3D5D8 28%, #EEF0F1 52%, #C8CACD 78%, #E3E4E6 100%) !important; box-shadow: 0 8px 20px rgba(0,0,0,.10), inset 0 1px 0 rgba(255,255,255,.7) !important; }
+/* Vàng */
+.mcard.mcard-gold { background: linear-gradient(125deg, #EAD7A8 0%, #CDAE6E 30%, #EEDDB2 52%, #BE9B5D 78%, #D9BF85 100%) !important; box-shadow: 0 8px 20px rgba(120,90,30,.18), inset 0 1px 0 rgba(255,255,255,.5) !important; }
+.mcard.mcard-silver::after, .mcard.mcard-gold::after { color: #000 !important; opacity: .06 !important; }
+.mcard.mcard-silver .mcard-brand, .mcard.mcard-gold .mcard-brand { filter: brightness(0) !important; opacity: .88; }
+.mcard.mcard-silver .mcard-tier, .mcard.mcard-gold .mcard-tier { color: #1A1A1A !important; border-color: rgba(0,0,0,.45) !important; background: transparent !important; }
+.mcard.mcard-silver .mcard-owner, .mcard.mcard-silver .mcard-label, .mcard.mcard-silver .mcard-value strong { color: #1E1E1E !important; }
+.mcard.mcard-gold .mcard-owner, .mcard.mcard-gold .mcard-label, .mcard.mcard-gold .mcard-value strong { color: #2B2214 !important; }
+.mcard.mcard-silver .mcard-label, .mcard.mcard-gold .mcard-label { opacity: .7; }
+/* Kim cương: đen, vệt sáng chéo, nhãn hạng nền trắng */
+.mcard.mcard-diamond { background: linear-gradient(150deg, rgba(255,255,255,0) 30%, rgba(255,255,255,.08) 42%, rgba(255,255,255,0) 50%), linear-gradient(160deg, #1B1B1B 0%, #0B0B0B 60%, #151515 100%) !important; box-shadow: 0 8px 20px rgba(0,0,0,.25) !important; }
+.mcard.mcard-diamond .mcard-tier { background: #fff !important; color: #111 !important; border-color: #fff !important; }
+.mcard-caption { margin: 8px 2px 0; color: #8A8A8A; font-size: 11px; letter-spacing: .02em; }
+.rw-card + .mcard-caption { margin: 8px 20px 0; }
+.pf-member-card + .mcard-caption { margin: 8px 20px 0; }
+.tier-demo { display: grid; gap: 8px; margin: 14px 20px 4px; padding: 12px; border: 1px dashed #CFCFCA; border-radius: 8px; }
+.tier-demo > span { color: #8A8A8A; font-size: 10px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; }
+.tier-demo-seg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 4px; border-radius: 999px; background: #F3F2F0; }
+.tier-demo-seg button { height: 32px; border: 0; border-radius: 999px; background: transparent; color: #111; font: 500 12px/1 'Montserrat', sans-serif; cursor: pointer; }
+.tier-demo-seg button.is-active { background: #111; color: #fff; font-weight: 600; }
+:root[data-theme="dark"] .tier-demo-seg { background: #1C1C1C; } :root[data-theme="dark"] .tier-demo-seg button { color: #F5F5F5; } :root[data-theme="dark"] .tier-demo-seg button.is-active { background: #F5F5F5; color: #111; }
+.tier-demo-seg button { white-space: nowrap; font-size: 11px; padding: 0 4px; }

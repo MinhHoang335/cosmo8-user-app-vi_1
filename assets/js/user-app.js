@@ -178,7 +178,7 @@
     Cafe: '<path d="m6 8 1.75 12.28a2 2 0 0 0 2 1.72h4.54a2 2 0 0 0 2-1.72L18 8"/><path d="M5 8h14"/><path class="d" d="M7 15a6.47 6.47 0 0 1 5 0 6.47 6.47 0 0 0 5 0"/><path class="o" d="m12 8 1-6h2"/>'
   };
   var labels = { Home: 'Trang chủ', Products: 'Sản phẩm', QR: 'QR', Promotion: 'Ưu đãi', Personal: 'Tôi', Cafe: 'Đặt nước' };
-  /* v1.8.6 — Thứ tự mới: Trang chủ · QR · Đặt nước · Sản phẩm · Ưu đãi. "Tôi" rời thanh điều hướng (vào bằng avatar trên header Trang chủ);
+  /* v1.8.9 — Thứ tự: Trang chủ · Sản phẩm · QR (giữa) · Đặt nước · Ưu đãi (v1.8.6: Trang chủ · QR · Đặt nước · Sản phẩm · Ưu đãi). "Tôi" rời thanh điều hướng (vào bằng avatar trên header Trang chủ);
      ô "Tôi" có sẵn trong HTML từng trang được đổi thành "Đặt nước". */
   (function () {
     var by = {};
@@ -190,7 +190,7 @@
       if (!p.querySelector('svg')) p.insertAdjacentHTML('afterbegin', '<svg viewBox="0 0 24 24"></svg>');
       by.Cafe = p;
     }
-    ['Home', 'QR', 'Cafe', 'Products', 'Promotion'].forEach(function (k) { if (by[k]) nav.appendChild(by[k]); });
+    ['Home', 'Products', 'QR', 'Cafe', 'Promotion'].forEach(function (k) { if (by[k]) nav.appendChild(by[k]); });
   })();
   var vi = (function () { try { return (localStorage.getItem('cosmo8-lang') || 'vi') === 'vi'; } catch (e) { return true; } })();
   var items = Array.prototype.slice.call(nav.querySelectorAll('.tab-item'));
@@ -224,7 +224,7 @@
   /* v1.8.1 — Màn con (đơn hàng, cửa hàng, yêu thích, cài đặt…) giữ nguyên tab người dùng đang đứng, không tự nhảy sang tab khác.
      5 màn gốc ghi lại tab của mình; màn con dùng tab gốc gần nhất (nếu chưa có thì theo khai báo trong trang). */
   (function () {
-    var roots = [/\/home\/home(\.html)?$/, /\/qr\/member-card(\.html)?$/, /\/cafe\/order-cafe(\.html)?$/, /\/products\/products(\.html)?$/, /\/promotions\/promotions(\.html)?$/];
+    var roots = [/\/home\/home(\.html)?$/, /\/products\/products(\.html)?$/, /\/qr\/member-card(\.html)?$/, /\/cafe\/order-cafe(\.html)?$/, /\/promotions\/promotions(\.html)?$/];
     var path = location.pathname; rootIdx = -1;
     roots.forEach(function (r, i) { if (r.test(path)) rootIdx = i; });
     try {
