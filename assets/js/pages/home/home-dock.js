@@ -1,5 +1,5 @@
 /* v1.9.2 — Thanh trạng thái Trang chủ (nằm ngay trên thanh điều hướng).
-   1) Đặt món tại quán: khách còn trong phiên (đã quét QR, chưa rời luồng) mà lỡ bấm sang tab khác → hiện giỏ tại quán
+   1) Đặt món tại quán: khách còn trong phiên và giỏ còn món chưa đặt (v1.9.7) mà lỡ bấm sang tab khác → hiện giỏ tại quán
       (vị trí, số món, tạm tính) để quay lại đặt tiếp, không phải quét lại. Có bubble gọi nhân viên → gộp nút Gọi NV vào cùng thanh.
    2) Có đơn nước đang xử lý (đặt trước qua app hoặc tại quán) → hiện đơn gần nhất / số đơn, chạm để theo dõi. */
 (function () {
@@ -25,8 +25,10 @@
     try { draft = JSON.parse(localStorage.getItem('cosmo8-silence-draft-' + svc.accountId())); } catch (e) {}
     var lines = (draft && Array.isArray(draft.lines) ? draft.lines : []).filter(function (l) { return state.itemById(l.productId); });
     var sum = state.cartSummary({ lines: lines });
-    var href = '../silence/' + (sum.count ? 'silence-checkout.html' : 'silence-menu.html');
-    var sub = sum.count ? sum.count + ' món · ' + fmt(sum.total) + ' · Xem giỏ' : 'Giỏ trống · Tiếp tục đặt món';
+    /* v1.9.7: chỉ hiện khi giỏ tại quán còn món chưa đặt. Đặt xong (giỏ trống) → chỉ còn dòng theo dõi đơn. */
+    if (!sum.count) return '';
+    var href = '../silence/silence-checkout.html';
+    var sub = sum.count + ' món · ' + fmt(sum.total) + ' · Xem giỏ';
     return '<div class="home-dock-row is-onsite"><a class="home-dock-main" href="' + href + '"><span class="home-dock-icon">' + ICON.pin + '</span>' +
       '<span class="home-dock-copy"><strong>Đặt tại quán · ' + esc(loc.type === 'TABLE' ? loc.tableLabel : 'Tầng 1 · Quầy') + '</strong><span>' + esc(sub) + '</span></span>' + ICON.chev + '</a>' +
       (ui && ui.callBtnHtml ? ui.callBtnHtml() : '') + '</div>';

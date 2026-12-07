@@ -1,5 +1,8 @@
 # COSMO8 User App — Changelog
 ## Vercel connect
+## 1.9.7 (07/12/2026)
+- Trang chủ: thanh giỏ "Đặt tại quán" chỉ hiện khi giỏ còn món chưa đặt. Khách đặt xong (giỏ trống) thì chỉ còn dòng theo dõi đơn; nút Gọi NV trở về dạng bubble nổi nếu còn hạn.
+
 ## 1.9.6 (07/12/2026)
 **Sửa lỗi**
 - Demo nhân viên: màn không còn tự tải lại mỗi giây. Đồng hồ (thời gian chờ của đơn / yêu cầu gọi, mã QR đổi sau…) cập nhật tại chỗ; danh sách chỉ vẽ lại khi dữ liệu đổi.
