@@ -130,3 +130,16 @@
 .so-staff-sub:empty { display: none; }
 .so-staff-sub .so-chips { margin: 0; padding: 0 20px 12px !important; }
 .so-staff-sub .chip { flex: none; }
+/* v1.9.9 — Demo nhân viên: nhịp khoảng cách thống nhất
+   header ─16─ tab ─12─ hàng lọc ─12─ │đường kẻ│ ─16─ nội dung. Lề trái/phải 20px. */
+.so-staff .promotion-sticky-region { padding-bottom: 12px; border-bottom: 1px solid #E6E6E1; }
+.so-staff .so-staff-tabs { margin: 16px 20px 0 !important; }
+.so-staff-sub { margin-top: 12px; }
+.so-staff-sub .so-chips { display: flex; gap: 8px; margin: 0 !important; padding: 0 20px !important; overflow-x: auto; scrollbar-width: none; }
+.so-staff-sub .so-chips::-webkit-scrollbar { display: none; }
+.so-staff-sub .so-chips::after { content: ''; flex: 0 0 12px; }
+.so-staff-sub .chip { min-height: 36px; padding: 0 14px; }
+.so-staff-content { padding-top: 16px !important; }
+.so-staff-content > :first-child { margin-top: 0 !important; }
+.so-group-head { margin-bottom: 12px; }
+:root[data-theme="dark"] .so-staff .promotion-sticky-region { border-color: #2A2A2A; }

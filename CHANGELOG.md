@@ -1,5 +1,9 @@
 # COSMO8 User App — Changelog
 ## Vercel connect
+## 1.9.9 (07/12/2026)
+**Sửa giao diện — Demo nhân viên**
+- Khoảng cách thống nhất: header → tab 16px, tab → hàng lọc trạng thái 12px, hàng lọc → đường kẻ 12px, đường kẻ → nội dung 16px; lề trái/phải 20px. Tab Gọi NV và Mô phỏng cùng nhịp với tab Đơn (trước đây dính sát / lệch nhau).
+
 ## 1.9.8 (07/12/2026)
 **Sửa lỗi**
 - Demo nhân viên: hàng lọc trạng thái đơn (Đã đặt / Thực hiện món / Sẵn sàng / Hoàn thành) bị che chữ dưới thanh tab. Nay ghim ngay dưới tab Đơn · Gọi NV · Mô phỏng, luôn hiện đủ; đổi tab tự cuộn về đầu.
