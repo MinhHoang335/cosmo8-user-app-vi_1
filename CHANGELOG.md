@@ -1,5 +1,13 @@
 # COSMO8 User App — Changelog
 ## Vercel connect
+## 2.0.2 (08/12/2026)
+**Sửa lỗi**
+- Cài đặt: nút quay lại về đúng trang trước — mở từ lối tắt Trang chủ thì về Trang chủ, mở từ trang Tôi thì về Tôi (trước đây luôn về Tôi).
+- Ưu đãi: thêm nút quay lại (trang này giờ mở từ lối tắt Trang chủ, không còn là tab).
+
+## 2.0.1 (08/12/2026)
+- Trang chủ: chạm vào lời chào "Chào … · Hành trình rạng rỡ của bạn bắt đầu từ đây" mở trang Tôi (giao diện giữ nguyên).
+
 ## 2.0.0 (07/12/2026)
 **Điều hướng**
 - Thanh điều hướng: Trang chủ · Sản phẩm · QR (giữa) · Đặt nước · Tôi — "Tôi" thế chỗ "Ưu đãi".

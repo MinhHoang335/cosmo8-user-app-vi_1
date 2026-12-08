@@ -125,7 +125,8 @@
           '<em>' + (ok ? pts.toLocaleString('vi-VN') + ' điểm' : 'Cần thêm ' + (pts - st.balance).toLocaleString('vi-VN') + ' điểm') + '</em>') +
           '<button class="pv-redeem-btn" type="button" data-redeem="' + pts + '"' + (ok ? '' : ' disabled') + '>Đổi</button></div>';
       }).join('') + '</section>';
-    screen.innerHTML = header('Ưu đãi', PROMOS.length + ' ưu đãi đang chạy', '',
+    /* v2.0.2: Ưu đãi giờ mở từ lối tắt Trang chủ (không còn là tab) → có nút quay lại về trang trước. */
+    screen.innerHTML = header('Ưu đãi', PROMOS.length + ' ưu đãi đang chạy', '../home/home.html?back',
       '<a href="./wallet.html" class="icon-btn pv-wallet-link" aria-label="Ví ưu đãi">' + IC.wallet + (wallet ? '<span class="pv-badge">' + wallet + '</span>' : '') + '</a>') +
       '<div class="screen-content pv-content"><div class="pv-tabs" role="tablist"><button type="button" role="tab" data-mode="offers" class="' + (mode === 'offers' ? 'is-active' : '') + '">Ưu đãi</button>' +
       '<button type="button" role="tab" data-mode="redeem" class="' + (mode === 'redeem' ? 'is-active' : '') + '">Đổi điểm</button></div>' +

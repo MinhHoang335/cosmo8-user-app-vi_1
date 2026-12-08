@@ -938,3 +938,8 @@ html[data-nav="back"]::view-transition-old(c8-page) { animation-name: c8-pop-out
 .so-loc-tag { align-self: center; padding: 4px 7px; font-size: 8px; }
 .so-loc-wrap { margin: 12px 20px 12px !important; }
 .promotion-sticky-header .so-demo-pill.is-inline { margin-right: 4px; }
+
+/* ═══ v2.0.1 — Trang chủ: lời chào "Chào …" là liên kết tới trang Tôi (giữ nguyên giao diện) ═══ */
+a.home-hero-greet { display: block; color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+a.home-hero-greet:active { opacity: .7; }
+a.home-hero-greet:focus-visible { outline: 1px solid rgba(255,255,255,.6); outline-offset: 4px; border-radius: 4px; }
