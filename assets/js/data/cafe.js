@@ -99,27 +99,27 @@
     /* v1.9.0: channels = kênh được áp ('app' = đặt trước qua app, 'onsite' = đặt món tại quán sau khi quét QR). Thiếu channels = chỉ 'app'.
        ── Khuyến mãi chung: tự động áp dụng, hệ thống chọn mức có lợi nhất (không cộng dồn giữa các KM chung). ── */
     autoPromotions: [
-      { id: 'preorder10', title: 'Giảm 10% đơn đặt trước qua app', desc: 'Đơn từ 100.000 ₫, giảm tối đa 30.000 ₫. Không cộng dồn với ưu đãi tự động khác.', minSubtotal: 100000, percent: 10, maxDiscount: 30000, channels: ['app'] },
-      { id: 'duo15', title: 'Đi đôi vui hơn: giảm 15.000 ₫', desc: 'Đơn có từ 2 đồ uống. Không cộng dồn với ưu đãi tự động khác.', minDrinks: 2, amount: 15000, channels: ['app', 'onsite'] },
+      { id: 'preorder10', title: 'Giảm 10% đơn đặt trước qua app', desc: 'Đơn từ 100.000đ, giảm tối đa 30.000đ. Không cộng dồn với ưu đãi tự động khác.', minSubtotal: 100000, percent: 10, maxDiscount: 30000, channels: ['app'] },
+      { id: 'duo15', title: 'Đi đôi vui hơn: giảm 15.000đ', desc: 'Đơn có từ 2 đồ uống. Không cộng dồn với ưu đãi tự động khác.', minDrinks: 2, amount: 15000, channels: ['app', 'onsite'] },
       /* v1.9.0 — Ưu đãi kênh "Tại cửa hàng" (chỉ áp cho Đặt món tại quán / Silence Order). Giá trị là GIẢ ĐỊNH — chờ marketing chốt. */
-      { id: 'onsite8', title: 'Ưu đãi tại quán: giảm 8%', desc: 'Đơn đặt tại quán từ 150.000 ₫, giảm tối đa 20.000 ₫.', minSubtotal: 150000, percent: 8, maxDiscount: 20000, channels: ['onsite'] }
+      { id: 'onsite8', title: 'Ưu đãi tại quán: giảm 8%', desc: 'Đơn đặt tại quán từ 150.000đ, giảm tối đa 20.000đ.', minSubtotal: 150000, percent: 8, maxDiscount: 20000, channels: ['onsite'] }
     ],
 
     /* ── Mã khuyến mãi nhập tay ── */
     promoCodes: {
-      'CAFE20': { code: 'CAFE20', title: 'Mã CAFE20 · Giảm 20%', desc: 'Giảm 20%, tối đa 25.000 ₫ cho đơn từ 60.000 ₫.', percent: 20, maxDiscount: 25000, minSubtotal: 60000, channels: ['app', 'onsite'] },
-      'COSMO8NEW': { code: 'COSMO8NEW', title: 'Mã COSMO8NEW · Giảm 30.000 ₫', desc: 'Áp dụng cho đơn từ 90.000 ₫.', amount: 30000, minSubtotal: 90000, channels: ['app'] },
-      /* Demo: mã test luồng đơn 0 ₫ — miễn phí toàn bộ đơn. */
+      'CAFE20': { code: 'CAFE20', title: 'Mã CAFE20 · Giảm 20%', desc: 'Giảm 20%, tối đa 25.000đ cho đơn từ 60.000đ.', percent: 20, maxDiscount: 25000, minSubtotal: 60000, channels: ['app', 'onsite'] },
+      'COSMO8NEW': { code: 'COSMO8NEW', title: 'Mã COSMO8NEW · Giảm 30.000đ', desc: 'Áp dụng cho đơn từ 90.000đ.', amount: 30000, minSubtotal: 90000, channels: ['app'] },
+      /* Demo: mã test luồng đơn 0đ — miễn phí toàn bộ đơn. */
       'FREE': { code: 'FREE', title: 'Mã FREE · Miễn phí toàn bộ đơn', desc: 'Mã test: giảm 100% giá trị đơn.', percent: 100, channels: ['app', 'onsite'] }
     },
 
     /* ── Voucher riêng của khách (seed cho bản demo) ── */
     personalVouchers: [
-      { id: 'pv-birthday', title: 'Quà sinh nhật: tặng 1 đồ uống size M', desc: 'Giảm tối đa 65.000 ₫ — áp dụng cho món nước có giá cao nhất trong đơn.', type: 'free-drink', maxDiscount: 65000, expires: '31/12/2026', channels: ['app', 'onsite'] },
-      { id: 'pv-gold25', title: 'Hạng Vàng: giảm 25.000 ₫', desc: 'Cho đơn cafe từ 99.000 ₫.', amount: 25000, minSubtotal: 99000, expires: '15/12/2026', tier: 'gold', channels: ['app', 'onsite'] },
+      { id: 'pv-birthday', title: 'Quà sinh nhật: tặng 1 đồ uống size M', desc: 'Giảm tối đa 65.000đ — áp dụng cho món nước có giá cao nhất trong đơn.', type: 'free-drink', maxDiscount: 65000, expires: '31/12/2026', channels: ['app', 'onsite'] },
+      { id: 'pv-gold25', title: 'Hạng Vàng: giảm 25.000đ', desc: 'Cho đơn cafe từ 99.000đ.', amount: 25000, minSubtotal: 99000, expires: '15/12/2026', tier: 'gold', channels: ['app', 'onsite'] },
       /* PLACEHOLDER — giá trị voucher Kim cương cần PM chốt */
-      { id: 'pv-diamond40', title: 'Hạng Kim cương: giảm 40.000 ₫', desc: 'Cho đơn cafe từ 99.000 ₫.', amount: 40000, minSubtotal: 99000, expires: '15/12/2026', tier: 'diamond', channels: ['app', 'onsite'] },
-      { id: 'pv-weekend', title: 'Cuối tuần: giảm 15%', desc: 'Tối đa 40.000 ₫, đơn từ 150.000 ₫.', percent: 15, maxDiscount: 40000, minSubtotal: 150000, expires: '28/12/2026', channels: ['app'] }
+      { id: 'pv-diamond40', title: 'Hạng Kim cương: giảm 40.000đ', desc: 'Cho đơn cafe từ 99.000đ.', amount: 40000, minSubtotal: 99000, expires: '15/12/2026', tier: 'diamond', channels: ['app', 'onsite'] },
+      { id: 'pv-weekend', title: 'Cuối tuần: giảm 15%', desc: 'Tối đa 40.000đ, đơn từ 150.000đ.', percent: 15, maxDiscount: 40000, minSubtotal: 150000, expires: '28/12/2026', channels: ['app'] }
     ],
 
     /* ── Phương thức thanh toán ── */
@@ -134,7 +134,7 @@
       { id: 'cod', group: 'Tiền mặt', name: 'Tiền mặt khi nhận món', note: 'Thanh toán tại quầy khi lấy món', icon: 'cash', online: false }
     ],
 
-    /* 1 điểm cho mỗi 10.000 ₫ thực trả — theo chính sách tích điểm của app. */
+    /* 1 điểm cho mỗi 10.000đ thực trả — theo chính sách tích điểm của app. */
     pointsPerVnd: 10000
   };
 })();

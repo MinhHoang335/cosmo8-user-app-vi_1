@@ -57,6 +57,9 @@
     var controls;
     if (!item.available) {
       controls = '<span class="cafe-item-soldout">Tạm hết</span>';
+    } else if (qty > 0 && document.querySelector('.c8-menu-list')) {
+      /* v2.1.0 — Figma: món đã có trong giỏ hiện nhãn "x1" cạnh nút + (bớt món trong giỏ). */
+      controls = '<span class="c8-qty-pill" aria-label="Đã có ' + qty + ' trong giỏ">x' + qty + '</span><button type="button" class="cafe-item-add" data-plus aria-label="Thêm ' + esc(item.name) + '">' + ICON_PLUS + '</button>';
     } else if (qty > 0) {
       controls = '<div class="cafe-stepper cafe-item-stepper" role="group" aria-label="Số lượng ' + esc(item.name) + '">' +
         '<button type="button" data-minus aria-label="' + (qty === 1 ? 'Xóa ' : 'Bớt một ') + esc(item.name) + '">' + (qty === 1 ? ICON_TRASH : ICON_MINUS) + '</button>' +
@@ -209,9 +212,9 @@
     var inputType = group.type === 'multiple' ? 'checkbox' : 'radio';
     var current = selected[group.id] || [];
     if (group.type === 'single' && !current.length) current = [group.options[0].id];
-    return '<fieldset class="cafe-modifier-group" data-modifier-group="' + esc(group.id) + '"' + (state.groupVisible(group, selected) ? '' : ' hidden') + '><legend>' + esc(group.name) + (group.required ? '<span class="cafe-modifier-required">Bắt buộc</span>' : '<span class="cafe-modifier-required">Tùy chọn</span>') + '</legend><div class="cafe-modifier-options">' + group.options.map(function (option) {
+    return '<fieldset class="cafe-modifier-group" data-modifier-group="' + esc(group.id) + '"' + (state.groupVisible(group, selected) ? '' : ' hidden') + '><legend>' + esc(group.name) + (group.required ? '<span class="cafe-modifier-required">Bắt buộc</span>' : '<span class="cafe-modifier-required">' + (group.type === 'multiple' ? 'Chọn nhiều' : 'Tùy chọn') + '</span>') + '</legend><div class="cafe-modifier-options">' + group.options.map(function (option) {
       var checked = current.indexOf(option.id) !== -1;
-      return '<label class="cafe-modifier-option"><input type="' + inputType + '" name="modifier-' + esc(group.id) + '" value="' + esc(option.id) + '"' + (checked ? ' checked' : '') + '><span class="cafe-modifier-option-label">' + esc(option.name) + '</span><span class="cafe-modifier-option-price">' + (option.price ? '+' + fmt(option.price) : 'Miễn phí') + '</span></label>';
+      return '<label class="cafe-modifier-option"><input type="' + inputType + '" name="modifier-' + esc(group.id) + '" value="' + esc(option.id) + '"' + (checked ? ' checked' : '') + '><span class="cafe-modifier-option-label">' + esc(option.name) + '</span>' + (option.price ? '<span class="cafe-modifier-option-price">+' + fmt(option.price) + '</span>' : '') + '</label>';
     }).join('') + '</div></fieldset>';
   }
   function readSelections() {
@@ -245,7 +248,8 @@
     var me = document.getElementById('modifierEmoji');
     if (activeItem.image) { me.classList.add('has-img'); me.innerHTML = '<img src="' + esc(activeItem.image) + '" alt="">'; } else me.textContent = activeItem.emoji;
     document.getElementById('modifierProduct').textContent = activeItem.name;
-    document.getElementById('modifierBase').innerHTML = 'Từ ' + fmt(activeItem.price) + (inCart ? ' <span class="cafe-modifier-incart">· Đã có ' + inCart + ' trong giỏ</span>' : '');
+    /* v2.1.0 — Figma "Tuỳ chọn món": mô tả ngắn dưới tên, giá gốc đậm. */
+    document.getElementById('modifierBase').innerHTML = '<span class="c8-mod-desc">' + esc(activeItem.description || '') + '</span><strong class="c8-mod-price">' + fmt(activeItem.price) + '</strong>' + (inCart ? ' <span class="cafe-modifier-incart">Đã có ' + inCart + ' trong giỏ</span>' : '');
     document.getElementById('modifierGroups').innerHTML = activeItem.modifiers.length
       ? activeItem.modifiers.map(function (groupId) { return groupMarkup(state.groupById(groupId), selected); }).join('')
       : '<p class="cafe-variant-hint">Món này không có tùy chọn thêm.</p>';
@@ -273,12 +277,12 @@
     if (event.key === 'Escape' && sheet.classList.contains('is-open')) { event.preventDefault(); closeModifier(); }
   });
 
+  var smName = document.getElementById('cafeMenuStoreName'), smMeta = document.getElementById('cafeMenuStoreMeta');
+  if (smName) smName.textContent = store.name;
+  /* v2.1.0 — Figma: thanh chi nhánh trên đầu thực đơn: "Đặt & lấy ngay · sẵn sàng sau 10–15 phút" */
+  if (smMeta) smMeta.textContent = document.querySelector('.c8-store-bar') ? 'Đặt & lấy ngay · sẵn sàng sau ' + store.eta : store.address + ' · ' + store.eta;
   var bannerIcon = document.querySelector('.cafe-store-banner .cafe-store-icon');
-  if (bannerIcon) {
-  document.getElementById('cafeMenuStoreName').textContent = store.name;
-  document.getElementById('cafeMenuStoreMeta').textContent = store.address + ' · ' + store.eta;
-  bannerIcon.className = 'cafe-store-icon ' + store.tint;
-  }
+  if (bannerIcon) bannerIcon.className = 'cafe-store-icon ' + store.tint;
   if (bannerIcon) setTimeout(function () { if (window.cosmoStoreAvatarHtml) { var h = window.cosmoStoreAvatarHtml(store.id || store.name); if (h) { bannerIcon.innerHTML = h; bannerIcon.classList.add('has-avatar'); } } }, 0);
   Array.prototype.slice.call(document.querySelectorAll('[data-cafe-cat]')).forEach(function (chip) {
     chip.addEventListener('click', function () {

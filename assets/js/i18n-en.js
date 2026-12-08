@@ -586,7 +586,7 @@
     [/^Còn ở (\d+\/\d+) cửa hàng$/, function (m, a) { return 'Available at ' + a + ' stores'; }],
     [/^(.+) · giảm (\d[\d.,]*) ₫: thêm (\d+) sản phẩm và mua thêm (\d[\d.,]*) ₫$/, function (m, nme, a, k, b) { return nme + ' · ' + n(a) + ' ₫ off: add ' + k + ' more product' + (k === '1' ? '' : 's') + ' and spend ' + n(b) + ' ₫ more'; }],
     [/^(.+) · giảm (\d[\d.,]*) ₫$/, function (m, nme, a) { return nme + ' · ' + n(a) + ' ₫ off'; }],
-    [/^Đơn từ (\d[\d.,]*) ₫ \((.+)\)\.$/, function (m, a, list, tr) { return 'Orders from ' + n(a) + ' ₫ (' + list.split(', ').map(function (x) { return tr(x); }).join(', ') + ').'; }],
+    [/^Đơn từ (\d[\d.,]*) ?(?:₫|đ) \((.+)\)\.$/, function (m, a, list, tr) { return 'Orders from ' + n(a) + ' ₫ (' + list.split(', ').map(function (x) { return tr(x); }).join(', ') + ').'; }],
     [/^Đơn từ (\d[\d.,]*) ₫\.$/, function (m, a) { return 'Orders from ' + n(a) + ' ₫.'; }],
     [/^Bạn có chắc muốn xóa "(.+)" khỏi giỏ hàng\?$/, function (m, a) { return 'Remove "' + a + '" from your cart?'; }],
     [/^Đã đổi màu: (.+)$/, function (m, a, tr) { return 'Accent changed: ' + tr(a); }],

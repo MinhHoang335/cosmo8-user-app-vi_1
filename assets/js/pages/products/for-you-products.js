@@ -73,3 +73,15 @@
   window.productForYouSync = function (show) { box.hidden = !show; allTitle.hidden = !show; };
   if (window.reapplyProductFilters) window.reapplyProductFilters();
 })();
+
+/* v2.1.0 — Figma home/ProductCard (bản thu nhỏ 143): nhãn danh mục góc trên trái ô ảnh, nút + thêm nhanh góc dưới phải ô ảnh. */
+(function () {
+  var CAT = { serum: 'Serum', toner: 'Toner', cream: 'Kem dưỡng', sunscreen: 'Chống nắng', mask: 'Mặt nạ', cleanser: 'Sữa rửa mặt', essence: 'Tinh chất', exfoliant: 'Tẩy da chết', eye: 'Mắt', lip: 'Son', body: 'Cơ thể', tools: 'Dụng cụ' };
+  function deco(card) {
+    var v = card.querySelector('.catalog-product-visual'); if (!v) return;
+    if (!v.querySelector('.c8-cat-tag')) { var t = document.createElement('span'); t.className = 'c8-cat-tag'; t.textContent = CAT[card.dataset.category] || card.dataset.category || ''; v.appendChild(t); }
+    var add = card.querySelector('.catalog-product-body .catalog-add'); if (add) v.appendChild(add);
+    add = v.querySelector('.catalog-add'); if (add && !add.dataset.c8Plus) { add.dataset.c8Plus = '1'; add.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M5 12h14M12 5v14"/></svg>'; }
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-product-card], [data-for-you]'), deco);
+})();

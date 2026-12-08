@@ -22,7 +22,7 @@
   var orderId = new URLSearchParams(window.location.search).get('order');
   var order = A.getOrder(orderId);
   if (!order) { window.location.replace(A.listUrl); return; }
-  /* v1.4: đơn 0 ₫ không cần cổng thanh toán (không hiện QR). */
+  /* v1.4: đơn 0đ không cần cổng thanh toán (không hiện QR). */
   if (order.payment.status === 'pending' && !(order.total > 0)) { A.markPaid(order.id, { zeroTotal: true }); window.location.replace(A.successUrl(order.id)); return; }
   if (order.payment.status !== 'pending') { window.location.replace(A.viewUrl(order.id)); return; }
   /* Thoát giữa chừng → về màn đơn (trạng thái "Chờ thanh toán", có nút Thanh toán tiếp). */
@@ -37,14 +37,16 @@
      (QR, thông tin thẻ, ví…). Ẩn khi đang xử lý / đã có kết quả (các màn đó có nút riêng). */
   var abortBox = document.createElement('div');
   abortBox.className = 'pay-abort';
-  abortBox.innerHTML = '<button class="btn btn-lg btn-block" type="button" id="payAbort">Ngừng thanh toán & hủy đơn</button><p>Đổi ý hoặc không còn nhu cầu? Đơn sẽ được hủy, voucher và điểm đã dùng (nếu có) được hoàn lại.</p>';
+  /* v2.1.0 — Figma: ĐỔI PHƯƠNG THỨC (Secondary L) + HUỶ ĐƠN (Text) dưới khu vực thanh toán. */
+  abortBox.innerHTML = '<p class="c8-pay-note" id="payNote"></p><button class="btn btn-lg btn-secondary btn-block" type="button" id="payChange">Đổi phương thức</button><button class="btn btn-md btn-ghost btn-block" type="button" id="payAbort">Huỷ đơn</button>';
   panel.parentNode.insertBefore(abortBox, panel.nextSibling);
+  abortBox.querySelector('#payChange').addEventListener('click', function () { showChange(); });
   abortBox.querySelector('#payAbort').addEventListener('click', function () {
     ui.confirm({ title: 'Ngừng thanh toán và hủy đơn?', text: 'Đơn #' + order.id + ' sẽ bị hủy, voucher và điểm đã dùng (nếu có) được hoàn lại.', confirmLabel: 'Hủy đơn', cancelLabel: 'Tiếp tục', danger: true })
       .then(function (yes) { if (yes) hardFail('Khách ngừng thanh toán và hủy đơn'); });
   });
 
-  document.getElementById('payOrderLabel').textContent = 'Đơn #' + order.id + ' · ' + order.itemCount + ' món';
+  document.getElementById('payOrderLabel').textContent = 'Đơn #' + order.id;
   document.getElementById('payAmount').textContent = fmt(order.total);
   document.getElementById('payMethodLabel').textContent = method.name;
 
@@ -56,7 +58,7 @@
     function tick() {
       var left = Math.max(0, new Date(order.payment.expiresAt).getTime() - Date.now());
       var m = Math.floor(left / 60000), s = Math.floor(left % 60000 / 1000);
-      text.textContent = 'Còn ' + m + ':' + String(s).padStart(2, '0') + ' để thanh toán';
+      text.textContent = 'Đơn được giữ trong ' + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
       if (left <= 0) hardFail('Quá hạn thanh toán');
     }
     tick();
@@ -157,9 +159,11 @@
     img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
   }
   function renderVietQr() {
-    panel.innerHTML = '<h2>Quét mã để chuyển khoản</h2><div class="pay-qr">' + qrSvg(order.id + order.total) + '' + qrDownloadBtn('qrDownload') + '</div>' +
-      '<div class="pay-kv"><div><span>Ngân hàng</span><strong>Vietcombank</strong></div><div><span>Chủ tài khoản</span><strong>CONG TY CP COSMO8</strong></div><div><span>Số tài khoản</span><strong>0071 0008 8888<button type="button" data-copy="0071000888888">Sao chép</button></strong></div><div><span>Số tiền</span><strong>' + fmt(order.total) + '</strong></div><div><span>Nội dung</span><strong>' + esc(order.id) + '<button type="button" data-copy="' + esc(order.id) + '">Sao chép</button></strong></div></div>' +
-      '<div class="pay-actions"><button class="btn btn-lg btn-primary btn-block" type="button" id="qrPaid">Tôi đã chuyển khoản</button><button class="btn btn-md btn-neutral btn-block" type="button" id="qrFail">Mô phỏng: giao dịch bị từ chối</button></div>';
+    /* v2.1.0 — Figma "Thanh toán VietQR — chờ thanh toán": thẻ QR (số tiền + TẢI MÃ QR), thẻ xám thông tin chuyển khoản; app tự xác nhận khi nhận được tiền. */
+    panel.innerHTML = '<div class="c8-qr-card"><p>Quét bằng app ngân hàng bất kỳ</p><div class="pay-qr">' + qrSvg(order.id + order.total) + '</div><strong class="c8-qr-amount">' + fmt(order.total) + '</strong>' + qrDownloadBtn('qrDownload') + '</div>' +
+      '<div class="pay-kv c8-kv"><div><span>Ngân hàng</span><strong>Vietcombank</strong></div><div><span>Số tài khoản</span><strong data-copy="0071000888888">0071 0008 8888</strong></div><div><span>Nội dung</span><strong data-copy="' + esc(order.id) + '">' + esc(order.id.replace(/-/g, '')) + '</strong></div></div>' +
+      '<div class="pay-actions c8-demo-pay"><button class="btn btn-sm btn-ghost" type="button" id="qrPaid">Mô phỏng: ngân hàng báo đã nhận tiền</button><button class="btn btn-sm btn-ghost" type="button" id="qrFail">Mô phỏng: giao dịch bị từ chối</button></div>';
+    var note = document.getElementById('payNote'); if (note) note.textContent = 'App tự xác nhận khi nhận được tiền. Quá 10 phút chưa thanh toán, đơn tự huỷ và trả lại voucher.';
     panel.addEventListener('click', function (e) {
       var c = e.target.closest('[data-copy]');
       if (c) { try { navigator.clipboard.writeText(c.getAttribute('data-copy')); } catch (err) {} if (window.appToast) window.appToast.info('Đã sao chép'); }

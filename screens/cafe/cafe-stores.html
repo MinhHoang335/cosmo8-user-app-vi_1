@@ -15,21 +15,25 @@
   <main class="screen promotion-screen is-subpage slide-in-right">
     <div class="promotion-sticky-region">
       <header class="promotion-sticky-header">
-        <a href="../home/home.html?back" data-back class="icon-btn fav-back" aria-label="Go back"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
-        <h1 class="screen-title">Choose store</h1>
+        <!-- v2.1.0 — Figma "Đặt nước — Chọn chi nhánh": tiêu đề gốc + Đơn của tôi -->
+        <h1 class="screen-title c8-root-title">Đặt nước</h1>
+        <a class="icon-btn c8-head-ic" href="../orders/order-history.html" aria-label="Đơn của tôi"><svg viewBox="0 0 24 24"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8M12 17.5v-11"/></svg></a>
       </header>
-      <div class="cafe-search-wrap">
+      <div class="cafe-search-wrap" hidden>
         <div class="catalog-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input class="field-input" id="cafeStoreSearch" type="search" placeholder="Search by name" aria-label="Search cafes"></div>
       </div>
     </div>
     <div class="screen-content promotion-content cafe-flow-content has-compact-action">
-      <div class="loc-card" id="locCard"></div>
+      <div class="c8-chip-row c8-mode-chips" id="cafeModeChips"><button class="chip active" type="button" data-mode="asap">Đặt &amp; lấy ngay</button><button class="chip" type="button" data-mode="scheduled">Hẹn giờ lấy</button></div>
+      <h2 class="c8-sec-title">Chi nhánh gần bạn</h2>
+      <div class="loc-card" id="locCard" hidden></div>
       <div class="cafe-store-list" id="cafeStoreList" role="radiogroup" aria-label="Available cafes"></div>
+      <p class="c8-list-note">App tự chọn chi nhánh gần nhất. Nhấn chi nhánh để xem thực đơn.</p>
       <div class="empty-state cafe-empty" id="cafeStoreEmpty" hidden><div class="empty-state-title">No cafes found</div><div class="empty-state-desc">Try another store name.</div></div>
     </div>
   </main>
 
-  <div class="cafe-fixed-action is-compact" id="cafeStoreAction">
+  <div class="cafe-fixed-action is-compact c8-inline-action" id="cafeStoreAction">
     <p class="sr-only" id="cafeStoreNote" role="status" aria-live="polite">Choose an open cafe to continue.</p>
     <button class="btn btn-lg btn-primary btn-block" id="cafeStoreContinue" type="button" disabled>View menu</button>
   </div>

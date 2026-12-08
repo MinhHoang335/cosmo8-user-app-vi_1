@@ -54,20 +54,7 @@
 
         <!-- Mode: Scan -->
         <div id="mode-scan" class="qr-mode" style="display: none;">
-          <div class="scan-frame">
-            <div class="scan-viewport">
-              <div class="scan-window"></div>
-              <div class="scan-hint">Point at the QR on your table or a product</div>
-            </div>
-            <div class="scan-controls">
-              <button class="scan-flash" id="scanFlash" aria-label="Toggle flash" aria-pressed="false">
-                <svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-              </button>
-              <button class="scan-shutter" id="scanShutter" aria-label="Capture">
-                <span class="scan-shutter-inner"></span>
-              </button>
-            </div>
-          </div>
+          <div class="scan-frame c8-scan"><div class="c8-scan-live" id="scanLive"><button class="c8-scan-box" id="scanShutter" type="button" aria-label="Mô phỏng camera đọc mã"><i class="c8-sc tl"></i><i class="c8-sc tr"></i><i class="c8-sc bl"></i><i class="c8-sc br"></i><span class="c8-scan-line"></span></button><strong class="c8-scan-t">Đưa mã QR vào giữa khung</strong><span class="c8-scan-s">App tự quét khi nhận ra mã, không cần bấm chụp</span><button class="c8-scan-flash scan-flash" id="scanFlash" type="button" aria-label="Bật/tắt đèn flash" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></svg></button><small class="c8-scan-fl">Đèn flash</small></div><div class="c8-scan-denied" id="scanDenied" hidden><span class="c8-scan-cam"><svg viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/></svg></span><strong>Chưa có quyền dùng camera</strong><span>Bật quyền Camera cho COSMO8 trong Cài đặt của điện thoại để quét mã tại bàn, quầy và trên sản phẩm.</span><button class="btn btn-md c8-scan-settings" type="button" id="scanOpenSettings">Mở cài đặt</button></div></div>
         </div>
       </div>
 
@@ -77,7 +64,7 @@
         <button class="segmented-btn" data-kind="cafe" role="tab" aria-selected="false">Café</button>
       </div>
       <button class="btn btn-lg btn-secondary btn-block qr-scan-open" type="button" id="qrScanOpen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"/></svg><span>Quét mã</span></button>
-      <button class="btn btn-lg btn-secondary btn-block qr-scan-close" type="button" id="qrScanClose" hidden><span>Quay lại mã QR</span></button>
+      <button class="btn btn-lg btn-secondary btn-block qr-scan-close" type="button" id="qrScanClose" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h3v-3"/></svg><span>Quay lại mã QR</span></button>
 
     </div>
   </div>
@@ -118,7 +105,7 @@
     </div>
     <div class="sheet-body">
       <ul>
-        <li>Điểm không hết hạn. 100 điểm = 10.000 ₫ khi đổi voucher.</li>
+        <li>Điểm không hết hạn. 100 điểm = 10.000đ khi đổi voucher.</li>
         <li>Hạng theo tổng điểm tích lũy: Vàng từ 300, Kim cương từ 600 điểm (Vàng +20% điểm, Kim cương +50% điểm); đổi điểm không làm giảm hạng.</li>
         <li>All product categories earn points when paid directly at the store.</li>
         <li>No points for orders via fanpage, hotline, or 3rd-party delivery apps.</li>
@@ -130,18 +117,19 @@
     </div>
   </div>
 
+  <div class="sheet-backdrop" id="qrInfoBackdrop"></div><section class="sheet c8-info-sheet" id="qrInfoSheet" role="dialog" aria-modal="true" aria-hidden="true"><div class="sheet-handle"></div><span class="c8-info-ic" id="qrInfoIc"></span><h2 class="c8-info-title" id="qrInfoTitle"></h2><p class="c8-info-text" id="qrInfoText"></p><div class="c8-info-actions" id="qrInfoActions"></div></section>
   <!-- Prototype payload picker: simulates the two QR types decoded by one scanner. -->
   <div class="sheet-backdrop" id="scanResultBackdrop"></div>
   <section class="sheet scan-result-sheet" id="scanResultSheet" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="scanResultTitle">
     <div class="sheet-handle"></div>
-    <div class="sheet-header"><div><div class="sheet-title" id="scanResultTitle">QR detected</div><p class="scan-result-sub">Choose a sample payload to verify the prototype route.</p></div><button class="sheet-close" id="scanResultClose" type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="m18 6-12 12M6 6l12 12"/></svg></button></div>
+    <div class="sheet-header"><div><div class="sheet-title" id="scanResultTitle">Mô phỏng camera</div><p class="scan-result-sub">Chọn loại mã mà camera vừa đọc được để thử luồng.</p></div><button class="sheet-close" id="scanResultClose" type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="m18 6-12 12M6 6l12 12"/></svg></button></div>
     <div class="sheet-body scan-result-options">
       <a class="scan-result-option" href="../products/product-detail.html?product=beauty-of-joseon-glow-deep-serum-rice-arbutin"><span class="scan-result-icon tint-rose" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8.5 10V6L14 3.5V10ZM7 10h9v10a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1z"/></svg></span><span><strong>Product QR</strong><small>Open the matching product detail.</small></span><svg class="scan-result-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
       <!-- v1.9.0 Đặt món tại quán: mô phỏng camera đọc QR động tại điểm đặt (token ký, hiệu lực 3 phút). -->
       <a class="scan-result-option" href="#" data-silence-station="F2-T08"><span class="scan-result-icon tint-champ" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18 8h1a4 4 0 0 1 0 8h-1M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/></svg></span><span><strong>QR bàn · Tầng 2 · Bàn 08</strong><small>Đặt món tại quán, gắn Bàn 08</small></span><svg class="scan-result-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
       <a class="scan-result-option" href="#" data-silence-station="F2-T12"><span class="scan-result-icon tint-champ" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18 8h1a4 4 0 0 1 0 8h-1M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/></svg></span><span><strong>QR bàn · Tầng 2 · Bàn 12</strong><small>Đổi bàn: vị trí đơn đang mở cập nhật ngay</small></span><svg class="scan-result-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
       <a class="scan-result-option" href="#" data-silence-station="F1-COSMETICS-COUNTER"><span class="scan-result-icon tint-champ" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18 8h1a4 4 0 0 1 0 8h-1M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/></svg></span><span><strong>QR quầy · Tầng 1 (khu mỹ phẩm)</strong><small>Đặt món, nhận tại quầy tầng 1</small></span><svg class="scan-result-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
-      <a class="scan-result-option" href="#" data-silence-station="F2-T08" data-qr-kind="old"><span class="scan-result-icon tint-rose" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18 8h1a4 4 0 0 1 0 8h-1M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/></svg></span><span><strong>Ảnh chụp QR cũ (đã hết hạn)</strong><small>Mô phỏng mã quá 3 phút</small></span><svg class="scan-result-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
+      <a class="scan-result-option" href="#" data-silence-station="F2-T08" data-qr-kind="old"><span class="scan-result-icon tint-rose" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18 8h1a4 4 0 0 1 0 8h-1M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/></svg></span><span><strong>Ảnh chụp QR cũ (đã hết hạn)</strong><small>Mô phỏng mã quá 3 phút</small></span><svg class="scan-result-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a><a class="scan-result-option" href="#" data-qr-unknown><span class="scan-result-icon tint-rose" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg></span><span><strong>Mã không phải của COSMO8</strong><small>Mô phỏng quét nhầm mã khác</small></span></a>
     </div>
   </section>
 </div>

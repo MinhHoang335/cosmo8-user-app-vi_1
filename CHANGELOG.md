@@ -1,5 +1,13 @@
 # COSMO8 User App — Changelog
 ## Vercel connect
+## 2.1.0 (08/12/2026)
+**Áp dụng giao diện Figma mới toàn app (kể cả đổi màu chủ đạo)**
+- Hệ thống thiết kế theo Figma: nút pill L/M/S, chip, công tắc, ô nhập, hàng danh sách, header tối chuyển màu, thanh điều hướng khuyết 38 + bong bóng QR; 8 màu chủ đạo (Đen, Bình minh, Cực quang, Hoàng hôn, Biển nhiệt đới, Oải hương, Đêm cực quang, Hồng) đổi cả header, thanh điều hướng, nút và thanh tiến trình. Tiền tệ hiển thị dạng "đ".
+- Đã làm lại theo Figma: Trang chủ, Cài đặt, Đăng nhập/OTP/Face ID, Thông báo, Sản phẩm, Chi tiết sản phẩm, Giỏ hàng (kể cả giỏ trống + "Có thể bạn thích"), Thanh toán, VietQR, Đặt nước (cửa hàng, thực đơn, tuỳ chọn món, xác nhận, theo dõi đơn), Đặt món tại quán (thực đơn, xác nhận, trạng thái), Chi tiết đơn mỹ phẩm, Tôi, Thông tin tài khoản, Lịch sử đơn hàng, tab Ưu đãi/Ví, sheet xác nhận dùng chung.
+- Mới — Quét mã bằng camera: khung quét tự nhận mã (không cần bấm chụp), đèn flash, sheet xin quyền camera lần đầu, màn "Chưa có quyền dùng camera" (Mở cài đặt), sheet "QR đã hết hạn" và "Không nhận ra mã này". Bảng mô phỏng camera giữ lại cho demo.
+- Mới — Luồng đổi/trả theo Figma: form yêu cầu (sản phẩm, loại yêu cầu, lý do, mô tả, ảnh/video, cách gửi, nhận tiền hoàn, xác nhận), sheet "Thêm ảnh / video" (chụp ảnh · quay video lúc mở hộp · thư viện), sheet xác nhận gửi, trang hồ sơ có tiến trình dự kiến từng bước, kết quả kiểm tra, quyết toán, sheet huỷ yêu cầu.
+- Giữ nội dung đã chốt trước đó: thứ tự nhóm menu Smoothie → Inner Beauty → Wellness Tea và mục "Dành cho bạn".
+- Ghi chú: ảnh trong Figma không tải được qua hệ thống nên dùng ảnh sản phẩm thật của COSMO8; các nút điền dữ liệu demo ở màn đăng nhập được ẩn; thanh toán VietQR demo dùng nút nhỏ "Đã thanh toán / Lỗi".
 ## 2.0.5 (08/12/2026)
 **Menu nước & Sản phẩm — "Dành cho bạn"**
 - Menu nước (đặt trước và đặt món tại quán) chia 3 nhóm theo thứ tự: SMOOTHIE (Pink Crush, Green Muse, Rainbow Glow, Golden Hour) → INNER BEAUTY (Spirulina, Collagen, Hyaluronic Acid, Vitamin Inner-B) → WELLNESS TEA (các món còn lại). Thanh chọn nhóm đổi theo cùng thứ tự.

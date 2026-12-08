@@ -19,6 +19,7 @@
     done: 'Đơn hàng đã hoàn thành',
     cancelled: 'Đơn đã bị hủy'
   };
+  function dm(iso) { var d = new Date(iso); return String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') + ' · ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
   function time(iso) { var d = new Date(iso); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ' ' + String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0'); }
   function thumb(t, pid) { var pp = pid && S.product(pid); if (pp && pp.image) return '<span class="shop-thumb is-sm has-img"><img src="' + esc(pp.image) + '" alt=""></span>'; return '<span class="shop-thumb is-sm tint-' + esc(t || 'rose') + '"><span class="shop-thumb-shape is-bottle"></span></span>'; }
 
@@ -35,46 +36,55 @@
       if (st === 'issue') return 'Bạn báo chưa nhận được hàng — tạm dừng tự xác nhận, CSKH đang xác minh';
       return DETAIL[st];
     };
-    head.innerHTML = '<div><strong>' + esc(tr && o.status === 'preparing' ? 'Đang chuyển hàng' : S.LABEL[o.status]) + '</strong><span>' + esc(o.status === 'cancelled' ? 'Lý do: ' + (o.cancelReason || '') : detailText(o.status)) + '</span>' +
+    /* v2.1.0 — Figma "Chi tiết đơn hàng": tiêu đề trạng thái + mốc thời gian + mã đơn, nhãn ngành hàng. */
+    var lastH = o.history[o.history.length - 1] || { at: o.createdAt };
+    head.innerHTML = '<div class="c8-od-head-copy"><strong>' + esc(tr && o.status === 'preparing' ? 'Đang chuyển hàng' : S.LABEL[o.status]) + '</strong><span>' + esc((o.status === 'done' && !pickup ? 'Đã nhận ' : o.status === 'cancelled' ? 'Đã huỷ ' : 'Cập nhật ') + dm(lastH.at) + ' · #' + o.id) + '</span>' +
+      (o.status === 'cancelled' ? '<span class="c8-od-head-note">Lý do: ' + esc(o.cancelReason || '') + '</span>' : o.status !== 'done' && o.shipping.eta ? '<span class="c8-od-head-note">' + esc(o.shipping.eta) + '</span>' : '') + '</div><span class="c8-od-cat">Mỹ phẩm</span>';
       (o.status !== 'cancelled' && o.status !== 'done' ? '<span class="shop-eta">' + esc(o.shipping.eta) + '</span>' : '') + '</div><span class="shop-status-icon">' + (o.status === 'cancelled' ? '✕' : o.status === 'done' || o.status === 'delivered' ? '✓' : pickup ? '<svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5 5.5 4h13L20 9.5M5 9.5V20h14V9.5M4 9.5h16M10 20v-5h4v5"/></svg>' : '<svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h11v10H3zM14 9h4l3 3.5V16h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg>') + '</span>';
     /* Thanh tiến trình kiểu Shopee */
     var idx = flow.indexOf(o.status);
     renderReceive();
-    document.getElementById('soSteps').innerHTML = o.status === 'cancelled' ? '' : flow.map(function (s, i) {
-      return '<div class="shop-step' + (i < idx ? ' is-done' : i === idx ? ' is-current' : '') + '"><span class="shop-step-dot"></span><span>' + esc(tr && s === 'preparing' ? 'Chuyển hàng' : S.LABEL[s]) + '</span></div>';
-    }).join('');
+    /* v2.1.0: tiến trình dọc (Figma) — mỗi bước: tên + "dd/mm · hh:mm · mô tả". */
+    document.getElementById('soSteps').className = 'cafe-timeline c8-od-tl';
+    document.getElementById('soSteps').innerHTML = flow.map(function (s, i) {
+      if (o.status === 'cancelled') { var hh = o.history.filter(function (x) { return x.status === s; }).pop(); if (!hh) return ''; }
+      var h = o.history.filter(function (x) { return x.status === s; }).pop();
+      var cls = o.status === 'cancelled' ? ' is-done' : i < idx ? ' is-done' : i === idx ? ' is-current' : '';
+      return '<div class="cafe-timeline-step' + cls + '"><span class="cafe-timeline-dot"></span><span class="cafe-timeline-label">' + esc(tr && s === 'preparing' ? 'Chuyển hàng' : S.LABEL[s]) + '<small>' + (h ? esc(dm(h.at)) + ' · ' : '') + esc(detailText(s, h) || '') + '</small></span></div>';
+    }).join('') + (o.status === 'cancelled' ? '<div class="cafe-timeline-step is-current"><span class="cafe-timeline-dot"></span><span class="cafe-timeline-label">Đã huỷ<small>' + esc(dm((o.history.filter(function (x) { return x.status === 'cancelled'; }).pop() || lastH).at)) + ' · ' + esc(o.cancelReason || '') + '</small></span></div>' : '');
     /* Vận chuyển / nhận hàng */
     var ship = pickup
       ? '<div class="shop-info-row"><span>Nhận tại</span><strong>' + esc(o.shipping.storeName) + '</strong></div><div class="shop-info-row"><span>Địa chỉ</span><strong>' + esc(o.shipping.storeAddress) + '</strong></div>' + (o.status !== 'cancelled' ? '<div class="shop-pickup-code"><small>Mã nhận hàng</small><strong>' + esc(o.shipping.pickupCode) + '</strong><span>Đưa mã này tại quầy khi trạng thái là “Sẵn sàng nhận”.</span></div>' : '')
-      : '<div class="shop-info-row"><span>Đơn vị vận chuyển</span><strong>' + esc(o.shipping.tier + ' · ' + o.shipping.carrierName) + '</strong></div><div class="shop-info-row"><span>Mã vận đơn</span>' + (o.shipping.tracking ? '<strong>' + esc(o.shipping.tracking) + '</strong>' : '<strong class="shop-muted">' + (o.status === 'cancelled' ? '—' : 'Cập nhật khi cửa hàng đặt đơn vị vận chuyển') + '</strong>') + '</div><div class="shop-addr-block"><svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg> <strong>' + esc(o.address.name) + '</strong> | ' + esc(o.address.phone) + '<br>' + esc(o.address.line + ', ' + o.address.ward + ', ' + o.address.city) + '</div>';
+      : '<div class="c8-od-carrier"><svg viewBox="0 0 24 24"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2M15 18H9M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg><span class="c8-od-carrier-copy"><strong>' + esc(({ 'Giao Hàng Nhanh': 'GHN', 'Giao Hàng Tiết Kiệm': 'GHTK' })[o.shipping.carrierName] || o.shipping.carrierName || 'Giao hàng') + ' · ' + (o.shipping.tracking ? 'Mã vận đơn ' + esc(o.shipping.tracking) : (o.status === 'cancelled' ? 'Chưa có mã vận đơn' : 'Chờ mã vận đơn')) + '</strong><span>' + esc(o.address.name + ' · ' + o.address.phone) + '</span></span>' + (o.shipping.tracking ? '<button type="button" class="c8-od-copy" data-copy="' + esc(o.shipping.tracking) + '">Sao chép</button>' : '') + '</div><p class="c8-od-addr">' + esc(o.address.line + ', ' + o.address.ward + ', ' + o.address.city) + '</p>';
     document.getElementById('soShip').innerHTML = ship;
     /* Hành trình (mới nhất trên cùng) */
     document.getElementById('soTimeline').innerHTML = o.history.slice().reverse().map(function (h, i) {
       return '<div class="shop-track' + (i === 0 ? ' is-latest' : '') + '"><span class="shop-track-time">' + time(h.at) + '</span><span class="shop-track-dot"></span><span class="shop-track-text">' + esc(h.status === 'cancelled' ? 'Đơn đã hủy — ' + (o.cancelReason || '') : detailText(h.status, h)) + '</span></div>';
     }).join('');
     /* Sản phẩm */
+    document.getElementById('soItemsTitle').textContent = 'Sản phẩm (' + o.lines.reduce(function (n, l) { return n + l.qty; }, 0) + ')';
+    document.getElementById('soTimeline').hidden = true;
     document.getElementById('soItems').innerHTML = o.lines.map(function (l) {
-      return '<a class="shop-co-item" href="../products/product-detail.html?product=' + encodeURIComponent(l.productId) + '">' + thumb(l.tint, l.productId) + '<div class="shop-co-item-main"><strong>' + esc(l.name) + '</strong><span>' + esc(l.brand) + (l.variantName ? ' · ' + esc(l.variantName) : '') + '</span></div><div class="shop-co-item-price"><span>' + fmt(l.unit) + '</span><span class="shop-muted">x' + l.qty + '</span></div></a>';
+      return '<a class="shop-co-item" href="../products/product-detail.html?product=' + encodeURIComponent(l.productId) + '">' + thumb(l.tint, l.productId) + '<div class="shop-co-item-main"><strong>' + esc(l.name) + '</strong><span>' + (l.variantName ? esc(l.variantName) + ' · ' : '') + 'x' + l.qty + '</span></div><div class="shop-co-item-price"><span>' + fmt(l.unit) + '</span><span class="shop-muted">x' + l.qty + '</span></div></a>';
     }).join('');
     /* Thanh toán */
     var t = o.totals, ps = PAY[o.payment.status] || PAY.pending;
-    var bill = '<div class="co-bill-row"><span>Phương thức</span><strong>' + esc(o.payment.label) + '</strong></div><div class="co-bill-row"><span>Trạng thái</span><strong><span class="st-badge ' + ps[1] + '">' + ps[0] + '</span></strong></div>';
-    bill += '<div class="co-bill-row"><span>Tổng tiền hàng</span><strong>' + fmt(t.subtotal) + '</strong></div>';
-    t.promos.forEach(function (p) { bill += '<div class="co-bill-row is-discount"><span>' + esc(p.title) + '</span><strong>−' + fmt(p.amount) + '</strong></div>'; });
-    if (t.shopVoucher) bill += '<div class="co-bill-row is-discount"><span>Voucher COSMO8</span><strong>−' + fmt(t.shopVoucher.amount) + '</strong></div>';
-    if (t.pointVoucher) bill += '<div class="co-bill-row is-discount"><span>✦ Voucher đổi điểm</span><strong>−' + fmt(t.pointVoucher.amount) + '</strong></div>';
-    if (t.pointsUsed) bill += '<div class="co-bill-row is-discount"><span>Dùng ' + t.pointsUsed + ' điểm</span><strong>−' + fmt(t.pointsVnd) + '</strong></div>';
+    /* v2.1.0 — Figma: Phương thức · trạng thái, Tạm tính, Giảm giá (gộp), Phí vận chuyển, Tổng. */
+    var disc = (t.promos || []).reduce(function (n, p) { return n + p.amount; }, 0) + (t.shopVoucher ? t.shopVoucher.amount : 0) + (t.pointVoucher ? t.pointVoucher.amount : 0) + (t.pointsUsed ? t.pointsVnd : 0) + (t.shipVoucher ? t.shipVoucher.amount : 0);
+    var bill = '<div class="co-bill-row"><span>Phương thức</span><strong>' + esc(String(o.payment.label || '').replace('Chuyển khoản ngân hàng (VietQR)', 'VietQR')) + ' · ' + ps[0] + '</strong></div>';
+    bill += '<div class="co-bill-row"><span>Tạm tính</span><strong>' + fmt(t.subtotal) + '</strong></div>';
+    if (disc) bill += '<div class="co-bill-row"><span>Giảm giá</span><strong>−' + fmt(disc) + '</strong></div>';
     bill += '<div class="co-bill-row"><span>Phí vận chuyển</span><strong>' + (pickup ? 'Miễn phí' : fmt(t.shippingFee)) + '</strong></div>';
-    if (t.shipVoucher) bill += '<div class="co-bill-row is-discount"><span>Giảm phí vận chuyển</span><strong>−' + fmt(t.shipVoucher.amount) + '</strong></div>';
-    bill += '<div class="co-bill-row is-total"><span>Thành tiền</span><strong>' + fmt(t.total) + '</strong></div>';
+    bill += '<div class="co-bill-row is-total"><span>Tổng</span><strong>' + fmt(t.total) + '</strong></div>';
     document.getElementById('soBill').innerHTML = bill;
     var extra = '';
     if (o.status === 'cancelled') extra = '<div class="st-cancel-note">' + (o.payment.status === 'refunding' ? 'Số tiền ' + fmt(t.total) + ' sẽ được hoàn về ' + esc(o.payment.label) + ' trong 1–3 ngày làm việc. ' : o.payment.status === 'failed' ? 'Đơn chưa thanh toán nên bạn không bị trừ tiền. ' : '') + esc(o.refundNote || '') + '</div>';
     else if (o.status === 'awaiting_payment') extra = '<div class="st-cancel-note">Đơn chưa gửi tới cửa hàng. Thanh toán trước ' + time(o.payment.expiresAt) + ', quá hạn đơn sẽ tự hủy và trả voucher.</div>';
-    else if (o.status === 'done') { var claw = S.returnsFor(o.id).filter(function (r) { return r.status === 'refunded'; }).reduce(function (sum, r) { return sum + (r.settlement.pointsClaw || 0); }, 0); extra = '<div class="st-points">✦ +' + t.pointsEarned + ' điểm đã được cộng vào tài khoản' + (claw ? ' · −' + claw + ' điểm trừ lại do hoàn tiền' : '') + '</div>'; }
-    else extra = '<div class="co-points">✦ Nhận ' + t.pointsEarned + ' điểm khi đơn hoàn thành</div>';
+    else if (o.status === 'done') { var claw = S.returnsFor(o.id).filter(function (r) { return r.status === 'refunded'; }).reduce(function (sum, r) { return sum + (r.settlement.pointsClaw || 0); }, 0); extra = '<div class="st-points">+' + t.pointsEarned + ' điểm đã được cộng vào tài khoản' + (claw ? ' · −' + claw + ' điểm trừ lại do hoàn tiền' : '') + '</div>'; }
+    else extra = '<div class="co-points">Nhận ' + t.pointsEarned + ' điểm khi đơn hoàn thành</div>';
     document.getElementById('soExtra').innerHTML = extra;
     document.getElementById('soMeta').innerHTML = '<div class="co-bill-row"><span>Mã đơn hàng</span><strong>' + esc(o.id) + '</strong></div><div class="co-bill-row"><span>Thời gian đặt</span><strong>' + time(o.createdAt) + '</strong></div>' + (o.note ? '<div class="co-bill-row"><span>Lời nhắn</span><strong>' + esc(o.note) + '</strong></div>' : '') + (o.vatInvoice && window.vatInvoice ? window.vatInvoice.summaryHtml(o.vatInvoice) : '');
+    document.getElementById('soMetaSec').hidden = !(o.note || o.vatInvoice);
     /* Hành động */
     var a = '';
     if (o.status === 'awaiting_payment') a += '<a class="btn btn-lg btn-primary" href="./shop-payment.html?order=' + encodeURIComponent(o.id) + '">Thanh toán tiếp · ' + fmt(t.total) + '</a>';
@@ -85,6 +95,7 @@
     if (o.status === 'shipping' || o.status === 'confirmed') a += '<button class="btn btn-lg btn-secondary" type="button" data-act="contact">Liên hệ CSKH</button>';
     if (o.status === 'done' || o.status === 'cancelled') a += '<button class="btn btn-lg btn-primary" type="button" data-act="rebuy">Mua lại</button>';
     document.getElementById('soActions').innerHTML = a;
+    var foot = document.getElementById('soFoot'); foot.hidden = !(o.status === 'done' && !pickup && cr.ok); foot.textContent = 'Hàng lỗi, sai, thiếu hoặc bạn đổi ý (còn seal): gửi yêu cầu trong 72 giờ kể từ khi nhận hàng.';
     /* Mô phỏng: trạng thái đơn + mốc 72 giờ; thao tác đổi/trả chỉ hiện khi khách đã tạo hồ sơ. */
     var openRt = S.returnsFor(o.id).filter(function (r) { return S.RT_FINAL.indexOf(r.status) === -1; })[0];
     var extraDemo = '';
@@ -114,6 +125,7 @@
     if (act === 'contact') { if (window.appToast) window.appToast.info('Hotline CSKH: 1900 0888 (8:00–22:00)'); }
     if (act === 'rebuy') { svc.reorder(o); location.href = './shop-cart.html'; }
   });
+  document.getElementById('soShip').addEventListener('click', function (e) { var c = e.target.closest('[data-copy]'); if (!c) return; try { navigator.clipboard.writeText(c.getAttribute('data-copy')); } catch (er) {} if (window.appToast) window.appToast.flash('Đã sao chép mã vận đơn', 'success'); });
   document.getElementById('soDemoNext').addEventListener('click', function () { svc.advance(o.id); render(); });
   document.getElementById('soDemoExtra').addEventListener('click', function (e) {
     var d = e.target.closest('[data-demo]'), r = e.target.closest('[data-rt-act]');
@@ -137,7 +149,7 @@
     else if (rs && rs.pending) h = '<div class="rt-banner"><strong>Kiểm tra hàng rồi bấm “Đã nhận được hàng”</strong><span>Nếu bạn không bấm, app tự xác nhận lúc ' + esc(S.vnTime(rs.autoAt)) + '. Đổi/trả mở sau khi đơn chuyển “Đã nhận hàng”.</span></div>';
     else if (rs && rs.received) {
       var cr = S.canReturn(o);
-      h = rs.open ? '<div class="rt-banner"><strong>Đổi/trả: gửi yêu cầu trước ' + esc(S.vnTime(rs.deadline)) + '</strong><span>' + (cr.ok ? 'Trả hàng/hoàn tiền (shipper lấy hoặc mang tới cửa hàng) hoặc đổi hàng tại cửa hàng.' : esc(cr.reason)) + '</span></div>'
+      h = rs.open ? '<div class="rt-banner c8-rt-open"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><strong>Đổi/trả: gửi yêu cầu trước ' + esc(dm(rs.deadline)) + '</strong><span>' + (cr.ok ? 'Trả hàng/hoàn tiền (shipper lấy hoặc mang tới cửa hàng) hoặc đổi hàng tại cửa hàng.' : esc(cr.reason)) + '</span></div>'
         : '<div class="rt-banner is-muted"><strong>Đã hết hạn đổi/trả (' + esc(S.vnTime(rs.deadline)) + ')</strong><span>Lỗi chất lượng, bảo hành, hàng giả/thu hồi hoặc quyền lợi bắt buộc: liên hệ CSKH ' + S.RT_POLICY.hotline + ' để được xem xét, không bị từ chối chỉ vì hết hạn.</span></div>';
     }
     box.innerHTML = h;
@@ -249,41 +261,70 @@
   }
   function renderRtRecord(r) {
     var showCode = (r.method === 'store' || r.type === 'exchange') && S.RT_FINAL.indexOf(r.status) === -1 && ['inspecting', 'exchanging', 'received', 'refunding', 'refund_failed'].indexOf(r.status) === -1;
-    var h = '<section class="shop-status-head rt-head ' + rtTone(r) + '"><div><strong>' + esc(S.rtLabel(r)) + '</strong><span>' + esc(statusSub(r)) + '</span></div><span class="shop-status-icon">' + (r.status === 'refunded' || r.status === 'exchanged' ? '✓' : r.status === 'rejected' || r.status === 'cancelled' ? '✕' : '↺') + '</span></section>';
+    /* v2.1.0 — Figma "Hồ sơ đổi/trả": thẻ trạng thái xám + nhãn loại, tiến trình dọc theo kế hoạch xử lý. */
+    var final = r.status === 'refunded' || r.status === 'exchanged';
+    var h = (q.get('created') === '1' ? '<div class="c8-rt-sent"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>Đã gửi yêu cầu đổi/trả</div>' : '') +
+      '<section class="shop-status-head rt-head c8-rt-head ' + rtTone(r) + '"><div class="c8-od-head-copy"><strong>' + esc(S.rtLabel(r)) + '</strong><span>' + esc(r.status === 'refunded' ? fmt(r.settlement.refund) + ' đã về ' + r.refundTo.label + ' lúc ' + dm((r.history.filter(function (x) { return x.status === 'refunded'; }).pop() || {}).at || r.updatedAt || r.createdAt) + '.' : statusSub(r)) + '</span></div><span class="c8-od-cat">' + (r.type === 'exchange' ? 'Đổi hàng' : 'Trả hàng') + '</span></section>';
     if (showCode) h += '<div class="shop-pickup-code rt-code"><small>Mã hồ sơ</small><div class="pay-qr">' + qrSvg(r.id) + '</div><strong>' + esc(r.id) + '</strong><span>Nhân viên quét mã này tại ' + esc(r.store.name) + ' để đối chiếu.</span></div>';
     /* Thông tin yêu cầu */
-    h += '<section class="co-section"><div class="co-head"><h2 class="co-title">Thông tin yêu cầu</h2></div><div class="co-bill">' +
-      row('Mã hồ sơ', esc(r.id)) + row('Đơn gốc', '<a href="./shop-order.html?order=' + encodeURIComponent(r.orderId) + '">' + esc(r.orderId) + '</a>') + row('Loại yêu cầu', esc(RT_TYPE[r.type])) + row('Lý do', esc(r.reasonLabel)) +
-      row('Gửi lúc', esc(vt(r.createdAt))) + row('Hạn gửi yêu cầu', esc(vt(r.deadline))) + (r.note ? row('Mô tả', esc(r.note)) : '') + '</div>' +
+    var secInfo = '<section class="co-section"><div class="co-head"><h2 class="co-title">Thông tin yêu cầu</h2></div><div class="co-bill">' +
+      row('Mã hồ sơ', esc(r.id)) + row('Đơn gốc', '<a href="./shop-order.html?order=' + encodeURIComponent(r.orderId) + '">#' + esc(r.orderId) + '</a>') + row('Loại yêu cầu', esc(RT_TYPE[r.type])) + row('Lý do', esc(r.reasonLabel)) +
+      row('Gửi lúc', esc(dm(r.createdAt))) + row('Hạn gửi yêu cầu', esc(dm(r.deadline))) + (r.note ? row('Mô tả', esc(r.note)) : '') + '</div>' +
       '<div class="rt-evidence">' + r.evidence.map(function (f) { return '<figure class="rt-ev">' + (f.thumb ? '<img src="' + f.thumb + '" alt="">' : '<span class="rt-ev-ic">' + (/video/.test(f.type) ? IC_VIDEO : IC_CAM) + '</span>') + '<figcaption>' + esc(f.name) + '<br><small>' + esc(vt(f.uploadedAt)) + '</small></figcaption></figure>'; }).join('') + '</div></section>';
     /* Sản phẩm */
-    h += '<section class="co-section"><div class="co-head"><h2 class="co-title">Sản phẩm ' + (r.type === 'exchange' ? 'đổi' : 'trả') + '</h2></div>' + r.items.map(function (it) {
-      return '<div class="shop-co-item">' + thumb(it.tint, it.productId) + '<div class="shop-co-item-main"><strong>' + esc(it.name) + '</strong><span>' + esc(it.brand) + (it.variantName ? ' · ' + esc(it.variantName) : '') + '</span></div><div class="shop-co-item-price"><span>' + fmt(it.unit) + '</span><span class="shop-muted">×' + it.qty + '</span></div></div>';
+    var secItems = '<section class="co-section"><div class="co-head"><h2 class="co-title">Sản phẩm ' + (r.type === 'exchange' ? 'đổi' : 'trả') + '</h2></div>' + r.items.map(function (it) {
+      return '<div class="shop-co-item">' + thumb(it.tint, it.productId) + '<div class="shop-co-item-main"><strong>' + esc(it.name) + '</strong><span>' + (it.variantName ? esc(it.variantName) + ' · ' : '') + 'x' + it.qty + '</span></div><div class="shop-co-item-price"><span>' + fmt(it.unit * it.qty) + '</span></div></div>';
     }).join('') + (r.exchange ? '<div class="rt-swap">Đổi sang <strong>' + esc(r.exchange.name + (r.exchange.variantName ? ' · ' + r.exchange.variantName : '')) + '</strong> · ' + fmt(r.exchange.unit) + '</div>' : '') + '</section>';
     /* Cách gửi / lịch hẹn */
     var how = '';
     if (r.type === 'exchange') how = row('Chi nhánh', esc(r.store.name)) + row('Địa chỉ', esc(r.store.address)) + row('Giờ mở cửa', esc(String(r.store.hours || '').replace(' daily', ' hằng ngày'))) + row('Lịch hẹn', esc(r.visit.date + ' · ' + r.visit.slot)) + (r.exchange.reservedAt ? row('Giữ hàng', 'Từ ' + esc(vt(r.exchange.reservedAt))) : '');
     else if (r.method === 'courier') how = row('Cách gửi', 'Shipper đến lấy tận nơi') + row('Địa chỉ lấy', esc(r.pickup.address.name + ' · ' + r.pickup.address.line + ', ' + r.pickup.address.ward)) + row('Lịch lấy', esc(r.pickup.date + ' · ' + r.pickup.slot)) + row('Mã vận đơn hoàn', r.tracking ? esc(r.tracking) : '<span class="shop-muted">Có khi shipper lấy hàng</span>');
     else how = row('Cách gửi', 'Mang đến cửa hàng') + row('Chi nhánh', esc(r.store.name)) + row('Địa chỉ', esc(r.store.address)) + row('Giờ mở cửa', esc(String(r.store.hours || '').replace(' daily', ' hằng ngày')));
-    h += '<section class="co-section"><div class="co-head"><h2 class="co-title">' + (r.type === 'exchange' ? 'Lịch đổi tại cửa hàng' : 'Gửi hàng hoàn') + '</h2></div><div class="co-bill">' + how + '</div></section>';
+    var secHow = '<section class="co-section"><div class="co-head"><h2 class="co-title">' + (r.type === 'exchange' ? 'Lịch đổi tại cửa hàng' : 'Gửi hàng hoàn') + '</h2></div><div class="co-bill">' + how + '</div></section>';
     /* Quyết toán */
-    if (r.type === 'refund') h += '<section class="co-section"><div class="co-head"><h2 class="co-title">Quyết toán hoàn tiền</h2></div>' + settleHtml(r.settlement, r.refundTo, r.method, r.status === 'refunded') + (r.refundTo && r.refundTo.bank ? '<div class="rt-note">Tài khoản ' + esc(r.refundTo.bank.holder) + ' · ' + esc(r.refundTo.bank.bankName) + ' ••' + esc(r.refundTo.bank.account.slice(-4)) + ' — đã xác minh ' + esc(vt(r.refundTo.bank.verifiedAt)) + '.</div>' : '') + '</section>';
-    else h += '<section class="co-section"><div class="co-head"><h2 class="co-title">Chênh lệch giá</h2></div><div class="co-bill">' + row('Giá đã trả', fmt(r.items[0].unit * r.items[0].qty)) + row('Giá hàng đổi', fmt(r.exchange.unit * r.items[0].qty)) +
+    var secSettle = '';
+    if (r.type === 'refund') secSettle = '<section class="co-section"><div class="co-head"><h2 class="co-title">Quyết toán hoàn tiền</h2></div>' + settleHtml(r.settlement, r.refundTo, r.method, r.status === 'refunded') + (r.refundTo && r.refundTo.bank ? '<div class="rt-note">Tài khoản ' + esc(r.refundTo.bank.holder) + ' · ' + esc(r.refundTo.bank.bankName) + ' ••' + esc(r.refundTo.bank.account.slice(-4)) + ' — đã xác minh ' + esc(vt(r.refundTo.bank.verifiedAt)) + '.</div>' : '') + '</section>';
+    else secSettle = '<section class="co-section"><div class="co-head"><h2 class="co-title">Chênh lệch giá</h2></div><div class="co-bill">' + row('Giá đã trả', fmt(r.items[0].unit * r.items[0].qty)) + row('Giá hàng đổi', fmt(r.exchange.unit * r.items[0].qty)) +
       row(r.exchange.diff > 0 ? 'Bạn trả thêm tại quầy' : r.exchange.diff < 0 ? 'COSMO8 hoàn phần chênh' : 'Chênh lệch', r.exchange.diff ? fmt(Math.abs(r.exchange.diff)) : 'Đổi ngang giá', 'is-total') + (r.exchange.diff < 0 && r.refundTo ? row('Nhận qua', esc(r.refundTo.label)) : '') + '</div></section>';
     /* Kết quả kiểm tra */
-    if (r.inspection) h += '<section class="co-section"><div class="co-head"><h2 class="co-title">Kết quả kiểm tra</h2></div><div class="co-bill">' + row('Tình trạng seal', esc(r.inspection.seal || '')) + row('Số lượng', esc(r.inspection.qty || '')) + row('Phụ kiện / quà tặng', esc(r.inspection.accessories || '')) + row('Bao bì', esc(r.inspection.packaging || '')) +
-      row('Kết luận', '<span class="st-badge ' + (r.inspection.ok ? 'is-ok">Đạt' : 'is-bad">Không đạt') + '</span>') + row('Thời điểm', esc(vt(r.inspection.at))) + (r.inspection.evidence ? row('Ảnh kiểm tra lưu hồ sơ', r.inspection.evidence.length + ' tệp') : '') + '</div></section>';
-    /* Tiến trình */
-    h += '<section class="co-section"><div class="co-head"><h2 class="co-title">Tiến trình hồ sơ</h2></div><div class="shop-tracks">' + r.history.slice().reverse().map(function (x, i) {
-      return '<div class="shop-track' + (i === 0 ? ' is-latest' : '') + '"><span class="shop-track-time">' + time(x.at) + '</span><span class="shop-track-dot"></span><span class="shop-track-text">' + esc(x.status === 'note' ? x.note : S.rtLabel(r, x.status) + (x.note ? ' — ' + x.note : '')) + '</span></div>';
-    }).join('') + '</div></section>';
+    var secInsp = '';
+    if (r.inspection) secInsp = '<section class="co-section"><div class="co-head"><h2 class="co-title">Kết quả kiểm tra</h2></div><div class="co-bill">' + row('Tình trạng seal', esc(r.inspection.seal || '')) + row('Số lượng', esc(r.inspection.qty || '')) + row('Phụ kiện / quà tặng', esc(r.inspection.accessories || '')) + row('Bao bì', esc(r.inspection.packaging || '')) +
+      row('Kết luận', '<span class="st-badge ' + (r.inspection.ok ? 'is-ok">Đạt' : 'is-bad">Không đạt') + '</span>') + row('Thời điểm', esc(dm(r.inspection.at))) + (r.inspection.evidence ? row('Ảnh kiểm tra lưu hồ sơ', r.inspection.evidence.length + ' tệp') : '') + '</div></section>';
+    /* Tiến trình (kế hoạch xử lý; bước đã qua có giờ) */
+    function hAt(sts) { var x = r.history.filter(function (y) { return sts.indexOf(y.status) !== -1; }).pop(); return x ? x.at : null; }
+    var rkTo = r.refundTo ? r.refundTo.label + ' · ' + (r.refundTo.eta || S.refundEta(r.refundTo.kind)) : '';
+    var PLAN = r.type === 'exchange' ? [
+      [['reviewing'], 'Đã gửi yêu cầu', 'Đã gửi yêu cầu', ''],
+      [['approved_visit'], 'Cửa hàng duyệt', 'Cửa hàng đã duyệt', 'Đang kiểm tra ảnh/video và điều kiện đổi'],
+      [['exchanging'], 'Đến cửa hàng đổi', 'Đã đến cửa hàng', r.visit ? r.visit.date + ' · ' + r.visit.slot + ' · ' + r.store.name : ''],
+      [['exchanged'], 'Đổi hàng', 'Đã đổi hàng', r.exchange ? r.exchange.name : '']
+    ] : [
+      [['reviewing'], 'Đã gửi yêu cầu', 'Đã gửi yêu cầu', ''],
+      [['approved_ship'], 'Cửa hàng duyệt', 'Cửa hàng đã duyệt', 'Đang kiểm tra ảnh/video và điều kiện đổi/trả'],
+      r.method === 'courier' ? [['in_transit'], 'Shipper lấy hàng hoàn', 'Shipper đã lấy hàng hoàn', r.pickup ? r.pickup.date + ' · ' + r.pickup.slot : ''] : [['received'], 'Mang hàng tới cửa hàng', 'Cửa hàng đã nhận hàng', r.store ? r.store.name : ''],
+      [['inspecting'], 'Kiểm tra hàng hoàn', r.inspection && !r.inspection.ok ? 'Kiểm tra không đạt' : 'Kiểm tra đạt', ''],
+      [['refunded'], 'Hoàn tiền', 'Đã hoàn tiền', rkTo]
+    ];
+    var curI = PLAN.length; PLAN.forEach(function (st, k) { if (curI === PLAN.length && !hAt(st[0]) && k > 0) curI = k; });
+    if (r.status === 'reviewing') curI = 1;
+    var stopped = r.status === 'rejected' || r.status === 'cancelled';
+    var tlSteps = PLAN.map(function (st, k) {
+      var at = hAt(st[0]); if (k === 0) at = r.createdAt;
+      if (k === 3 && r.type === 'refund' && r.inspection) at = r.inspection.at;
+      var done = k < curI && (!!at || k === 0), cur = !stopped && k === curI;
+      if (stopped && !done) return '';
+      var sub = done ? dm(at) + (st[0][0] === 'in_transit' && r.tracking ? ' · Mã vận đơn hoàn ' + r.tracking : st[0][0] === 'refunded' && r.refundTo ? ' · ' + r.refundTo.label : '') : st[3];
+      return '<div class="cafe-timeline-step' + (done ? ' is-done' : cur ? ' is-current' : '') + '"><span class="cafe-timeline-dot"></span><span class="cafe-timeline-label">' + esc(done ? st[2] : st[1]) + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span></div>';
+    }).join('') + (stopped ? '<div class="cafe-timeline-step is-current"><span class="cafe-timeline-dot"></span><span class="cafe-timeline-label">' + esc(S.rtLabel(r)) + '<small>' + esc(dm(hAt([r.status]) || r.createdAt)) + '</small></span></div>' : '');
+    var secTl = '<section class="co-section"><div class="co-head"><h2 class="co-title">Tiến trình hồ sơ</h2></div><div class="cafe-timeline c8-od-tl c8-rt-tl">' + tlSteps + '</div></section>';
+    h += secTl + secInsp + (final ? secSettle + secItems : secInfo + secItems + secHow + secSettle);
     /* Ghi chú theo trạng thái */
     if (r.status === 'rejected' && r.rejectStage === 'inspection') h += '<div class="st-cancel-note">COSMO8 từ chối hoàn tiền vì hàng hoàn không đúng mô tả. Ảnh/video kiểm tra được lưu trong hồ sơ. ' + (r.failChoice ? (r.failChoice.choice === 'take_back' ? 'Bạn đã chọn nhận lại hàng, cửa hàng sẽ liên hệ giao trả.' : 'Khiếu nại đã chuyển CSKH (' + S.RT_POLICY.hotline + '), bạn sẽ được phản hồi trong 24 giờ.') : 'Bạn chọn nhận lại hàng hoặc gửi khiếu nại.') + '</div>';
     else if (r.status === 'rejected') h += '<div class="st-cancel-note">Nếu chưa đồng ý, bạn có thể khiếu nại qua CSKH ' + S.RT_POLICY.hotline + ' (8:00–22:00).</div>';
     var a = '';
     if (r.status === 'rejected' && r.rejectStage === 'inspection' && !r.failChoice) a += '<button class="btn btn-lg btn-secondary" type="button" data-rta="takeback">Nhận lại hàng</button><button class="btn btn-lg btn-primary" type="button" data-rta="complain">Khiếu nại CSKH</button>';
     var cc = S.canCancelReturn(r);
-    if (cc.ok) a += '<button class="btn btn-lg btn-danger-soft" type="button" data-rta="cancel">Hủy yêu cầu</button>';
+    if (cc.ok) a += '<button class="btn btn-lg btn-secondary" type="button" data-rta="cancel">Huỷ yêu cầu</button>';
     /* v2.0.4: nói rõ còn hủy tới khi nào / vì sao không hủy được nữa */
     if (cc.ok) h += '<p class="rt-hint rt-cancel-hint">Bạn có thể hủy yêu cầu ' + esc(cc.until) + '.</p>';
     else if (['in_transit', 'received', 'inspecting', 'exchanging'].indexOf(r.status) !== -1) h += '<p class="rt-hint rt-cancel-hint">' + esc(cc.reason) + '</p>';
@@ -303,7 +344,7 @@
     var act = b.getAttribute('data-rta'), r = S.getReturn(q.get('rt'));
     if (act === 'contact') { if (window.appToast) window.appToast.info('Hotline CSKH: ' + S.RT_POLICY.hotline + ' (8:00–22:00)'); return; }
     if (act === 'takeback' || act === 'complain') { svc.returnFailChoice(r.id, act === 'takeback' ? 'take_back' : 'complain'); if (window.appToast) window.appToast.info(act === 'takeback' ? 'Cửa hàng sẽ liên hệ giao trả hàng' : 'Đã gửi khiếu nại tới CSKH'); renderRt(); return; }
-    if (act === 'cancel') ui.confirm({ title: 'Hủy yêu cầu ' + r.id + '?', text: (r.type === 'exchange' && r.exchange && r.exchange.reservedAt ? 'Sản phẩm cửa hàng đang giữ để đổi sẽ được trả lại. ' : r.pickup ? 'Lịch shipper lấy hàng sẽ được hủy. ' : '') + 'Bạn có thể gửi yêu cầu mới nếu vẫn còn trong hạn đổi/trả (' + vt(r.deadline) + ').', confirmLabel: 'Hủy yêu cầu', cancelLabel: 'Không' }).then(function (y) { if (!y) return; try { svc.cancelReturn(r.id); } catch (er) { if (window.appToast) window.appToast.error(er.message); } renderRt(); });
+    if (act === 'cancel') ui.confirm({ title: 'Huỷ yêu cầu ' + r.id + '?', text: (r.type === 'exchange' && r.exchange && r.exchange.reservedAt ? 'Sản phẩm cửa hàng đang giữ để đổi sẽ được trả lại. ' : r.pickup ? 'Lịch shipper lấy hàng sẽ được huỷ. ' : '') + 'Bạn vẫn gửi được yêu cầu mới nếu còn trong hạn đổi/trả (' + dm(r.deadline) + ').', confirmLabel: 'Hủy yêu cầu', cancelLabel: 'Không' }).then(function (y) { if (!y) return; try { svc.cancelReturn(r.id); } catch (er) { if (window.appToast) window.appToast.error(er.message); } renderRt(); });
   });
 
   /* ── Tạo hồ sơ ── */
@@ -311,7 +352,9 @@
   var BANKS = ['Vietcombank', 'Techcombank', 'MB Bank', 'ACB', 'VPBank', 'BIDV', 'VietinBank', 'TPBank'];
   function picks() { return Object.keys(F.items).map(function (k) { return { idx: +k, qty: F.items[k] }; }).filter(function (p) { return p.qty > 0; }); }
   function chip(attr, val, label, on, disabled) { return '<button type="button" class="chip' + (on ? ' active' : '') + '" ' + attr + '="' + esc(val) + '"' + (disabled ? ' disabled' : '') + '>' + label + '</button>'; }
-  function opt(attr, val, title, sub, on, disabled) { return '<button type="button" class="pm-option rt-opt' + (on ? ' is-selected' : '') + '" ' + attr + '="' + esc(val) + '"' + (disabled ? ' disabled' : '') + '><span class="co-radio"></span><span class="rt-opt-copy"><strong>' + title + '</strong>' + (sub ? '<span>' + sub + '</span>' : '') + '</span></button>'; }
+  /* v2.1.0 — Figma: tuỳ chọn có icon Lucide 24 cho cách gửi / nhận tiền hoàn. */
+  var OPT_IC = { 'data-method:courier': '<path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2M15 18H9M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>', 'data-method:store': '<path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4M2 7h20M22 7v3a2 2 0 0 1-2 2a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 16 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 12 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 8 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 4 12a2 2 0 0 1-2-2V7"/>', 'data-rkind:bank': '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>', 'data-rkind:original': '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>', 'data-rkind:credit': '<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>' };
+  function opt(attr, val, title, sub, on, disabled) { var ic = OPT_IC[attr + ':' + val]; return '<button type="button" class="pm-option rt-opt' + (on ? ' is-selected' : '') + '" ' + attr + '="' + esc(val) + '"' + (disabled ? ' disabled' : '') + '><span class="co-radio"></span>' + (ic ? '<svg class="rt-opt-ic" viewBox="0 0 24 24">' + ic + '</svg>' : '') + '<span class="rt-opt-copy"><strong>' + title + '</strong>' + (sub ? '<span>' + sub + '</span>' : '') + '</span></button>'; }
   function exLine() { var p = picks(); return p.length === 1 ? o.lines[p[0].idx] : null; }
   function formErrors() {
     var e = [], reason = S.RT_REASONS.find(function (x) { return x.id === F.reasonId; });
@@ -412,17 +455,38 @@
     }
     return h;
   }
+  /* v2.1.0 — Figma "Thêm ảnh / video": chụp ảnh · quay video lúc mở hộp · chọn từ thư viện. */
+  var evSheet = null;
+  function openEvSheet() {
+    var leftI = S.RT_EVIDENCE.maxImages - evCount('image'), leftV = S.RT_EVIDENCE.maxVideos - evCount('video');
+    if (!evSheet) {
+      evSheet = document.createElement('div'); evSheet.className = 'sheet c8-ev-sheet'; evSheet.setAttribute('aria-hidden', 'true'); evSheet.setAttribute('inert', '');
+      document.querySelector('.device').appendChild(evSheet);
+      evSheet.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-evs]'); if (!b) return;
+        var k = b.getAttribute('data-evs'); ui.closeSheet(evSheet); if (k === 'close' || b.disabled) return;
+        var caps = rtView.querySelectorAll('[data-ev-cap]'), lib = rtView.querySelector('[data-ev-input]');
+        var inp = k === 'photo' ? caps[0] : k === 'video' ? caps[1] : lib; if (inp) inp.click();
+      });
+    }
+    var ICS = { photo: '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/>', video: '<path d="m16 13 5.22 3.48a.5.5 0 0 0 .78-.42V7.94a.5.5 0 0 0-.78-.42L16 11"/><rect x="2" y="6" width="14" height="12" rx="2"/>', lib: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/>' };
+    function it(k, t, sub, dis) { return '<button type="button" class="c8-ev-opt" data-evs="' + k + '"' + (dis ? ' disabled' : '') + '><span class="c8-ev-ic"><svg viewBox="0 0 24 24">' + ICS[k] + '</svg></span><span><strong>' + t + '</strong><span>' + sub + '</span></span></button>'; }
+    evSheet.innerHTML = '<div class="sheet-handle"></div><h2 class="c8-ev-title">Thêm ảnh / video</h2><p class="c8-ev-sub">Còn thêm được ' + leftI + ' ảnh và ' + leftV + ' video</p>' +
+      it('photo', 'Chụp ảnh', 'JPG, HEIC · tối đa 10 MB/ảnh', leftI <= 0) + it('video', 'Quay video lúc mở hộp', 'MP4, MOV · tối đa 60 giây, 50 MB', leftV <= 0) + it('lib', 'Chọn từ thư viện', 'Chọn nhiều ảnh cùng lúc', leftI <= 0 && leftV <= 0) +
+      '<button type="button" class="c8-ev-cancel" data-evs="close">Huỷ</button>';
+    ui.openSheet(evSheet);
+  }
   function renderForm() {
     var cr = S.canReturn(o);
     if (!cr.ok) { rtView.innerHTML = '<div class="st-cancel-note">' + esc(cr.reason) + '</div><div class="shop-actions"><a class="btn btn-lg btn-secondary" href="./shop-order.html?order=' + encodeURIComponent(o.id) + '">Về đơn hàng</a></div>'; return; }
     var top = rtView.scrollTop;
     var lines = S.returnableLines(o), reason = S.RT_REASONS.find(function (x) { return x.id === F.reasonId; });
-    var h = '<div class="rt-deadline"><svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Gửi yêu cầu trước <strong>' + esc(vt(cr.deadline)) + '</strong>. Vận chuyển và kiểm tra có thể hoàn tất sau mốc này.</span></div>';
+    var h = '<div class="rt-deadline"><svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Gửi yêu cầu trước <strong>' + esc(dm(cr.deadline)) + '</strong>. Vận chuyển và kiểm tra có thể hoàn tất sau mốc này.</span></div>';
     /* 1. Sản phẩm */
     h += '<section class="co-section"><div class="co-head"><h2 class="co-title">1. Sản phẩm muốn đổi/trả</h2></div>' + lines.map(function (x) {
       var q0 = F.items[x.idx] || 0, l = x.line;
       return '<div class="rt-pick' + (q0 ? ' is-on' : '') + (x.max ? '' : ' is-off') + '"><label class="shop-check"><input type="checkbox" data-pick="' + x.idx + '"' + (q0 ? ' checked' : '') + (x.max ? '' : ' disabled') + ' aria-label="Chọn ' + esc(l.name) + '"><span></span></label>' + thumb(l.tint, l.productId) +
-        '<div class="shop-co-item-main"><strong>' + esc(l.name) + '</strong><span>' + esc(l.brand) + (l.variantName ? ' · ' + esc(l.variantName) : '') + ' · ' + fmt(l.unit) + '</span><span class="shop-muted">' + (x.max ? 'Đã mua ' + l.qty + (x.max < l.qty ? ' · còn đổi/trả được ' + x.max : '') : 'Đã có yêu cầu đổi/trả') + '</span></div>' +
+        '<div class="shop-co-item-main"><strong>' + esc(l.name) + '</strong><span>' + (l.variantName ? esc(l.variantName) + ' · ' : '') + fmt(l.unit) + '</span><span class="shop-muted">' + (x.max ? 'Đã mua ' + l.qty + (x.max < l.qty ? ' · còn đổi/trả được ' + x.max : '') : 'Đã có yêu cầu đổi/trả') + '</span></div>' +
         (q0 && x.max > 1 ? '<div class="cafe-stepper shop-stepper"><button type="button" data-dec="' + x.idx + '" aria-label="Giảm"' + (q0 <= 1 ? ' disabled' : '') + '>' + ICON_MINUS + '</button><output>' + q0 + '</output><button type="button" data-inc="' + x.idx + '" aria-label="Tăng"' + (q0 >= x.max ? ' disabled' : '') + '>' + ICON_PLUS + '</button></div>' : '') + '</div>';
     }).join('') + '</section>';
     /* 2. Loại yêu cầu */
@@ -431,14 +495,15 @@
       opt('data-type', 'exchange', 'Đổi hàng', 'Chỉ đổi trực tiếp tại cửa hàng, mỗi hồ sơ 1 sản phẩm. Không có giao hàng đổi tận nhà.', F.type === 'exchange') + '</section>';
     /* 3. Lý do */
     h += '<section class="co-section"><div class="co-head"><h2 class="co-title">3. Lý do</h2></div><div class="rt-chips">' + S.RT_REASONS.map(function (x) { return chip('data-reason', x.id, esc(x.label), F.reasonId === x.id); }).join('') + '</div>' +
-      '<p class="rt-hint">Chưa nhận được hàng? Dùng nút “Chưa nhận được hàng” ở đơn khi đơn đang “Đã giao” — trường hợp này xử lý như sự cố giao hàng, không tạo hồ sơ trả.</p>';
+      '';
     if (reason && reason.id === 'change_mind') h += '<label class="rt-ack"><input type="checkbox" data-ack' + (F.ack ? ' checked' : '') + '><span>Sản phẩm <b>chưa khui seal, chưa sử dụng</b>, đủ hộp/phụ kiện/quà tặng và không móp, bể, trầy, rách do tôi gây ra. Nếu hàng hoàn không đúng mô tả, COSMO8 có thể từ chối hoàn tiền kèm lý do và bằng chứng kiểm tra.</span></label>';
     else if (reason && reason.fault) h += '<div class="rt-note">Bạn vẫn được mở gói để phát hiện vấn đề. Nếu sản phẩm đã mở seal hoặc đã dùng để kiểm tra, hãy gửi video/ảnh lúc mở hàng hoặc ảnh thể hiện rõ lỗi. Lỗi từ COSMO8 thì COSMO8 chịu phí gửi hoàn.</div>';
-    h += '<textarea class="field-input rt-textarea" data-note maxlength="300" placeholder="Mô tả thêm (không bắt buộc)">' + esc(F.note) + '</textarea></section>';
+    h += '<label class="c8-field-label rt-note-label">Mô tả thêm (không bắt buộc)</label><textarea class="field-input rt-textarea" data-note maxlength="300" placeholder="VD: Nắp chai bị nứt, serum rỉ ra hộp khi nhận.">' + esc(F.note) + '</textarea>' +
+      '<p class="rt-hint">Chưa nhận được hàng? Dùng nút “Chưa nhận được hàng” trong đơn khi đơn đang “Đã giao”, không cần tạo yêu cầu trả.</p></section>';
     /* 4. Bằng chứng */
-    h += '<section class="co-section"><div class="co-head"><h2 class="co-title">4. Ảnh / video <span class="rt-req">bắt buộc</span></h2></div><ul class="rt-checklist"><li>Sản phẩm và tình trạng seal</li><li>Hộp/bao bì vận chuyển và tem vận đơn</li><li>Lỗi, hàng sai/thiếu hoặc móp méo (nếu có)</li><li>Đã mở để kiểm tra: video/ảnh lúc mở hàng</li></ul>' +
+    h += '<section class="co-section"><div class="co-head"><h2 class="co-title">4. Ảnh / video <span class="rt-req">Bắt buộc</span></h2></div><ul class="rt-checklist"><li>Sản phẩm và tình trạng seal</li><li>Hộp/bao bì vận chuyển và tem vận đơn</li><li>Lỗi, hàng sai/thiếu hoặc móp méo (nếu có)</li><li>Đã mở để kiểm tra: video/ảnh lúc mở hàng</li></ul>' +
       '<div class="rt-evidence">' + F.evidence.map(function (f, i) { return '<figure class="rt-ev">' + (f.thumb ? '<img src="' + f.thumb + '" alt="">' : '<span class="rt-ev-ic">' + (/video/.test(f.type) ? IC_VIDEO : IC_CAM) + '</span>') + '<figcaption>' + esc(f.name) + '</figcaption><span class="rt-ev-size">' + mb(f.size) + (f.duration ? ' · ' + f.duration + ' giây' : '') + '</span><button type="button" class="rt-ev-x" data-ev-rm="' + i + '" aria-label="Xóa tệp">×</button></figure>'; }).join('') +
-      (evCount('image') < S.RT_EVIDENCE.maxImages || evCount('video') < S.RT_EVIDENCE.maxVideos ? '<label class="rt-ev rt-ev-add">' + IC_CAM + '<span>Thêm ảnh/video</span><input type="file" accept="image/jpeg,image/png,image/heic,image/heif,.heic,.heif,video/mp4,video/quicktime,.mov" multiple data-ev-input hidden></label>' : '') + '</div>' +
+      (evCount('image') < S.RT_EVIDENCE.maxImages || evCount('video') < S.RT_EVIDENCE.maxVideos ? '<button type="button" class="rt-ev rt-ev-add" data-ev-open>' + IC_CAM + '<span>Thêm</span></button><input type="file" accept="image/jpeg,image/png,image/heic,image/heif,.heic,.heif,video/mp4,video/quicktime,.mov" multiple data-ev-input hidden><input type="file" accept="image/jpeg,image/png,image/heic,image/heif" capture="environment" data-ev-cap hidden><input type="file" accept="video/mp4,video/quicktime,.mov" capture="environment" data-ev-cap hidden>' : '') + '</div>' +
       '<p class="rt-ev-meta">Ảnh ' + evCount('image') + '/' + S.RT_EVIDENCE.maxImages + ' · Video ' + evCount('video') + '/' + S.RT_EVIDENCE.maxVideos + ' · ' + mb(F.evidence.reduce(function (n, f) { return n + f.size; }, 0)) + ' / 100 MB</p>' +
       '<p class="rt-hint">Tối đa 6 ảnh (JPG, PNG, HEIC; tối đa 10 MB/ảnh) và 1 video (MP4, MOV; tối đa 60 giây, 50 MB). Ảnh được nén tự động trước khi gửi.' + (S.RT_EVIDENCE.videoRequiredReasons.indexOf(F.reasonId) !== -1 ? ' <b>Lý do này cần 1 video quay lúc mở hộp.</b>' : '') + '</p></section>';
     /* 5. Cách xử lý */
@@ -449,7 +514,7 @@
         opt('data-method', 'store', 'Mang đến cửa hàng', 'Không mất phí ship hoàn. Nhận mã QR để nhân viên đối chiếu.', F.method === 'store');
       if (F.method === 'courier') {
         var a0 = o.address;
-        h += '<div class="shop-addr-block">' + esc(a0.name) + ' | ' + esc(a0.phone) + '<br>' + esc(a0.line + ', ' + a0.ward + ', ' + a0.city) + '</div><div class="co-sub">Ngày lấy hàng</div><div class="rt-chips">' + S.visitDays().slice(1).map(function (d) { return chip('data-pdate', d.label, esc(d.label), F.pickupDate === d.label); }).join('') + '</div><div class="co-sub">Khung giờ</div><div class="rt-chips">' + S.PICKUP_SLOTS.map(function (s) { return chip('data-pslot', s, s, F.pickupSlot === s); }).join('') + '</div>';
+        h += '<div class="shop-addr-block c8-rt-addr"><svg viewBox="0 0 24 24"><path d="M20 10c0 4.99-5.54 10.19-7.4 11.8a1 1 0 0 1-1.2 0C9.54 20.19 4 14.99 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg><span><strong>' + esc(a0.name) + ' · ' + esc(a0.phone) + '</strong><span>' + esc(a0.line + ', ' + a0.ward + ', ' + a0.city) + '</span></span><svg class="c8-row-chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></div><div class="co-sub">Ngày lấy hàng</div><div class="rt-chips">' + S.visitDays().slice(1).map(function (d) { return chip('data-pdate', d.label, esc(d.label), F.pickupDate === d.label); }).join('') + '</div><div class="co-sub">Khung giờ</div><div class="rt-chips">' + S.PICKUP_SLOTS.map(function (s) { return chip('data-pslot', s, s, F.pickupSlot === s); }).join('') + '</div>';
       }
       if (F.method === 'store') h += '<div class="co-sub">Chi nhánh</div>' + S.stores().map(function (s) { return opt('data-store', s.id, esc(s.name), esc(s.address + ' · ' + String(s.hours || '').replace(' daily', ' hằng ngày')), F.storeId === s.id); }).join('');
       h += '<div class="co-sub">Nhận tiền hoàn qua</div>' + S.refundOptions(o).map(function (x) { return opt('data-rkind', x.kind, esc(x.label), esc(x.note), F.refundKind === x.kind); }).join('');
@@ -489,7 +554,7 @@
     var t = e.target;
     if (t.matches('[data-pick]')) { var i = +t.getAttribute('data-pick'); if (t.checked) F.items[i] = 1; else delete F.items[i]; F.storeId = F.type === 'exchange' ? '' : F.storeId; F.exVariant = null; renderForm(); }
     if (t.matches('[data-ack]')) { F.ack = t.checked; renderForm(); }
-    if (t.matches('[data-ev-input]')) {
+    if (t.matches('[data-ev-input],[data-ev-cap]')) {
       acceptFiles(Array.prototype.slice.call(t.files || []));
       t.value = '';
     }
@@ -512,6 +577,7 @@
     else if (t.hasAttribute('data-dec')) { var i2 = +g('data-dec'); F.items[i2] = Math.max(1, (F.items[i2] || 1) - 1); }
     else if (t.hasAttribute('data-type')) { F.type = g('data-type'); F.storeId = ''; F.refundKind = ''; F.method = ''; F.exVariant = null; }
     else if (t.hasAttribute('data-reason')) { F.reasonId = g('data-reason'); if (F.reasonId !== 'change_mind') F.ack = false; }
+    else if (t.hasAttribute('data-ev-open')) { openEvSheet(); return; }
     else if (t.hasAttribute('data-ev-rm')) F.evidence.splice(+g('data-ev-rm'), 1);
     else if (t.hasAttribute('data-method')) { F.method = g('data-method'); F.storeId = ''; }
     else if (t.hasAttribute('data-pdate')) F.pickupDate = g('data-pdate');

@@ -53,7 +53,7 @@
     /* Địa chỉ */
     var addr = document.getElementById('coAddress');
     addr.hidden = ship.mode !== 'delivery';
-    addr.innerHTML = '<span class="shop-addr-pin"><svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span><span class="co-row-copy"><strong>' + esc(co.address.name) + ' <span class="shop-muted">| ' + esc(co.address.phone) + '</span></strong><span>' + esc(co.address.line + ', ' + co.address.ward + ', ' + co.address.city) + '</span></span>' + CHEV;
+    addr.innerHTML = '<span class="shop-addr-pin"><svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span><span class="co-row-copy"><strong>' + esc(co.address.name) + ' <span class="shop-muted">· ' + esc(co.address.phone) + '</span></strong><span>' + esc(co.address.line + ', ' + co.address.ward + ', ' + co.address.city) + '</span></span>' + CHEV;
     /* Sản phẩm */
     document.getElementById('coItems').innerHTML = lines.map(function (l) {
       return '<div class="shop-co-item">' + thumb(l.product) + '<div class="shop-co-item-main"><strong>' + esc(l.product.name) + '</strong><span>' + esc(l.product.brand) + (l.variantName ? ' · ' + esc(l.variantName) : '') + '</span></div><div class="shop-co-item-price"><span>' + fmt(l.unit) + '</span>' + (l.salePercent ? '<s class="px-list">' + fmt(l.listUnit) + '</s>' : '') + '<span class="shop-muted">x' + l.qty + '</span></div></div>';
@@ -62,6 +62,19 @@
     /* Hình thức nhận */
     Array.prototype.slice.call(document.querySelectorAll('[data-ship-mode]')).forEach(function (b) { var on = b.getAttribute('data-ship-mode') === ship.mode; b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on)); });
     var row = document.getElementById('coShipRow');
+    /* v2.1.0 — Figma: địa chỉ nằm trong mục Giao hàng; đơn vị vận chuyển hiện sẵn dạng danh sách chọn (radio). */
+    var shipSec = row.closest('.co-section'), addrBox = document.getElementById('coAddress');
+    if (addrBox && addrBox.parentNode !== shipSec) shipSec.insertBefore(addrBox, row);
+    var carBox = document.getElementById('coCarriers');
+    if (!carBox) { row.insertAdjacentHTML('afterend', '<div class="co-sub-label" id="coCarrierLabel">Đơn vị vận chuyển</div><div class="co-opts" id="coCarriers"></div>'); carBox = document.getElementById('coCarriers'); }
+    var TRUCK = '<svg viewBox="0 0 24 24"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2M15 18H9M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>';
+    var isDel = ship.mode === 'delivery';
+    carBox.hidden = !isDel; document.getElementById('coCarrierLabel').hidden = !isDel; row.hidden = isDel;
+    if (isDel) carBox.innerHTML = S.carriers().map(function (cc) {
+      var ee = S.eta(cc), on = cc.id === ship.carrier;
+      var when = cc.express ? 'Giao trong ' + cc.hours[0] + (cc.hours[1] > cc.hours[0] + 1 ? '–' + cc.hours[1] : '') + ' giờ (nội thành)' : 'Giao dự kiến ' + ee.long.replace(/^Nhận từ \S+ /, '').replace(/ đến \S+ /, ' – ');
+      return '<button type="button" class="co-opt' + (on ? ' is-on' : '') + '" data-carrier="' + esc(cc.id) + '"><span class="co-radio" aria-hidden="true"></span><span class="co-opt-ic">' + TRUCK + '</span><span class="co-opt-copy"><strong>' + esc(cc.name === 'Giao Hàng Tiết Kiệm' ? 'GHTK' : cc.name === 'Giao Hàng Nhanh' ? 'GHN' : cc.name) + '</strong><span>' + esc(when) + '</span></span><span class="co-opt-price">' + fmt(cc.fee) + '</span></button>';
+    }).join('') + (t.freeShipGap > 0 ? '<span class="co-freeship-hint">Mua thêm ' + fmt(t.freeShipGap) + ' để được miễn phí vận chuyển</span>' : t.freeShip ? '<span class="co-freeship-hint is-ok">✓ Miễn phí vận chuyển cho đơn từ ' + fmt(t.freeShipThreshold) + '</span>' : '');
     if (ship.mode === 'delivery') {
       var c = S.carrierById(ship.carrier), e = S.eta(c);
       row.innerHTML = '<span class="carrier-logo" style="--c:' + c.color + '">' + esc(c.logo) + '</span><span class="co-row-copy"><strong>' + esc(c.tier) + ' · ' + esc(c.name) + '</strong><span>' + esc(e.long) + '</span></span><span class="co-amount">' + (t.freeShip ? '<s class="shop-muted">' + fmt(c.fee) + '</s> Miễn phí' : t.shipVoucher ? '<s class="shop-muted">' + fmt(c.fee) + '</s> ' + fmt(c.fee - t.shipVoucher.amount) : fmt(c.fee)) + '</span>' + CHEV +
@@ -77,31 +90,48 @@
     var vparts = [t.shopVoucher, t.pointVoucher].filter(Boolean);
     setRow('coShopVoucher', vparts.length ? vparts.map(function (v) { return v.title; }).join(' + ') : 'Chọn hoặc nhập mã', vparts.length ? '−' + fmt(vparts.reduce(function (a, v) { return a + v.amount; }, 0)) : (removedNote.shop || (S.shopVoucherList().length + S.pointVoucherList().length) + ' voucher khả dụng'), vparts.length > 0, !vparts.length && !!removedNote.shop);
     setRow('coShipVoucher', t.shipVoucher ? t.shipVoucher.title : (ship.mode === 'pickup' ? 'Không cần — nhận tại cửa hàng miễn phí' : t.freeShip ? 'Không cần — đơn đã được miễn phí vận chuyển' : 'Chọn voucher vận chuyển'), t.shipVoucher ? '−' + fmt(t.shipVoucher.amount) : (removedNote.ship || ''), !!t.shipVoucher, !t.shipVoucher && !!removedNote.ship);
+    /* v2.1.0 — Figma: dòng "Tự động" (khuyến mãi tự áp) + dòng Đổi điểm (số điểm hiện có). */
+    var ap = document.getElementById('coAutoPromo');
+    if (ap) ap.innerHTML = t.promos.map(function (p) { return '<div class="co-auto-row"><span class="promo-auto-badge">Tự động</span><span>' + esc(p.title) + '</span><strong>−' + fmt(p.amount) + '</strong></div>'; }).join('');
+    var pv = document.getElementById('coPointsVal'); if (pv && window.COSMO8_LOYALTY) pv.textContent = (window.COSMO8_LOYALTY.getState().balance || 0).toLocaleString('vi-VN') + ' điểm';
     co.usePoints = false; /* v1.3.2: điểm chỉ dùng qua "Đổi điểm lấy voucher" trong mục voucher (giống đặt nước). */
     /* Thanh toán */
     var m = PM.find(function (x) { return x.id === co.payment; }) || PM[0];
-    document.getElementById('coPay').innerHTML = pmIcon(m) + '<span class="pm-copy"><strong>' + esc(pmName(m)) + '</strong><span>' + esc(pmNote(m)) + '</span></span>' + CHEV;
+    /* v2.1.0 — Figma: phương thức thanh toán hiện sẵn dạng danh sách chọn (radio). */
+    var PMIC = { qr: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="5" height="5" rx="1"/><rect x="16" y="3" width="5" height="5" rx="1"/><rect x="3" y="16" width="5" height="5" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3M21 21v.01M12 7v3a2 2 0 0 1-2 2H7M3 12h.01M12 3h.01M12 16v.01M16 12h1M21 12v.01M12 21v-1"/></svg>',
+      wallet: '<svg viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>',
+      card: '<svg viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="5" rx="2"/><path d="M2 10h20"/></svg>',
+      cash: '<svg viewBox="0 0 24 24"><rect width="16" height="20" x="4" y="2" rx="2"/><path d="M12 6v12M15 9.5c0-1.4-1.3-2.5-3-2.5s-3 1-3 2.5 1.3 2 3 2.5 3 1 3 2.5-1.3 2.5-3 2.5-3-1.1-3-2.5"/></svg>' };
+    var payList = PM.filter(function (x) { return x.id !== 'applepay' && x.id !== 'atm'; });
+    document.getElementById('coPay').innerHTML = '<span class="co-opts">' + payList.map(function (x) {
+      var ic = x.icon === 'qr' ? PMIC.qr : x.icon === 'card' ? PMIC.card : x.icon === 'cash' ? PMIC.cash : PMIC.wallet;
+      var nm = x.id === 'vietqr' ? 'Chuyển khoản VietQR' : x.id === 'card' ? 'Thẻ ATM / Visa / Mastercard' : x.id === 'cod' ? 'Tiền mặt khi nhận hàng (COD)' : x.name;
+      var nt = x.id === 'vietqr' ? 'Quét mã bằng app ngân hàng' : x.id === 'cod' ? 'Trả tiền mặt cho shipper' : '';
+      var off = x.id === 'cod' && codBlocked();
+      return '<span role="button" tabindex="0" class="co-opt' + (x.id === m.id || (m.id === 'atm' && x.id === 'card') ? ' is-on' : '') + (off ? ' is-off' : '') + '" data-pm="' + esc(x.id) + '"><span class="co-radio" aria-hidden="true"></span><span class="co-opt-ic">' + ic + '</span><span class="co-opt-copy"><strong>' + esc(nm) + '</strong>' + (nt ? '<span>' + esc(nt) + '</span>' : '') + '</span></span>';
+    }).join('') + '</span>';
     var paySec = document.getElementById('coPay').closest('.co-section');
     var zeroNote = document.getElementById('coPayZero');
-    if (!zeroNote) { paySec.insertAdjacentHTML('afterend', '<section class="co-section" id="coPayZero" hidden><div class="co-head"><h2 class="co-title">Thanh toán</h2></div><div class="co-zero-pay">✓ Đơn 0 ₫ — không cần thanh toán</div></section>'); zeroNote = document.getElementById('coPayZero'); }
+    if (!zeroNote) { paySec.insertAdjacentHTML('afterend', '<section class="co-section" id="coPayZero" hidden><div class="co-head"><h2 class="co-title">Thanh toán</h2></div><div class="co-zero-pay">✓ Đơn 0đ — không cần thanh toán</div></section>'); zeroNote = document.getElementById('coPayZero'); }
     paySec.hidden = !t.total; zeroNote.hidden = !!t.total;
     document.getElementById('coNote').value = co.note || '';
     /* Chi tiết */
-    var bill = '<div class="co-bill-row"><span>Tổng tiền hàng</span><strong>' + fmt(t.subtotal) + '</strong></div>';
-    t.promos.forEach(function (p) { bill += '<div class="co-bill-row is-discount"><span>' + esc(p.title) + '</span><strong>−' + fmt(p.amount) + '</strong></div>'; });
+    var bill = '<div class="co-bill-row"><span>Tạm tính (' + t.itemCount + ' sản phẩm)</span><strong>' + fmt(t.subtotal) + '</strong></div>';
+    var promoSum = t.promos.reduce(function (a, p) { return a + p.amount; }, 0);
+    if (promoSum) bill += '<div class="co-bill-row is-discount"><span>Khuyến mãi tự động</span><strong>−' + fmt(promoSum) + '</strong></div>';
     if (t.shopVoucher) bill += '<div class="co-bill-row is-discount"><span>Voucher COSMO8</span><strong>−' + fmt(t.shopVoucher.amount) + '</strong></div>';
     if (t.pointVoucher) bill += '<div class="co-bill-row is-discount"><span>✦ Voucher đổi điểm</span><strong>−' + fmt(t.pointVoucher.amount) + '</strong></div>';
     if (t.pointsUsed) bill += '<div class="co-bill-row is-discount"><span>Dùng ' + t.pointsUsed + ' điểm</span><strong>−' + fmt(t.pointsVnd) + '</strong></div>';
-    bill += '<div class="co-bill-row"><span>Phí vận chuyển</span><strong>' + (ship.mode === 'pickup' ? 'Miễn phí' : t.freeShip ? '<s class="shop-muted">' + fmt(t.carrierFee) + '</s> Miễn phí' : fmt(t.shippingFee)) + '</strong></div>';
+    bill += '<div class="co-bill-row"><span>Phí vận chuyển' + (ship.mode === 'delivery' && S.carrierById(ship.carrier) ? ' (' + (S.carrierById(ship.carrier).name === 'Giao Hàng Nhanh' ? 'GHN' : S.carrierById(ship.carrier).name === 'Giao Hàng Tiết Kiệm' ? 'GHTK' : S.carrierById(ship.carrier).name) + ')' : '') + '</span><strong>' + (ship.mode === 'pickup' ? 'Miễn phí' : t.freeShip ? '<s class="shop-muted">' + fmt(t.carrierFee) + '</s> Miễn phí' : fmt(t.shippingFee)) + '</strong></div>';
     if (t.shipVoucher) bill += '<div class="co-bill-row is-discount"><span>Giảm phí vận chuyển</span><strong>−' + fmt(t.shipVoucher.amount) + '</strong></div>';
     bill += '<div class="co-bill-row is-total"><span>Tổng thanh toán</span><strong>' + fmt(t.total) + '</strong></div>';
     document.getElementById('coBill').innerHTML = bill;
-    document.getElementById('coPointsEarn').textContent = '✦ Nhận ' + t.pointsEarned + ' điểm khi đơn hoàn thành';
+    document.getElementById('coPointsEarn').textContent = 'Dự kiến tích +' + t.pointsEarned + ' điểm khi đơn hoàn thành';
     document.getElementById('coBarTotal').textContent = fmt(t.total);
     document.getElementById('coBarSaved').textContent = t.saved ? 'Tiết kiệm ' + fmt(t.saved) : '';
     var place = document.getElementById('coPlace');
     place.disabled = ship.mode === 'pickup' && !ship.storeId;
-    place.textContent = !t.total ? 'Đặt hàng · 0 ₫' : m.online ? 'Đặt hàng & thanh toán' : 'Đặt hàng';
+    place.textContent = !t.total ? 'Đặt hàng · 0đ' : 'Đặt hàng';
   }
   function setRow(id, title, sub, applied, warn) {
     var el = document.getElementById(id);
@@ -272,7 +302,16 @@
   });
   document.getElementById('coShopVoucher').addEventListener('click', function () { voucherSheet('shop'); });
   document.getElementById('coShipVoucher').addEventListener('click', function () { if (co.shipping.mode === 'delivery') voucherSheet('ship'); });
-  document.getElementById('coPay').addEventListener('click', paySheet);
+  var ptsRow = document.getElementById('coPointsRow'); if (ptsRow) ptsRow.addEventListener('click', function () { voucherSheet('shop'); });
+  document.getElementById('coPay').addEventListener('click', function (e) {
+    var o = e.target.closest('[data-pm]'); if (!o) return;
+    if (o.classList.contains('is-off')) { if (window.appToast) window.appToast.info('Đơn cần chuyển hàng: khách mới chưa dùng được tiền mặt.'); return; }
+    co.payment = o.getAttribute('data-pm'); render();
+  });
+  document.addEventListener('click', function (e) {
+    var c = e.target.closest('[data-carrier]'); if (!c) return;
+    co.shipping.carrier = c.getAttribute('data-carrier'); render();
+  });
   document.getElementById('coNote').addEventListener('input', function () { co.note = this.value; save(); });
   var vat = window.vatInvoice ? window.vatInvoice.mount(document.getElementById('vatSection')) : null;
   document.getElementById('coPlace').addEventListener('click', function () {
@@ -284,7 +323,7 @@
     svc.placeOrder(co).then(function (order) {
       co.shopVoucherId = null; co.shipVoucherId = null; co.pointVoucherId = null; co.usePoints = false; co.note = ''; co.vatInvoice = null; co.buyNow = null; save();
       if (window.appLoading) window.appLoading.hide();
-      /* v1.4: đơn 0 ₫ đã được ghi nhận "Không cần thanh toán" — đi thẳng tới màn đơn. */
+      /* v1.4: đơn 0đ đã được ghi nhận "Không cần thanh toán" — đi thẳng tới màn đơn. */
       window.location.href = order.status === 'awaiting_payment' ? './shop-payment.html?order=' + encodeURIComponent(order.id) : './shop-order.html?order=' + encodeURIComponent(order.id) + '&placed=1';
     }).catch(function (e) { if (window.appLoading) window.appLoading.hide(); btn.disabled = false; if (window.appToast) window.appToast.error(e.message); });
   });

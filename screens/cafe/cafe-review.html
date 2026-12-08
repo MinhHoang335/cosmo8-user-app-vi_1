@@ -1,16 +1,16 @@
 <!DOCTYPE html>
 <html lang="vi" data-lang="vi">
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"><title>COSMO8 · Xác nhận đơn hàng</title><script>try{var a=localStorage.getItem('cosmo8-accent');if(a)document.documentElement.setAttribute('data-accent',a);var t=localStorage.getItem('cosmo8-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script><script>/* v1.8.2 chuyển trang iOS */(function(){var h=document.documentElement;function tr(){var n=window.navigation&&navigation.activation;if(n&&n.navigationType==='traverse'&&n.from&&n.entry){h.classList.remove('c8-tabnav');if(n.entry.index<n.from.index)h.setAttribute('data-nav','back');else h.removeAttribute('data-nav');}}try{var s=sessionStorage,d=s.getItem('cosmo8-page-transition'),k=s.getItem('cosmo8-tab-nav');s.removeItem('cosmo8-page-transition');s.removeItem('cosmo8-tab-nav');if(/[?&]back(=|&|$)/.test(location.search))d='back';if(d==='back')h.setAttribute('data-nav','back');if(k)h.classList.add('c8-tabnav');if(window.PageRevealEvent)h.classList.add('c8-vt');tr();addEventListener('pagereveal',tr);}catch(e){}})();</script><link rel="expect" href="#c8-parsed" blocking="render"><link rel="stylesheet" href="../../assets/css/user-app.css"><link rel="stylesheet" href="../../assets/css/screens/cafe/order-cafe.css"><link rel="stylesheet" href="../../assets/css/screens/cafe/cafe-checkout.css"><link rel="stylesheet" href="../../assets/css/premium.css"></head>
-<body><div class="device">
+<body><div class="device pv-no-tabbar">
   <div class="dynamic-island"></div><div class="status-bar"><span class="time">15:07</span><div class="icons"><svg viewBox="0 0 16 12"><path d="M1 9h2v2H1zM5 6h2v5H5zM9 4h2v7H9zM13 1h2v10h-2z" fill="currentColor" stroke="none"/></svg><svg viewBox="0 0 16 12"><path d="M8 2C5 2 2.5 3.5 1 5.5L8 12l7-6.5C13.5 3.5 11 2 8 2z" fill="currentColor" stroke="none"/></svg></div></div>
   <main class="screen promotion-screen is-subpage slide-in-right">
-    <div class="promotion-sticky-region"><header class="promotion-sticky-header"><a id="reviewBack" href="./order-cafe.html?back" data-back class="icon-btn fav-back" aria-label="Go back"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a><h1 class="screen-title">Xác nhận đơn hàng</h1></header></div>
+    <div class="promotion-sticky-region"><header class="promotion-sticky-header"><a id="reviewBack" href="./order-cafe.html?back" data-back class="icon-btn fav-back" aria-label="Go back"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a><h1 class="screen-title">Xác nhận đơn</h1></header></div>
     <div class="screen-content promotion-content cafe-flow-content has-compact-action">
       <section class="co-section" aria-labelledby="reviewStoreName">
-        <div class="co-head"><h2 class="co-title">Nhận tại quầy</h2><a class="co-link" href="./cafe-stores.html?back">Đổi cửa hàng</a></div>
-        <div class="co-pickup"><strong id="reviewStoreName">Cửa hàng đã chọn</strong><span id="reviewStoreMeta"></span></div>
+        <div class="co-head"><h2 class="co-title">Nhận tại quầy</h2></div>
+        <a class="co-pickup c8-pickup-store" href="./cafe-stores.html?back"><span class="c8-pickup-ic"><svg viewBox="0 0 24 24"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4M2 7h20M22 7v3a2 2 0 0 1-2 2 2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 16 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 12 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 8 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 4 12a2 2 0 0 1-2-2V7"/></svg></span><span class="c8-pickup-copy"><strong id="reviewStoreName">Cửa hàng đã chọn</strong><span id="reviewStoreMeta"></span></span><span class="c8-store-bar-link">Đổi</span></a><div class="co-sub-label">Thời gian nhận</div>
         <div class="co-hours-warn" id="hoursWarn" hidden></div>
-        <div class="co-chip-row" role="group" aria-label="Thời gian nhận món">
+        <div class="co-chip-row co-opts" role="group" aria-label="Thời gian nhận món">
           <button class="chip active" type="button" data-pickup="asap" aria-pressed="true" id="pickupAsap">Lấy sớm nhất</button>
           <button class="chip" type="button" data-pickup="later" aria-pressed="false" id="pickupLater">Hẹn giờ lấy</button>
         </div>
@@ -20,29 +20,29 @@
 
       <section class="co-section" id="callNameSection">
         <div class="co-head"><h2 class="co-title">Tên gọi khi nhận món</h2></div>
-        <label class="vat-field"><span>Tên bạn muốn được gọi</span><input class="field-input" id="callName" type="text" maxlength="30" autocomplete="given-name" placeholder="Ví dụ: Hoa" enterkeyhint="done"></label>
+        <label class="vat-field"><span class="c8-field-label">Tên gọi khi nhận món</span><input class="field-input" id="callName" type="text" maxlength="30" autocomplete="given-name" placeholder="Ví dụ: Hoa" enterkeyhint="done"></label>
         <p class="co-pickup-note" id="callNameHint">Không bắt buộc. Nếu để trống, nhân viên sẽ gọi theo tên tài khoản của bạn.</p>
       </section>
 
       <section class="co-section">
-        <div class="co-head"><h2 class="co-title">Món đã chọn</h2><a class="co-link" id="reviewMenuLink2" href="./order-cafe.html">+ Thêm món</a></div>
+        <div class="co-head"><h2 class="co-title">Món đã chọn</h2><a class="co-link" id="reviewMenuLink2" href="./order-cafe.html">Thêm món</a></div>
         <div class="cafe-review-list" id="reviewList"></div>
         <div class="empty-state cafe-empty" id="reviewEmpty" hidden><div class="empty-state-title">Giỏ hàng đang trống</div><div class="empty-state-desc">Thêm đồ uống hoặc bánh từ thực đơn.</div><a class="btn btn-secondary btn-md" id="reviewMenuLink" href="./order-cafe.html">Xem thực đơn</a></div>
       </section>
 
       <section class="co-section" id="promoSection">
-        <div class="co-head"><h2 class="co-title">Khuyến mãi &amp; voucher</h2></div>
+        <div class="co-head"><h2 class="co-title">Ưu đãi</h2></div>
         <div id="autoPromo"></div>
         <button class="co-row-btn" type="button" id="voucherBtn">
           <svg viewBox="0 0 24 24"><path d="M4 7.5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2.1a2.4 2.4 0 0 0 0 4.8v2.1a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2.1a2.4 2.4 0 0 0 0-4.8z"/><path d="M12 6v12" stroke-dasharray="2 2"/></svg>
-          <span class="co-row-copy"><strong id="voucherBtnTitle">Chọn voucher hoặc nhập mã</strong><span id="voucherBtnSub">Voucher riêng, mã khuyến mãi, đổi điểm lấy voucher</span></span>
+          <span class="co-row-copy"><strong class="c8-row-label">Voucher</strong><strong id="voucherBtnTitle" hidden>Chọn voucher hoặc nhập mã</strong><span id="voucherBtnSub">Voucher riêng, mã khuyến mãi, đổi điểm lấy voucher</span></span>
           <span class="co-amount" id="voucherBtnAmount"></span><svg class="co-row-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>
-        </button>
+        </button><button class="co-row-btn" type="button" id="pointsBtn"><svg viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg><span class="co-row-copy"><strong>Đổi điểm</strong></span><span class="co-amount" id="pointsBtnVal"></span><svg class="co-row-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
       </section>
 
       <section class="co-section">
         <div class="co-head"><h2 class="co-title">Phương thức thanh toán</h2></div>
-        <button class="co-pay-selected" type="button" id="payBtn">
+        <div class="co-pay-list" id="payList2"></div><button class="co-pay-selected" type="button" id="payBtn" hidden>
           <span class="pm-icon" id="payBtnIcon"></span>
           <span class="pm-copy"><strong id="payBtnName"></strong><span id="payBtnNote"></span></span><svg class="co-row-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>
         </button>
@@ -53,17 +53,17 @@
       <section class="co-section" id="reviewSummary">
         <div class="co-head"><h2 class="co-title">Chi tiết thanh toán</h2></div>
         <div class="co-bill">
-          <div class="co-bill-row"><span id="billCountLabel">Tạm tính</span><strong id="billSubtotal">0 ₫</strong></div>
+          <div class="co-bill-row"><span id="billCountLabel">Tạm tính</span><strong id="billSubtotal">0đ</strong></div>
           <div class="co-bill-row is-discount" id="billAutoRow" hidden><span id="billAutoLabel">Khuyến mãi</span><strong id="billAuto"></strong></div>
           <div class="co-bill-row is-discount" id="billVoucherRow" hidden><span id="billVoucherLabel">Voucher</span><strong id="billVoucher"></strong></div>
-          <div class="co-bill-row is-total"><span>Tổng thanh toán</span><strong id="reviewTotal">0 ₫</strong></div>
+          <div class="co-bill-row is-total"><span>Tổng thanh toán</span><strong id="reviewTotal">0đ</strong></div>
         </div>
         <div class="co-points" id="billPoints">✦ Nhận thêm 0 điểm khi đơn hoàn thành</div>
         <p class="cafe-order-note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM8 9h8M8 13h5"/></svg><span>Đơn được gửi thẳng tới quầy cafe. Bạn có thể hủy đơn miễn phí trước khi cửa hàng xác nhận.</span></p>
       </section>
     </div>
   </main>
-  <div class="cafe-fixed-action is-compact co-fixed"><button class="btn btn-lg btn-primary btn-block" id="placeOrderButton" type="button">Đặt hàng</button></div>
+  <div class="shop-bottombar c8-co-bar"><div class="shop-bottombar-total"><span>Tổng thanh toán</span><strong id="barTotal">0đ</strong><small id="barSaved"></small></div><button class="btn btn-lg btn-primary" id="placeOrderButton" type="button">Đặt món</button></div>
   <nav class="tab-bar" aria-label="Primary navigation"><a href="../home/home.html" class="tab-item" aria-label="Home" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>Home</span></a><a href="../products/products.html" class="tab-item" aria-label="Products">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10.4 2.8h3.2v2.5h-3.2z"/><path d="M8.4 8.8a3.6 3.6 0 0 1 2-3.2v-.3h3.2v.3a3.6 3.6 0 0 1 2 3.2V19a2 2 0 0 1-2 2h-3.2a2 2 0 0 1-2-2z"/><path d="M8.4 12.6h7.2"/></svg>
       <span>Products</span>

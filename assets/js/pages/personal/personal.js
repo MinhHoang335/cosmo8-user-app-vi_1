@@ -32,7 +32,7 @@
       var name = p.name.trim();
       if (!name) return;
       var greet = document.querySelector('.greeting-name');
-      if (greet) greet.textContent = name;
+      if (greet) greet.textContent = 'Xin chào, ' + name.split(/\s+/)[0];
       var avatar = document.querySelector('.avatar');
       if (avatar) avatar.textContent = name.charAt(0).toUpperCase();
     } catch (e) {}
@@ -62,3 +62,24 @@
       });
     });
   })();
+
+/* v2.1.0 — Figma "Tôi": lời chào, thanh tiến độ lên hạng dưới thẻ, giá trị ngôn ngữ & cửa hàng yêu thích bên phải hàng. */
+(function () {
+  var g = document.querySelector('.greeting-name');
+  if (g && !/^Xin chào/.test(g.textContent)) g.textContent = 'Xin chào, ' + g.textContent.trim().split(/\s+/)[0];
+  var lv = document.getElementById('langVal');
+  if (lv && window.appLang) lv.textContent = window.appLang.get() === 'en' ? 'English' : 'Tiếng Việt';
+  function prog() {
+    var L = window.COSMO8_LOYALTY, box = document.getElementById('meProg'); if (!L || !box) return;
+    var st = L.getState(), t = L.tier(), life = st.lifetime || 0, nx = t.next;
+    var pct = nx ? Math.min(100, Math.round((life - t.min) / (nx.min - t.min) * 100)) : 100;
+    box.innerHTML = '<div class="c8-me-prog-top"><strong>' + (nx ? 'Còn ' + Math.max(0, nx.min - life) + ' điểm để lên ' + nx.name : 'Bạn đang ở hạng cao nhất') + '</strong><span>' + life + (nx ? ' / ' + nx.min : '') + '</span></div><div class="c8-me-bar"><i style="width:' + pct + '%"></i></div><div class="c8-me-prog-ends"><span>' + t.name + ' · ' + t.min + '</span>' + (nx ? '<span>' + nx.name + ' · ' + nx.min + '</span>' : '') + '</div>';
+  }
+  if (document.readyState === 'complete') prog(); else window.addEventListener('load', function () { setTimeout(prog, 0); });
+  try {
+    var fav = JSON.parse(localStorage.getItem('cosmo8-fav-store') || 'null'), stores = window.COSMO8_STORES || [];
+    var row = document.querySelector('a.acct-row[href="../stores/stores.html"]');
+    var st0 = fav && stores.find ? stores.find(function (x) { return x.id === fav || x.id === fav.id; }) : null;
+    if (row && st0) { var v = document.createElement('span'); v.className = 'acct-row-value'; v.textContent = String(st0.short || st0.name || '').replace(/^COSMO8\s*/, ''); row.insertBefore(v, row.querySelector('.acct-row-chevron')); }
+  } catch (e) {}
+})();

@@ -55,7 +55,9 @@
       </a>
 
       <!-- Menu list -->
-      <div class="acct-list" style="margin: var(--sp-4) var(--page-px) 0;">
+      <div class="c8-me-prog" id="meProg"></div>
+      <div class="c8-set-label c8-me-label">Tài khoản</div>
+      <div class="acct-list" style="margin: 0 var(--page-px) 0;">
 
         <a href="./account-info.html" class="acct-row">
           <span class="acct-row-icon rose">
@@ -70,16 +72,15 @@
           <span class="acct-row-label">Lịch sử đơn hàng</span>
           <span class="acct-row-chevron"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></span>
         </a>
-        <div class="acct-row is-static" id="langRow">
+        <a href="./settings.html" class="acct-row" id="langRow">
           <span class="acct-row-icon champ">
             <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
           </span>
           <span class="acct-row-label">Language</span>
-          <div class="segmented" role="group" aria-label="Language" id="langSeg">
+          <span class="acct-row-value" id="langVal">Tiếng Việt</span><span class="acct-row-chevron"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span><div class="segmented" hidden role="group" aria-label="Language" id="langSeg">
             <button class="segmented-item" type="button" data-lang-value="vi">VI</button>
             <button class="segmented-item" type="button" data-lang-value="en">EN</button>
-          </div>
-        </div>
+          </div></a>
 
         <a href="./settings.html" class="acct-row">
           <span class="acct-row-icon ice">
@@ -89,6 +90,9 @@
           <span class="acct-row-chevron"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></span>
         </a>
 
+        </div>
+      <div class="c8-set-label c8-me-label">COSMO8</div>
+      <div class="acct-list" style="margin: 0 var(--page-px) 0;">
         <a href="../stores/stores.html" class="acct-row">
           <span class="acct-row-icon champ">
             <svg viewBox="0 0 24 24"><path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v10a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V9"/><path d="M3 9h18"/><path d="M9 20v-5h6v5"/></svg>
@@ -124,10 +128,10 @@
       </div>
 
       <!-- Footer -->
-      <div class="c8-logout"><button class="btn btn-md btn-secondary btn-block" type="button" id="logoutBtn"><svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Đăng xuất</button></div>
+      <div class="c8-logout"><button class="btn btn-lg btn-secondary btn-block" type="button" id="logoutBtn"><svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Đăng xuất</button></div>
       <div class="pf-footer">
-        <div class="pf-footer-version">Version 2.0.5</div>
-        <div>© 2026 COSMO8. All rights reserved.</div>
+        <div class="pf-footer-version">Version 2.1.0</div>
+        <div class="pf-footer-copy">© 2026 COSMO8</div>
       </div>
 
       <div style="height: var(--sp-2);"></div>

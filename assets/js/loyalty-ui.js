@@ -34,6 +34,17 @@
         if (cta) cta.innerHTML = t.next ? 'Còn <b>' + fmt(t.toNext) + '</b> điểm lên ' + t.next.name : 'Bạn đang ở hạng cao nhất';
       }
       var fill = el.querySelector('.tier-rail-fill'); if (fill) fill.style.width = Math.min(100, Math.round(t.lifetime / top * 100)) + '%';
+      /* v2.1.0 — Figma: mốc hạng đặt đúng tỉ lệ điểm (Bạc 0 · Vàng 50% · Kim cương cuối), chấm "vị trí hiện tại" 12px trên vạch. */
+      var track = el.querySelector('.tier-rail-track');
+      if (track && el.classList.contains('c8-tier')) {
+        track.querySelectorAll('.tr-dot, .tr-cur').forEach(function (d) { d.remove(); });
+        var cur = Math.min(100, t.lifetime / top * 100);
+        tiers.forEach(function (tr, i) {
+          var d = document.createElement('span'); d.className = 'tr-dot' + (i === 0 ? ' is-first' : i === tiers.length - 1 ? ' is-last' : '') + (t.lifetime >= tr.min ? '' : ' is-ahead');
+          d.style.left = (tr.min / top * 100) + '%'; track.appendChild(d);
+        });
+        if (cur > 0 && cur < 100) { var c = document.createElement('span'); c.className = 'tr-cur'; c.style.left = cur + '%'; track.appendChild(c); }
+      }
       el.querySelectorAll('.tier-step').forEach(function (s, i) {
         var tr = tiers[i]; if (!tr) return;
         s.querySelector('.tier-step-name').textContent = tr.name;
@@ -111,7 +122,7 @@
     }
     var min = Math.min.apply(null, soon.map(function (v) { return Math.max(0, L.daysLeft(v)); }));
     var sum = soon.reduce(function (a, v) { return a + L.vndForPoints(v.points || 0); }, 0);
-    el.innerHTML = '<span aria-hidden="true">⏰</span><span><strong>' + soon.length + ' voucher đổi điểm (' + fmt(sum) + ' ₫) sắp hết hạn</strong> — còn ' + (min ? min + ' ngày' : 'dưới 1 ngày') + '. Dùng cho đơn cafe hoặc mỹ phẩm trước khi hết hạn.</span>';
+    el.innerHTML = '<span aria-hidden="true">⏰</span><span><strong>' + soon.length + ' voucher đổi điểm (' + fmt(sum) + 'đ) sắp hết hạn</strong> — còn ' + (min ? min + ' ngày' : 'dưới 1 ngày') + '. Dùng cho đơn cafe hoặc mỹ phẩm trước khi hết hạn.</span>';
   }
 
   /* ---------- Point history ---------- */
@@ -158,7 +169,7 @@
     return '<div class="ph-row" data-type="' + kind + '"><span class="ph-ic ' + cls + '">' + ic + '</span>' +
       '<div class="ph-body"><div class="ph-title">' + title + '</div><div class="ph-sub">' + when(t.createdAt) + (sub ? ' · ' + sub : '') + '</div></div>' +
       '<div class="ph-pts">' + (pts ? '<div class="ph-val ' + valCls + '">' + pts + (t.pending ? ' <small>chờ</small>' : '') + '</div>' : '') +
-      (t.amount ? '<div class="ph-amt">' + fmt(t.amount) + ' ₫</div>' : '') + '</div></div>';
+      (t.amount ? '<div class="ph-amt">' + fmt(t.amount) + 'đ</div>' : '') + '</div></div>';
   }
 
   function paintHistory(st) {

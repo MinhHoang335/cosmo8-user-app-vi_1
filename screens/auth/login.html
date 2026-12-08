@@ -56,12 +56,9 @@
   <!-- ══════════════ STEP 1: Sign in ══════════════ -->
   <div class="login-body step active" id="step-login">
     <div class="login-hero">
-      <div class="logo-lockup">
-        <div class="logo" role="img" aria-label="COSMO8"></div>
-        <div class="logo-slogan">DISCOVER BEAUTY BEYOND</div>
-      </div>
-      <h1>Welcome back</h1>
-      <p>Sign in to continue your skincare journey</p>
+      <img class="c8-auth-logo" src="../../assets/img/brand/cosmo8-wordmark.png" alt="COSMO8" width="140" height="22">
+      <h1>Chào mừng trở lại</h1>
+      <p>Đăng nhập để tích điểm và nhận ưu đãi thành viên</p>
     </div>
 
     <div class="login-form">
@@ -86,7 +83,7 @@
       </div>
 
       <div class="checkbox-row">
-        <label><input type="checkbox" checked> Remember me</label>
+        <label><input type="checkbox" checked> Ghi nhớ đăng nhập</label>
         <a href="#" id="to-forgot">Forgot password?</a>
       </div>
 
@@ -95,28 +92,20 @@
         Use demo account
       </button>
 
-      <button class="btn btn-primary btn-xl btn-block" type="button" id="li-submit">Sign in</button>
+      <button class="btn btn-primary btn-xl btn-block" type="button" id="li-submit">Đăng nhập</button>
+      <!-- v2.1.0 — Figma: nút Face ID / vân tay (Secondary L) dưới nút Đăng nhập -->
+      <button class="btn btn-secondary btn-xl btn-block" type="button" id="li-bio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M9 9h.01M15 9h.01M12 9v4h-1M9.5 15.5a3.5 3.5 0 0 0 5 0"/></svg>Face ID / vân tay</button>
 
-      <div class="divider-text mt-6">OR</div>
+      <div class="divider-text">HOẶC</div>
 
-      <div class="social-row mt-4">
-        <button class="btn-social" type="button" data-provider="Google">
-          <span class="social-icon">
-            <svg width="18" height="18" viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
-          </span>
-          Google
-        </button>
-        <button class="btn-social" type="button" data-provider="Zalo">
-          <span class="social-icon">
-            <svg width="18" height="18" viewBox="0 0 48 48"><rect width="48" height="48" rx="12" fill="#0068FF"/><text x="24" y="31" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#fff">Zalo</text></svg>
-          </span>
-          Zalo
-        </button>
+      <div class="social-row">
+        <button class="btn btn-secondary btn-md btn-social" type="button" data-provider="Google">Google</button>
+        <button class="btn btn-secondary btn-md btn-social" type="button" data-provider="Zalo">Zalo</button>
       </div>
     </div>
 
     <div class="login-footer">
-      No account? <a href="#" id="to-register">Sign up for rewards ✦</a>
+      Chưa có tài khoản? <a href="#" id="to-register">Đăng ký thành viên</a>
     </div>
   </div>
 
@@ -126,12 +115,9 @@
        nhất nối sang loyalty member của POS — BR-02 AU1. -->
   <div class="login-body step" id="step-register-phone">
     <div class="login-hero">
-      <div class="logo-lockup">
-        <div class="logo" role="img" aria-label="COSMO8"></div>
-        <div class="logo-slogan">DISCOVER BEAUTY BEYOND</div>
-      </div>
-      <h1>Create account</h1>
-      <p>Enter your phone number to get started ✦</p>
+      <img class="c8-auth-logo" src="../../assets/img/brand/cosmo8-wordmark.png" alt="COSMO8" width="140" height="22">
+      <h1>Tạo tài khoản</h1>
+      <p>Nhập số điện thoại để bắt đầu</p>
     </div>
 
     <div class="login-form">
@@ -156,10 +142,7 @@
        hai); SĐT mới → sang form đăng ký y như đường SĐT (AU7–AU9). -->
   <div class="login-body step" id="step-social-link">
     <div class="login-hero">
-      <div class="logo-lockup">
-        <div class="logo" role="img" aria-label="COSMO8"></div>
-        <div class="logo-slogan">DISCOVER BEAUTY BEYOND</div>
-      </div>
+      <img class="c8-auth-logo" src="../../assets/img/brand/cosmo8-wordmark.png" alt="COSMO8" width="140" height="22">
       <h1>Link your phone number</h1>
       <p>Your <span id="sl-provider">Google</span> account joins your COSMO8 member number ✦</p>
     </div>
@@ -191,12 +174,9 @@
        KHÔNG prefill gì từ POS: BR-02 AU7c cấm trả PII member về client. -->
   <div class="login-body step" id="step-register">
     <div class="login-hero tight">
-      <div class="logo-lockup">
-        <div class="logo" role="img" aria-label="COSMO8"></div>
-        <div class="logo-slogan">DISCOVER BEAUTY BEYOND</div>
-      </div>
-      <h1>Almost there</h1>
-      <p>Tell us a bit about you ✦</p>
+      <img class="c8-auth-logo" src="../../assets/img/brand/cosmo8-wordmark.png" alt="COSMO8" width="140" height="22">
+      <h1>Sắp xong rồi</h1>
+      <p>Cho COSMO8 biết thêm về bạn</p>
     </div>
 
     <div class="login-form">
@@ -204,7 +184,7 @@
         <label class="field-label">Phone number</label>
         <div class="field-locked" id="rg-phone-locked">
           <span id="rg-phone-shown">0912 345 678</span>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+          <span class="c8-verified">Đã xác thực</span>
         </div>
       </div>
 
@@ -212,7 +192,7 @@
         <label class="field-label">Sign in with</label>
         <div class="field-locked">
           <span id="rg-social-shown">Google · homa.doan@gmail.com</span>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+          <span class="c8-verified">Đã xác thực</span>
         </div>
       </div>
 
@@ -269,10 +249,7 @@
   <!-- ══════════════ STEP 3: Forgot password ══════════════ -->
   <div class="login-body step" id="step-forgot">
     <div class="login-hero">
-      <div class="logo-lockup">
-        <div class="logo" role="img" aria-label="COSMO8"></div>
-        <div class="logo-slogan">DISCOVER BEAUTY BEYOND</div>
-      </div>
+      <img class="c8-auth-logo" src="../../assets/img/brand/cosmo8-wordmark.png" alt="COSMO8" width="140" height="22">
       <h1>Forgot password</h1>
       <p>Enter your phone or email and we'll send a verification code to reset it</p>
     </div>
@@ -293,10 +270,7 @@
   <!-- ══════════════ STEP 4: OTP verification (shared) ══════════════ -->
   <div class="login-body step" id="step-otp">
     <div class="login-hero">
-      <div class="logo-lockup">
-        <div class="logo" role="img" aria-label="COSMO8"></div>
-        <div class="logo-slogan">DISCOVER BEAUTY BEYOND</div>
-      </div>
+      <img class="c8-auth-logo" src="../../assets/img/brand/cosmo8-wordmark.png" alt="COSMO8" width="140" height="22">
       <h1 id="otp-title">OTP Verification</h1>
       <div class="otp-info body-m text-muted">
         Enter the 6-digit code sent via <strong id="otp-channel-name">Zalo</strong> to
@@ -341,10 +315,7 @@
   <!-- ══════════════ STEP 5: Set new password ══════════════ -->
   <div class="login-body step" id="step-reset">
     <div class="login-hero">
-      <div class="logo-lockup">
-        <div class="logo" role="img" aria-label="COSMO8"></div>
-        <div class="logo-slogan">DISCOVER BEAUTY BEYOND</div>
-      </div>
+      <img class="c8-auth-logo" src="../../assets/img/brand/cosmo8-wordmark.png" alt="COSMO8" width="140" height="22">
       <h1>Set new password</h1>
       <p>Choose a strong password to secure your account</p>
     </div>
@@ -384,6 +355,9 @@
        Hiện lên SAU khi bấm "Send verification code" (BR-02 AU36). P1 chỉ Zalo
        chạy thật — ô SMS dựng sẵn ở trạng thái chưa khả dụng, bật sau chỉ cần bỏ
        [disabled] + gỡ class is-disabled. -->
+  <!-- v2.1.0 — Figma: chân trang phiên bản -->
+  <p class="c8-auth-version">Phiên bản 2.1.0 · © 2026 COSMO8</p>
+
   <div class="sheet-backdrop" id="channelBackdrop"></div>
   <div class="sheet channel-sheet" id="channelSheet" role="dialog" aria-modal="true"
        aria-labelledby="channelTitle" aria-hidden="true">

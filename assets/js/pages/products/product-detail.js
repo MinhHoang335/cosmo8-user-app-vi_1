@@ -102,7 +102,7 @@
       return '<a href="./product-detail.html?product=' + encodeURIComponent(item.id) + '" class="pd-related-card"><div class="pd-related-visual tint-' +
         item.tint + '">' + visualMarkup(item) + '</div><span class="pd-related-brand">' + escapeHtml(item.brand) +
         '</span><span class="pd-related-name">' + escapeHtml(item.name) + '</span><span class="pd-related-price">' +
-        escapeHtml(item.price) + '</span></a>';
+        escapeHtml((parseInt(String(item.price).replace(/[^\d]/g, ''), 10) || 0).toLocaleString('vi-VN') + 'đ') + '</span></a>';
     }).join('');
   }
 

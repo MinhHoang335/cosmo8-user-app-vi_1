@@ -1,5 +1,21 @@
 /* Article content source shared by the Home reader sheet and standalone Article page. */
 window.COSMO8_ARTICLES = {
+    /* v2.1.0 — 3 bài trên rail "Bài viết" Trang chủ theo Figma (ảnh: đồ uống / sản phẩm thật từ cosmo8.co). */
+    a9: { img: 'https://cosmo8.co/assets/photos/menu/rainbow-glow.webp?v=db3a9a0e4e', cat: 'Café', date: '27/10/2026',
+      title: 'Inner Beauty Café: lên lầu thư giãn sau khi mua sắm làm đẹp',
+      body: ['Tầng trên của COSMO8 là Inner Beauty Café — nơi bạn ngồi lại sau khi chọn mỹ phẩm, với thực đơn đồ uống làm đẹp từ bên trong.',
+        'Thử Inner-B với collagen, hyaluronic acid hay vitamin; hoặc smoothie Pink Crush, Rainbow Glow cho buổi chiều chậm lại.',
+        'Đặt trước trên app để lấy ngay khi tới quầy, hoặc quét QR tại bàn để gọi món không cần chờ.'] },
+    a10: { img: 'products/12393c2e.jpg', cat: 'Chăm da', date: '27/10/2026',
+      title: 'Da đỏ rát sau một ngày nắng: làm dịu thật nhẹ nhàng',
+      body: ['Sau một ngày nắng gắt, da dễ đỏ rát và mất nước. Việc đầu tiên là làm sạch thật dịu, không chà xát.',
+        'Chọn sữa rửa mặt dạng gel pH thấp, rồi dùng toner hoặc serum có thành phần làm dịu như rau má, panthenol.',
+        'Khoá ẩm bằng kem dưỡng mỏng nhẹ và nhớ thoa lại kem chống nắng vào hôm sau.'] },
+    a11: { img: 'products/7254c8e8.jpg', cat: 'Chăm da', date: '27/10/2026',
+      title: 'Làm sạch kép: vì sao rửa mặt một lần là chưa đủ',
+      body: ['Kem chống nắng và lớp trang điểm bám trên da không tan hết chỉ với sữa rửa mặt thông thường.',
+        'Bước 1 dùng dầu hoặc sáp tẩy trang để hoà tan lớp dầu; bước 2 dùng sữa rửa mặt để làm sạch phần còn lại.',
+        'Làm sạch kép vào buổi tối giúp lỗ chân lông thông thoáng và các bước dưỡng sau thẩm thấu tốt hơn.'] },
     a1: { img: 'articles/a1.svg', emoji: '🎉', tint: 'tint-champ', cat: 'Event', date: '12/07/2026',
       title: 'Expert-led skincare workshop for dry weather',
       body: ['Join our resident estheticians for a hands-on session on protecting your skin barrier through the cold, dry months.',

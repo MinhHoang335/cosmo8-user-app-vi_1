@@ -3,7 +3,7 @@
   var list = document.getElementById('myVoucherList'); if (!list) return;
   var ui = window.cafeUi, esc = ui.escapeHtml;
   function read(k, f) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? f : v; } catch (e) { return f; } }
-  function fmt(n) { return Number(n).toLocaleString('vi-VN') + ' ₫'; }
+  function fmt(n) { return Number(n).toLocaleString('vi-VN') + 'đ'; }
 
   function vouchers() {
     var out = [];

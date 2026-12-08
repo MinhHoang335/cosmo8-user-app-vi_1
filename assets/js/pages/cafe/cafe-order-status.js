@@ -38,7 +38,7 @@
   function message(o) {
     if (o.status === 'awaiting_payment') return 'Đơn chưa được gửi tới quầy. Thanh toán trước ' + new Date(o.payment.expiresAt).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) + ', quá hạn đơn sẽ tự hủy.';
     if (o.status === 'placed' && o.pickup && o.pickup.mode === 'scheduled') return 'Đã ghi nhận đơn hẹn nhận lúc ' + o.pickup.time + (o.pickup.dateLabel && o.pickup.dateLabel !== 'Hôm nay' ? ' ' + o.pickup.dateLabel.toLowerCase() : '') + '. Cửa hàng sẽ xác nhận đơn khi gần tới giờ hẹn, tới lúc đó bạn vẫn hủy được miễn phí.';
-    if (o.status === 'placed' && o.payment.zeroTotal) return 'Đơn 0 ₫ — không cần thanh toán. Đơn đang chờ cửa hàng xác nhận.';
+    if (o.status === 'placed' && o.payment.zeroTotal) return 'Đơn 0đ — không cần thanh toán. Đơn đang chờ cửa hàng xác nhận.';
     if (o.status === 'placed') return o.payment.status === 'cod' ? 'Đơn đã gửi tới quầy. Bạn thanh toán tiền mặt khi nhận món.' : 'Thanh toán thành công. Đơn đang chờ cửa hàng xác nhận.';
     if (o.status === 'making') return 'Cửa hàng đã xác nhận và đang thực hiện món của bạn.';
     if (o.status === 'ready') return 'Món đã sẵn sàng! Đưa mã nhận món này tại quầy cafe' + (o.payment.status === 'cod' ? ' và thanh toán ' + fmt(o.total) + '.' : '.');
@@ -84,14 +84,20 @@
     if (status === 'making' || status === 'ready') actions += '<a class="btn btn-md btn-secondary btn-block" href="tel:02838270888">Gọi cửa hàng</a>';
     if (status === 'cancelled' || status === 'done') actions += '<button class="btn btn-md btn-secondary btn-block" type="button" id="reorderBtn">Đặt lại đơn này</button>';
     if (status === 'done') actions += '<a class="btn btn-md btn-neutral btn-block" href="../orders/order-rating.html?order=' + encodeURIComponent(order.id) + '">Đánh giá đơn</a>';
+    /* v2.1.0 — Figma "Theo dõi đơn": nút Chỉ đường (Secondary L) + Gọi cửa hàng (Text); thông tin đơn & nút nằm dưới tiến trình. */
+    actions = actions.replace(/<a class="btn btn-md btn-secondary btn-block" href="tel:02838270888">Gọi cửa hàng<\/a>/, '<a class="btn btn-lg btn-secondary btn-block" href="https://maps.google.com/?q=' + encodeURIComponent(store ? store.address : 'COSMO8') + '" target="_blank" rel="noopener">Chỉ đường tới quầy</a><a class="btn btn-md btn-ghost btn-block" href="tel:02838270888">Gọi cửa hàng</a>');
     document.getElementById('statusActions').innerHTML = actions;
+    (function () {
+      var tl = document.getElementById('statusTimeline'), meta = document.querySelector('.cafe-status-meta'), act = document.getElementById('statusActions');
+      if (tl && meta && meta.parentNode !== tl.parentNode) { var box = document.createElement('section'); box.className = 'c8-status-meta'; box.appendChild(meta); tl.insertAdjacentElement('afterend', box); box.insertAdjacentElement('afterend', act); }
+    })();
     var cancelBtn = document.getElementById('cancelOrderBtn');
     if (cancelBtn) cancelBtn.addEventListener('click', askCancel);
     var reorderBtn = document.getElementById('reorderBtn');
     if (reorderBtn) reorderBtn.addEventListener('click', reorder);
 
     /* Tiến trình */
-    /* Ẩn bước "Chờ thanh toán" với đơn tiền mặt / 0 ₫; chỉ hiện bước "Đã hẹn" với đơn hẹn giờ. */
+    /* Ẩn bước "Chờ thanh toán" với đơn tiền mặt / 0đ; chỉ hiện bước "Đã hẹn" với đơn hẹn giờ. */
     var steps = STEPS.filter(function (s) {
       if (s.id === 'awaiting_payment') return !!(order.payment && order.payment.online && !order.payment.zeroTotal);
       return true;

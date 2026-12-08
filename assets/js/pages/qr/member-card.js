@@ -74,10 +74,21 @@
         if (window.c8QrIssue) window.c8QrIssue(b.dataset.kind);
       });
     });
+    /* v2.1.0 — Figma "Quét mã": tiêu đề đổi theo chế độ, xin quyền camera lần đầu, màn "Chưa có quyền dùng camera". */
+    var tt = document.querySelector('.qr-title span'), ts = document.getElementById('qrWho'), whoText = null;
+    var PK = 'cosmo8-camera-perm';
+    function perm() { try { return localStorage.getItem(PK); } catch (e) { return null; } }
+    function setPerm(v) { try { localStorage.setItem(PK, v); } catch (e) {} }
+    function paintCam() { var ok = perm() === 'granted'; document.getElementById('scanLive').hidden = !ok; document.getElementById('scanDenied').hidden = ok; }
     function setScan(on) {
       show.style.display = on ? 'none' : ''; scan.style.display = on ? '' : 'none';
       kind.hidden = on; open.hidden = on; close.hidden = !on;
+      if (tt) tt.textContent = on ? 'Quét mã' : 'Mã QR tích điểm';
+      if (ts) { if (on) { whoText = ts.textContent; ts.textContent = 'Mã tại bàn, quầy gọi món hoặc trên sản phẩm'; } else if (whoText) ts.textContent = whoText; }
+      if (on) { paintCam(); if (!perm()) setTimeout(function () { if (window.c8QrInfo) window.c8QrInfo('perm'); }, 0); }
     }
+    document.getElementById('scanOpenSettings').addEventListener('click', function () { setPerm('granted'); paintCam(); if (window.appToast) window.appToast.flash('Đã bật quyền camera (mô phỏng)', 'success'); });
+    window.c8QrGrant = function (v) { setPerm(v); paintCam(); };
     if (open) open.addEventListener('click', function () { setScan(true); });
     if (close) close.addEventListener('click', function () { setScan(false); });
     if (/[?&]mode=scan/.test(location.search)) setScan(true);
@@ -143,4 +154,40 @@
     info.addEventListener('click', open);
     backdrop.addEventListener('click', close);
     if (closeBtn) closeBtn.addEventListener('click', close);
+  
+  /* v2.1.0 — Sheet thông báo của trình quét (Figma): xin quyền camera, QR hết hạn, mã không nhận ra. */
+  (function () {
+    var sh = document.getElementById('qrInfoSheet'), bd = document.getElementById('qrInfoBackdrop');
+    if (!sh) return;
+    var IC = { cam: '<svg viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/></svg>', warn: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>' };
+    var K = {
+      perm: { ic: 'cam', t: 'Cho phép COSMO8 dùng camera?', x: 'Camera chỉ dùng để quét mã QR trên bàn, quầy gọi món và sản phẩm. App không chụp hay lưu hình ảnh.', a: [['later', 'Để sau', 'btn-secondary'], ['allow', 'Cho phép', 'btn-primary']] },
+      expired: { ic: 'warn', t: 'QR đã hết hạn', x: 'Mã QR tại bàn chỉ có hiệu lực 3 phút. Hãy quét lại mã đang hiển thị tại bàn hoặc quầy.', a: [['rescan', 'Quét lại', 'btn-primary']] },
+      unknown: { ic: 'warn', t: 'Không nhận ra mã này', x: 'Đây không phải mã QR của COSMO8. Hãy quét mã trên bàn, quầy gọi món hoặc trên bao bì sản phẩm.', a: [['rescan', 'Quét lại', 'btn-primary']] }
+    };
+    function close() { sh.classList.remove('is-open'); bd.classList.remove('is-open'); sh.setAttribute('aria-hidden', 'true'); }
+    window.c8QrInfo = function (k) {
+      var c = K[k]; if (!c) return;
+      document.getElementById('qrInfoIc').innerHTML = IC[c.ic];
+      document.getElementById('qrInfoTitle').textContent = c.t;
+      document.getElementById('qrInfoText').textContent = c.x;
+      document.getElementById('qrInfoActions').innerHTML = c.a.map(function (b) { return '<button type="button" class="btn btn-lg ' + b[2] + '" data-qi="' + b[0] + '">' + b[1] + '</button>'; }).join('');
+      sh.classList.add('is-open'); bd.classList.add('is-open'); sh.setAttribute('aria-hidden', 'false');
+    };
+    sh.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-qi]'); if (!b) return;
+      var k = b.getAttribute('data-qi'); close();
+      if (k === 'allow' && window.c8QrGrant) window.c8QrGrant('granted');
+      if (k === 'later' && window.c8QrGrant) window.c8QrGrant('denied');
+    });
+    bd.addEventListener('click', close);
+    /* Mã hết hạn / mã lạ trong bảng mô phỏng camera → sheet báo lỗi ngay trên màn quét. */
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('#scanResultSheet [data-qr-kind="old"], #scanResultSheet [data-qr-unknown]');
+      if (!a) return;
+      e.preventDefault(); e.stopImmediatePropagation();
+      document.getElementById('scanResultSheet').classList.remove('is-open'); document.getElementById('scanResultBackdrop').classList.remove('is-open');
+      window.c8QrInfo(a.hasAttribute('data-qr-unknown') ? 'unknown' : 'expired');
+    }, true);
   })();
+})();

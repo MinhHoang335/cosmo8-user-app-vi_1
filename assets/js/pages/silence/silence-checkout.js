@@ -50,42 +50,50 @@
         '<span class="cafe-item-img has-img so-line-img" aria-hidden="true">' + (it.image ? '<img src="' + esc(it.image) + '" alt="">' : esc(it.emoji)) + '</span>' +
         '<span class="so-line-copy"><strong>' + esc(it.name) + '</strong>' + (mod ? '<span>' + esc(mod) + '</span>' : '') + (l.note ? '<span>Ghi chú: ' + esc(l.note) + '</span>' : '') +
         (avail ? '<b>' + fmt(state.lineUnitPrice(l) * l.qty) + '</b>' : '<em>Món vừa tạm hết — xóa để tiếp tục</em>') + '</span>' +
-        '<span class="cafe-stepper so-line-qty"><button type="button" data-dec aria-label="Bớt">' + (l.qty === 1 ? ICON.trash : ICON.minus) + '</button><output>' + l.qty + '</output><button type="button" data-inc aria-label="Thêm"' + (avail ? '' : ' disabled') + '>' + ICON.plus + '</button></span></div>';
+        '<span class="cafe-stepper so-line-qty"><button type="button" data-dec aria-label="Bớt">' + ICON.minus + '</button><output>' + l.qty + '</output><button type="button" data-inc aria-label="Thêm"' + (avail ? '' : ' disabled') + '>' + ICON.plus + '</button></span></div>';
     }).join('');
     var auto = totals.autoPromotion;
     var picked = [totals.voucher, totals.pointVoucher].filter(Boolean);
     var vTitle = picked.length ? picked.map(function (v) { return v.title; }).join(' + ') : (ck.voucher ? 'Ưu đãi đã chọn không dùng được' : 'Chọn voucher, mã hoặc voucher đổi điểm');
     var vSub = picked.length ? 'Giảm ' + fmt(picked.reduce(function (n, v) { return n + v.amount; }, 0)) + (totals.voucherError ? ' · ' + totals.voucherError : '') : (totals.voucherError || 'Voucher đổi điểm dùng kèm được 1 voucher/mã khác');
-    var pay = list.map(function (m) {
-      var dis = m.id === 'cash' && !presence;
-      return '<label class="so-pay' + (dis ? ' is-disabled' : '') + '"><input type="radio" name="soPay" value="' + m.id + '"' + (ck.method === m.id ? ' checked' : '') + (dis ? ' disabled' : '') + '>' +
-        '<span class="so-pay-copy"><strong>' + esc(m.name) + '</strong><span>' + esc(dis ? 'Chưa xác minh được bạn đang ở cửa hàng — dùng thanh toán online' : m.note) + '</span></span></label>';
+    /* v2.1.0 — Figma "Xác nhận đơn (tại quán)": 4 nhóm thanh toán, thẻ vị trí xám, ghi chú cho quầy. */
+    var GRP = [
+      { v: 'vietqr', ids: ['vietqr'], name: 'Chuyển khoản VietQR', note: 'Quét mã bằng app ngân hàng bất kỳ', ic: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h3v-3"/>' },
+      { v: 'momo', ids: ['momo', 'zalopay', 'shopeepay', 'applepay'], name: 'Ví điện tử (MoMo, ZaloPay...)', note: '', ic: '<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>' },
+      { v: 'card', ids: ['card', 'atm'], name: 'Thẻ quốc tế · Thẻ ATM nội địa', note: '', ic: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>' },
+      { v: 'cash', ids: ['cash'], name: 'Tiền mặt', note: loc && loc.type === 'TABLE' ? 'Nhân viên thu tiền tại bàn khi mang món' : 'Trả tại quầy tầng 1 sau khi gửi đơn', ic: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 7v10M15 9.5c0-1-1.3-1.5-3-1.5s-3 .7-3 2 1.3 1.6 3 2 3 .9 3 2-1.3 2-3 2-3-.6-3-1.6"/>' }
+    ];
+    var pay = GRP.map(function (g) {
+      var dis = g.v === 'cash' && !presence, on = g.ids.indexOf(ck.method) >= 0;
+      return '<label class="co-opt' + (on ? ' is-on' : '') + (dis ? ' is-disabled' : '') + '"><input type="radio" name="soPay" value="' + g.v + '"' + (on ? ' checked' : '') + (dis ? ' disabled' : '') + '><span class="co-radio"></span><svg class="co-opt-ic" viewBox="0 0 24 24">' + g.ic + '</svg>' +
+        '<span class="co-opt-copy"><strong>' + esc(g.name) + '</strong>' + ((dis || g.note) ? '<span>' + esc(dis ? 'Chưa xác minh bạn đang ở cửa hàng — dùng thanh toán online' : g.note) + '</span>' : '') + '</span></label>';
     }).join('');
     var isCash = ck.method === 'cash';
+    var stn = loc ? (svc.station(loc.stationId) || {}) : {};
+    var cnt = state.cartSummary({ lines: okLines }).count;
+    var vPicked = picked.length ? picked.map(function (v) { return v.title; }).join(' + ') : '';
     root.innerHTML =
-      '<section class="co-section"><div class="co-head"><h2 class="co-title">Vị trí phục vụ</h2></div>' + ui.locationHtml(loc) +
-      '<p class="so-hint">Đặt tại quán · ' + esc(loc.type === 'TABLE' ? loc.tableLabel : 'Tầng 1 — Nhận tại quầy') + '. Vị trí chỉ đổi khi bạn quét mã QR mới; không có hẹn giờ.</p></section>' +
+      '<section class="co-section c8-so-sec"><h2 class="co-title">Phục vụ tại</h2><div class="c8-table-bar is-light"><span class="c8-table-pill">' + esc(stn.tableLabel || (stn.floor ? 'Tầng ' + stn.floor : 'Quầy')) + '</span><span class="c8-table-copy"><strong>' + esc(svc.data.branch.short + (stn.floor ? ' · Tầng ' + stn.floor : '')) + '</strong><span>' + (loc && loc.type === 'TABLE' ? 'Nhân viên mang món ra bàn' : 'Nhận món tại quầy') + '</span></span></div></section>' +
       (svc.onsiteOpen() ? '' : '<div class="so-notice is-warn">Cửa hàng đang tạm ngừng nhận đơn tại quán — chưa thể đặt món.</div>') +
       (bad.length ? '<div class="so-notice is-warn">' + bad.length + ' món vừa tạm hết. Xóa món đó khỏi giỏ để đặt các món còn lại.</div>' : '') +
-      '<section class="co-section"><div class="co-head"><h2 class="co-title">Món đã chọn</h2><a class="co-link" href="./silence-menu.html">+ Thêm món</a></div><div class="so-lines" id="soLines">' + lines + '</div></section>' +
-      '<section class="co-section"><div class="co-head"><h2 class="co-title">Ưu đãi tại cửa hàng</h2></div>' +
-      (auto ? '<div class="so-auto"><span>' + esc(auto.title) + '<small>Tự động áp dụng</small></span><b>−' + fmt(auto.amount) + '</b></div>' : (totals.autoHint ? '<p class="so-hint">' + esc(totals.autoHint) + '</p>' : '')) +
-      '<button class="co-row-btn" type="button" id="soVoucherBtn">' + ICON.tag + '<span class="co-row-copy"><strong>' + esc(vTitle) + '</strong><span>' + esc(vSub) + '</span></span>' + ICON.chev + '</button>' +
-      '<p class="so-hint">Ưu đãi đặt trước qua app và ưu đãi giao hàng không áp dụng cho đơn tại quán.</p></section>' +
-      '<section class="co-section"><div class="co-head"><h2 class="co-title">Phương thức thanh toán</h2></div>' + (totals.total <= 0 ? '<p class="so-hint">Đơn 0 ₫ — không cần thanh toán, gửi thẳng tới quầy.</p>' : '<div class="so-pays">' + pay + '</div>') + '</section>' +
-      '<section class="co-section"><div class="co-head"><h2 class="co-title">Chi tiết thanh toán</h2></div><div class="co-bill">' +
-        '<div class="co-bill-row"><span>Tạm tính (' + state.cartSummary({ lines: okLines }).count + ' món)</span><strong>' + fmt(totals.subtotal) + '</strong></div>' +
-        (auto ? '<div class="co-bill-row is-discount"><span>' + esc(auto.title) + '</span><strong>−' + fmt(auto.amount) + '</strong></div>' : '') +
-        (totals.voucher ? '<div class="co-bill-row is-discount"><span>' + esc(totals.voucher.title) + '</span><strong>−' + fmt(totals.voucher.amount) + '</strong></div>' : '') +
-        (totals.pointVoucher ? '<div class="co-bill-row is-discount"><span>' + esc(totals.pointVoucher.title) + '</span><strong>−' + fmt(totals.pointVoucher.amount) + '</strong></div>' : '') +
+      '<section class="co-section c8-so-sec"><div class="co-head"><h2 class="co-title">Món đã chọn (' + cnt + ')</h2><a class="co-link c8-head-link" href="./silence-menu.html">Thêm món</a></div><div class="so-lines" id="soLines">' + lines + '</div>' +
+      '<label class="c8-field-label" for="soNote">Ghi chú cho quầy</label><textarea class="c8-textarea" id="soNote" rows="2" maxlength="120" placeholder="VD: Mang ra cùng lúc giúp mình">' + esc(ck.note || '') + '</textarea></section>' +
+      '<section class="co-section c8-so-sec"><h2 class="co-title">Ưu đãi tại cửa hàng</h2>' +
+      (auto ? '<div class="co-auto-row"><span class="promo-auto-badge">Tự động</span><span>' + esc(auto.title) + '</span><strong>−' + fmt(auto.amount) + '</strong></div>' : (totals.autoHint ? '<p class="so-hint">' + esc(totals.autoHint) + '</p>' : '')) +
+      '<button class="c8-row-btn" type="button" id="soVoucherBtn"><svg viewBox="0 0 24 24"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2ZM13 5v2M13 17v2M13 11v2"/></svg><span class="c8-row-label">Voucher</span><span class="c8-row-val">' + esc(vPicked || (totals.voucherError || 'Chọn voucher')) + '</span><svg class="c8-row-chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button></section>' +
+      '<section class="co-section c8-so-sec"><h2 class="co-title">Phương thức thanh toán</h2>' + (totals.total <= 0 ? '<p class="so-hint">Đơn 0đ — không cần thanh toán, gửi thẳng tới quầy.</p>' : '<div class="co-opts">' + pay + '</div>') + '</section>' +
+      '<section class="co-section c8-so-sec"><h2 class="co-title">Chi tiết thanh toán</h2><div class="co-bill">' +
+        '<div class="co-bill-row"><span>Tạm tính (' + cnt + ' món)</span><strong>' + fmt(totals.subtotal) + '</strong></div>' +
+        (auto ? '<div class="co-bill-row"><span>Ưu đãi tại quán' + (auto.percent ? ' −' + auto.percent + '%' : '') + '</span><strong>−' + fmt(auto.amount) + '</strong></div>' : '') +
+        (totals.voucher ? '<div class="co-bill-row"><span>' + esc(totals.voucher.title) + '</span><strong>−' + fmt(totals.voucher.amount) + '</strong></div>' : '') +
+        (totals.pointVoucher ? '<div class="co-bill-row"><span>' + esc(totals.pointVoucher.title) + '</span><strong>−' + fmt(totals.pointVoucher.amount) + '</strong></div>' : '') +
         '<div class="co-bill-row is-total"><span>Tổng thanh toán</span><strong>' + fmt(totals.total) + '</strong></div></div>' +
-        '<div class="co-points">✦ Nhận thêm ' + totals.pointsEarned + ' điểm khi đơn hoàn thành</div>' +
-        '<p class="cafe-order-note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM8 9h8M8 13h5"/></svg><span>' +
-        (totals.total <= 0 ? 'Đơn 0 ₫ được gửi thẳng tới quầy.' : isCash ? 'Tiền mặt: gửi đơn trước, nhân viên thu tiền ' + svc.collectPoint({ serviceLocation: loc }) + '. Quầy chỉ xác nhận và bắt đầu pha sau khi đã thu tiền.' : 'Thanh toán online: đơn chỉ gửi tới quầy sau khi cổng thanh toán xác nhận thành công (giữ đơn tối đa 10 phút).') +
-        ' Bạn có thể hủy miễn phí trước khi cửa hàng xác nhận.</span></p></section>';
-    var can = svc.onsiteOpen() && !bad.length && (totals.total <= 0 || !!ck.method);
+        '<p class="c8-bill-note">Dự kiến tích +' + totals.pointsEarned + ' điểm khi đơn hoàn thành' + (isCash ? ' · Nhân viên thu tiền ' + esc(svc.collectPoint({ serviceLocation: loc })) + ', quầy pha sau khi đã thu.' : '') + '</p></section>';
+    var bt = document.getElementById('soBarTotal'); if (bt) bt.textContent = fmt(totals.total);
+    var nt = document.getElementById('soNote'); if (nt) nt.addEventListener('input', function () { ck.note = nt.value; saveCk(); });
+    var can = svc.onsiteOpen() && !bad.length;
     placeBtn.disabled = busy || !can;
-    placeBtn.textContent = busy ? 'Đang gửi đơn…' : (totals.total <= 0 ? 'Đặt món · 0 ₫' : !ck.method ? 'Chọn phương thức thanh toán' : (isCash ? 'Gửi đơn · ' : 'Thanh toán · ') + fmt(totals.total));
+    placeBtn.textContent = busy ? 'Đang gửi…' : 'Đặt món';
     document.getElementById('soVoucherBtn').addEventListener('click', openVoucher);
   }
 
@@ -99,6 +107,8 @@
     }
   });
   root.addEventListener('change', function (e) { if (e.target.name === 'soPay') { ck.method = e.target.value; saveCk(); render(); } });
+  /* v2.1.0: Figma để nút ĐẶT MÓN luôn bật — chưa chọn phương thức thì nhắc chọn. */
+  placeBtn.addEventListener('click', function (e) { if (!busy && totals && totals.total > 0 && !ck.method) { e.stopImmediatePropagation(); if (window.appToast) window.appToast.flash('Chọn phương thức thanh toán', 'info'); var o = root.querySelector('.co-opts'); if (o) o.scrollIntoView({ behavior: 'smooth', block: 'center' }); } }, true);
 
   /* ── Sheet ưu đãi ─────────────────────────────────────── */
   function openVoucher() {

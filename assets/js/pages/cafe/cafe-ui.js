@@ -68,7 +68,8 @@
     ok.textContent = opts.confirmLabel || 'Đồng ý';
     cancel.textContent = opts.cancelLabel || 'Không';
     ok.className = 'btn btn-lg ' + (opts.danger === false ? 'btn-primary' : 'btn-danger');
-    if (opts.icon) sheet.querySelector('#cafeConfirmIcon').innerHTML = opts.icon;
+    /* v2.1.0 — Figma: icon trong vòng tròn xám; không truyền icon → thùng rác (huỷ/xoá) hoặc chữ i (xác nhận thường). */
+    sheet.querySelector('#cafeConfirmIcon').innerHTML = opts.icon || (opts.danger === false ? '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>');
     return new Promise(function (resolve) {
       var done = false;
       function finish(value) {

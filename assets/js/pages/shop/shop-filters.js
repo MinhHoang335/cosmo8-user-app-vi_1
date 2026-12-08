@@ -57,7 +57,7 @@
     '<section class="pf-group"><h3>Khoảng giá <span class="pf-range-label" id="pfRangeLabel"></span></h3>' +
       '<div class="pf-range"><div class="pf-range-track"><div class="pf-range-fill" id="pfRangeFill"></div></div>' +
       '<input type="range" id="pfMin" min="0" max="' + PRICE_MAX + '" step="' + STEP + '" aria-label="Giá thấp nhất"><input type="range" id="pfMax" min="0" max="' + PRICE_MAX + '" step="' + STEP + '" aria-label="Giá cao nhất"></div>' +
-      '<div class="pf-range-scale"><span>0 ₫</span><span>500.000 ₫</span><span>Không giới hạn</span></div>' +
+      '<div class="pf-range-scale"><span>0đ</span><span>500.000đ</span><span>Không giới hạn</span></div>' +
       '<div class="pf-chips pf-presets">' + [[0, 200000, 'Dưới 200K'], [200000, 400000, '200K–400K'], [400000, PRICE_MAX, 'Trên 400K']].map(function (x) { return '<button type="button" class="chip pf-chip" data-pf-preset="' + x[0] + '-' + x[1] + '">' + x[2] + '</button>'; }).join('') + '</div></section>' +
     '<section class="pf-group"><h3>Tình trạng hàng</h3>' +
       '<label class="pf-toggle"><span><strong>Còn hàng</strong></span><input type="checkbox" class="shop-switch" id="pfStock"></label>' +

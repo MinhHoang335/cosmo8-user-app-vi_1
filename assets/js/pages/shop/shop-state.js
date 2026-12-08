@@ -14,7 +14,7 @@
   function clone(v) { return JSON.parse(JSON.stringify(v)); }
   function read(k, f) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? clone(f) : v; } catch (e) { return clone(f); } }
   function write(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} return clone(v); }
-  function fmt(v) { return Number(Math.round(v)).toLocaleString('vi-VN') + ' ₫'; }
+  function fmt(v) { return Number(Math.round(v)).toLocaleString('vi-VN') + 'đ'; }
   function pad(n) { return String(n).padStart(2, '0'); }
   function hm(d) { return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
   function dm(d) { return pad(d.getDate()) + '/' + pad(d.getMonth() + 1); }
@@ -128,7 +128,9 @@
         var parts = [];
         if (itemCount(lines) < pr.minItems) parts.push('thêm ' + (pr.minItems - itemCount(lines)) + ' sản phẩm');
         if (sub < pr.minSubtotal) parts.push('mua thêm ' + fmt(pr.minSubtotal - sub));
-        hints.push(pr.title + ': ' + parts.join(' và '));
+        /* v2.1.0 — câu gợi ý theo Figma: "Thêm 1 sản phẩm (đơn từ 500.000đ) để được giảm 50.000đ — Trọn bộ chu trình" */
+        var p0 = parts.join(' và '); p0 = p0.charAt(0).toUpperCase() + p0.slice(1);
+        hints.push(p0 + (pr.minSubtotal ? ' (đơn từ ' + fmt(pr.minSubtotal) + ')' : '') + (pr.amount ? ' để được giảm ' + fmt(pr.amount) : '') + ' — ' + pr.title);
       }
     });
     return hints;
@@ -337,7 +339,7 @@
         vatInvoice: co.vatInvoice || null,
         totals: t,
         payment: t.total <= 0
-          ? { method: 'none', label: 'Không cần thanh toán (0 ₫)', online: false, status: 'paid', paidAt: nowIso, zeroTotal: true, expiresAt: null }
+          ? { method: 'none', label: 'Không cần thanh toán (0đ)', online: false, status: 'paid', paidAt: nowIso, zeroTotal: true, expiresAt: null }
           : { method: method.id, label: method.id === 'cod' ? 'Thanh toán khi nhận hàng' : method.name, online: !!method.online, status: method.online ? 'pending' : 'cod', expiresAt: method.online ? new Date(Date.now() + 10 * 60000).toISOString() : null },
         pointsCredited: false
       };

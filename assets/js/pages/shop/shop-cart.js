@@ -18,8 +18,8 @@
       '<label class="shop-check"><input type="checkbox" data-select' + (l.selected && l.available ? ' checked' : '') + (l.available ? '' : ' disabled') + ' aria-label="Chọn ' + esc(l.product.name) + '"><span></span></label>' +
       '<a class="shop-line-thumb" href="../products/product-detail.html?product=' + encodeURIComponent(l.productId) + '">' + thumb(l.product) + '</a>' +
       '<div class="shop-line-main"><span class="shop-line-brand">' + esc(l.product.brand) + '</span><strong class="shop-line-name">' + esc(l.product.name) + '</strong>' +
-        (l.variantName ? '<button class="shop-variant-chip" type="button" data-variant>Phân loại: ' + esc(l.variantName) + ' ▾</button>' : '') +
-        '<span class="shop-line-stock">' + (l.available ? 'Còn hàng ở ' + cov.available + '/' + cov.total + ' cửa hàng' : 'Hết hàng — không thể đặt') + '</span>' +
+        (l.variantName ? '<button class="shop-variant-chip" type="button" data-variant>Phân loại: ' + esc(l.variantName) + '<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>' : '') +
+        (l.available ? '' : '<span class="shop-line-stock">Hết hàng — không thể đặt</span>') +
         '<div class="shop-line-foot"><span class="shop-price-wrap"><strong class="shop-price">' + fmt(l.unit) + '</strong>' + (l.salePercent ? ' <s class="px-list">' + fmt(l.listUnit) + '</s> <em class="px-off">−' + l.salePercent + '%</em>' : '') + '</span>' +
         (editing ? '<button class="btn btn-sm btn-danger-soft" type="button" data-remove>Xóa</button>' :
           '<div class="cafe-stepper shop-stepper"><button type="button" data-dec aria-label="Giảm">' + ICON_MINUS + '</button><output>' + l.qty + '</output><button type="button" data-inc aria-label="Tăng"' + (l.available ? '' : ' disabled') + '>' + ICON_PLUS + '</button></div>') +
@@ -28,6 +28,16 @@
   function render() {
     var lines = S.cart().map(S.lineView).filter(Boolean);
     document.getElementById('cartEmpty').hidden = !!lines.length;
+    /* v2.1.0 — Figma "Giỏ hàng trống": gợi ý "Có thể bạn thích" (2 sản phẩm), ẩn nút Sửa. */
+    var ym = document.getElementById('cartYmal');
+    if (ym && !lines.length && !ym.innerHTML) {
+      var CAT = { toner: 'Toner', sunscreen: 'Chống nắng', serum: 'Serum', cleanser: 'Sữa rửa mặt', moisturizer: 'Kem dưỡng' };
+      var picks = ['anua-heartleaf-77-soothing-toner', 'round-lab-birch-juice-sunscreen-spf50'].map(function (id) { return S.product(id); }).filter(Boolean);
+      ym.innerHTML = picks.length ? '<h2 class="c8-ymal-title">Có thể bạn thích</h2><div class="c8-ymal-grid">' + picks.map(function (p) {
+        return '<a class="c8-ymal-card" href="../products/product-detail.html?product=' + encodeURIComponent(p.id) + '"><span class="c8-ymal-img">' + (p.image ? '<img src="' + p.image + '" alt="">' : '') + '<span class="c8-ymal-cat">' + (CAT[p.category] || p.category || '') + '</span><span class="c8-ymal-plus">+</span></span><span class="c8-ymal-brand">' + (p.brand || '') + '</span><span class="c8-ymal-name">' + (p.name || '') + '</span><strong>' + S.fmt(S.salePrice(p).sale) + '</strong></a>';
+      }).join('') + '</div>' : '';
+    }
+    var edit = document.querySelector('.shop-edit-btn, #cartEdit'); if (edit) edit.hidden = !lines.length;
     document.getElementById('cartBar').hidden = !lines.length;
     document.getElementById('cartPromoBox').hidden = !lines.length;
     list.innerHTML = lines.map(lineMarkup).join('');

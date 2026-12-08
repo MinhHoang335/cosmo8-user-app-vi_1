@@ -106,6 +106,14 @@
   function storeMarkup(store) {
     var checked = store.id === selectedId;
     var near = loc.pos && nearestOpen() && nearestOpen().id === store.id;
+    /* v2.1.0 — Figma: thẻ chi nhánh xám, icon tròn trắng, tên ngắn + nhãn "Gần nhất", giờ mở · thời gian lấy, khoảng cách bên phải. */
+    var STORE_IC = '<svg viewBox="0 0 24 24"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4M2 7h20M22 7v3a2 2 0 0 1-2 2a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 16 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 12 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 8 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 4 12a2 2 0 0 1-2-2V7"/></svg>';
+    if (document.getElementById('cafeModeChips')) {
+      return '<button class="cafe-store-card c8-store-card' + (checked ? ' is-selected' : '') + '" type="button" role="radio" aria-checked="' + checked + '" data-store-id="' + esc(store.id) + '"' + (store.isOpen ? '' : ' disabled') + '>' +
+        '<span class="c8-store-ic" aria-hidden="true">' + STORE_IC + '</span>' +
+        '<span class="c8-store-copy"><span class="c8-store-name"><strong>' + esc(store.name.replace('COSMO8 ', '')) + '</strong>' + (near ? '<em>Gần nhất</em>' : '') + '</span><span class="c8-store-addr">' + esc(store.address) + '</span><span class="c8-store-meta">' + (store.isOpen ? esc(store.hours) + ' · Lấy sau ' + esc(store.eta) : 'Quầy cafe tạm đóng') + '</span></span>' +
+        '<span class="c8-store-km">' + esc(distLabel(store) || '') + '</span></button>';
+    }
     return '<button class="cafe-store-card' + (checked ? ' is-selected' : '') + '" type="button" role="radio" aria-checked="' + checked + '" data-store-id="' + esc(store.id) + '"' + (store.isOpen ? '' : ' disabled') + '>' +
       '<span class="cafe-store-icon ' + esc(store.tint) + (window.cosmoStoreAvatar && window.cosmoStoreAvatar(store.id || store.name) ? ' has-avatar' : '') + '" aria-hidden="true">' + ((window.cosmoStoreAvatarHtml && window.cosmoStoreAvatarHtml(store.id || store.name)) || '<svg viewBox="0 0 24 24"><path d="M3 9l1.5-5h15L21 9M4 9v10a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V9M3 9h18M9 20v-5h6v5"/></svg>') + '</span>' +
       '<span class="cafe-store-copy"><strong>' + esc(store.name) + (near ? ' <em class="loc-near">Gần nhất</em>' : '') + '</strong><span>' + esc(store.address) + '</span><span class="cafe-store-meta">' + esc(distLabel(store)) + ' · ' + esc(store.hours) + ' · ' + esc(store.eta) + '</span></span>' +
@@ -125,7 +133,7 @@
     if (selected && !selected.isOpen) note.textContent = selected.name + ' hiện chưa nhận đơn.';
     else if (!selected) note.textContent = 'Chọn một cửa hàng đang mở để tiếp tục.';
     else note.textContent = 'Nhận tại ' + selected.name + ' · ' + selected.eta;
-    continueButton.textContent = draft.lines.length && draft.storeId && selected && draft.storeId !== selected.id ? 'Đổi sang chi nhánh này' : 'Xem thực đơn';
+    continueButton.textContent = draft.lines.length && draft.storeId && selected && draft.storeId !== selected.id ? 'Đổi sang chi nhánh này' : 'Xem thực đơn' + (selected ? ' · ' + selected.name.replace('COSMO8 ', '') : '');
   }
   function render() {
     var query = normalize(search.value);
@@ -142,6 +150,13 @@
     selectedId = card.dataset.storeId; userPickedThisVisit = true; syncSelection();
   });
   search.addEventListener('input', render);
+  /* v2.1.0 — chip Đặt & lấy ngay / Hẹn giờ lấy: "Hẹn giờ" mở sẵn bảng chọn giờ ở bước xác nhận đơn. */
+  var modeChips = document.getElementById('cafeModeChips');
+  if (modeChips) modeChips.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-mode]'); if (!b) return;
+    modeChips.querySelectorAll('[data-mode]').forEach(function (x) { x.classList.toggle('active', x === b); });
+    try { if (b.dataset.mode === 'scheduled') localStorage.setItem('cosmo8-cafe-intent', 'scheduled'); else localStorage.removeItem('cosmo8-cafe-intent'); } catch (err) {}
+  });
 
   function go() {
     var res = state.selectStore(selectedId);

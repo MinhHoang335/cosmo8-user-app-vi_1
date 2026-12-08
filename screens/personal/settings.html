@@ -33,134 +33,88 @@
       <span class="top-bar-spacer" aria-hidden="true"></span>
     </div>
 
-    <div class="screen-content">
-
-      <div class="acct-list" style="margin-top: var(--sp-4);">
-
+    <div class="screen-content c8-settings">
+      <!-- v2.1.0 — Figma "Tôi — Cài đặt (Vercel 2.0, có màu chủ đạo)": nhóm có tiêu đề nhỏ IN HOA, app/ListRow, Segmented (Chip), ô màu chủ đạo 4 cột. -->
+      <section class="c8-set-group">
+        <h2 class="c8-set-label">Bảo mật</h2>
         <div class="acct-row is-static">
-          <span class="acct-row-icon rose">
-            <svg viewBox="0 0 24 24"><path d="M7 3H5a2 2 0 0 0-2 2v2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M3 17v2a2 2 0 0 0 2 2h2"/><path d="M9 9v1M15 9v1M9.5 14.5a3.5 3.5 0 0 0 5 0M12 9v4h-1"/></svg>
-          </span>
-          <span class="acct-row-label">Login with fingerprint / Face ID</span>
-          <button class="switch" type="button" role="switch" aria-checked="false" id="bioSwitch" aria-label="Login with fingerprint or Face ID">
-            <span class="switch-thumb"></span>
-          </button>
+          <span class="acct-row-icon"><svg viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg></span>
+          <span class="acct-row-label">Đăng nhập bằng Face ID</span>
+          <button class="switch" type="button" role="switch" aria-checked="false" id="bioSwitch" aria-label="Đăng nhập bằng Face ID"><span class="switch-thumb"></span></button>
         </div>
-
         <a href="./change-password.html" class="acct-row">
-          <span class="acct-row-icon ice">
-            <svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
-          </span>
-          <span class="acct-row-label">Change password</span>
+          <span class="acct-row-icon"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
+          <span class="acct-row-label">Đổi mật khẩu</span>
           <span class="acct-row-chevron"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></span>
         </a>
-
         <a href="./two-factor.html" class="acct-row">
-          <span class="acct-row-icon rose">
-            <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
-          </span>
-          <span class="acct-row-label">Two-factor authentication</span>
+          <span class="acct-row-icon"><svg viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg></span>
+          <span class="acct-row-label">Xác thực 2 lớp</span>
+          <span class="acct-row-value" id="twoFaValue">Tắt</span>
           <span class="acct-row-chevron"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></span>
         </a>
-
         <a href="./linked-accounts.html" class="acct-row">
-          <span class="acct-row-icon champ">
-            <svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-          </span>
-          <span class="acct-row-label">Linked accounts</span>
+          <span class="acct-row-icon"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></span>
+          <span class="acct-row-label">Tài khoản liên kết</span>
           <span class="acct-row-chevron"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></span>
         </a>
+      </section>
 
-        <div class="acct-row is-static">
-          <span class="acct-row-icon lav">
-            <svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-          </span>
-          <span class="acct-row-label">Chế độ</span>
-          <div class="segmented" role="group" aria-label="Theme" id="themeSeg">
-            <button class="segmented-item" type="button" data-theme-value="light">Sáng</button>
-            <button class="segmented-item" type="button" data-theme-value="dark">Tối</button>
-            <button class="segmented-item" type="button" data-theme-value="system">Tự động</button>
-          </div>
+      <section class="c8-set-group is-gap">
+        <h2 class="c8-set-label">Chế độ</h2>
+        <div class="segmented c8-seg" role="group" aria-label="Chế độ" id="themeSeg">
+          <button class="segmented-item" type="button" data-theme-value="light">Sáng</button>
+          <button class="segmented-item" type="button" data-theme-value="dark">Tối</button>
+          <button class="segmented-item" type="button" data-theme-value="system">Tự động</button>
         </div>
+      </section>
 
-        <div class="acct-row is-static accent-row c8-accent-on">
-          <span class="acct-row-icon rose">
-            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1.3"/><circle cx="12" cy="7.5" r="1.3"/><circle cx="15.5" cy="10" r="1.3"/><path d="M12 21a3 3 0 0 1 0-6h1.5"/></svg>
-          </span>
-          <span class="acct-row-label">Màu chủ đạo</span>
-          <div class="accent-swatches" role="radiogroup" aria-label="Màu giao diện">
-            <button class="accent-swatch" type="button" role="radio" data-accent-value="rose" style="--sw:#111111" aria-label="Đen"></button>
-            <button class="accent-swatch" type="button" role="radio" data-accent-value="ocean" style="--sw:#1F3A5F" aria-label="Xanh navy"></button>
-            <button class="accent-swatch" type="button" role="radio" data-accent-value="lavender" style="--sw:#5B4B8A" aria-label="Tím"></button>
-            <button class="accent-swatch" type="button" role="radio" data-accent-value="mint" style="--sw:#2F5D50" aria-label="Xanh rêu"></button>
-            <button class="accent-swatch" type="button" role="radio" data-accent-value="peach" style="--sw:#B83A66" aria-label="Hồng Cosmo"></button>
-          </div>
-          <span class="accent-name" id="accentName"></span>
+      <section class="c8-set-group is-gap">
+        <h2 class="c8-set-label">Màu chủ đạo</h2>
+        <div class="c8-swatches" role="radiogroup" aria-label="Màu chủ đạo">
+          <button class="c8-swatch" type="button" role="radio" data-accent-value="rose"><span class="c8-swatch-dot" style="--sw:#111111"></span><span class="c8-swatch-name">Đen</span></button>
+          <button class="c8-swatch" type="button" role="radio" data-accent-value="dawn"><span class="c8-swatch-dot" style="--sw:linear-gradient(135.64deg,#E8743A 0%,#F2B35B 71.43%)"></span><span class="c8-swatch-name">Bình minh</span></button>
+          <button class="c8-swatch" type="button" role="radio" data-accent-value="aurora"><span class="c8-swatch-dot" style="--sw:linear-gradient(135.64deg,#B9A6D8 0%,#85CED1 35.71%,#8FA9E6 71.43%)"></span><span class="c8-swatch-name">Cực quang</span></button>
+          <button class="c8-swatch" type="button" role="radio" data-accent-value="sunset"><span class="c8-swatch-dot" style="--sw:linear-gradient(135.64deg,#F0915A 0%,#E9A99A 35.71%,#B9A6D8 71.43%)"></span><span class="c8-swatch-name">Hoàng hôn</span></button>
+          <button class="c8-swatch" type="button" role="radio" data-accent-value="tropic"><span class="c8-swatch-dot" style="--sw:linear-gradient(135.64deg,#85CED1 0%,#A8DCC0 35.71%,#C9E6A0 71.43%)"></span><span class="c8-swatch-name">Biển nhiệt đới</span></button>
+          <button class="c8-swatch" type="button" role="radio" data-accent-value="lavender"><span class="c8-swatch-dot" style="--sw:linear-gradient(135.64deg,#C7B5E3 0%,#AFB3EA 35.71%,#8FA9E6 71.43%)"></span><span class="c8-swatch-name">Oải hương</span></button>
+          <button class="c8-swatch" type="button" role="radio" data-accent-value="night"><span class="c8-swatch-dot" style="--sw:linear-gradient(135.64deg,#2E4A9A 0%,#24527A 35.71%,#1F5A4E 71.43%)"></span><span class="c8-swatch-name">Đêm cực quang</span></button>
+          <button class="c8-swatch" type="button" role="radio" data-accent-value="pink"><span class="c8-swatch-dot" style="--sw:linear-gradient(135.64deg,#F4CFD2 0%,#E9A1B4 100%)"></span><span class="c8-swatch-name">Hồng</span></button>
         </div>
+        <p class="c8-set-note" id="accentName">Đang dùng: Đen (mặc định). Đổi màu thì đầu trang, thanh điều hướng, nút và thanh tiến trình đổi theo.</p>
+      </section>
 
-        <div class="acct-row is-static">
-          <span class="acct-row-icon champ">
-            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-          </span>
-          <span class="acct-row-label">Language</span>
-          <div class="segmented" role="group" aria-label="Language" id="langSeg">
-            <button class="segmented-item" type="button" data-lang-value="vi">VI</button>
-            <button class="segmented-item" type="button" data-lang-value="en">EN</button>
-          </div>
+      <section class="c8-set-group is-gap">
+        <h2 class="c8-set-label">Ngôn ngữ</h2>
+        <div class="segmented c8-seg" role="group" aria-label="Ngôn ngữ" id="langSeg">
+          <button class="segmented-item" type="button" data-lang-value="vi">Tiếng Việt</button>
+          <button class="segmented-item" type="button" data-lang-value="en">English</button>
         </div>
+      </section>
 
-      </div>
-
-      <!-- ══════════════ Thông báo — BR-07 PS14 ══════════════
-           Ba nhóm, mỗi nhóm một cột thật: cosmo-customer.settings.notif_order /
-           .notif_promotion / .notif_system (migration 20260722000001, cả ba
-           BOOLEAN NOT NULL DEFAULT true) — đọc/ghi qua GET|PUT /api/v1/customer/settings.
-           Nhóm ORDER: PS14 khuyến nghị luôn bật ⇒ tắt được nhưng phải cảnh báo
-           (BR-07 §Tình huống biên). Cảnh báo AN NINH không có công tắc — chốt PM
-           2026-09-15, nhóm SECURITY vượt công tắc; dòng chú thích dưới card nói ra
-           điều đó thay vì để khách tự đoán. -->
-      <div class="acct-list" style="margin-top: var(--sp-4);">
-
-        <div class="acct-row is-static">
-          <span class="acct-row-icon ice">
-            <svg viewBox="0 0 24 24"><path d="M6 2h12v6l-4 4 4 4v6H6v-6l4-4-4-4z"/></svg>
-          </span>
-          <span class="acct-row-label">Order updates</span>
-          <button class="switch" type="button" role="switch" aria-checked="true" id="notifOrder" aria-label="Order updates">
-            <span class="switch-thumb"></span>
-          </button>
+      <!-- Thông báo — BR-07 PS14: 3 nhóm = 3 cột notif_order / notif_promotion / notif_system; cảnh báo an ninh luôn gửi. -->
+      <section class="c8-set-group">
+        <h2 class="c8-set-label">Thông báo</h2>
+        <div class="acct-row is-static is-plain">
+          <span class="acct-row-label">Cập nhật đơn hàng</span>
+          <button class="switch" type="button" role="switch" aria-checked="true" id="notifOrder" aria-label="Cập nhật đơn hàng"><span class="switch-thumb"></span></button>
         </div>
-
-        <div class="acct-row is-static">
-          <span class="acct-row-icon champ">
-            <svg viewBox="0 0 24 24"><path d="M4 7.5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2.1a2.4 2.4 0 0 0 0 4.8v2.1a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2.1a2.4 2.4 0 0 0 0-4.8z"/><line x1="12" y1="6" x2="12" y2="18"/></svg>
-          </span>
-          <span class="acct-row-label">Promotions &amp; vouchers</span>
-          <button class="switch" type="button" role="switch" aria-checked="true" id="notifPromotion" aria-label="Promotions and vouchers">
-            <span class="switch-thumb"></span>
-          </button>
+        <div class="acct-row is-static is-plain">
+          <span class="acct-row-label">Ưu đãi &amp; voucher</span>
+          <button class="switch" type="button" role="switch" aria-checked="true" id="notifPromotion" aria-label="Ưu đãi và voucher"><span class="switch-thumb"></span></button>
         </div>
-
-        <div class="acct-row is-static">
-          <span class="acct-row-icon lav">
-            <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
-          </span>
-          <span class="acct-row-label">System notifications</span>
-          <button class="switch" type="button" role="switch" aria-checked="true" id="notifSystem" aria-label="System notifications">
-            <span class="switch-thumb"></span>
-          </button>
+        <div class="acct-row is-static is-plain">
+          <span class="acct-row-label">Thông báo hệ thống</span>
+          <button class="switch" type="button" role="switch" aria-checked="true" id="notifSystem" aria-label="Thông báo hệ thống"><span class="switch-thumb"></span></button>
         </div>
+        <p class="c8-set-caption">Cảnh báo bảo mật luôn được gửi.</p>
+      </section>
 
-      </div>
-
-      <p class="caption text-muted" style="margin: var(--sp-3) 0 0;">Security alerts are always sent.</p>
-
-      <!-- v1.8.8 — Xóa tài khoản: luôn ở cuối Cài đặt, nút nguy hiểm dạng viền; mở sheet xác nhận 2 bước (settings.js). -->
+      <!-- Xoá tài khoản: app/Button Text M, mở sheet xác nhận (settings.js). -->
       <div class="c8-delete-acct">
-        <button type="button" class="btn btn-lg btn-block c8-delete-btn" id="deleteAccountBtn">Xóa tài khoản</button>
+        <button type="button" class="btn btn-md btn-ghost c8-delete-btn" id="deleteAccountBtn">Xoá tài khoản</button>
         <p>Xóa vĩnh viễn tài khoản COSMO8 và dữ liệu liên quan.</p>
       </div>
-
     </div>
   </div>
 

@@ -75,6 +75,14 @@
     var liContactErr = $('li-contact-err'), liPwErr = $('li-pw-err');
     var liAlert = $('li-alert'), liAlertText = liAlert.querySelector('.alert-text');
     var liSubmit = $('li-submit');
+    /* v2.1.0 — Figma: nút "Face ID / vân tay" — máy đã bật Face ID (Cài đặt) và đã quen → vào thẳng; chưa bật → hướng dẫn. */
+    var liBio = $('li-bio');
+    if (liBio) liBio.addEventListener('click', function () {
+      var on = false; try { on = localStorage.getItem('cosmo8-biometric') === 'on' && localStorage.getItem('cosmo8-trusted-device'); } catch (e) {}
+      if (!on) { if (window.appToast) window.appToast.info('Đăng nhập bằng mật khẩu, rồi bật Face ID trong Tôi › Cài đặt'); return; }
+      window.appLoading.show('Đang xác thực…');
+      setTimeout(function () { window.location.href = '../home/home.html'; }, 900);
+    });
     var failed = 0, locked = false, lockTimer = null;
 
     function showAlert(msg) { liAlertText.textContent = msg; liAlert.hidden = false; }
@@ -609,4 +617,13 @@
 (function () {
   if (!/[?&]deleted=1/.test(location.search)) return;
   setTimeout(function () { if (window.appToast) window.appToast.success('Đã gửi yêu cầu xóa tài khoản. Đăng nhập lại trong 30 ngày nếu muốn hủy yêu cầu.'); }, 400);
+})();
+/* v2.1.0 — Figma: nút XÁC NHẬN OTP ở trạng thái Disabled tới khi đủ 6 số. */
+(function () {
+  var ok = document.getElementById('otp-confirm'), ds = Array.prototype.slice.call(document.querySelectorAll('.otp-digit'));
+  if (!ok || !ds.length) return;
+  function sync() { ok.disabled = ds.some(function (d) { return !d.value; }); }
+  ds.forEach(function (d) { d.addEventListener('input', sync); d.addEventListener('keyup', sync); });
+  new MutationObserver(sync).observe(document.body, { attributes: true, subtree: true, attributeFilter: ['class'] });
+  sync();
 })();

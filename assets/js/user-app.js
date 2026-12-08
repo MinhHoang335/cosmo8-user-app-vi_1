@@ -199,6 +199,11 @@
       by.Personal = pr;
     }
     ['Home', 'Products', 'QR', 'Cafe', 'Personal'].forEach(function (k) { if (by[k]) nav.appendChild(by[k]); });
+    /* v2.1.0 — Figma: các trang thuộc "Tôi" (tài khoản, đơn hàng, hạng thành viên) sáng ô TÔI khi chưa có ô nào được chọn. */
+    if (!nav.querySelector('.tab-item.active')) {
+      var pth = location.pathname, want = /\/(personal|orders|loyalty)\//.test(pth) ? 'Personal' : /\/cafe\//.test(pth) ? 'Cafe' : null;
+      if (want && by[want]) by[want].classList.add('active');
+    }
   })();
   var vi = (function () { try { return (localStorage.getItem('cosmo8-lang') || 'vi') === 'vi'; } catch (e) { return true; } })();
   var items = Array.prototype.slice.call(nav.querySelectorAll('.tab-item'));
@@ -222,10 +227,23 @@
   nav.classList.add('tb-erewhon');
   var NS = 'http://www.w3.org/2000/svg';
   var bg = document.createElementNS(NS, 'svg'); bg.setAttribute('class', 'tb-bg'); bg.setAttribute('aria-hidden', 'true');
+  /* v2.1.0 — màu chủ đạo: thanh điều hướng dùng cùng gradient với đầu trang (stop lấy theo màu đang chọn). */
+  var TB_STOPS = { dawn: [['0', '#E8743A'], ['.7143', '#F2B35B']], aurora: [['0', '#B9A6D8'], ['.3571', '#85CED1'], ['.7143', '#8FA9E6']], sunset: [['0', '#F0915A'], ['.3571', '#E9A99A'], ['.7143', '#B9A6D8']],
+    tropic: [['0', '#85CED1'], ['.3571', '#A8DCC0'], ['.7143', '#C9E6A0']], lavender: [['0', '#C7B5E3'], ['.3571', '#AFB3EA'], ['.7143', '#8FA9E6']], night: [['0', '#2E4A9A'], ['.3571', '#24527A'], ['.7143', '#1F5A4E']] };
+  var defs = document.createElementNS(NS, 'defs'), grad = document.createElementNS(NS, 'linearGradient');
+  grad.setAttribute('id', 'c8TbGrad'); grad.setAttribute('gradientUnits', 'userSpaceOnUse'); defs.appendChild(grad); bg.appendChild(defs);
+  function paintGrad() {
+    var acc = document.documentElement.getAttribute('data-accent'), st = TB_STOPS[acc] || [['0', '#111'], ['1', '#111']];
+    grad.innerHTML = st.map(function (x) { return '<stop offset="' + x[0] + '" stop-color="' + x[1] + '"/>'; }).join('');
+  }
+  paintGrad();
+  try { new MutationObserver(paintGrad).observe(document.documentElement, { attributes: true, attributeFilter: ['data-accent'] }); } catch (e) {}
   var bgPath = document.createElementNS(NS, 'path'); bg.appendChild(bgPath);
   var bubble = document.createElement('span'); bubble.className = 'tb-bubble'; bubble.setAttribute('aria-hidden', 'true');
   bubble.innerHTML = '<svg viewBox="0 0 24 24"></svg>';
   nav.insertBefore(bg, nav.firstChild); nav.appendChild(bubble);
+  /* v2.1.0 — Figma app/TabBar: vạch home indicator nằm trong thanh (134×5, cách đáy 8). */
+  var hi = document.createElement('span'); hi.className = 'tb-home'; hi.setAttribute('aria-hidden', 'true'); nav.appendChild(hi);
   var bubbleSvg = bubble.firstChild;
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var activeIdx = Math.max(0, items.findIndex(function (l) { return l.classList.contains('active'); })), rootIdx = -1;
@@ -256,7 +274,10 @@
     var W = nav.clientWidth, H = nav.clientHeight;
     x = Math.max(R + 14, Math.min(W - R - 14, x)); cur = x;
     bg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); bg.setAttribute('width', W); bg.setAttribute('height', H);
-    var cy = 2, Rn = 34, yp = 7, dx = Math.sqrt(Rn * Rn - (yp - cy) * (yp - cy));
+    /* gradient 135.64° (như CSS) trải trên toàn khung thanh */
+    var ang = 135.64 * Math.PI / 180, dx2 = Math.sin(ang), dy2 = -Math.cos(ang), half = (Math.abs(W * dx2) + Math.abs(H * dy2)) / 2;
+    grad.setAttribute('x1', W / 2 - dx2 * half); grad.setAttribute('y1', H / 2 - dy2 * half); grad.setAttribute('x2', W / 2 + dx2 * half); grad.setAttribute('y2', H / 2 + dy2 * half);
+    var cy = 2, Rn = 38, yp = 7, dx = Math.sqrt(Rn * Rn - (yp - cy) * (yp - cy));
     bgPath.setAttribute('d', 'M0,0 H' + (x - Rn - 9) + ' C' + (x - Rn - 3) + ',0 ' + (x - dx - 1.5) + ',' + (yp - 4) + ' ' + (x - dx) + ',' + yp + ' A' + Rn + ',' + Rn + ' 0 0 0 ' + (x + dx) + ',' + yp + ' C' + (x + dx + 1.5) + ',' + (yp - 4) + ' ' + (x + Rn + 3) + ',0 ' + (x + Rn + 9) + ',0 H' + W + ' V' + H + ' H0 Z');
     bubble.style.transform = 'translateX(' + (x - 30) + 'px)';
   }
@@ -664,8 +685,8 @@
   Object.keys(EN_EXTRA).forEach(function (k) { EN[k] = EN_EXTRA[k]; });
   var EN_PATTERNS = window.COSMO8_EN_PATTERNS || [];
 
-  /* English number style: 10.000 ₫ → 10,000 ₫ (only next to a currency / points unit). */
-  var MONEY_RE = /(\d{1,3}(?:\.\d{3})+)(?=\s*(?:₫|VND|điểm|points?\b))/g;
+  /* English number style: 10.000đ → 10,000đ (only next to a currency / points unit). */
+  var MONEY_RE = /(\d{1,3}(?:\.\d{3})+)(?=\s*(?:₫|đ|VND|điểm|points?\b))/g;
   function enNum(s) { return s.replace(MONEY_RE, function (x) { return x.replace(/\./g, ','); }); }
   function translateTextEnCore(text) {
     if (!HAS_VI.test(text)) return text;
@@ -681,7 +702,7 @@
   function translateNodeText(node, fn) {
     var raw = node.nodeValue;
     var t = raw.replace(/\s+/g, ' ').trim();
-    if (!t || !/[A-Za-z₫]/.test(t)) return;
+    if (!t || !/[A-Za-z₫đ]/.test(t)) return;
     var translated = fn(t);
     if (translated !== t) {
       var lead = raw.match(/^\s*/)[0], trail = raw.match(/\s*$/)[0];
@@ -756,7 +777,23 @@
   /* Màu giao diện (5 theme). Lưu localStorage, áp ngay. */
   var ACCENT_KEY = 'cosmo8-accent';
   /* v1.8.6 — Màu chủ đạo trên nền thiết kế đen/trắng: mặc định Đen (mã 'rose' giữ tương thích, không gắn data-accent). */
-  var ACCENT_NAMES = { rose: 'Đen', ocean: 'Xanh navy', lavender: 'Tím', mint: 'Xanh rêu', peach: 'Hồng Cosmo' };
+  /* v2.1.0 — Figma "Màu chủ đạo" (chốt 08.12): Đen (mặc định) + 7 màu. Màu cũ tự chuyển sang màu mới gần nhất. */
+  var ACCENT_NAMES = { rose: 'Đen', dawn: 'Bình minh', aurora: 'Cực quang', sunset: 'Hoàng hôn', tropic: 'Biển nhiệt đới', lavender: 'Oải hương', night: 'Đêm cực quang', pink: 'Hồng' };
+  (function migrateAccent() {
+    var old = read(ACCENT_KEY), map = { ocean: 'night', mint: 'tropic', peach: 'pink' };
+    if (old && map[old]) { write(ACCENT_KEY, map[old]); root.setAttribute('data-accent', map[old]); }
+    else if (old && !ACCENT_NAMES[old]) { write(ACCENT_KEY, 'rose'); root.removeAttribute('data-accent'); }
+  })();
+  /* v2.1.0 — status bar + đầu trang dùng chung MỘT dải gradient (như Figma): đo chiều cao khối đầu trang rồi chia nền cho hai phần. */
+  function syncHeaderGradient() {
+    var dev = document.querySelector('.device'), sb = dev && dev.querySelector('.status-bar');
+    var hd = dev && dev.querySelector('.home-hero, .screen > .top-bar, .promotion-sticky-header, .products-sticky-header, .screen > .screen-title');
+    if (!dev || !sb) return;
+    var total = sb.offsetHeight + (hd ? hd.offsetHeight : 0);
+    dev.style.setProperty('--c8-hdr-total', total + 'px'); dev.style.setProperty('--c8-sb-h', sb.offsetHeight + 'px');
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', syncHeaderGradient); else syncHeaderGradient();
+  window.addEventListener('load', syncHeaderGradient); window.addEventListener('resize', syncHeaderGradient);
   window.appAccent = {
     get: function () { return read(ACCENT_KEY) || 'rose'; },
     set: function (code) { write(ACCENT_KEY, code); if (code === 'rose') root.removeAttribute('data-accent'); else root.setAttribute('data-accent', code); },
@@ -769,7 +806,7 @@
     function paint() {
       var cur = window.appAccent.get();
       sw.forEach(function (b) { var on = b.dataset.accentValue === cur; b.classList.toggle('is-active', on); b.setAttribute('aria-checked', on ? 'true' : 'false'); });
-      var nm = document.getElementById('accentName'); if (nm) nm.textContent = 'Đang dùng: ' + ACCENT_NAMES[cur];
+      var nm = document.getElementById('accentName'); if (nm) nm.textContent = 'Đang dùng: ' + ACCENT_NAMES[cur] + (cur === 'rose' ? ' (mặc định)' : '') + '. Đổi màu thì đầu trang, thanh điều hướng, nút và thanh tiến trình đổi theo.';
     }
     sw.forEach(function (b) { b.addEventListener('click', function () { window.appAccent.set(b.dataset.accentValue); paint(); if (window.appToast) window.appToast.success('Đã đổi màu: ' + ACCENT_NAMES[b.dataset.accentValue]); }); });
     paint();
@@ -882,8 +919,14 @@
     var a = id && (window.COSMO8_ARTICLES || {})[id]; var box = item.querySelector('.explore-img');
     if (!a || !a.img || !box) return;
     box.textContent = ''; box.classList.add('has-img');
-    box.style.backgroundImage = 'url(../../assets/img/' + a.img + ')';
-    if (a.cat) box.insertAdjacentHTML('beforeend', '<span class="explore-cat">' + (a.cat === 'Offer' ? 'Ưu đãi' : a.cat === 'Event' ? 'Sự kiện' : 'Tin tức') + '</span>');
+    box.style.backgroundImage = 'url(' + (/^https?:/.test(a.img) ? a.img : '../../assets/img/' + a.img) + ')';
+    var catName = a.cat === 'Offer' ? 'Ưu đãi' : a.cat === 'Event' ? 'Sự kiện' : a.cat === 'News' ? 'Tin tức' : (a.cat || '');
+    /* v2.1.0 — Figma home/ArticleCard: danh mục nằm dưới ảnh, trên tiêu đề (Trang chủ); màn Khám phá giữ nhãn trên ảnh. */
+    var txt = item.querySelector('.explore-text');
+    var tt = item.querySelector('.explore-title'), dd = item.querySelector('.explore-date');
+    if (tt && !tt.textContent.trim()) tt.textContent = a.title; if (dd && !dd.textContent.trim()) dd.textContent = a.date;
+    if (catName && item.closest('.home-erewhon') && txt) txt.insertAdjacentHTML('afterbegin', '<div class="explore-cat">' + catName + '</div>');
+    else if (catName) box.insertAdjacentHTML('beforeend', '<span class="explore-cat">' + catName + '</span>');
   });
 
 })();

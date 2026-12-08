@@ -10,7 +10,7 @@
     function escapeHtml(value) {
       return String(value == null ? '' : value).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; });
     }
-    function fmt(v) { return Number(v || 0).toLocaleString('vi-VN') + ' ₫'; }
+    function fmt(v) { return Number(v || 0).toLocaleString('vi-VN') + 'đ'; }
     var RATINGS_KEY = 'cosmo8-order-ratings';
     var ratings = (function () { try { return JSON.parse(localStorage.getItem(RATINGS_KEY)) || {}; } catch (e) { return {}; } })();
 
@@ -57,20 +57,21 @@
     function trackHtml(o) {
       if (o.status === 'ready' && o.mode !== 'delivery') return '<button class="btn btn-sm btn-secondary order-action" type="button" data-order-code>' + (o.channel === 'cafe' ? 'Xem mã nhận món' : 'Xem mã nhận hàng') + '</button>';
       if (o.href && o.status === 'delivered') return '<a class="btn btn-sm btn-primary order-action" href="' + o.href + '">Xác nhận nhận hàng</a>';
-      if (o.href) return '<a class="btn btn-sm btn-secondary order-action" href="' + o.href + '">' + (o.mode === 'delivery' ? 'Theo dõi giao hàng' : 'Theo dõi đơn') + '</a>';
-      return '<button class="btn btn-sm btn-secondary order-action" type="button" data-order-track>' + (o.mode === 'delivery' ? 'Theo dõi giao hàng' : 'Theo dõi đơn') + '</button>';
+      if (o.href) return '<a class="btn btn-sm btn-secondary order-action" href="' + o.href + '">' + (o.mode === 'delivery' ? 'Chi tiết' : 'Theo dõi') + '</a>';
+      return '<button class="btn btn-sm btn-secondary order-action" type="button" data-order-track>' + (o.mode === 'delivery' ? 'Chi tiết' : 'Theo dõi') + '</button>';
     }
     function cardHtml(o) {
       var st = statusInfo(o);
-      var lines = o.items.slice(0, 2).map(function (it) { return '<div class="order-line"><span>' + escapeHtml(it[0]) + '</span><span class="order-line-qty">×' + it[1] + '</span></div>'; }).join('');
+      /* v2.1.0 — Figma "Lịch sử đơn hàng": icon Lucide theo kênh, dòng "Tên × SL", chân thẻ "N món · tổng". */
+      var lines = o.items.slice(0, 2).map(function (it) { return '<div class="order-line"><span>' + escapeHtml(it[0]) + ' × ' + it[1] + '</span></div>'; }).join('');
       if (o.items.length > 2) lines += '<div class="order-line-more">+' + (o.items.length - 2) + ' ' + o.unit + ' khác</div>';
       return '<article class="order-card' + (o.inStore ? ' is-instore' : '') + '" data-order="' + escapeHtml(o.id) + '" data-channel="' + o.channel + '">' +
-        '<div class="order-card-head"><span class="order-icon ' + (o.channel === 'cafe' ? 'cafe' : 'retail') + '">' + (o.channel === 'cafe' ? '☕' : '🛍️') + '</span>' +
+        '<div class="order-card-head"><span class="order-icon ' + (o.channel === 'cafe' ? 'cafe' : 'retail') + '">' + (o.channel === 'cafe' ? '<svg viewBox="0 0 24 24"><path d="M10 2v2M14 2v2M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1M6 2v2"/></svg>' : o.mode === 'delivery' ? '<svg viewBox="0 0 24 24"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2M15 18H9M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4zM3 6h18M16 10a4 4 0 0 1-8 0"/></svg>') + '</span>' +
         '<div class="order-headings"><div class="order-code">#' + escapeHtml(o.id) + '</div><div class="order-sub">' + escapeHtml(o.sub) + '</div></div>' +
         '<span class="badge ' + st.badge + '">' + escapeHtml(st.label) + '</span></div>' +
         '<div class="order-card-mode">' + modeIcon(o) + (o.returnBadge ? '<span class="order-rt-badge is-' + o.returnBadge.tone + '">' + escapeHtml(o.returnBadge.label) + '</span>' : '') + '</div>' +
         '<div class="order-card-items">' + lines + '</div>' +
-        '<div class="order-card-foot"><div><div class="order-total-label">' + o.itemCount + ' ' + o.unit + '</div><div class="order-total-value">' + fmt(o.total) + '</div></div>' + actionHtml(o) + '</div></article>';
+        '<div class="order-card-foot"><div class="order-total-value">' + o.itemCount + ' ' + o.unit + ' · ' + fmt(o.total) + '</div>' + actionHtml(o) + '</div></article>';
     }
     function render() {
       ['active', 'completed', 'cancelled'].forEach(function (tab) {

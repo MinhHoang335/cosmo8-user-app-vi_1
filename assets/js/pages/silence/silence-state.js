@@ -207,7 +207,7 @@
       case 'pending_collection': return { label: 'Chờ thu tiền ' + collectPoint(order), tone: 'warn' };
       case 'paid_cash': return { label: 'Đã thu tiền mặt', tone: 'ok' };
       case 'pending': return { label: 'Chờ thanh toán online', tone: 'warn' };
-      case 'paid': return { label: p.zeroTotal ? 'Đơn 0 ₫ · không cần thanh toán' : 'Đã thanh toán · ' + p.label, tone: 'ok' };
+      case 'paid': return { label: p.zeroTotal ? 'Đơn 0đ · không cần thanh toán' : 'Đã thanh toán · ' + p.label, tone: 'ok' };
       case 'failed': return { label: 'Thanh toán không thành công', tone: 'muted' };
       case 'refunding': return { label: 'Đang hoàn tiền về ' + p.label, tone: 'muted' };
       case 'refund_cash_pending': return { label: 'Chờ hoàn tiền mặt ' + collectPoint(order), tone: 'warn' };

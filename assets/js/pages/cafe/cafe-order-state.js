@@ -65,7 +65,7 @@
   function optionById(group, id) { return group.options.find(function (option) { return option.id === id; }); }
   function emptyDraft() { return { storeId: null, lines: [], updatedAt: null }; }
   function isAvailable(storeId, productId) { return (data.storeAvailability[canonicalStoreId(storeId)] || []).indexOf(productId) !== -1; }
-  function formatVnd(value) { return Number(Math.round(value)).toLocaleString('vi-VN') + ' ₫'; }
+  function formatVnd(value) { return Number(Math.round(value)).toLocaleString('vi-VN') + 'đ'; }
 
   /* Nhóm tùy chọn có điều kiện hiển thị (vd. "Lượng đá" ẩn khi chọn "Nóng"). */
   function groupVisible(group, modifiers) {
@@ -654,7 +654,7 @@
         idempotencyKey: idempotencyKey,
         status: st0,
         payment: zero
-          ? { method: 'none', label: 'Không cần thanh toán (0 ₫)', online: false, status: 'paid', zeroTotal: true, paidAt: now, expiresAt: null }
+          ? { method: 'none', label: 'Không cần thanh toán (0đ)', online: false, status: 'paid', zeroTotal: true, paidAt: now, expiresAt: null }
           : {
           method: method.id,
           label: method.name,
@@ -804,7 +804,7 @@
         idempotencyKey: idempotencyKey,
         status: st0,
         payment: zero
-          ? { method: 'none', label: 'Không cần thanh toán (0 ₫)', online: false, status: 'paid', zeroTotal: true, paidAt: now, expiresAt: null }
+          ? { method: 'none', label: 'Không cần thanh toán (0đ)', online: false, status: 'paid', zeroTotal: true, paidAt: now, expiresAt: null }
           : cash
             ? { method: 'cash', label: 'Tiền mặt', online: false, status: 'pending_collection', expiresAt: null }
             : { method: method.id, label: method.name, online: true, status: 'pending', expiresAt: new Date(Date.now() + 10 * 60 * 1000).toISOString() },

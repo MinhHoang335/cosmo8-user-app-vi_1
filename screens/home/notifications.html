@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="../../assets/css/premium.css"></head>
 <body>
 
-<div class="device" style="background: var(--canvas);">
+<div class="device pv-no-tabbar" style="background: var(--canvas);">
   <!-- Dynamic Island -->
   <div class="dynamic-island"></div>
   <!-- Status Bar -->
@@ -29,13 +29,14 @@
         <svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
       </a>
       <span class="top-bar-title">Thông báo <span class="notif-count" id="notifCount" hidden></span></span>
-      <button class="icon-btn" id="markAllRead" type="button" aria-label="Đánh dấu tất cả đã đọc">
-        <svg viewBox="0 0 24 24"><polyline points="1 12 6 17 15 8"/><polyline points="9 15 10 16 19 7"/></svg>
-      </button>
+      <button class="c8-head-link" id="markAllRead" type="button">Đọc tất cả</button>
     </div>
 
-    <div class="screen-content">
-
+    <div class="screen-content c8-notif">
+      <!-- v2.1.0 — Figma "Thông báo": chip lọc + danh sách phẳng (chưa đọc nền #F3F2F0, chấm đen) -->
+      <div class="c8-chip-row" id="notifFilter" role="tablist">
+        <button class="chip active" type="button" data-nf="all">Tất cả</button><button class="chip" type="button" data-nf="order">Đơn hàng</button><button class="chip" type="button" data-nf="promo">Ưu đãi</button><button class="chip" type="button" data-nf="points">Điểm</button>
+      </div>
       <div id="notifGroups"></div>
 
       <div class="empty-state notif-empty" id="notifEmpty">

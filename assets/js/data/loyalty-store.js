@@ -16,7 +16,7 @@
   function num(name, fallback) { var v = parseInt(q.get(name), 10); return v > 0 ? v : fallback; }
   var REDEMPTION = {
     rate_points: num('rate_points', 100),
-    rate_vnd: num('rate_vnd', 10000),   /* v1.4: chính sách hiện hành 100 điểm = 10.000 ₫ */
+    rate_vnd: num('rate_vnd', 10000),   /* v1.4: chính sách hiện hành 100 điểm = 10.000đ */
     step_points: num('step', 100),
     cap_points: num('cap', 5000)
   };
@@ -44,10 +44,10 @@
     var fit = all.filter(function (lv) { return lv.vnd <= remaining; });
     if (fit.length > 6) fit = fit.slice(fit.length - 6);
     var over = !fit.length && all.length && remaining > 0 ? all[0] : null;
-    return { fit: fit, over: over, remaining: remaining, rateText: '100 điểm = ' + vndForPoints(100).toLocaleString('vi-VN') + ' ₫' };
+    return { fit: fit, over: over, remaining: remaining, rateText: '100 điểm = ' + vndForPoints(100).toLocaleString('vi-VN') + 'đ' };
   }
   function lossText(vnd, remaining) {
-    return vnd > remaining ? 'Voucher ' + vnd.toLocaleString('vi-VN') + ' ₫ lớn hơn số tiền còn lại ' + Math.max(0, remaining).toLocaleString('vi-VN') + ' ₫ — phần dư ' + (vnd - Math.max(0, remaining)).toLocaleString('vi-VN') + ' ₫ sẽ không được hoàn.' : '';
+    return vnd > remaining ? 'Voucher ' + vnd.toLocaleString('vi-VN') + 'đ lớn hơn số tiền còn lại ' + Math.max(0, remaining).toLocaleString('vi-VN') + 'đ — phần dư ' + (vnd - Math.max(0, remaining)).toLocaleString('vi-VN') + 'đ sẽ không được hoàn.' : '';
   }
   var CONFIRM_NOTE = 'Điểm đã đổi không hoàn lại. Nếu hủy đơn, voucher được trả về ví (gia hạn thêm ' + 7 + ' ngày).';
 
@@ -58,7 +58,7 @@
     { key: 'gold', name: 'Vàng', min: 300, multiplier: 1.2 },
     { key: 'diamond', name: 'Kim cương', min: 600, multiplier: 1.5 }
   ];
-  var EARN_VND_PER_POINT = 10000;   /* 1 điểm gốc / 10.000 ₫ chi tiêu, nhân hệ số hạng */
+  var EARN_VND_PER_POINT = 10000;   /* 1 điểm gốc / 10.000đ chi tiêu, nhân hệ số hạng */
   var VOUCHER_DAYS = 30;            /* HSD voucher đổi điểm */
   var RETURN_EXTEND_DAYS = 7;       /* Voucher trả về do hủy đơn được gia hạn thêm — PM chốt số ngày */
   var EXPIRY_WARN_DAYS = 3;
@@ -84,7 +84,7 @@
     var tx = [
       { type: 'EARN', points: 74, title: 'COSRX Advanced Snail 96 Mucin', channel: 'retail', amount: 640000, where: 'Mua tại cửa hàng · Nguyễn Huệ', createdAt: d(3, 10) },
       { type: 'EARN', points: 10, title: 'Latte yến mạch + Bánh bông lan', channel: 'cafe', amount: 89000, where: 'Mua tại quầy · Nguyễn Huệ', createdAt: d(4, 15) },
-      { type: 'REDEEM_VOUCHER', points: -100, title: 'Đổi voucher 10.000 ₫', channel: 'all', createdAt: d(9, 9) },
+      { type: 'REDEEM_VOUCHER', points: -100, title: 'Đổi voucher 10.000đ', channel: 'all', createdAt: d(9, 9) },
       { type: 'EARN', points: 47, title: 'Anua Heartleaf 77% Toner', channel: 'retail', amount: 475000, where: 'Mua tại cửa hàng · Thảo Điền', createdAt: d(12, 14) },
       { type: 'EARN', points: 112, title: 'Round Lab Birch Juice Sunscreen +3', channel: 'retail', amount: 1120000, where: 'Giao tận nơi', createdAt: d(25, 16) },
       { type: 'EARN', points: 6, title: 'Americano đá + Cookie', channel: 'cafe', amount: 65000, where: 'Mua tại quầy · Crescent Mall', createdAt: d(26, 11) },
@@ -136,7 +136,7 @@
       type: 'REDEEM_VOUCHER',
       points: -voucher.points,
       voucherId: issued.id,
-      title: 'Đổi voucher ' + vndForPoints(voucher.points).toLocaleString('vi-VN') + ' ₫',
+      title: 'Đổi voucher ' + vndForPoints(voucher.points).toLocaleString('vi-VN') + 'đ',
       channel: 'all',
       createdAt: issued.redeemedAt
     });
@@ -146,7 +146,7 @@
   function redeemCustom(points) {
     return redeem({
       offerId: 'custom-' + points + '-' + Date.now(),
-      title: 'Voucher ' + vndForPoints(points).toLocaleString('vi-VN') + ' ₫',
+      title: 'Voucher ' + vndForPoints(points).toLocaleString('vi-VN') + 'đ',
       desc: 'Đổi từ ' + points.toLocaleString('vi-VN') + ' điểm · dùng cho cafe & mỹ phẩm · dùng kèm voucher khác',
       meta: points.toLocaleString('vi-VN') + ' điểm',
       value: Math.round(vndForPoints(points) / 1000) + 'k',

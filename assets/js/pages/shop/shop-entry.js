@@ -105,16 +105,16 @@
     (function () {
       var D = window.COSMO8_SHOP_DATA || {}, price = document.querySelector('.pd-price'); if (!price) return;
       var IC = {
-        pct: '<svg viewBox="0 0 24 24"><path d="M19 5 5 19"/><circle cx="7" cy="7" r="2.2"/><circle cx="17" cy="17" r="2.2"/></svg>',
+        pct: '<svg viewBox="0 0 24 24"><path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"/><path d="m15 9-6 6M9 9h.01M15 15h.01"/></svg>',
         gift: GIFT,
-        ship: '<svg viewBox="0 0 24 24"><path d="M3 6h11v10H3zM14 9h4l3 3.5V16h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg>'
+        ship: '<svg viewBox="0 0 24 24"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2M15 18H9M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>'
       };
       var own = [], general = [];
       (D.autoPromotions || []).forEach(function (pr) {
         if (pr.category) { if (pr.category === product.category) own.push({ k: pr.bundle ? 'gift' : 'pct', t: pr.title, d: pr.desc }); }
         else general.push({ k: 'pct', t: pr.title, d: pr.desc });
       });
-      var rows = own.concat(general).concat([{ k: 'ship', t: 'Miễn phí giao hàng', d: 'Đơn từ ' + fmt(S.freeShipThreshold) + ' (Tiêu chuẩn, Tiết kiệm, Nhanh).' }]);
+      var rows = own.concat(general).concat([{ k: 'ship', t: 'Miễn phí giao hàng', d: 'Đơn từ ' + fmt(S.freeShipThreshold) + ' · Tiêu chuẩn, Tiết kiệm, Nhanh' }]);
       price.insertAdjacentHTML('afterend', '<div class="pd-promos" aria-label="Ưu đãi">' + rows.map(function (r) {
         return '<div class="pd-promo is-' + r.k + '"><span class="pd-promo-ic">' + IC[r.k] + '</span><span class="pd-promo-copy"><strong>' + esc(r.t) + '</strong><small>' + esc(r.d) + '</small></span></div>';
       }).join('') + '</div>');
