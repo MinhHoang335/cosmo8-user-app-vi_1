@@ -17,6 +17,7 @@
     a.innerHTML = CART + '<span class="shop-cart-badge" id="shopCartBadge" hidden>0</span>';
     return a;
   }
+  window.c8RefreshCartBadge = function () { refreshBadge(); };
   function refreshBadge() {
     var b = document.getElementById('shopCartBadge'); if (!b) return;
     var n = S.cartCount(); b.hidden = !n; b.textContent = n > 99 ? '99+' : n;
@@ -53,7 +54,7 @@
     if ((p.variants || []).length > 1) { openBuy(p, 'cart'); return; }
     var v = firstVariant(p);
     if (!S.onlineAvail(p, v)) { if (window.appToast) window.appToast.error('Sản phẩm tạm hết hàng'); return; }
-    S.addToCart(p.id, v, 1); refreshBadge();
+    S.addToCart(p.id, v, 1); refreshBadge(); if (window.c8SyncCardQty) window.c8SyncCardQty();
     if (btn && window.appFx) window.appFx.bump(btn);
     if (window.appToast) window.appToast.success('Đã thêm vào giỏ hàng');
   }
@@ -67,6 +68,7 @@
       if (!p) return;
       var b = document.createElement('button');
       b.type = 'button'; b.className = 'catalog-add'; b.setAttribute('aria-label', 'Thêm ' + p.name + ' vào giỏ');
+      b.dataset.pid = p.id; b.dataset.vid = firstVariant(p) || '';
       b.innerHTML = CART + '<span>+</span>';
       if (!S.onlineAvail(p, firstVariant(p))) { b.disabled = true; b.title = 'Tạm hết hàng'; }
       b.addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); quickAdd(p, b); }, true);

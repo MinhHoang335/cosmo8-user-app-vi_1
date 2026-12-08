@@ -16,49 +16,27 @@
     });
   }
 
-  /* BR user-app 08-products PR30 (PM chốt 2026-08-12) — bề mặt khách chỉ có HAI trạng thái:
-     còn hoặc hết. `SẮP HẾT` vẫn là khả dụng (BR-08 FN6a) và vẫn đếm vào N, nhưng ⛔ KHÔNG có
-     nhãn riêng: nó gộp vào `Available`. Ba mức đầy đủ là của màn nhân viên (BR-14 PD31), không
-     phải của app khách. ⛔ Không hiện số lượng, ⛔ không hiện mốc thời gian (PR23). */
-  var BADGE = {
-    in:  { cls: 'badge-success', text: 'Available' },
-    low: { cls: 'badge-success', text: 'Available' },
-    out: { cls: 'badge-neutral', text: 'Unavailable' }
-  };
-  /* PR32 — cửa hàng ĐANG HOẠT ĐỘNG mà chưa có bản ghi tồn cho phiên bản này: vẫn LIỆT KÊ,
-     ⛔ không gán nhãn nào (không `Unavailable`, không `Available`), và không tính vào N. */
-  var NO_BADGE = null;
-
+  /* v2.1.2 — Figma "Tình trạng tại cửa hàng": app khách chỉ hiện 3 trạng thái theo mức tồn của POS
+     (Có hàng / Sắp hết / Hết hàng), không có số lượng. Cửa hàng chưa có bản ghi tồn: không gắn nhãn. */
+  var ST = window.COSMO8_STOCK;
+  var BADGE = { in: ['is-in', 'Có hàng'], low: ['is-low', 'Sắp hết'], out: ['is-out', 'Hết hàng'] };
+  function labelOf(store) { return BADGE[ST.levelAt(product, store.id, variant.id)] || null; }
+  var IC_STORE = '<svg viewBox="0 0 24 24"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4M2 7h20M22 7v3a2 2 0 0 1-2 2a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 16 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 12 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 8 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 4 12a2 2 0 0 1-2-2V7"/></svg>';
   function storeMarkup(store) {
-    var level = window.COSMO8_STOCK.levelAt(product, store.id, variant.id);
-    var badge = level === 'unknown' ? NO_BADGE : (BADGE[level] || BADGE.out);
-    return '<a class="sa-store" href="../stores/store-detail.html?store=' + encodeURIComponent(store.id) +
-      '" data-store-row data-level="' + escapeHtml(level) + '"><div class="sa-store-body"><div class="sa-store-name">' + escapeHtml(store.name) +
-      '</div><div class="sa-store-addr">' + escapeHtml(store.address) +
-      '</div><div class="sa-store-dist">' + escapeHtml(store.distance) +
-      ' away</div></div>' +
-      (badge ? '<span class="badge ' + badge.cls + '">' + badge.text + '</span>' : '') + '</a>';
+    var b = labelOf(store);
+    return '<a class="c8-sa-row' + (b && b[0] === 'is-out' ? ' is-out' : '') + '" href="../stores/store-detail.html?store=' + encodeURIComponent(store.id) + '" data-store-row data-level="' + escapeHtml(b ? b[0].slice(3) : 'unknown') + '">' + IC_STORE +
+      '<span class="c8-sa-copy"><strong>' + escapeHtml(store.name) + '</strong><span>' + escapeHtml(String(store.address || '').replace(/, (TP\.? ?)?(Hồ Chí Minh|HCM)$/i, '') + ' · ' + store.distance) + '</span></span>' +
+      (b ? '<span class="c8-sa-badge ' + b[0] + '">' + b[1] + '</span>' : '') + '<svg class="c8-sa-chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></a>';
   }
-
-  var cover = window.COSMO8_STOCK.coverage(product, variant.id);
+  var cover = ST.coverage(product, variant.id);
   var inStock = cover.available > 0;
-  var status = document.getElementById('saSharedStock');
-
-  document.title = 'COSMO8 · ' + product.name + ' ' + variant.name + ' availability';
-  document.querySelector('.sa-head-brand').textContent = product.brand;
-  document.querySelector('.sa-head-name').textContent = product.name;
-  var variantNode = document.getElementById('saVariant');
-  if (variantNode && variant.name) {
-    variantNode.textContent = variant.name;
-    variantNode.hidden = false;
-  }
+  document.title = 'COSMO8 · ' + product.name + ' · Tình trạng tại cửa hàng';
+  var tt = document.getElementById('saTopTitle'); if (tt) tt.textContent = 'Tình trạng tại cửa hàng';
+  var page = document.querySelector('.sa-page');
+  page.innerHTML = '<div class="c8-sa-head"><span class="c8-sa-thumb">' + (product.image ? '<img src="' + escapeHtml(product.image) + '" alt="">' : '') + '</span><span><small>' + escapeHtml(product.brand) + '</small><strong>' + escapeHtml(product.name) + '</strong></span></div>' +
+    (variants.length > 1 ? '<div class="c8-sa-variants">' + variants.map(function (v) { return '<a class="chip' + (v.id === variant.id ? ' active' : '') + '" href="?product=' + encodeURIComponent(product.id) + '&variant=' + encodeURIComponent(v.id) + '">' + escapeHtml(v.name) + '</a>'; }).join('') + '</div>' : '') +
+    '<div class="c8-sa-sum' + (inStock ? '' : ' is-out') + '" id="saSharedStock" role="status"><strong id="saStatusTitle">' + (inStock ? 'Có hàng ở ' + cover.available + '/' + cover.total + ' cửa hàng' : 'Tạm hết ở tất cả cửa hàng') + '</strong><p id="saStatusCopy">' + (inStock ? 'Tồn kho tính theo từng cửa hàng và từng phân loại. Hàng không giữ trước, bạn đến mua trực tiếp tại quầy.' : 'Phân loại này đang hết ở cả ' + cover.total + ' cửa hàng COSMO8.') + '</p></div>' +
+    '<div class="c8-sa-legend"><span class="c8-sa-badge is-in">Có hàng</span><span class="c8-sa-badge is-low">Sắp hết</span><span class="c8-sa-badge is-out">Hết hàng</span></div>' +
+    '<div class="c8-sa-list" id="saList">' + cover.stores.map(storeMarkup).join('') + '</div>';
   document.getElementById('availabilityBack').href = './product-detail.html?product=' + encodeURIComponent(product.id) + '&back';
-  status.classList.toggle('is-unavailable', !inStock);
-  document.getElementById('saStatusTitle').textContent = inStock
-    ? 'Available at ' + cover.available + ' of ' + cover.total + ' stores'
-    : 'Temporarily unavailable';
-  document.getElementById('saStatusCopy').textContent = inStock
-    ? 'Counted for ' + variant.name + ' at each store — check the list before you travel.'
-    : 'This size is currently unavailable across all ' + cover.total + ' COSMO8 stores.';
-  document.getElementById('saList').innerHTML = cover.stores.map(storeMarkup).join('');
 })();

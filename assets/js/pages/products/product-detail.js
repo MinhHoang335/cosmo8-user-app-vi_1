@@ -96,8 +96,54 @@
     }).join('');
   }
 
+  /* v2.1.1 — "Thường mua cùng" xếp theo điểm liên quan (0–100) với sản phẩm đang xem:
+     1. Mua cùng thật (40): số đơn của khách có cả 2 sản phẩm (đơn mỹ phẩm lưu trong app).
+     2. Bổ trợ quy trình (25): bước kế tiếp/liền trước trong routine (Làm sạch → Toner → Tinh chất/Serum → Kem dưỡng → Chống nắng/Mặt nạ);
+        cùng danh mục bị loại (là sản phẩm thay thế, không phải mua cùng).
+     3. Cùng công dụng/vấn đề da (20): trùng nhóm hoạt chất chính (làm dịu, cấp ẩm, sáng da, mụn/lỗ chân lông, phục hồi, chống nắng).
+     4. Cùng thương hiệu/dòng (10).
+     5. Cùng tầm giá (5): chênh không quá ±50%.
+     Chỉ lấy sản phẩm còn bán (inStock ≠ false); hoà điểm thì giữ thứ tự gợi ý gốc (`related`). */
+  function relatedByRelevance(p, n) {
+    var P = window.COSMO8_PRODUCTS, all = (P.all ? P.all() : []).filter(function (x) { return x.id !== p.id && x.inStock !== false; });
+    var MAKEUP = /^(lip|cushion|eye|makeup)$/;
+    var STEP = { cleanser: 1, toner: 2, essence: 3, serum: 3, cream: 4, sunscreen: 5, mask: 5 };
+    var CONCERN = { soothe: /heartleaf|centella|madecass|panthenol|allantoin|chamomile|cica|mugwort|beta-glucan|bí đao/i, hydrate: /hyaluron|betaine|glycerin|birch|trehalose|water|ceramide/i, bright: /niacinamide|arbutin|rice|vitamin c|galactomyces|gluta/i, acne: /bha|salicyl|pore|blemish|tea tree|heartleaf pore/i, repair: /pdrn|snail|peptide|b5|repair|adenosine|retin/i, uv: /uv|spf|sun/i };
+    function concerns(x) { var t = [x.name || ''].concat((x.ingredients || []).map(function (i) { return i[0]; })).join(' '); return Object.keys(CONCERN).filter(function (k) { return CONCERN[k].test(t); }); }
+    function price(x) { return parseInt(String(x.price || '0').replace(/\D/g, ''), 10) || 0; }
+    var co = {};
+    try {
+      (JSON.parse(localStorage.getItem('cosmo8-shop-orders-v1') || '[]') || []).forEach(function (o) {
+        var ids = (o.lines || []).map(function (l) { return l.productId; });
+        if (ids.indexOf(p.id) === -1) return;
+        ids.forEach(function (id) { if (id !== p.id) co[id] = (co[id] || 0) + 1; });
+      });
+    } catch (e) {}
+    var maxCo = Math.max.apply(null, [0].concat(Object.keys(co).map(function (k) { return co[k]; })));
+    var myC = concerns(p), mySt = STEP[p.category], myPr = price(p), seed = p.related || [];
+    return all.map(function (x) {
+      var sc = 0;
+      if (maxCo) sc += 40 * (co[x.id] || 0) / maxCo;
+      var grp = function (c) { return c === 'essence' ? 'serum' : c; };
+      if (grp(x.category) === grp(p.category) && x.category !== 'tools') return null;   /* cùng bước = sản phẩm thay thế */
+      var st = STEP[x.category];
+      if (mySt && st) { var d = Math.abs(st - mySt); sc += d === 1 ? 25 : d === 2 ? 15 : 8; }
+      else if (x.category === 'tools' && /toner|cleanser/.test(p.category) || p.category === 'tools' && /toner|cleanser/.test(x.category)) sc += 20;
+      else if (MAKEUP.test(p.category) && MAKEUP.test(x.category)) sc += 25;                       /* trang điểm đi cùng trang điểm */
+      else if (MAKEUP.test(p.category) && x.category === 'cleanser' && /oil|tẩy trang|cleansing/i.test(x.name)) sc += 20; /* tẩy trang */
+      else if (MAKEUP.test(p.category) || MAKEUP.test(x.category)) return null;                   /* trang điểm ↔ dưỡng da: không liên quan */
+      var xc = concerns(x), inter = xc.filter(function (k) { return myC.indexOf(k) !== -1; }).length, uni = xc.concat(myC).filter(function (k, i, a) { return a.indexOf(k) === i; }).length;
+      if (uni) sc += 20 * inter / uni;
+      if (x.brand && x.brand === p.brand) sc += 10;
+      var xp = price(x); if (myPr && xp && Math.abs(xp - myPr) / myPr <= 0.5) sc += 5;
+      return { x: x, sc: sc, seed: seed.indexOf(x.id) === -1 ? 99 : seed.indexOf(x.id) };
+    }).filter(function (r) { return r && r.sc >= 12; }).sort(function (a, b) { return b.sc - a.sc || a.seed - b.seed; })
+      /* đa dạng: mỗi danh mục 1 sản phẩm (serum + essence tính chung 1 bước) */
+      .filter(function (r, i, arr) { var g = function (c) { return c === 'essence' ? 'serum' : c; }; return !arr.slice(0, i).some(function (q) { return g(q.x.category) === g(r.x.category); }); })
+      .slice(0, n).map(function (r) { return r.x; });
+  }
   function renderRelated() {
-    var related = product.related.map(window.COSMO8_PRODUCTS.byId).filter(Boolean);
+    var related = relatedByRelevance(product, 3);
     document.getElementById('productRelated').innerHTML = related.map(function (item) {
       return '<a href="./product-detail.html?product=' + encodeURIComponent(item.id) + '" class="pd-related-card"><div class="pd-related-visual tint-' +
         item.tint + '">' + visualMarkup(item) + '</div><span class="pd-related-brand">' + escapeHtml(item.brand) +

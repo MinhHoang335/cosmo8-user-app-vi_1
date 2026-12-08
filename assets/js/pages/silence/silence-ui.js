@@ -67,16 +67,16 @@
       m.classList.toggle('is-called', !!call);
       var t = m.querySelector('[data-so-call-title]'), sub = m.querySelector('[data-so-call-sub]');
       if (t) t.textContent = call ? svc.CALL_STATUS[call.status] : 'Gọi NV';
-      if (sub) sub.textContent = mmss(b.remainingMs);
-      m.setAttribute('aria-label', (call ? 'Yêu cầu hỗ trợ: ' + svc.CALL_STATUS[call.status] : 'Gọi nhân viên tới ' + b.location.label) + ', còn ' + mmss(b.remainingMs));
+      if (sub) sub.textContent = ''; /* v2.1.1: không hiện đếm ngược trong app khách */
+      m.setAttribute('aria-label', (call ? 'Yêu cầu hỗ trợ: ' + svc.CALL_STATUS[call.status] : 'Gọi nhân viên tới ' + b.location.label) + '');
     });
     if (!b.visible || mergedVisible()) { el.hidden = true; }
     else {
       el.hidden = false;
       el.classList.toggle('is-called', !!call);
       el.querySelector('strong').textContent = call ? svc.CALL_STATUS[call.status] : 'Gọi nhân viên';
-      el.querySelector('.so-bubble-sub').textContent = (call ? b.location.short + ' · ' : b.location.short + ' · còn ') + mmss(b.remainingMs);
-      el.setAttribute('aria-label', (call ? 'Yêu cầu hỗ trợ: ' + svc.CALL_STATUS[call.status] : 'Gọi nhân viên tới ' + b.location.label) + ', còn ' + mmss(b.remainingMs));
+      el.querySelector('.so-bubble-sub').textContent = b.location.short;
+      el.setAttribute('aria-label', (call ? 'Yêu cầu hỗ trợ: ' + svc.CALL_STATUS[call.status] : 'Gọi nhân viên tới ' + b.location.label) + '');
     }
     if (call && lastCallStatus && lastCallStatus !== call.status) toast('Yêu cầu hỗ trợ: ' + svc.CALL_STATUS[call.status], 'info');
     lastCallStatus = call ? call.status : null;

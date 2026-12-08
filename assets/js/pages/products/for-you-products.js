@@ -85,3 +85,40 @@
   }
   Array.prototype.forEach.call(document.querySelectorAll('[data-product-card], [data-for-you]'), deco);
 })();
+
+/* v2.1.1 — Thẻ sản phẩm: khi đã có trong giỏ, nút + chuyển thành bộ đếm (− số lượng +) theo kiểu Stepper của Figma. */
+(function () {
+  var S = window.shopState; if (!S) return;
+  function qtyOf(pid) { return S.cart().filter(function (l) { return l.productId === pid; }).reduce(function (n, l) { return n + l.qty; }, 0); }
+  function sync() {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-product-card], [data-for-you]'), function (card) {
+      var src = card._orig || card, add = src.querySelector('.catalog-add'); if (!add || !add.dataset.pid) return;
+      var v = card.querySelector('.catalog-product-visual'); if (!v) return;
+      var n = qtyOf(add.dataset.pid), st = v.querySelector('.c8-qty-step'), own = v.querySelector('.catalog-add');
+      if (!n) { if (st) st.remove(); if (own) own.hidden = false; return; }
+      if (!st) { st = document.createElement('span'); st.className = 'c8-qty-step'; st.innerHTML = '<button type="button" data-q="-1" aria-label="Bớt 1">−</button><b></b><button type="button" data-q="1" aria-label="Thêm 1">+</button>'; v.appendChild(st); }
+      st.dataset.pid = add.dataset.pid; st.dataset.vid = add.dataset.vid || '';
+      st.querySelector('b').textContent = n; if (own) own.hidden = true;
+    });
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.c8-qty-step [data-q]'); if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    var st = b.closest('.c8-qty-step'), pid = st.dataset.pid, d = +b.getAttribute('data-q');
+    if (d > 0) { S.addToCart(pid, st.dataset.vid, 1); }
+    else {
+      var c = S.cart(), l = c.filter(function (x) { return x.productId === pid; })[0];
+      if (l) { l.qty -= 1; if (l.qty <= 0) c.splice(c.indexOf(l), 1); S.saveCart(c); }
+    }
+    if (window.c8RefreshCartBadge) window.c8RefreshCartBadge();
+    sync();
+  }, true);
+  ['pointerdown', 'mousedown', 'touchstart'].forEach(function (t) { document.addEventListener(t, function (e) { if (e.target.closest && e.target.closest('.c8-qty-step')) e.stopPropagation(); }, true); });
+  window.c8SyncCardQty = sync;
+  /* Mọi đường thêm vào giỏ (kể cả qua sheet chọn phân loại) đều cập nhật bộ đếm. */
+  ['addToCart', 'saveCart'].forEach(function (k) { var f = S[k]; S[k] = function () { var r = f.apply(this, arguments); setTimeout(sync, 0); return r; }; });
+  sync();
+  window.addEventListener('pageshow', sync);
+  window.addEventListener('storage', sync);
+})();
+

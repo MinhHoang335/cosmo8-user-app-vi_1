@@ -89,7 +89,19 @@
     document.getElementById('statusActions').innerHTML = actions;
     (function () {
       var tl = document.getElementById('statusTimeline'), meta = document.querySelector('.cafe-status-meta'), act = document.getElementById('statusActions');
-      if (tl && meta && meta.parentNode !== tl.parentNode) { var box = document.createElement('section'); box.className = 'c8-status-meta'; box.appendChild(meta); tl.insertAdjacentElement('afterend', box); box.insertAdjacentElement('afterend', act); }
+      /* v2.1.1: chỉ tạo thẻ thông tin 1 lần (trước đây mỗi lần vẽ lại sinh thêm 1 thẻ rỗng). */
+      var box = document.querySelector('.c8-status-meta');
+      if (tl && meta && !box) { box = document.createElement('section'); box.className = 'c8-status-meta'; box.appendChild(meta); tl.insertAdjacentElement('afterend', box); box.insertAdjacentElement('afterend', act); }
+      Array.prototype.forEach.call(document.querySelectorAll('.c8-status-meta'), function (b) { if (b !== box) b.remove(); });
+      /* Figma: món, giảm giá và tổng tiền nằm chung thẻ thông tin đơn. */
+      if (box) {
+        var bl = box.querySelector('.c8-status-bill'); if (!bl) { bl = document.createElement('div'); bl.className = 'c8-status-bill'; box.appendChild(bl); }
+        var disc = (order.autoPromotion ? order.autoPromotion.amount : 0) + (order.voucher ? order.voucher.amount : 0) + (order.pointVoucher ? order.pointVoucher.amount : 0);
+        var paid = /paid/.test(order.payment.status || '');
+        bl.innerHTML = order.lines.map(function (line) { return '<div><span>' + esc(state.lineName ? state.lineName(line) : 'Món') + ' x' + line.qty + '</span><strong>' + fmt(state.lineUnitPrice(line) * line.qty) + '</strong></div>'; }).join('') +
+          (disc ? '<div><span>Giảm giá</span><strong>−' + fmt(disc) + '</strong></div>' : '') +
+          '<div class="is-total"><span>' + (paid ? 'Đã thanh toán' : 'Tổng thanh toán') + ' (' + esc(String(order.payment.label || '').replace('Chuyển khoản ngân hàng (VietQR)', 'VietQR')) + ')</span><strong>' + fmt(order.total) + '</strong></div>';
+      }
     })();
     var cancelBtn = document.getElementById('cancelOrderBtn');
     if (cancelBtn) cancelBtn.addEventListener('click', askCancel);
@@ -112,7 +124,7 @@
     (order.history || []).forEach(function (h) { times[h.status] = new Date(h.at).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }); });
     document.getElementById('statusTimeline').innerHTML = steps.map(function (s, i) {
       var cls = i < currentIndex ? 'is-done' : i === currentIndex ? 'is-current' : '';
-      return '<div class="cafe-timeline-step ' + cls + '"><span class="cafe-timeline-dot" aria-hidden="true"></span><span class="cafe-timeline-label">' + esc(s.label) + (times[s.id] && i <= currentIndex ? ' · ' + times[s.id] : '') + '<small>' + esc(s.detail) + '</small></span></div>';
+      return '<div class="cafe-timeline-step ' + cls + '"><span class="cafe-timeline-dot" aria-hidden="true"></span><span class="cafe-timeline-label">' + esc(s.label) + '<small>' + (times[s.id] && i <= currentIndex ? times[s.id] + ' · ' : '') + esc(s.detail) + '</small></span></div>';
     }).join('');
 
     /* Thanh toán */

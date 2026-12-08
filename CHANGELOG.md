@@ -1,5 +1,16 @@
 # COSMO8 User App — Changelog
 ## Vercel connect
+## 2.1.2 (08/12/2026)
+**Tình trạng tại cửa hàng — bỏ số lượng tồn giả lập**
+- Bỏ phần số lượng tồn kho demo đã thêm ở 2.1.1. App khách chỉ hiện 3 trạng thái Có hàng / Sắp hết / Hết hàng, lấy theo mức tồn sẵn có của dữ liệu (không có số lượng).
+## 2.1.1 (08/12/2026)
+**Sửa lỗi sau khi áp Figma + Tồn kho "Sắp hết", Thành phần, Thường mua cùng**
+- Theo dõi đơn nước: hết lỗi mỗi lần trạng thái đổi lại sinh thêm 1 ô trống; món, giảm giá và tổng tiền gộp vào thẻ thông tin đơn như Figma. Nút "Chỉ đường tới quầy" chỉ mở bản đồ, không đổi trạng thái đơn (đơn demo tự chạy 5 giây/bước).
+- Sản phẩm: sau khi thêm vào giỏ, ô sản phẩm hiện bộ đếm − số lượng + (bớt về 0 thì bỏ khỏi giỏ). Với màu chủ đạo sáng, nút LỌC viền đen nền trong (hết bị bôi đen), ô tìm kiếm thẳng hàng; icon giỏ/hộp màu đen.
+- Đặt món tại quán: nút gọi nhân viên không còn hiện đếm ngược thời gian.
+- Thành phần: thẻ sản phẩm có ảnh, nhãn "Nổi bật" cho thành phần chính, chỉ hiện % ở thành phần có tỉ lệ cao nhất, mô tả tiếng Việt.
+- Tình trạng tại cửa hàng: 3 nhãn Có hàng / Sắp hết / Hết hàng theo từng chi nhánh và phân loại; giả định tồn tại chi nhánh dưới 3 là Sắp hết (không hiện số lượng). Giao diện theo Figma.
+- Thường mua cùng: xếp theo điểm liên quan — mua cùng thật trong đơn (40), bổ trợ bước routine (25, loại sản phẩm cùng bước), cùng công dụng/hoạt chất (20), cùng thương hiệu (10), cùng tầm giá ±50% (5); chỉ lấy hàng còn bán, mỗi danh mục 1 sản phẩm; son/trang điểm chỉ gợi ý trang điểm hoặc tẩy trang.
 ## 2.1.0 (08/12/2026)
 **Áp dụng giao diện Figma mới toàn app (kể cả đổi màu chủ đạo)**
 - Hệ thống thiết kế theo Figma: nút pill L/M/S, chip, công tắc, ô nhập, hàng danh sách, header tối chuyển màu, thanh điều hướng khuyết 38 + bong bóng QR; 8 màu chủ đạo (Đen, Bình minh, Cực quang, Hoàng hôn, Biển nhiệt đới, Oải hương, Đêm cực quang, Hồng) đổi cả header, thanh điều hướng, nút và thanh tiến trình. Tiền tệ hiển thị dạng "đ".
