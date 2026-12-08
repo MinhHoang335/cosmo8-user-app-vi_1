@@ -272,3 +272,9 @@
 .shop-order-wrap.has-acts .shop-order-card { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
 .shop-order-acts { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); padding: var(--sp-2) var(--sp-3); border: 1px solid var(--line); border-top: 0; border-radius: 0 0 var(--r-lg) var(--r-lg); background: var(--card); font-size: 11px; }
 .shop-order-acts .btn { flex: none; min-height: 34px; }
+/* v2.0.3 — bằng chứng đổi/trả: dung lượng từng tệp + bộ đếm giới hạn */
+.rt-ev-size { color: var(--muted); font-size: 10px; line-height: 13px; font-variant-numeric: tabular-nums; }
+.rt-ev-meta { margin: 8px 0 0; color: var(--noir); font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; }
+/* v2.0.4 — dòng "Bạn có thể hủy yêu cầu…" bám sát nút Hủy (cách khối trên 16px, cách nút 8px) */
+.rt-cancel-hint { margin: 0 !important; } /* khối cha đã có gap 16px */
+.rt-cancel-hint + .shop-actions { margin-top: -8px !important; }

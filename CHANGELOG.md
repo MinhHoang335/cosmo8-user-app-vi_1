@@ -1,5 +1,24 @@
 # COSMO8 User App — Changelog
 ## Vercel connect
+## 2.0.5 (08/12/2026)
+**Menu nước & Sản phẩm — "Dành cho bạn"**
+- Menu nước (đặt trước và đặt món tại quán) chia 3 nhóm theo thứ tự: SMOOTHIE (Pink Crush, Green Muse, Rainbow Glow, Golden Hour) → INNER BEAUTY (Spirulina, Collagen, Hyaluronic Acid, Vitamin Inner-B) → WELLNESS TEA (các món còn lại). Thanh chọn nhóm đổi theo cùng thứ tự.
+- Đầu menu có nhóm "Dành cho bạn": top 3 món khách đặt nhiều nhất (12 tháng gần nhất, không tính đơn đã hủy / chưa thanh toán; bằng số ly thì món đặt gần đây hơn lên trước). Chưa có lịch sử thì ẩn nhóm.
+- Trang Sản phẩm có nhóm "Dành cho bạn" ở đầu: top 4 sản phẩm khách mua gần đây và nhiều nhất (điểm = số lượng × hệ số độ mới: trong 30 ngày ×3, 90 ngày ×2, 12 tháng ×1), ghi "Đã mua x · ngày mua gần nhất". Nhóm ẩn khi đang lọc, tìm kiếm hoặc chọn danh mục khác.
+
+## 2.0.4 (08/12/2026)
+**Đổi/trả — hủy yêu cầu**
+- Khách hủy được yêu cầu khi hàng chưa vào quy trình tiếp nhận về cửa hàng: chưa giao cho shipper (gửi qua shipper), chưa mang tới / cửa hàng chưa nhận (gửi tại cửa hàng), cửa hàng chưa bắt đầu đổi (đổi hàng).
+- Màn hồ sơ ghi rõ "Bạn có thể hủy yêu cầu trước khi …"; khi đã không hủy được thì nêu lý do (vd. "Hàng đã giao cho bên vận chuyển…") và hướng dẫn liên hệ CSKH. Phía xử lý cũng chặn hủy sai bước.
+- Khi hủy: trả lại sản phẩm cửa hàng đang giữ để đổi, hủy lịch shipper lấy hàng, ghi thời điểm và người hủy.
+
+## 2.0.3 (08/12/2026)
+**Đổi/trả — giới hạn ảnh/video bằng chứng**
+- Ảnh: bắt buộc ít nhất 1, tối đa 6, mỗi ảnh tối đa 10 MB (JPG, PNG, HEIC); ảnh JPG/PNG được nén tự động về cạnh dài 1920px trước khi gửi.
+- Video: tối đa 1, tối đa 60 giây và 50 MB (MP4, MOV). Tổng mỗi yêu cầu tối đa 100 MB.
+- Lý do "Thiếu hàng" và "Giao sai sản phẩm" bắt buộc có 1 video quay lúc mở hộp.
+- Mỗi tệp hiện dung lượng (và thời lượng với video); bộ đếm "Ảnh x/6 · Video x/1 · dung lượng / 100 MB"; tệp không hợp lệ bị loại kèm thông báo cụ thể. Phía xử lý kiểm tra lại các giới hạn khi tạo hồ sơ.
+
 ## 2.0.2 (08/12/2026)
 **Sửa lỗi**
 - Cài đặt: nút quay lại về đúng trang trước — mở từ lối tắt Trang chủ thì về Trang chủ, mở từ trang Tôi thì về Tôi (trước đây luôn về Tôi).

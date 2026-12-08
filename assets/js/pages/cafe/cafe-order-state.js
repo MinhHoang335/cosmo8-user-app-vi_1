@@ -557,6 +557,21 @@
     getDemoNow: function () { try { return localStorage.getItem(DEMO_NOW_KEY) || ''; } catch (e) { return ''; } },
     setDemoNow: function (v) { try { if (v) localStorage.setItem(DEMO_NOW_KEY, v); else localStorage.removeItem(DEMO_NOW_KEY); } catch (e) {} },
     currentCustomerId: currentCustomerId,
+    /* v2.0.5 — "Dành cho bạn": top món chính khách này hay đặt nhất (12 tháng gần nhất; đơn đã hủy / chưa thanh toán không tính).
+       Xếp theo tổng số ly đã đặt, bằng nhau thì món đặt gần đây hơn lên trước. Trả về mảng productId. */
+    topDrinks: function (n) {
+      var since = Date.now() - 365 * 864e5, stat = {};
+      this.getOrders().forEach(function (o) {
+        if (!isMine(o) || o.status === 'cancelled' || o.status === 'awaiting_payment') return;
+        var at = Date.parse(o.createdAt) || 0; if (at < since) return;
+        (o.lines || []).forEach(function (l) {
+          if (!itemById(l.productId)) return;
+          var x = stat[l.productId] || (stat[l.productId] = { id: l.productId, qty: 0, last: 0 });
+          x.qty += l.qty || 1; x.last = Math.max(x.last, at);
+        });
+      });
+      return Object.keys(stat).map(function (k) { return stat[k]; }).sort(function (a, b) { return b.qty - a.qty || b.last - a.last; }).slice(0, n || 3).map(function (x) { return x.id; });
+    },
     channel: CHANNEL,
     statusLabel: function (status) {
       return { awaiting_payment: 'Chờ thanh toán', placed: 'Đã đặt', making: 'Thực hiện món', ready: 'Sẵn sàng', done: 'Hoàn thành', cancelled: 'Đã hủy' }[status] || 'Đã đặt';

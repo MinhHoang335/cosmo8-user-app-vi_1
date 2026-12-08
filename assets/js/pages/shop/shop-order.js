@@ -282,7 +282,11 @@
     else if (r.status === 'rejected') h += '<div class="st-cancel-note">Nếu chưa đồng ý, bạn có thể khiếu nại qua CSKH ' + S.RT_POLICY.hotline + ' (8:00–22:00).</div>';
     var a = '';
     if (r.status === 'rejected' && r.rejectStage === 'inspection' && !r.failChoice) a += '<button class="btn btn-lg btn-secondary" type="button" data-rta="takeback">Nhận lại hàng</button><button class="btn btn-lg btn-primary" type="button" data-rta="complain">Khiếu nại CSKH</button>';
-    if (['submitted', 'reviewing', 'approved_ship', 'approved_visit'].indexOf(r.status) !== -1 && !r.pickedUpAt) a += '<button class="btn btn-lg btn-danger-soft" type="button" data-rta="cancel">Hủy yêu cầu</button>';
+    var cc = S.canCancelReturn(r);
+    if (cc.ok) a += '<button class="btn btn-lg btn-danger-soft" type="button" data-rta="cancel">Hủy yêu cầu</button>';
+    /* v2.0.4: nói rõ còn hủy tới khi nào / vì sao không hủy được nữa */
+    if (cc.ok) h += '<p class="rt-hint rt-cancel-hint">Bạn có thể hủy yêu cầu ' + esc(cc.until) + '.</p>';
+    else if (['in_transit', 'received', 'inspecting', 'exchanging'].indexOf(r.status) !== -1) h += '<p class="rt-hint rt-cancel-hint">' + esc(cc.reason) + '</p>';
     if (!a) a = '<button class="btn btn-lg btn-secondary" type="button" data-rta="contact">Liên hệ CSKH</button>';
     h += '<div class="shop-actions">' + a + '</div>';
     var ops = rtDemoOps(r);
@@ -299,7 +303,7 @@
     var act = b.getAttribute('data-rta'), r = S.getReturn(q.get('rt'));
     if (act === 'contact') { if (window.appToast) window.appToast.info('Hotline CSKH: ' + S.RT_POLICY.hotline + ' (8:00–22:00)'); return; }
     if (act === 'takeback' || act === 'complain') { svc.returnFailChoice(r.id, act === 'takeback' ? 'take_back' : 'complain'); if (window.appToast) window.appToast.info(act === 'takeback' ? 'Cửa hàng sẽ liên hệ giao trả hàng' : 'Đã gửi khiếu nại tới CSKH'); renderRt(); return; }
-    if (act === 'cancel') ui.confirm({ title: 'Hủy yêu cầu ' + r.id + '?', text: 'Bạn có thể gửi yêu cầu mới nếu vẫn còn trong hạn đổi/trả (' + vt(r.deadline) + ').', confirmLabel: 'Hủy yêu cầu', cancelLabel: 'Không' }).then(function (y) { if (!y) return; try { svc.cancelReturn(r.id); } catch (er) { if (window.appToast) window.appToast.error(er.message); } renderRt(); });
+    if (act === 'cancel') ui.confirm({ title: 'Hủy yêu cầu ' + r.id + '?', text: (r.type === 'exchange' && r.exchange && r.exchange.reservedAt ? 'Sản phẩm cửa hàng đang giữ để đổi sẽ được trả lại. ' : r.pickup ? 'Lịch shipper lấy hàng sẽ được hủy. ' : '') + 'Bạn có thể gửi yêu cầu mới nếu vẫn còn trong hạn đổi/trả (' + vt(r.deadline) + ').', confirmLabel: 'Hủy yêu cầu', cancelLabel: 'Không' }).then(function (y) { if (!y) return; try { svc.cancelReturn(r.id); } catch (er) { if (window.appToast) window.appToast.error(er.message); } renderRt(); });
   });
 
   /* ── Tạo hồ sơ ── */
@@ -315,7 +319,8 @@
     if (!F.type) e.push('Chọn loại yêu cầu');
     if (!reason) e.push('Chọn lý do');
     if (reason && reason.id === 'change_mind' && !F.ack) e.push('Xác nhận điều kiện hàng đổi ý');
-    if (!F.evidence.length) e.push('Thêm ít nhất 1 ảnh/video');
+    if (!F.evidence.length) e.push('Thêm ít nhất 1 ảnh');
+    else S.evidenceErrors(F.evidence, F.reasonId).forEach(function (m) { e.push(m.replace(/\.$/, '')); });
     if (F.type === 'refund') {
       if (!F.method) e.push('Chọn cách gửi hàng');
       if (F.method === 'courier' && (!F.pickupDate || !F.pickupSlot)) e.push('Chọn lịch shipper lấy hàng');
@@ -330,16 +335,64 @@
     }
     return e;
   }
+  /* v2.0.3 — Đọc tệp bằng chứng: ảnh JPG/PNG được nén về cạnh dài 1920px (JPEG 0,85) trước khi gửi;
+     HEIC trình duyệt không giải mã được → giữ nguyên (production nén ở app). Video: đọc thời lượng để chặn quá 60 giây;
+     nén 720p làm ở bước tải lên thật (bản demo chỉ kiểm tra). */
   function makeThumb(file) {
     return new Promise(function (resolve) {
-      var meta = { name: file.name, type: file.type || '', size: file.size, uploadedAt: new Date().toISOString(), thumb: null };
-      if (!/^image\//.test(file.type)) { resolve(meta); return; }
+      var kind = S.evKind(file);
+      var meta = { name: file.name, type: file.type || '', size: file.size, originalSize: file.size, uploadedAt: new Date().toISOString(), thumb: null, duration: null };
+      if (kind === 'video') {
+        var v = document.createElement('video'), url = URL.createObjectURL(file), done = false;
+        var fin = function () { if (done) return; done = true; URL.revokeObjectURL(url); resolve(meta); };
+        v.preload = 'metadata'; v.onloadedmetadata = function () { if (isFinite(v.duration)) meta.duration = Math.round(v.duration); fin(); }; v.onerror = fin; setTimeout(fin, 4000);
+        v.src = url; return;
+      }
+      if (kind !== 'image' || /\.hei[cf]$/i.test(file.name) || /hei[cf]/.test(file.type)) { resolve(meta); return; }
       var rd = new FileReader();
-      rd.onload = function () { var img = new Image(); img.onload = function () { try { var c = document.createElement('canvas'), k = 120 / Math.max(img.width, img.height); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); meta.thumb = c.toDataURL('image/jpeg', 0.7); } catch (e) {} resolve(meta); }; img.onerror = function () { resolve(meta); }; img.src = rd.result; };
+      rd.onload = function () {
+        var img = new Image();
+        img.onload = function () {
+          try {
+            var c = document.createElement('canvas'), k = 120 / Math.max(img.width, img.height);
+            c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); meta.thumb = c.toDataURL('image/jpeg', 0.7);
+            var z = Math.min(1, S.RT_EVIDENCE.imageMaxEdge / Math.max(img.width, img.height));
+            var big = document.createElement('canvas'); big.width = Math.round(img.width * z); big.height = Math.round(img.height * z);
+            big.getContext('2d').drawImage(img, 0, 0, big.width, big.height);
+            var b64 = big.toDataURL('image/jpeg', 0.85), out = Math.round((b64.length - b64.indexOf(',') - 1) * 3 / 4);
+            if (out < meta.size) { meta.size = out; meta.compressed = true; }
+          } catch (e) {}
+          resolve(meta);
+        };
+        img.onerror = function () { resolve(meta); };
+        img.src = rd.result;
+      };
       rd.onerror = function () { resolve(meta); };
       rd.readAsDataURL(file);
     });
   }
+  function mb(n) { return n < 1048576 ? Math.max(1, Math.round(n / 1024)) + ' KB' : (n / 1048576).toLocaleString('vi-VN', { maximumFractionDigits: 1 }) + ' MB'; }
+  /* Nhận tệp mới: lọc từng tệp theo định dạng / dung lượng / số lượng / thời lượng / tổng; tệp bị loại có thông báo cụ thể. */
+  function acceptFiles(raw) {
+    var R = S.RT_EVIDENCE, msgs = [];
+    Promise.all(raw.map(makeThumb)).then(function (list) {
+      list.forEach(function (f) {
+        var kind = S.evKind(f), imgs = evCount('image'), vids = evCount('video');
+        var total = F.evidence.reduce(function (n, x) { return n + x.size; }, 0);
+        if (/^bad/.test(kind)) { msgs.push(f.name + ': chỉ nhận ảnh JPG, PNG, HEIC hoặc video MP4, MOV'); return; }
+        if (kind === 'image' && f.originalSize > R.maxImageBytes) { msgs.push(f.name + ': ảnh vượt 10 MB'); return; }
+        if (kind === 'image' && imgs >= R.maxImages) { msgs.push('Tối đa ' + R.maxImages + ' ảnh'); return; }
+        if (kind === 'video' && vids >= R.maxVideos) { msgs.push('Tối đa ' + R.maxVideos + ' video'); return; }
+        if (kind === 'video' && f.size > R.maxVideoBytes) { msgs.push(f.name + ': video vượt 50 MB'); return; }
+        if (kind === 'video' && f.duration > R.maxVideoSec) { msgs.push(f.name + ': video dài hơn 60 giây — vui lòng cắt ngắn'); return; }
+        if (total + f.size > R.maxTotalBytes) { msgs.push('Tổng dung lượng vượt 100 MB'); return; }
+        F.evidence.push(f);
+      });
+      if (msgs.length && window.appToast) window.appToast.error(msgs[0] + (msgs.length > 1 ? ' (và ' + (msgs.length - 1) + ' tệp khác)' : ''));
+      renderForm();
+    });
+  }
+  function evCount(k) { return F.evidence.filter(function (f) { return S.evKind(f) === k; }).length; }
   function summaryHtml() {
     var p = picks(), cr = S.canReturn(o);
     var h = '<div class="co-bill">' + row('Sản phẩm', p.length ? esc(p.map(function (x) { return o.lines[x.idx].name + ' ×' + x.qty; }).join(', ')) : '—') + row('Loại yêu cầu', F.type ? RT_TYPE[F.type] : '—') +
@@ -384,8 +437,10 @@
     h += '<textarea class="field-input rt-textarea" data-note maxlength="300" placeholder="Mô tả thêm (không bắt buộc)">' + esc(F.note) + '</textarea></section>';
     /* 4. Bằng chứng */
     h += '<section class="co-section"><div class="co-head"><h2 class="co-title">4. Ảnh / video <span class="rt-req">bắt buộc</span></h2></div><ul class="rt-checklist"><li>Sản phẩm và tình trạng seal</li><li>Hộp/bao bì vận chuyển và tem vận đơn</li><li>Lỗi, hàng sai/thiếu hoặc móp méo (nếu có)</li><li>Đã mở để kiểm tra: video/ảnh lúc mở hàng</li></ul>' +
-      '<div class="rt-evidence">' + F.evidence.map(function (f, i) { return '<figure class="rt-ev">' + (f.thumb ? '<img src="' + f.thumb + '" alt="">' : '<span class="rt-ev-ic">' + (/video/.test(f.type) ? IC_VIDEO : IC_CAM) + '</span>') + '<figcaption>' + esc(f.name) + '</figcaption><button type="button" class="rt-ev-x" data-ev-rm="' + i + '" aria-label="Xóa tệp">×</button></figure>'; }).join('') +
-      (F.evidence.length < 6 ? '<label class="rt-ev rt-ev-add">' + IC_CAM + '<span>Thêm ảnh/video</span><input type="file" accept="image/*,video/*" multiple data-ev-input hidden></label>' : '') + '</div></section>';
+      '<div class="rt-evidence">' + F.evidence.map(function (f, i) { return '<figure class="rt-ev">' + (f.thumb ? '<img src="' + f.thumb + '" alt="">' : '<span class="rt-ev-ic">' + (/video/.test(f.type) ? IC_VIDEO : IC_CAM) + '</span>') + '<figcaption>' + esc(f.name) + '</figcaption><span class="rt-ev-size">' + mb(f.size) + (f.duration ? ' · ' + f.duration + ' giây' : '') + '</span><button type="button" class="rt-ev-x" data-ev-rm="' + i + '" aria-label="Xóa tệp">×</button></figure>'; }).join('') +
+      (evCount('image') < S.RT_EVIDENCE.maxImages || evCount('video') < S.RT_EVIDENCE.maxVideos ? '<label class="rt-ev rt-ev-add">' + IC_CAM + '<span>Thêm ảnh/video</span><input type="file" accept="image/jpeg,image/png,image/heic,image/heif,.heic,.heif,video/mp4,video/quicktime,.mov" multiple data-ev-input hidden></label>' : '') + '</div>' +
+      '<p class="rt-ev-meta">Ảnh ' + evCount('image') + '/' + S.RT_EVIDENCE.maxImages + ' · Video ' + evCount('video') + '/' + S.RT_EVIDENCE.maxVideos + ' · ' + mb(F.evidence.reduce(function (n, f) { return n + f.size; }, 0)) + ' / 100 MB</p>' +
+      '<p class="rt-hint">Tối đa 6 ảnh (JPG, PNG, HEIC; tối đa 10 MB/ảnh) và 1 video (MP4, MOV; tối đa 60 giây, 50 MB). Ảnh được nén tự động trước khi gửi.' + (S.RT_EVIDENCE.videoRequiredReasons.indexOf(F.reasonId) !== -1 ? ' <b>Lý do này cần 1 video quay lúc mở hộp.</b>' : '') + '</p></section>';
     /* 5. Cách xử lý */
     if (F.type === 'refund') {
       var anyFault = reason && reason.fault;
@@ -435,9 +490,8 @@
     if (t.matches('[data-pick]')) { var i = +t.getAttribute('data-pick'); if (t.checked) F.items[i] = 1; else delete F.items[i]; F.storeId = F.type === 'exchange' ? '' : F.storeId; F.exVariant = null; renderForm(); }
     if (t.matches('[data-ack]')) { F.ack = t.checked; renderForm(); }
     if (t.matches('[data-ev-input]')) {
-      var files = Array.prototype.slice.call(t.files || []).filter(function (f) { return /^(image|video)\//.test(f.type); }).slice(0, 6 - F.evidence.length);
-      if (!files.length && t.files && t.files.length && window.appToast) window.appToast.error('Chỉ nhận ảnh hoặc video');
-      Promise.all(files.map(makeThumb)).then(function (list) { F.evidence = F.evidence.concat(list); renderForm(); });
+      acceptFiles(Array.prototype.slice.call(t.files || []));
+      t.value = '';
     }
   });
   rtView.addEventListener('input', function (e) {

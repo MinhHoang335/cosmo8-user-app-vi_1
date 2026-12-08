@@ -419,6 +419,36 @@
   var RETURNS_KEY = 'cosmo8-shop-returns-v1';
   var HOUR = 3600000;
   var RT_POLICY = { autoReceiveHours: 72, windowHours: 72, returnShipFee: 25000, tz: 'Asia/Ho_Chi_Minh', hotline: '1900 0888', visitDays: 3 };
+  /* v2.0.3 — Ràng buộc ảnh/video bằng chứng đổi/trả (Hoàng chốt 08/12/2026; dùng cho SRS):
+     ảnh: ≥1, tối đa 6, ≤10 MB/ảnh, JPG/PNG/HEIC, app nén về cạnh dài 1920px;
+     video: tối đa 1, ≤50 MB, ≤60 giây, MP4/MOV, nén về 720p (production);
+     tổng mỗi yêu cầu ≤100 MB; lý do "Thiếu hàng" / "Giao sai" bắt buộc có video mở hộp; lưu file 90 ngày sau khi đóng hồ sơ (chờ pháp chế). */
+  var RT_EVIDENCE = {
+    maxImages: 6, maxImageBytes: 10 * 1024 * 1024, imageExt: ['jpg', 'jpeg', 'png', 'heic', 'heif'], imageMaxEdge: 1920,
+    maxVideos: 1, maxVideoBytes: 50 * 1024 * 1024, maxVideoSec: 60, videoExt: ['mp4', 'mov'],
+    maxTotalBytes: 100 * 1024 * 1024, videoRequiredReasons: ['missing', 'wrong_item'], retentionDays: 90
+  };
+  function evKind(f) {
+    var ext = String(f.name || '').split('.').pop().toLowerCase(), t = String(f.type || '');
+    if (/^image\//.test(t) || RT_EVIDENCE.imageExt.indexOf(ext) !== -1) return RT_EVIDENCE.imageExt.indexOf(ext) !== -1 || /^image\/(jpeg|png|heic|heif)$/.test(t) ? 'image' : 'bad-image';
+    if (/^video\//.test(t) || RT_EVIDENCE.videoExt.indexOf(ext) !== -1) return RT_EVIDENCE.videoExt.indexOf(ext) !== -1 || /^video\/(mp4|quicktime)$/.test(t) ? 'video' : 'bad-video';
+    return 'bad';
+  }
+  /* Kiểm tra cả bộ bằng chứng; trả về danh sách lỗi (rỗng = hợp lệ). reasonId để biết có bắt buộc video không. */
+  function evidenceErrors(list, reasonId) {
+    var e = [], imgs = list.filter(function (f) { return evKind(f) === 'image'; }), vids = list.filter(function (f) { return evKind(f) === 'video'; });
+    var total = list.reduce(function (n, f) { return n + (f.size || 0); }, 0);
+    if (!imgs.length) e.push('Cần ít nhất 1 ảnh.');
+    if (imgs.length > RT_EVIDENCE.maxImages) e.push('Tối đa ' + RT_EVIDENCE.maxImages + ' ảnh.');
+    if (vids.length > RT_EVIDENCE.maxVideos) e.push('Tối đa ' + RT_EVIDENCE.maxVideos + ' video.');
+    if (list.some(function (f) { return evKind(f) === 'image' && f.size > RT_EVIDENCE.maxImageBytes; })) e.push('Ảnh vượt 10 MB.');
+    if (list.some(function (f) { return evKind(f) === 'video' && f.size > RT_EVIDENCE.maxVideoBytes; })) e.push('Video vượt 50 MB.');
+    if (list.some(function (f) { return evKind(f) === 'video' && f.duration > RT_EVIDENCE.maxVideoSec; })) e.push('Video dài hơn 60 giây — vui lòng cắt ngắn.');
+    if (list.some(function (f) { return /^bad/.test(evKind(f)); })) e.push('Chỉ nhận ảnh JPG, PNG, HEIC hoặc video MP4, MOV.');
+    if (total > RT_EVIDENCE.maxTotalBytes) e.push('Tổng dung lượng vượt 100 MB.');
+    if (RT_EVIDENCE.videoRequiredReasons.indexOf(reasonId) !== -1 && !vids.length) e.push('Lý do này cần 1 video quay lúc mở hộp.');
+    return e;
+  }
   var RT_REASONS = [
     { id: 'wrong_item', label: 'Giao sai sản phẩm / phân loại', fault: true },
     { id: 'missing', label: 'Thiếu hàng', fault: true },
@@ -518,6 +548,17 @@
     if (!rs.open) return { ok: false, expired: true, deadline: rs.deadline, reason: 'Đã hết hạn gửi yêu cầu đổi/trả (' + vnTime(rs.deadline) + ').' };
     if (!returnableLines(o).some(function (x) { return x.max > 0; })) return { ok: false, reason: 'Tất cả sản phẩm trong đơn đã có yêu cầu đổi/trả.' };
     return { ok: true, deadline: rs.deadline };
+  }
+  /* v2.0.4 — Còn hủy được không + lý do (dùng chung cho nút hủy ở app và kiểm tra phía xử lý). */
+  function canCancelReturn(r) {
+    if (!r) return { ok: false, reason: 'Không tìm thấy hồ sơ đổi/trả.' };
+    if (r.pickedUpAt || r.status === 'in_transit') return { ok: false, reason: 'Hàng đã giao cho bên vận chuyển nên không thể hủy yêu cầu. Vui lòng liên hệ CSKH nếu cần hỗ trợ.' };
+    if (['submitted', 'reviewing', 'approved_ship', 'approved_visit'].indexOf(r.status) === -1) {
+      if (RT_FINAL.indexOf(r.status) !== -1) return { ok: false, reason: 'Hồ sơ đã kết thúc.' };
+      return { ok: false, reason: 'Cửa hàng đã tiếp nhận hàng hoặc đang xử lý nên không thể hủy. Vui lòng liên hệ CSKH nếu cần hỗ trợ.' };
+    }
+    var until = r.type === 'exchange' ? 'trước khi cửa hàng bắt đầu đổi hàng cho bạn' : r.method === 'courier' ? 'trước khi giao hàng cho shipper' : 'trước khi cửa hàng nhận hàng hoàn';
+    return { ok: true, until: until };
   }
   function returnBadge(orderId) {
     var rs = returnsFor(orderId).filter(function (r) { return r.status !== 'cancelled'; });
@@ -656,6 +697,8 @@
       var reason = RT_REASONS.find(function (x) { return x.id === form.reasonId; });
       if (!reason) throw new Error('Chọn lý do đổi/trả.');
       if (!form.evidence || !form.evidence.length) throw new Error('Cần ít nhất một ảnh hoặc video.');
+      var evErr = evidenceErrors(form.evidence, reason.id); /* v2.0.3: phía xử lý kiểm tra lại, không tin dữ liệu app gửi */
+      if (evErr.length) throw new Error(evErr[0]);
       if (reason.id === 'change_mind' && !form.conditionsAck) throw new Error('Xác nhận sản phẩm còn seal, chưa sử dụng và đủ hộp/phụ kiện/quà tặng.');
       var store = null;
       if (form.type === 'exchange' || form.method === 'store') { store = stores().find(function (s) { return s.id === form.storeId; }); if (!store) throw new Error('Chọn chi nhánh.'); }
@@ -663,7 +706,7 @@
         id: nextReturnId(o), orderId: o.id, createdAt: new Date().toISOString(), deadline: cr.deadline,
         type: form.type, reasonId: reason.id, reasonLabel: reason.label, fault: reason.fault, note: String(form.note || '').slice(0, 300), conditionsAck: !!form.conditionsAck,
         items: picks.map(function (p) { var l = o.lines[p.idx]; return { idx: p.idx, productId: l.productId, variantId: l.variantId, variantName: l.variantName, name: l.name, brand: l.brand, tint: l.tint, qty: p.qty, unit: l.unit }; }),
-        evidence: form.evidence.map(function (f) { return { name: f.name, type: f.type, size: f.size, thumb: f.thumb || null, uploadedAt: f.uploadedAt || new Date().toISOString() }; }),
+        evidence: form.evidence.map(function (f) { return { name: f.name, type: f.type, kind: evKind(f), size: f.size, originalSize: f.originalSize || f.size, duration: f.duration || null, thumb: f.thumb || null, uploadedAt: f.uploadedAt || new Date().toISOString() }; }),
         method: form.type === 'exchange' ? 'store' : form.method,
         pickup: form.type === 'refund' && form.method === 'courier' ? { address: o.address, date: form.pickupDate, slot: form.pickupSlot } : null,
         store: store ? { id: store.id, name: store.name, address: store.address, hours: store.hours, phone: store.phone } : null,
@@ -704,11 +747,17 @@
       pushRt(r, 'reviewing');
       return saveReturn(r);
     },
+    /* v2.0.4 — Khách hủy được khi hàng CHƯA vào quy trình tiếp nhận về cửa hàng: chưa giao cho shipper (gửi hoàn qua shipper),
+       chưa mang tới / cửa hàng chưa nhận (gửi tại cửa hàng), chưa bắt đầu đổi tại quầy (đổi hàng). Hủy thì: trả lại hàng đang giữ để đổi,
+       hủy lịch shipper lấy hàng, ghi thời điểm + người hủy. */
     cancelReturn: function (rid) {
-      var r = getReturn(rid);
-      needStatus(r, ['submitted', 'reviewing', 'approved_ship', 'approved_visit'], 'Cửa hàng đã nhận hàng / bắt đầu xử lý nên không thể hủy. Vui lòng liên hệ CSKH.');
-      if (r.status === 'approved_ship' && r.method === 'courier' && r.tracking && r.pickedUpAt) throw new Error('Shipper đã lấy hàng, không thể hủy.');
-      pushRt(r, 'cancelled', 'Khách hủy yêu cầu');
+      var r = getReturn(rid), cc = canCancelReturn(r);
+      if (!cc.ok) throw new Error(cc.reason);
+      var now = new Date().toISOString();
+      if (r.exchange && r.exchange.reservedAt && !r.exchange.releasedAt) r.exchange.releasedAt = now;
+      if (r.pickup && !r.pickedUpAt) r.pickup.cancelledAt = now;
+      r.cancelledAt = now; r.cancelledBy = 'customer';
+      pushRt(r, 'cancelled', 'Khách hủy yêu cầu' + (r.exchange && r.exchange.releasedAt ? ' · đã trả lại hàng giữ để đổi' : '') + (r.pickup && r.pickup.cancelledAt ? ' · đã hủy lịch shipper' : ''));
       return saveReturn(r);
     },
     /* Sau khi kiểm tra không đạt: khách chọn nhận lại hàng hoặc khiếu nại. */
@@ -825,8 +874,8 @@
     readCheckout: function () { return read(CHECKOUT_KEY, {}); }, writeCheckout: function (c) { return write(CHECKOUT_KEY, c); },
     defaultAddress: function () { return clone(D.defaultAddress); },
     /* v1.6 — nhận hàng & đổi/trả */
-    receiveState: receiveState, vnTime: vnTime, RT_POLICY: RT_POLICY, RT_REASONS: RT_REASONS, rtLabel: rtLabel, RT_FINAL: RT_FINAL,
-    returnsFor: returnsFor, getReturn: getReturn, returnableLines: returnableLines, canReturn: canReturn, returnBadge: returnBadge, settle: settle,
+    receiveState: receiveState, vnTime: vnTime, RT_POLICY: RT_POLICY, RT_REASONS: RT_REASONS, RT_EVIDENCE: RT_EVIDENCE, evidenceErrors: evidenceErrors, evKind: evKind, rtLabel: rtLabel, RT_FINAL: RT_FINAL,
+    returnsFor: returnsFor, getReturn: getReturn, canCancelReturn: canCancelReturn, returnableLines: returnableLines, canReturn: canReturn, returnBadge: returnBadge, settle: settle,
     refundOptions: refundOptions, refundEta: refundEta, exchangeStores: exchangeStores, visitDays: visitDays, VISIT_SLOTS: VISIT_SLOTS, PICKUP_SLOTS: PICKUP_SLOTS
   };
   window.shopService = service;

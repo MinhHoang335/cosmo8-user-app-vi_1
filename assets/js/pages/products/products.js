@@ -220,6 +220,8 @@
 
       if (window.productExtraSort) window.productExtraSort(cards);
       if (empty) empty.classList.toggle('is-visible', shown === 0);
+      /* v2.0.5 — nhóm "Dành cho bạn" chỉ hiện khi đang xem Tất cả, không lọc / tìm kiếm. */
+      if (window.productForYouSync) window.productForYouSync(activeCategory === 'all' && shown === cards.length);
       updateFilterChrome();
     }
     window.reapplyProductFilters = applyFilter;

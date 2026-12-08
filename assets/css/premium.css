@@ -943,3 +943,18 @@ html[data-nav="back"]::view-transition-old(c8-page) { animation-name: c8-pop-out
 a.home-hero-greet { display: block; color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; }
 a.home-hero-greet:active { opacity: .7; }
 a.home-hero-greet:focus-visible { outline: 1px solid rgba(255,255,255,.6); outline-offset: 4px; border-radius: 4px; }
+
+/* ═══ v2.0.5 — Menu nước chia nhóm + "Dành cho bạn" (menu nước & Sản phẩm) ═══ */
+.cafe-menu .cafe-menu-section { grid-column: 1 / -1; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 12px 0 -2px; padding: 0; font-family: Montserrat, sans-serif; font-size: 14px; line-height: 20px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #111; }
+.cafe-menu .cafe-menu-section:first-child { margin-top: 0; }
+.cafe-menu .cafe-menu-section small { font-size: 11px; line-height: 16px; font-weight: 500; letter-spacing: 0; text-transform: none; color: #8A8A8A; white-space: nowrap; }
+.catalog-foryou { margin: 0 0 20px; }
+.catalog-foryou[hidden], .catalog-all-title[hidden] { display: none !important; }
+.catalog-section-title { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 0 12px; font-family: Montserrat, sans-serif; font-size: 14px !important; line-height: 20px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #111; }
+.catalog-section-title small { font-size: 11px; line-height: 16px; font-weight: 500; letter-spacing: 0; text-transform: none; color: #8A8A8A; white-space: nowrap; }
+.catalog-foryou-meta { font-size: 11px; line-height: 15px; color: #8A8A8A; margin: 2px 0 0; }
+:root[data-theme="dark"] .cafe-menu .cafe-menu-section, :root[data-theme="dark"] .catalog-section-title { color: #F5F5F5; }
+:root[data-theme="dark"] .cafe-menu .cafe-menu-section small, :root[data-theme="dark"] .catalog-section-title small, :root[data-theme="dark"] .catalog-foryou-meta { color: #A8A6A3; }
+/* Trang Sản phẩm có cột danh mục bên trái → tiêu đề nhóm xếp dọc (chú thích dưới tiêu đề), meta 1 dòng */
+.catalog-section-title { flex-direction: column; align-items: flex-start; gap: 2px; }
+.catalog-foryou-meta { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

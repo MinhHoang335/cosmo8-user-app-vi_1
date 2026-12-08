@@ -74,13 +74,32 @@
       '<div class="cafe-item-controls">' + controls + '</div>' +
     '</article>';
   }
+  /* v2.0.5 — Menu chia 3 nhóm theo thứ tự cố định: Smoothie → Inner Beauty → Wellness Tea (thứ tự món trong nhóm theo dữ liệu menu).
+     Xem "Tất cả": thêm nhóm "Dành cho bạn" ở đầu = top 3 món khách này đặt nhiều nhất (không có lịch sử thì ẩn nhóm). */
+  var SECTIONS = [{ id: 'smoothie', title: 'Smoothie' }, { id: 'inner-beauty', title: 'Inner Beauty' }, { id: 'tea', title: 'Wellness Tea' }];
+  function byAvailability(list) {
+    /* Món còn phục vụ lên trước, món tạm hết xuống cuối nhóm (giữ nguyên thứ tự còn lại). */
+    return list.map(function (item, i) { return { item: item, i: i }; }).sort(function (a, b) { return (b.item.available ? 1 : 0) - (a.item.available ? 1 : 0) || a.i - b.i; }).map(function (x) { return x.item; });
+  }
+  function sectionMarkup(id, title, sub, items) {
+    if (!items.length) return '';
+    return '<h2 class="cafe-menu-section" data-menu-section="' + esc(id) + '"><span>' + esc(title) + '</span>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</h2>' + items.map(itemMarkup).join('');
+  }
   function renderMenu() {
     draft = state.getDraft();
-    var shown = menu.filter(function (item) { return activeCategory === 'all' || item.category === activeCategory; });
-    /* Món còn phục vụ lên trước, món tạm hết xuống cuối danh mục. */
-    shown.sort(function (a, b) { return (b.available ? 1 : 0) - (a.available ? 1 : 0); });
-    menuEl.innerHTML = shown.map(itemMarkup).join('');
-    emptyEl.hidden = shown.length !== 0;
+    var html = '', count = 0;
+    if (activeCategory === 'all') {
+      var top = (state.topDrinks ? state.topDrinks(3) : []).map(function (id) { return menu.find(function (m) { return m.id === id; }); }).filter(Boolean);
+      html += sectionMarkup('for-you', 'Dành cho bạn', 'Món bạn đặt nhiều nhất', top);
+    }
+    SECTIONS.forEach(function (sec) {
+      if (activeCategory !== 'all' && activeCategory !== sec.id) return;
+      var items = byAvailability(menu.filter(function (item) { return item.category === sec.id; }));
+      count += items.length;
+      html += activeCategory === 'all' ? sectionMarkup(sec.id, sec.title, '', items) : items.map(itemMarkup).join('');
+    });
+    menuEl.innerHTML = html;
+    emptyEl.hidden = count !== 0;
     if (firstRenderDone) menuEl.classList.add('no-anim');
     firstRenderDone = true;
   }
