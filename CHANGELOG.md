@@ -1,5 +1,10 @@
 # COSMO8 User App — Changelog
 ## Vercel connect
+## 2.1.3 (08/12/2026)
+**Bộ đếm số lượng trên thẻ sản phẩm theo Figma + nút + ở Trang chủ**
+- Bộ đếm trên thẻ sản phẩm làm lại đúng component Stepper của Figma: 2 nút tròn 32 nền trắng viền xám, icon − / + nét mảnh, số đậm ở giữa (bỏ kiểu viên thuốc trắng có bóng).
+- Trang chủ (mục sản phẩm): bấm + giờ thêm thẳng vào giỏ, không còn mở trang chi tiết; thẻ đổi sang bộ đếm − số lượng +, bớt về 0 thì bỏ khỏi giỏ. Trang chủ và trang Sản phẩm dùng chung một bộ đếm (file mới card-qty.js).
+- Trang Tôi: dòng "Tôi / Xin chào, …" căn lề 20 thẳng với thẻ thành viên và các mục bên dưới.
 ## 2.1.2 (08/12/2026)
 **Tình trạng tại cửa hàng — bỏ số lượng tồn giả lập**
 - Bỏ phần số lượng tồn kho demo đã thêm ở 2.1.1. App khách chỉ hiện 3 trạng thái Có hàng / Sắp hết / Hết hàng, lấy theo mức tồn sẵn có của dữ liệu (không có số lượng).

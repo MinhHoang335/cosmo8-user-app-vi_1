@@ -45,8 +45,8 @@
     list.sort(function (a, b) { var ia = FIRST.indexOf(a.id), ib = FIRST.indexOf(b.id); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib); });
     host.innerHTML = list.slice(0, 8).map(function (p) {
       var href = '../products/product-detail.html?product=' + encodeURIComponent(p.id);
-      return '<a class="c8-pcard" href="' + href + '"><span class="c8-pcard-tile"><span class="c8-pcard-tag">' + esc(CAT[p.category] || p.category || '') + '</span>' + (p.image ? '<img class="c8-pcard-img" src="' + esc(p.image) + '" alt="" loading="lazy">' : '<span class="cosmetic-bottle ' + esc(p.shape || 'bottle') + '"></span>') +
-        '<span class="c8-pcard-add" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></span></span>' +
+      return '<a class="c8-pcard" href="' + href + '"><span class="c8-pcard-tile" data-cq-pid="' + esc(p.id) + '"><span class="c8-pcard-tag">' + esc(CAT[p.category] || p.category || '') + '</span>' + (p.image ? '<img class="c8-pcard-img" src="' + esc(p.image) + '" alt="" loading="lazy">' : '<span class="cosmetic-bottle ' + esc(p.shape || 'bottle') + '"></span>') +
+        '<span class="c8-pcard-add" role="button" tabindex="0" aria-label="Thêm vào giỏ"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></span></span>' +
         '<span class="c8-pcard-brand">' + esc(p.brand) + '</span><span class="c8-pcard-name">' + esc(p.name) + '</span><span class="c8-pcard-price">' + price(p) + '</span></a>';
     }).join('');
   })();

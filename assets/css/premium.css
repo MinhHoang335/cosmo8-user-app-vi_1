@@ -2235,3 +2235,15 @@ a.home-hero-greet:focus-visible { outline: 1px solid rgba(255,255,255,.6); outli
 :root[data-theme="dark"] .c8-sa-row > svg, :root[data-theme="dark"] .c8-sa-chev { stroke: #F3F2F0; }
 :root[data-theme="dark"] .c8-sa-badge.is-in { background: #F3F2F0; color: #111; }
 .sa-page, .ing-page { padding-left: 0 !important; padding-right: 0 !important; }
+/* v2.1.3 — Stepper đúng Figma (6:15874): 2 nút tròn 32 nền trắng viền 1.5 #E6E4E1, icon Lucide 20, số Bold 14, cách 8 */
+.c8-qty-step { position: absolute; right: 8px; bottom: 8px; z-index: 3; height: 32px; padding: 0 !important; display: inline-flex; align-items: center; gap: 8px; border-radius: 0; background: none !important; box-shadow: none !important; }
+.c8-qty-step button { width: 32px; height: 32px; padding: 0; display: grid; place-items: center; border: 1.5px solid #E6E4E1; border-radius: 999px; background: #fff; color: #111; cursor: pointer; box-sizing: border-box; }
+.c8-qty-step button svg { width: 20px; height: 20px; }
+.c8-qty-step b { min-width: 9px; text-align: center; color: #111; font: 700 14px/normal 'Montserrat', sans-serif; }
+.c8-pcard-tile { position: relative; }
+.c8-pcard-add[hidden] { display: none !important; }
+:root[data-theme="dark"] .c8-qty-step { background: none !important; }
+:root[data-theme="dark"] .c8-qty-step button { background: #2A2A29; border-color: #3A3A39; color: #F3F2F0; }
+:root[data-theme="dark"] .c8-qty-step b { color: #F3F2F0; }
+/* v2.1.3 — Tôi: tiêu đề không có nút quay lại → căn lề 20 như các khối bên dưới */
+.screen:has(#meProg) > .top-bar { padding-left: 20px !important; padding-right: 20px !important; }
