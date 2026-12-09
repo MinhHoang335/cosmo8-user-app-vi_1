@@ -1,5 +1,8 @@
 # COSMO8 User App — Changelog
 ## Vercel connect
+## 2.1.4 (08/12/2026)
+**Đăng nhập — hiện lại nút tài khoản demo**
+- Hiện lại 3 nút điền nhanh dữ liệu demo (bản 2.1.0 đã ẩn khi áp Figma): "Dùng tài khoản demo" (SĐT 0912 000 133 / mật khẩu cosmo1234), "Dùng số thành viên demo" và "Dùng mã demo (123456)" ở bước OTP. Nút dạng viền nét đứt nhỏ, nằm giữa phía trên nút Đăng nhập để không lẫn với nút chính.
 ## 2.1.3 (08/12/2026)
 **Bộ đếm số lượng trên thẻ sản phẩm theo Figma + nút + ở Trang chủ**
 - Bộ đếm trên thẻ sản phẩm làm lại đúng component Stepper của Figma: 2 nút tròn 32 nền trắng viền xám, icon − / + nét mảnh, số đậm ở giữa (bỏ kiểu viên thuốc trắng có bóng).

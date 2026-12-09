@@ -1158,7 +1158,8 @@ a.home-hero-greet:focus-visible { outline: 1px solid rgba(255,255,255,.6); outli
 .login-screen input[type="checkbox"]:checked { background: #111 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/12px no-repeat; }
 .login-screen .checkbox-row a, .login-screen .login-footer a { color: #111 !important; font-weight: 600; text-decoration: underline; }
 .login-screen .login-footer a { font-weight: 700; }
-.login-screen .demo-fill { display: none !important; }
+/* v2.1.4 — giữ nút điền tài khoản demo (Hoàng yêu cầu); kiểu nút Text nhỏ để không lấn giao diện Figma */
+.login-screen .demo-fill { display: inline-flex !important; align-items: center; justify-content: center; gap: 6px; align-self: center; height: 32px !important; min-height: 32px !important; margin: 12px auto 0 !important; padding: 0 16px !important; border: 1.5px dashed #8A8A8A !important; border-radius: 999px !important; background: transparent !important; color: #444 !important; font: 600 11px/1 "Montserrat", sans-serif !important; letter-spacing: .06em !important; text-transform: uppercase; }
 .login-screen .btn-block { width: 100% !important; margin: 0 !important; }
 .login-screen .divider-text { display: flex; align-items: center; gap: 12px; width: 100%; margin: 0 !important; color: #8A8A8A; font: 500 11px/normal 'Montserrat', sans-serif; letter-spacing: 0; }
 .login-screen .divider-text::before, .login-screen .divider-text::after { content: ''; flex: 1; height: 1px; background: var(--c8-border); }
