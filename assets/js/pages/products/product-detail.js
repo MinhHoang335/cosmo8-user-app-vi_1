@@ -204,13 +204,8 @@ document.addEventListener('DOMContentLoaded', function () {
     priceEl.insertAdjacentHTML('afterend', '<a class="pd-earn" href="../loyalty/membership.html"><span class="pd-earn-c8">C8</span><span><u>Hạng ' + esc(tierName) + '</u> tích <b>+' + pts + ' điểm</b> cho sản phẩm này</span></a>');
   }
 
-  /* Thẻ ưu đãi: nút XEM cho combo, (i) cho giao hàng */
-  Array.prototype.forEach.call(document.querySelectorAll('.pd-promo'), function (row) {
-    if (row.classList.contains('is-ship')) row.insertAdjacentHTML('beforeend', '<button type="button" class="pd-promo-info" aria-label="Chi tiết giao hàng">' + INFO + '</button>');
-    else row.insertAdjacentHTML('beforeend', '<a class="pd-promo-cta" href="../promotions/promotions.html">Xem</a>');
-  });
-  var shipInfo = document.querySelector('.pd-promo-info');
-  if (shipInfo) shipInfo.addEventListener('click', function () { if (window.appToast) window.appToast.info('Miễn phí giao Tiêu chuẩn, Tiết kiệm, Nhanh cho đơn từ 500.000đ. Hoả tốc tính phí.'); });
+  /* v2.2.0 — Thẻ ưu đãi chỉ hiển thị thông tin cơ bản (tên + mô tả ngắn); bỏ nút XEM / (i), không mở xem chi tiết voucher. */
+  Array.prototype.forEach.call(document.querySelectorAll('.pd-promo'), function (row) { row.classList.add('is-static'); row.removeAttribute('tabindex'); });
 
   /* Khối gập + tab + thường mua cùng */
   var folds = $('.pd-folds'); if (!folds) return;

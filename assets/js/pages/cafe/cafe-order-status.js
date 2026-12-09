@@ -83,7 +83,14 @@
     if (status === 'placed' || status === 'awaiting_payment') actions += '<button class="btn btn-md btn-danger-soft btn-block" type="button" id="cancelOrderBtn">Hủy đơn</button>';
     if (status === 'making' || status === 'ready') actions += '<a class="btn btn-md btn-secondary btn-block" href="tel:02838270888">Gọi cửa hàng</a>';
     if (status === 'cancelled' || status === 'done') actions += '<button class="btn btn-md btn-secondary btn-block" type="button" id="reorderBtn">Đặt lại đơn này</button>';
-    if (status === 'done') actions += '<a class="btn btn-md btn-neutral btn-block" href="../orders/order-rating.html?order=' + encodeURIComponent(order.id) + '">Đánh giá đơn</a>';
+    if (status === 'done') {
+      /* v2.2.0: chỉ đánh giá trong 72 giờ kể từ khi nhận đơn (mốc Hoàn thành). */
+      var doneH = (order.history || []).filter(function (h) { return h.status === 'done'; }).pop();
+      var rated = (function () { try { return (JSON.parse(localStorage.getItem('cosmo8-order-ratings')) || {})[order.id]; } catch (e) { return null; } })();
+      var rateOpen = doneH && Date.now() < Date.parse(doneH.at) + 72 * 3600e3;
+      if (rateOpen) actions += '<a class="btn btn-md btn-neutral btn-block" href="../orders/order-rating.html?order=' + encodeURIComponent(order.id) + '">' + (rated && rated.stars ? 'Sửa đánh giá' : 'Đánh giá đơn') + '</a>';
+      else actions += '<p class="order-rate-expired is-block">Đã hết hạn đánh giá (72 giờ kể từ khi nhận đơn)</p>';
+    }
     /* v2.1.0 — Figma "Theo dõi đơn": nút Chỉ đường (Secondary L) + Gọi cửa hàng (Text); thông tin đơn & nút nằm dưới tiến trình. */
     actions = actions.replace(/<a class="btn btn-md btn-secondary btn-block" href="tel:02838270888">Gọi cửa hàng<\/a>/, '<a class="btn btn-lg btn-secondary btn-block" href="https://maps.google.com/?q=' + encodeURIComponent(store ? store.address : 'COSMO8') + '" target="_blank" rel="noopener">Chỉ đường tới quầy</a><a class="btn btn-md btn-ghost btn-block" href="tel:02838270888">Gọi cửa hàng</a>');
     document.getElementById('statusActions').innerHTML = actions;

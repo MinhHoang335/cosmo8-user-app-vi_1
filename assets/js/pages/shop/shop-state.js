@@ -297,7 +297,9 @@
     var prevStatus = i === -1 ? null : all[i].status;
     if (i === -1) all.unshift(o); else all[i] = o; write(ORDERS_KEY, all);
     /* Thông báo khi trạng thái đơn đổi (đặt thành công, xác nhận, đang giao, đã giao, sẵn sàng, hoàn thành, hủy). */
-    if (window.COSMO8_NOTIFY) { try { window.COSMO8_NOTIFY.orderStatus(o, 'shop', prevStatus, o.shipping && o.shipping.storeName); } catch (e) {} }
+    /* v2.2.0: module thông báo chưa nạp (đang tải trang) → báo sau DOMContentLoaded. */
+    var fire = function () { if (window.COSMO8_NOTIFY) { try { window.COSMO8_NOTIFY.orderStatus(o, 'shop', prevStatus, o.shipping && o.shipping.storeName); } catch (e) {} } };
+    if (window.COSMO8_NOTIFY || document.readyState !== 'loading') fire(); else document.addEventListener('DOMContentLoaded', fire);
     return clone(o);
   }
   var FLOW = { delivery: ['placed', 'confirmed', 'shipping', 'delivered', 'done'], pickup: ['placed', 'preparing', 'ready', 'done'] };

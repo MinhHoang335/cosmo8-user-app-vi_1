@@ -8,8 +8,8 @@
   var staticOrders = [
     { id: 'RT2607-1180', channel: 'retail', mode: 'pickup', store: 'Thảo Điền', date: 'Hôm nay, 09:12', status: 'ready', items: [['COSRX Advanced Snail 96 Mucin', 1, 315000], ['Anua Heartleaf 77% Soothing Toner', 1, 240000], ['Torriden Cellmazing Firming Cream', 1, 150000]] },
     { id: 'RT2507-1402', channel: 'retail', mode: 'delivery', store: 'Kho online', date: '25/07, 14:02', status: 'shipping', carrier: 'GHN Express', items: [['Beauty of Joseon Relief Sun SPF50+', 2, 320000]] },
-    { id: 'RT0307-0915', channel: 'retail', mode: 'instore', store: 'Nguyễn Huệ', date: '03/07, 09:15', status: 'purchased', items: [['Skin1004 Madagascar Centella Ampoule', 1, 385000], ['Beauty of Joseon Glow Deep Serum', 1, 360000]] },
-    { id: 'RT2506-1648', channel: 'retail', mode: 'delivery', store: 'Kho online', date: '25/06, 16:48', status: 'completed', carrier: 'Giao Hàng Tiết Kiệm', items: [['Round Lab Birch Juice Sunscreen SPF50+', 1, 295000], ['Torriden Dive-In Low Molecular Serum', 1, 330000], ['Isntree Hyaluronic Acid Toner Plus', 1, 260000], ['Abib Gummy Sheet Mask Heartleaf', 1, 235000]] }
+    { id: 'RT0307-0915', channel: 'retail', mode: 'instore', store: 'Nguyễn Huệ', date: '03/07, 09:15', receivedAt: '2026-07-03T09:15:00+07:00', status: 'purchased', items: [['Skin1004 Madagascar Centella Ampoule', 1, 385000], ['Beauty of Joseon Glow Deep Serum', 1, 360000]] },
+    { id: 'RT2506-1648', channel: 'retail', mode: 'delivery', store: 'Kho online', date: '25/06, 16:48', receivedAt: '2026-06-28T10:20:00+07:00', status: 'completed', carrier: 'Giao Hàng Tiết Kiệm', items: [['Round Lab Birch Juice Sunscreen SPF50+', 1, 295000], ['Torriden Dive-In Low Molecular Serum', 1, 330000], ['Isntree Hyaluronic Acid Toner Plus', 1, 260000], ['Abib Gummy Sheet Mask Heartleaf', 1, 235000]] }
   ];
 
   function clone(value) { return JSON.parse(JSON.stringify(value)); }
@@ -24,6 +24,25 @@
     if (o.channel === 'cafe') return o.mode === 'counter' ? 'Mua tại quầy' : o.mode === 'scheduled' ? 'Đặt qua app · Hẹn lấy ' + (o.time || '') : 'Đặt qua app · Lấy ngay';
     return o.mode === 'instore' ? 'Mua tại cửa hàng' : o.mode === 'pickup' ? 'Đặt online · Nhận tại cửa hàng' : 'Đặt online · Giao tận nơi' + (o.carrier ? ' (' + o.carrier + ')' : '');
   }
+  /* v2.2.0 — Đánh giá đơn: chỉ được đánh giá trong 72 giờ kể từ lúc nhận đơn (đơn Hoàn thành / Đã nhận hàng / mua tại chỗ). */
+  var RATE_HOURS = 72, HOUR_MS = 3600e3;
+  function doneAt(history) {
+    var h = history || [];
+    for (var i = h.length - 1; i >= 0; i -= 1) if (h[i] && h[i].status === 'done') return h[i].at;
+    return null;
+  }
+  function leftText(ms) {
+    if (ms <= 0) return '';
+    var h = Math.floor(ms / HOUR_MS);
+    return h >= 1 ? 'Còn ' + h + ' giờ để đánh giá' : 'Còn ' + Math.max(1, Math.ceil(ms / 60e3)) + ' phút để đánh giá';
+  }
+  function rateWindow(o) {
+    if (!o || (o.status !== 'completed' && o.status !== 'purchased')) return { eligible: false, open: false };
+    var r = Date.parse(o.receivedAt);
+    if (isNaN(r)) return { eligible: true, open: false, expired: true };
+    var dl = r + RATE_HOURS * HOUR_MS, left = dl - Date.now();
+    return { eligible: true, open: left > 0, expired: left <= 0, receivedAt: o.receivedAt, deadline: new Date(dl).toISOString(), left: left, leftText: leftText(left) };
+  }
   function decorate(order) {
     var copy = clone(order);
     copy.pickupCode = copy.pickupCode || copy.id;
@@ -33,6 +52,7 @@
     copy.modeLabel = modeLabel(copy);
     copy.inStore = copy.mode === 'counter' || copy.mode === 'instore';
     copy.sub = copy.store + ' · ' + (copy.channel === 'cafe' ? 'Cafe' : 'Mỹ phẩm') + ' · ' + copy.date;
+    copy.rate = rateWindow(copy);
     return copy;
   }
   function cafeOrders() {
@@ -48,7 +68,7 @@
           href: '../silence/silence-order-status.html?order=' + encodeURIComponent(order.id),
           payHref: '../silence/silence-payment.html?order=' + encodeURIComponent(order.id), payExpiresAt: order.payment && order.payment.expiresAt,
           store: store ? store.name.replace('COSMO8 ', '') : 'Cafe', createdAt: order.createdAt,
-          date: when(order.createdAt), status: statusMap[order.status] || 'placed', pickupCode: order.pickupCode, total: order.total,
+          date: when(order.createdAt), status: statusMap[order.status] || 'placed', pickupCode: order.pickupCode, total: order.total, receivedAt: doneAt(order.history),
           items: order.lines.map(function (line) { var item = window.cafeOrderState.itemById(line.productId); return [item ? item.name : (line.name || 'Món không còn trong thực đơn'), line.qty, window.cafeOrderState.lineUnitPrice(line)]; })
         });
       }
@@ -58,7 +78,7 @@
         href: '../cafe/cafe-order-status.html?order=' + encodeURIComponent(order.id) + '&from=history',
         payHref: '../cafe/cafe-payment.html?order=' + encodeURIComponent(order.id), payExpiresAt: order.payment && order.payment.expiresAt,
         store: store ? store.name.replace('COSMO8 ', '') : 'Cafe', createdAt: order.createdAt,
-        date: when(order.createdAt), status: statusMap[order.status] || 'placed', pickupCode: order.pickupCode, total: order.total,
+        date: when(order.createdAt), status: statusMap[order.status] || 'placed', pickupCode: order.pickupCode, total: order.total, receivedAt: doneAt(order.history),
         items: order.lines.map(function (line) {
           var item = window.cafeOrderState.itemById(line.productId);
           return [item ? item.name : (line.name || 'Món không còn trong thực đơn'), line.qty, window.cafeOrderState.lineUnitPrice(line)];
@@ -79,7 +99,7 @@
         carrier: !pickup && o.shipping ? o.shipping.carrierName : '', createdAt: o.createdAt,
         store: pickup ? String(o.shipping.storeName || 'Cửa hàng').replace('COSMO8 ', '') : 'Kho online',
         date: when(o.createdAt), status: statusMap[o.status] || 'placed', pickupCode: pickup ? o.shipping.pickupCode : o.id,
-        total: o.totals ? o.totals.total : undefined,
+        total: o.totals ? o.totals.total : undefined, receivedAt: o.receivedAt || doneAt(o.history),
         returnBadge: window.shopState && window.shopState.returnBadge ? window.shopState.returnBadge(o.id) : null,
         /* v1.6.1: đơn còn hạn đổi/trả → nút "Đổi/trả" ngay trên thẻ lịch sử và trong sheet chi tiết. */
         canReturn: !pickup && window.shopState && window.shopState.canReturn ? window.shopState.canReturn(o).ok : false,
@@ -99,5 +119,5 @@
     return null;
   }
 
-  window.COSMO8_ORDERS = { all: all, byId: byId, modeLabel: modeLabel };
+  window.COSMO8_ORDERS = { all: all, byId: byId, modeLabel: modeLabel, rateWindow: rateWindow, RATE_HOURS: RATE_HOURS };
 })();

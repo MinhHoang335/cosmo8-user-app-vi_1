@@ -46,6 +46,11 @@
   var variantProductId = null;
   var esc = ui.escapeHtml;
   var fmt = state.formatVnd;
+  /* v2.2.0: ngoài giờ mở cửa hôm nay → báo ngay trên thực đơn (vẫn xem món, nhưng không đặt được cho tới giờ mở cửa). */
+  if (!silence && menuEl) {
+    var hoursSt = state.orderingStatus(store);
+    if (!hoursSt.ok && !document.getElementById('menuHoursWarn')) menuEl.insertAdjacentHTML('beforebegin', '<div class="co-hours-warn c8-menu-hours" id="menuHoursWarn" role="status">' + ui.escapeHtml(hoursSt.reason) + '</div>');
+  }
 
   var ICON_PLUS = '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>';
   var ICON_MINUS = '<svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg>';

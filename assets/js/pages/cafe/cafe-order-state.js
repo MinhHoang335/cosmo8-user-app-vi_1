@@ -291,7 +291,10 @@
   function paymentMethodById(id) { return (data.paymentMethods || []).find(function (m) { return m.id === id; }); }
 
   /* ── Giờ nhận đơn ─────────────────────────────────────────
-     Giờ mở/đóng lấy theo từng chi nhánh. App chỉ nhận đơn (và giờ hẹn lấy) từ 30 phút sau giờ mở đến 30 phút trước giờ đóng. Giờ hẹn phải cách hiện tại ít nhất bằng thời gian chuẩn bị của quán.
+     v2.2.0 — Đồ uống chỉ đặt TRONG NGÀY và TRONG GIỜ MỞ CỬA của chi nhánh:
+       • thời điểm đặt đơn phải nằm trong giờ mở–đóng cửa hôm nay (trước giờ mở / sau giờ đóng → không nhận đơn);
+       • giờ lấy nước (lấy ngay hoặc hẹn giờ) cũng phải nằm trong giờ mở cửa hôm nay, và cách hiện tại ít nhất bằng thời gian pha.
+       • Không còn đặt trước cho ngày khác.
      Demo: localStorage 'cosmo8-demo-now' = 'HH:MM' để giả lập giờ hiện tại. */
   var DEMO_NOW_KEY = 'cosmo8-demo-now';
   function toMin(hhmm) { var p = String(hhmm || '').split(':'); return (+p[0]) * 60 + (+p[1] || 0); }
@@ -307,14 +310,15 @@
     return { open: open, close: close, start: open, end: close };
   }
   function orderingStatus(store) {
-    var w = orderWindow(store), now = nowMinutes();
-    /* Giờ nhận đơn = đúng giờ mở–đóng cửa của chi nhánh. Trước giờ mở cửa vẫn cho "lấy sớm nhất": giờ nhận = giờ sớm nhất có thể (mở cửa + thời gian pha). */
-    var earliest = Math.ceil((Math.max(now, w.start) + (store.prepMin || 15)) / 5) * 5;
-    if (now > w.end || earliest > w.end) return { ok: false, now: now, window: w, reason: 'Đã quá giờ nhận đơn hôm nay (' + fromMin(w.start) + '–' + fromMin(w.end) + '). Hiện là ' + fromMin(now) + ', quầy chỉ nhận đơn trong ngày.' };
-    return { ok: true, now: now, window: w, earliest: earliest, firstSlot: now < w.start, beforeOpen: now < w.open, canSchedule: earliest + 15 <= w.end };
+    var w = orderWindow(store), now = nowMinutes(), hours = fromMin(w.start) + '–' + fromMin(w.end);
+    if (now < w.start) return { ok: false, closed: 'before', now: now, window: w, reason: 'Quầy chưa mở cửa. Chỉ nhận đơn trong giờ mở cửa hôm nay (' + hours + ').' };
+    if (now >= w.end) return { ok: false, closed: 'after', now: now, window: w, reason: 'Quầy đã đóng cửa hôm nay (' + hours + '). Đồ uống chỉ đặt được trong ngày, trong giờ mở cửa.' };
+    var earliest = Math.ceil((now + (store.prepMin || 15)) / 5) * 5;
+    if (earliest > w.end) return { ok: false, closed: 'late', now: now, window: w, reason: 'Không kịp pha trước giờ đóng cửa ' + fromMin(w.end) + '. Đồ uống chỉ đặt được trong giờ mở cửa hôm nay.' };
+    return { ok: true, now: now, window: w, earliest: earliest, firstSlot: false, beforeOpen: false, canSchedule: Math.ceil(earliest / 15) * 15 <= w.end };
   }
-  /* v1.3 — hẹn giờ cho hôm nay hoặc đặt trước tối đa 3 ngày (date = 'YYYY-MM-DD', trống = hôm nay). */
-  var MAX_AHEAD_DAYS = 3;
+  /* v2.2.0: chỉ hẹn giờ trong hôm nay (trước đây cho đặt trước tối đa 3 ngày). */
+  var MAX_AHEAD_DAYS = 0;
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
   function isoDay(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
   function todayIso() { return isoDay(new Date()); }
@@ -334,46 +338,27 @@
     return WD[new Date(+p[0], +p[1] - 1, +p[2]).getDay()] + ', ' + p[2] + '/' + p[1];
   }
   function pickupDays(store) {
-    var out = [], base = new Date();
-    for (var i = 0; i <= MAX_AHEAD_DAYS; i++) {
-      var d = new Date(base.getFullYear(), base.getMonth(), base.getDate() + i), iso = isoDay(d);
-      out.push({ date: iso, label: dayLabel(iso), short: i === 0 ? 'Nay' : i === 1 ? 'Mai' : WD[d.getDay()], day: pad2(d.getDate()) + '/' + pad2(d.getMonth() + 1), slots: pickupSlots(store, iso) });
-    }
-    return out;
+    var d = new Date(), iso = isoDay(d);
+    return [{ date: iso, label: dayLabel(iso), short: 'Nay', day: pad2(d.getDate()) + '/' + pad2(d.getMonth() + 1), slots: pickupSlots(store, iso) }];
   }
   function validatePickupTime(store, hhmm, date) {
     var off = dayOffset(date);
     if (isNaN(off) || off < 0) return { ok: false, reason: 'Không thể hẹn giờ trong quá khứ.' };
-    if (off > MAX_AHEAD_DAYS) return { ok: false, reason: 'Chỉ đặt trước tối đa ' + MAX_AHEAD_DAYS + ' ngày.' };
-    if (off > 0) {
-      var w0 = orderWindow(store);
-      if (!/^\d{1,2}:\d{2}$/.test(String(hhmm || ''))) return { ok: false, reason: 'Vui lòng chọn giờ nhận món.' };
-      var t0 = toMin(hhmm);
-      if (t0 < w0.start || t0 > w0.end) return { ok: false, reason: 'Chỉ hẹn trong khung ' + fromMin(w0.start) + '–' + fromMin(w0.end) + '.' };
-      return { ok: true, time: fromMin(t0), date: date };
-    }
+    if (off > 0) return { ok: false, reason: 'Đồ uống chỉ đặt và hẹn lấy trong hôm nay.' };
     var st = orderingStatus(store);
-    var early = st.now < st.window.start;
-    if (!st.ok && !early) return { ok: false, reason: 'Đã hết giờ hẹn hôm nay — chọn ngày khác.' };
+    if (!st.ok) return { ok: false, reason: st.reason };
     if (!/^\d{1,2}:\d{2}$/.test(String(hhmm || ''))) return { ok: false, reason: 'Vui lòng chọn giờ nhận món.' };
     var t = toMin(hhmm);
-    var earliest = st.ok ? st.earliest : Math.max(st.window.start, st.now + (store.prepMin || 15));
     if (t < st.now) return { ok: false, reason: 'Không thể hẹn giờ trong quá khứ.' };
-    if (t < st.window.start || t > st.window.end) return { ok: false, reason: 'Chỉ hẹn trong khung ' + fromMin(st.window.start) + '–' + fromMin(st.window.end) + '.' };
-    if (t < earliest) return { ok: false, reason: 'Sớm nhất có thể nhận lúc ' + fromMin(Math.ceil(earliest / 15) * 15) + '.' };
+    if (t < st.window.start || t > st.window.end) return { ok: false, reason: 'Giờ lấy phải trong giờ mở cửa ' + fromMin(st.window.start) + '–' + fromMin(st.window.end) + '.' };
+    if (t < st.earliest) return { ok: false, reason: 'Sớm nhất có thể nhận lúc ' + fromMin(Math.ceil(st.earliest / 15) * 15) + '.' };
     return { ok: true, time: fromMin(t), date: todayIso() };
   }
   function pickupSlots(store, date) {
     var slots = [], t;
-    var off = dayOffset(date);
-    if (off > 0 && off <= MAX_AHEAD_DAYS) {
-      var w = orderWindow(store);
-      for (t = Math.ceil(w.start / 15) * 15; t <= w.end; t += 15) slots.push(fromMin(t));
-      return slots;
-    }
-    if (off !== 0) return [];
+    if (dayOffset(date) !== 0) return [];
     var st = orderingStatus(store);
-    if (!st.ok) return st.now < st.window.start ? (function () { var s = []; for (var x = Math.ceil(Math.max(st.window.start, st.now + (store.prepMin || 15)) / 15) * 15; x <= st.window.end; x += 15) s.push(fromMin(x)); return s; })() : [];
+    if (!st.ok) return [];
     for (t = Math.ceil(st.earliest / 15) * 15; t <= st.window.end; t += 15) slots.push(fromMin(t));
     return slots;
   }
@@ -496,8 +481,11 @@
         if (o.status === 'done' && !o.pointsCredited && window.COSMO8_LOYALTY && window.cafeOrderService) { window.cafeOrderService.creditPoints(o); changed = true; }
       });
       if (changed) write(ORDERS_KEY, list);
+      /* v2.2.0: đơn chuyển trạng thái ngay lúc trang đang tải (module thông báo chưa nạp) → chờ DOMContentLoaded rồi mới báo, không bỏ sót biểu ngữ. */
       moved.forEach(function (m) {
-        if (window.COSMO8_NOTIFY && isMine(m.o)) { try { var st = storeById(m.o.storeId); window.COSMO8_NOTIFY.orderStatus(m.o, 'cafe', m.prev, st && (st.shortName || st.name)); } catch (e) {} }
+        if (!isMine(m.o)) return;
+        var fire = function () { if (window.COSMO8_NOTIFY) { try { var st = storeById(m.o.storeId); window.COSMO8_NOTIFY.orderStatus(m.o, 'cafe', m.prev, st && (st.shortName || st.name)); } catch (e) {} } };
+        if (window.COSMO8_NOTIFY || document.readyState !== 'loading') fire(); else document.addEventListener('DOMContentLoaded', fire);
       });
       return list;
     },

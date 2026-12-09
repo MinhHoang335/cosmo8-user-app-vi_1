@@ -26,7 +26,7 @@
     'App dùng vị trí của bạn để tự chọn quầy cafe gần nhất và hiển thị khoảng cách. Vị trí chỉ dùng trên thiết bị này.': 'The app uses your location to pick the nearest cafe counter and show distances. Your location stays on this device.',
     'Không': 'Not now', 'Cho phép': 'Allow', 'Chào mừng đến với': 'Welcome to', 'Đặt nước COSMO8': 'COSMO8 Drinks', 'Đặt nước': 'Order drinks',
     'Đặt & lấy ngay': 'Order & pick up now', 'Sẵn sàng sau khoảng 10–15 phút': 'Ready in about 10–15 minutes', 'Hẹn giờ lấy': 'Schedule pickup',
-    'Hôm nay hoặc đặt trước tối đa 3 ngày': 'Today, or up to 3 days ahead', 'COSMO8 · Đặt nước': 'COSMO8 · Order drinks',
+    'Trong hôm nay, theo giờ mở cửa': 'Today, within opening hours', 'COSMO8 · Đặt nước': 'COSMO8 · Order drinks',
 
     /* ── Home / promotions ── */
     'Điểm khả dụng · tích lũy 550': 'Available points · 550 earned', 'Còn 50 điểm để lên hạng Kim cương': '50 more points to reach Diamond',

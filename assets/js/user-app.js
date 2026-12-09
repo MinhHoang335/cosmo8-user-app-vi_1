@@ -1108,7 +1108,7 @@
    Một nơi duy nhất lưu thông báo trong app: điểm thưởng, lên hạng,
    trạng thái đơn, ưu đãi. Mỗi thông báo mới sẽ:
      1) vào mục Thông báo (có chấm / số chưa đọc),
-     2) hiện biểu ngữ tạm thời ở đầu màn hình (tự ẩn sau ~4,5 giây).
+     2) hiện biểu ngữ tạm thời ở đầu màn hình (tự ẩn sau ~4,5 giây; mời đánh giá đơn: 5 giây).
    Số chưa đọc hiển thị trên mọi phần tử có [data-notif-badge]; từ 100 trở lên
    hiển thị "99+".
    ─────────────────────────────────────────────────────────────── */
@@ -1173,6 +1173,8 @@
       id: n.id, type: ICONS[n.type] ? n.type : 'info', title: n.title, text: n.text || '', href: n.href || '',
       createdAt: n.createdAt || new Date().toISOString(), read: false
     };
+    /* v2.2.0: thời gian nổi biểu ngữ riêng cho từng thông báo (VD: mời đánh giá đơn = 5 giây). */
+    if (opts && opts.bannerMs) item.bannerMs = opts.bannerMs;
     data.items.unshift(item);
     if (data.items.length > MAX_ITEMS) data.items.length = MAX_ITEMS;
     save(data);
@@ -1264,7 +1266,7 @@
     el.querySelector('.app-banner-close').onclick = function () { hideBanner(item.id, flush); };
     void el.offsetWidth;
     el.classList.add('is-show');
-    bannerTimer = setTimeout(function () { hideBanner(item.id, flush); }, BANNER_MS);
+    bannerTimer = setTimeout(function () { hideBanner(item.id, flush); }, item.bannerMs || BANNER_MS);
   }
   function flush() {
     if (bannerBusy) return;
@@ -1305,6 +1307,7 @@
     var row = map[order.status];
     if (!row) return;
     var w = where ? ' ' + where : '';
+    var received = order.status === 'done';
     push({
       id: 'order-' + order.id + '-' + order.status,
       type: 'order',
@@ -1313,7 +1316,17 @@
       href: channel === 'cafe'
         ? (order.orderChannel === 'SILENCE_QR' ? '../silence/silence-order-status.html?order=' + encodeURIComponent(order.id) : '../cafe/cafe-order-status.html?order=' + encodeURIComponent(order.id) + '&from=history')
         : '../shop/shop-order.html?order=' + encodeURIComponent(order.id)
-    });
+    }, received ? { banner: false } : null);
+    /* v2.2.0 — Ngay khi nhận đơn: biểu ngữ mời đánh giá (nổi 5 giây), chạm để mở màn đánh giá. Chỉ đánh giá được trong 72 giờ. */
+    if (received) {
+      push({
+        id: 'rate-' + order.id,
+        type: 'order',
+        title: 'Đánh giá đơn #' + order.id,
+        text: (channel === 'cafe' ? 'Đơn đã hoàn thành. ' : 'Bạn đã nhận hàng. ') + 'Chạm để đánh giá — bạn có 72 giờ kể từ khi nhận đơn.',
+        href: '../orders/order-rating.html?order=' + encodeURIComponent(order.id) + '&from=history&mode=completed'
+      }, { bannerMs: 5000 });
+    }
   }
 
   /* ── Sự kiện: điểm thưởng và lên hạng ── */

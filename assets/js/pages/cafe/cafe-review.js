@@ -355,10 +355,11 @@
       scrollCol(col, n, true); commitWheel(true, d);
     });
   });
-  /* Ngày hẹn: hôm nay → tối đa 3 ngày sau. Ngày đã hết khung giờ bị khóa. */
+  /* v2.2.0: chỉ hẹn trong hôm nay → ẩn hàng chọn ngày. */
   var pickDate = state.todayIso();
   function renderDays() {
     var days = state.pickupDays(store);
+    document.getElementById('dateRow').hidden = days.length < 2;
     if (!days.some(function (d) { return d.date === pickDate && d.slots.length; })) { var first = days.find(function (d) { return d.slots.length; }); pickDate = first ? first.date : days[0].date; }
     document.getElementById('dateRow').innerHTML = days.map(function (d) {
       return '<button type="button" class="co-date' + (d.date === pickDate ? ' is-active' : '') + '" data-date="' + d.date + '" title="' + d.label + '"' + (d.slots.length ? '' : ' disabled') + '><span>' + d.short + '</span><strong>' + d.day.slice(0, 2) + '</strong></button>';
@@ -398,7 +399,7 @@
     wheel.slots = state.pickupSlots(store, pickDate);
     var empty = document.getElementById('wheelEmpty'), box = document.getElementById('timeWheel');
     box.hidden = !wheel.slots.length; empty.hidden = !!wheel.slots.length;
-    if (!wheel.slots.length) { empty.textContent = 'Không còn khung giờ trống cho ngày này.'; wheel.h = wheel.m = null; checkTime(null); return; }
+    if (!wheel.slots.length) { empty.textContent = 'Không còn khung giờ trống trong giờ mở cửa hôm nay.'; wheel.h = wheel.m = null; checkTime(null); return; }
     wheel.hours = wheel.slots.map(function (t) { return t.slice(0, 2); }).filter(function (h, i, a) { return a.indexOf(h) === i; });
     var pick = initial && wheel.slots.indexOf(initial) !== -1 ? initial : (initial && wheel.slots.find(function (t) { return t >= initial; })) || wheel.slots[0];
     wheel.h = pick.slice(0, 2); wheel.m = pick.slice(3);
@@ -418,11 +419,13 @@
       var v = state.validatePickupTime(store, checkout.pickup.time, checkout.pickup.date);
       if (!v.ok) { checkout.pickup = { mode: 'asap' }; writeCheckout(checkout); if (window.appToast) window.appToast.info('Giờ hẹn cũ không còn hợp lệ, vui lòng chọn lại.'); }
     }
+    /* v2.2.0: giờ đặt và giờ lấy đều phải trong giờ mở cửa hôm nay — áp dụng cho cả Lấy ngay và Hẹn giờ. */
+    if (!st.ok && checkout.pickup.mode === 'scheduled') { checkout.pickup = { mode: 'asap' }; writeCheckout(checkout); }
     var warn = document.getElementById('hoursWarn');
-    warn.hidden = st.ok || checkout.pickup.mode === 'scheduled';
-    if (!warn.hidden) warn.textContent = 'Ngoài giờ nhận đơn (' + state.fromMin(st.window.start) + '–' + state.fromMin(st.window.end) + ') · vẫn hẹn giờ được cho ngày khác';
+    warn.hidden = st.ok;
+    if (!warn.hidden) warn.textContent = st.reason;
     document.getElementById('pickupAsap').disabled = !st.ok;
-    document.getElementById('pickupLater').disabled = false;
+    document.getElementById('pickupLater').disabled = !st.ok || !st.canSchedule;
     var demo = state.getDemoNow();
     document.getElementById('demoNowBar').hidden = !demo;
     if (demo) document.getElementById('demoNowText').textContent = '⏱ Đang dùng giờ mô phỏng ' + demo;
@@ -435,16 +438,16 @@
     var CLK = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>', CAL = '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>';
     var w0 = st.window || { start: 570, end: 1290 };
     document.getElementById('pickupAsap').innerHTML = '<span class="co-radio" aria-hidden="true"></span><span class="co-opt-ic is-plain">' + CLK + '</span><span class="co-opt-copy"><strong>' + (st.ok ? 'Lấy sớm nhất · khoảng ' + state.fromMin(st.earliest) : 'Lấy sớm nhất') + '</strong><span>Sẵn sàng sau ' + esc(store.eta) + ' kể từ khi quầy xác nhận</span></span>';
-    document.getElementById('pickupLater').innerHTML = '<span class="co-radio" aria-hidden="true"></span><span class="co-opt-ic is-plain">' + CAL + '</span><span class="co-opt-copy"><strong>' + (sched ? 'Hẹn lấy ' + checkout.pickup.time + ' · ' + state.dayLabel(checkout.pickup.date) : 'Hẹn giờ lấy') + '</strong><span>Chọn ngày và giờ, ' + state.fromMin(w0.start) + ' – ' + state.fromMin(w0.end) + '</span></span>';
+    document.getElementById('pickupLater').innerHTML = '<span class="co-radio" aria-hidden="true"></span><span class="co-opt-ic is-plain">' + CAL + '</span><span class="co-opt-copy"><strong>' + (sched ? 'Hẹn lấy ' + checkout.pickup.time + ' · ' + state.dayLabel(checkout.pickup.date) : 'Hẹn giờ lấy') + '</strong><span>Trong hôm nay, ' + state.fromMin(w0.start) + ' – ' + state.fromMin(w0.end) + '</span></span>';
     ['pickupAsap', 'pickupLater'].forEach(function (id) { var b = document.getElementById(id); b.classList.add('co-opt'); b.classList.toggle('is-on', b.classList.contains('active')); });
-    document.getElementById('pickupNote').textContent = st.ok && st.firstSlot && !sched ? (st.beforeOpen ? 'Quầy chưa mở cửa. ' : 'Quầy vừa mở cửa. ') + 'Giờ nhận sớm nhất tại chi nhánh này là ' + state.fromMin(st.earliest) + '.' : '';
-    return { ok: st.ok || sched, window: st.window, earliest: st.earliest };
+    document.getElementById('pickupNote').textContent = st.ok ? 'Chỉ nhận đơn trong ngày. Giờ đặt và giờ lấy nằm trong giờ mở cửa ' + state.fromMin(w0.start) + '–' + state.fromMin(w0.end) + '.' : '';
+    return { ok: st.ok, window: st.window, earliest: st.earliest };
   }
   function setTimeMsg(text, ok) { var m = document.getElementById('timeMsg'); m.textContent = text || ''; m.className = 'co-code-msg' + (text ? (ok ? ' is-ok' : ' is-error') : ''); }
   function renderTimeSheet() {
     var st = state.orderingStatus(store);
     var w = st.window || { start: 450, end: 1290 };
-    document.getElementById('timeRule').textContent = 'Nhận món ' + state.fromMin(w.start) + '–' + state.fromMin(w.end) + ' · đặt trước tối đa ' + state.MAX_AHEAD_DAYS + ' ngày';
+    document.getElementById('timeRule').textContent = 'Hôm nay · trong giờ mở cửa ' + state.fromMin(w.start) + '–' + state.fromMin(w.end);
     renderDays();
     document.getElementById('timeConfirm').disabled = !pendingTime;
     setHM('demoH', 'demoM', state.getDemoNow());
@@ -537,7 +540,7 @@
     var st = renderPickup();
     var m = state.paymentMethodById(checkout.paymentMethod);
     placeButton.disabled = !hasItems || !st.ok;
-    placeButton.textContent = !st.ok ? 'Ngoài giờ nhận đơn' : 'Đặt món';
+    placeButton.textContent = !st.ok ? 'Ngoài giờ mở cửa' : 'Đặt món';
   }
 
   document.getElementById('reviewStoreName').textContent = store.name;

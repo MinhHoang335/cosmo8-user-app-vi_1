@@ -1,5 +1,11 @@
 # COSMO8 User App — Changelog
 ## Vercel connect
+## 2.2.0 (09/12/2026)
+**Đánh giá đơn trong 72 giờ · Ưu đãi ở chi tiết sản phẩm chỉ hiển thị · Đặt nước trong giờ mở cửa hôm nay**
+- Đánh giá đơn: khách chỉ đánh giá được trong 72 giờ kể từ khi nhận đơn (đơn cafe Hoàn thành, đơn mỹ phẩm Đã nhận hàng / nhận tại cửa hàng, đơn mua tại chỗ). Quá hạn: Lịch sử đơn hàng hiện nhãn "Hết hạn đánh giá" thay cho nút Đánh giá; màn Đánh giá khóa sao, nhãn và ô nhận xét, nút đổi thành "Hết hạn đánh giá"; mục "Cần đánh giá" chỉ còn đơn trong hạn, kèm dòng "Còn N giờ để đánh giá". Màn theo dõi đơn cafe cũng ẩn nút "Đánh giá đơn" khi quá hạn.
+- Ngay khi nhận đơn: hiện biểu ngữ "Đánh giá đơn #…" ở đầu màn hình trong 5 giây, chạm vào để mở màn đánh giá (thông báo cũng lưu trong mục Thông báo). Thông báo "Đơn đã hoàn thành / Đã nhận hàng" vẫn lưu trong mục Thông báo nhưng không nổi biểu ngữ để không chồng lên lời mời đánh giá.
+- Chi tiết sản phẩm: thẻ ưu đãi / voucher chỉ hiển thị thông tin cơ bản (tên + mô tả ngắn). Bỏ nút "XEM" và nút (i), khách không mở xem chi tiết voucher từ đây nữa.
+- Đặt nước: chỉ đặt trong ngày và trong giờ mở cửa của chi nhánh. Thời điểm đặt và giờ lấy nước (cả Lấy ngay và Hẹn giờ lấy) đều phải nằm trong giờ mở–đóng cửa hôm nay. Trước giờ mở / sau giờ đóng / không kịp pha trước giờ đóng: nút đổi thành "Ngoài giờ mở cửa" và báo lý do. Bỏ đặt trước cho ngày khác (ẩn hàng chọn ngày, bảng giờ chỉ còn khung giờ hôm nay). Thực đơn hiện cảnh báo khi đang ngoài giờ mở cửa.
 ## 2.1.4 (08/12/2026)
 **Đăng nhập — hiện lại nút tài khoản demo**
 - Hiện lại 3 nút điền nhanh dữ liệu demo (bản 2.1.0 đã ẩn khi áp Figma): "Dùng tài khoản demo" (SĐT 0912 000 133 / mật khẩu cosmo1234), "Dùng số thành viên demo" và "Dùng mã demo (123456)" ở bước OTP. Nút dạng viền nét đứt nhỏ, nằm giữa phía trên nút Đăng nhập để không lẫn với nút chính.

@@ -5,6 +5,8 @@
       'CF2806-1105': { id: 'CF2806-1105', icon: '☕', chan: 'cafe', code: '#CF2806-1105', sub: 'Crescent Mall · Cafe · Americano Iced, Cookie', status: 'completed' },
       'RT2506-1648': { id: 'RT2506-1648', icon: '🛍️', chan: 'retail', code: '#RT2506-1648', sub: 'Vincom Đồng Khởi · Retail · Sunscreen, Serum +2 more', status: 'completed' }
     };
+    /* v2.2.0: đơn mẫu cũ đã quá 72 giờ kể từ khi nhận → không còn đánh giá được. */
+    Object.keys(ORDERS).forEach(function (k) { ORDERS[k].rate = { eligible: true, open: false, expired: true }; });
     if (window.COSMO8_ORDERS) {
       window.COSMO8_ORDERS.all().forEach(function (item) {
         ORDERS[item.id] = {
@@ -13,7 +15,8 @@
           chan: item.channel,
           code: '#' + item.id,
           sub: item.sub + ' · ' + item.items.slice(0, 2).map(function (line) { return line[0]; }).join(', '),
-          status: item.status === 'purchased' ? 'completed' : item.status
+          status: item.status === 'purchased' ? 'completed' : item.status,
+          rate: item.rate
         };
       });
     }
@@ -60,14 +63,16 @@
       };
 
       /* To rate — orders without a stored rating link into the form */
+      /* v2.2.0: chỉ đơn còn trong 72 giờ kể từ khi nhận đơn. */
       var todo = Object.keys(ORDERS).filter(function (code) {
-        return ORDERS[code].status === 'completed' && !(stored[code] && stored[code].stars);
+        return ORDERS[code].status === 'completed' && ORDERS[code].rate && ORDERS[code].rate.open && !(stored[code] && stored[code].stars);
       });
       var sourceParam = params.get('from') === 'account' ? '&from=account' : '';
       document.getElementById('rateTodoSection').hidden = todo.length === 0;
       document.getElementById('rateTodoList').innerHTML = todo.map(function (code) {
+        var o = ORDERS[code];
         return '<a class="rate-item" href="?order=' + code + sourceParam + '">' +
-                 itemBody(ORDERS[code]) +
+                 itemBody(Object.assign({}, o, { sub: o.sub + (o.rate.leftText ? ' · ' + o.rate.leftText : '') })) +
                  '<svg class="rate-item-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>' +
                '</a>';
       }).join('');
@@ -80,8 +85,10 @@
       }).concat(DEFAULT_RATED.map(function (o) {
         return { order: o, stars: o.stars };
       }));
+      if (!document.getElementById('rateWindowHint')) document.getElementById('rateTodoSection').insertAdjacentHTML('beforebegin', '<p class="rate-window-hint" id="rateWindowHint">Bạn có thể đánh giá đơn trong vòng 72 giờ kể từ khi nhận đơn.</p>');
       document.getElementById('rateDoneList').innerHTML = done.map(function (entry) {
-        var tag = entry.order.id ? 'a' : 'div';
+        /* Đã quá hạn 72 giờ → chỉ xem số sao, không mở sửa được. */
+        var tag = entry.order.id && entry.order.rate && entry.order.rate.open ? 'a' : 'div';
         var href = entry.order.id ? ' href="?order=' + encodeURIComponent(entry.order.id) + sourceParam + '"' : '';
         return '<' + tag + ' class="rate-item is-rated"' + href + '>' +
                  itemBody(entry.order) +
@@ -107,6 +114,17 @@
     var tagsNeg = document.getElementById('tagsNegative');
     var submit = document.getElementById('rateSubmit');
     var rating = 0;
+    /* v2.2.0 — Hạn đánh giá 72 giờ kể từ khi nhận đơn. Quá hạn (hoặc đơn chưa hoàn thành) → khóa form, chỉ xem. */
+    var win = order.rate || { open: false };
+    var locked = !win.open;
+    var formView = document.getElementById('rateFormView');
+    var notice = document.createElement('p');
+    notice.className = 'rate-window-note' + (locked ? ' is-locked' : '');
+    notice.textContent = locked
+      ? (order.status === 'completed' ? 'Đã quá 72 giờ kể từ khi nhận đơn nên không thể đánh giá đơn này nữa.' : 'Đơn chưa hoàn thành nên chưa thể đánh giá.')
+      : (win.leftText || 'Bạn có 72 giờ kể từ khi nhận đơn để đánh giá') + '.';
+    formView.querySelector('.rate-stars-block').insertAdjacentElement('beforebegin', notice);
+    if (locked) formView.classList.add('is-rate-locked');
 
     function paint(n) {
       stars.forEach(function (s) {
@@ -123,14 +141,15 @@
       /* Positive tags for 4–5, improvement tags for 1–3 */
       tagsPos.hidden = !(n >= 4);
       tagsNeg.hidden = !(n >= 1 && n <= 3);
-      submit.disabled = n === 0;
+      submit.disabled = n === 0 || locked;
       stars.forEach(function (star) { star.tabIndex = Number(star.dataset.value) === n ? 0 : -1; });
     }
 
     stars.forEach(function (s, index) {
       s.tabIndex = index === 0 ? 0 : -1;
-      s.addEventListener('click', function () { setRating(Number(s.dataset.value)); });
-      s.addEventListener('mouseenter', function () { paint(Number(s.dataset.value)); });
+      if (locked) s.disabled = true;
+      s.addEventListener('click', function () { if (!locked) setRating(Number(s.dataset.value)); });
+      s.addEventListener('mouseenter', function () { if (!locked) paint(Number(s.dataset.value)); });
       s.addEventListener('keydown', function (event) {
         var next = Number(s.dataset.value);
         if (event.key === 'ArrowRight' || event.key === 'ArrowUp') next = Math.min(5, next + 1);
@@ -148,7 +167,8 @@
     /* Multi-select tags */
     var tagEls = Array.prototype.slice.call(document.querySelectorAll('.rate-tag'));
     tagEls.forEach(function (t) {
-      t.addEventListener('click', function () { t.classList.toggle('active'); });
+      if (locked) t.disabled = true;
+      t.addEventListener('click', function () { if (!locked) t.classList.toggle('active'); });
     });
 
     /* Prefill if this order was rated before → button becomes "Update rating" */
@@ -161,13 +181,19 @@
       if (existing.note) document.getElementById('rateNote').value = existing.note;
       submit.textContent = 'Update rating';
     }
+    if (locked) {
+      document.getElementById('rateNote').disabled = true;
+      submit.disabled = true;
+      submit.textContent = 'Hết hạn đánh giá';
+      if (order.status !== 'completed') submit.textContent = 'Chưa thể đánh giá';
+    }
 
     /* Submit → persist → thank-you sheet → back to where we came from */
     var thanksSheet = document.getElementById('thanksSheet');
     var thanksBackdrop = document.getElementById('thanksBackdrop');
 
     submit.addEventListener('click', function () {
-      if (rating === 0) return;
+      if (rating === 0 || locked) return;
       var tags = tagEls.filter(function (t) { return t.classList.contains('active'); })
                        .map(function (t) { return t.textContent; });
       var all = readRatings();

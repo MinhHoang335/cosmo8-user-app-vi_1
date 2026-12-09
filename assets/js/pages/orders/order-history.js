@@ -52,7 +52,9 @@
     function rateHtml(o) {
       var r = ratings[o.id];
       if (r && r.stars) return '<span class="order-rated"><span class="order-rated-stars"><span class="order-rated-on">' + '★'.repeat(r.stars) + '</span><span class="order-rated-off">' + '★'.repeat(5 - r.stars) + '</span></span> Đã đánh giá</span>';
-      return '<a class="btn btn-sm btn-secondary order-action" href="./order-rating.html?order=' + encodeURIComponent(o.id) + '&from=history&mode=completed">Đánh giá</a>';
+      /* v2.2.0: chỉ đánh giá trong 72 giờ kể từ khi nhận đơn; quá hạn → nhãn "Hết hạn đánh giá". */
+      if (o.rate && !o.rate.open) return '<span class="order-rate-expired">Hết hạn đánh giá</span>';
+      return '<a class="btn btn-sm btn-secondary order-action" href="./order-rating.html?order=' + encodeURIComponent(o.id) + '&from=history&mode=completed"' + (o.rate && o.rate.leftText ? ' title="' + escapeHtml(o.rate.leftText) + '"' : '') + '>Đánh giá</a>';
     }
     function trackHtml(o) {
       if (o.status === 'ready' && o.mode !== 'delivery') return '<button class="btn btn-sm btn-secondary order-action" type="button" data-order-code>' + (o.channel === 'cafe' ? 'Xem mã nhận món' : 'Xem mã nhận hàng') + '</button>';
