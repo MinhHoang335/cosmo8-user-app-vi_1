@@ -93,9 +93,10 @@
       amount.textContent = parts.map(function (v) { return v.title; }).join(' + ');
     } else {
       btn.classList.remove('is-applied');
-      title.textContent = 'Chọn voucher hoặc nhập mã';
+      title.textContent = 'Chọn voucher hoặc đổi điểm';
       var count = state.availableVouchers().length;
-      sub.textContent = removedNote || (count ? count + ' voucher khả dụng · đổi điểm lấy voucher' : 'Nhập mã hoặc đổi điểm lấy voucher');
+      var bal0 = loyalty ? (loyalty.getState().balance || 0) : 0;
+      sub.textContent = removedNote || (count + ' voucher khả dụng · ' + bal0.toLocaleString('vi-VN') + ' điểm');
       sub.classList.toggle('co-warn', !!removedNote);
       amount.textContent = '';
     }
@@ -131,9 +132,11 @@
       }).join('');
     }
     var mainList = all.filter(function (v) { return v.source !== 'wallet'; }), pointList = all.filter(function (v) { return v.source === 'wallet'; });
+    /* v2.2.1: luôn hiện mục "Voucher đổi điểm trong ví" — voucher vừa đổi hiện ở đây (nhãn Mới), khách tự chọn rồi Áp dụng. */
     document.getElementById('voucherList').innerHTML = (mainList.length ? rows(mainList, selectedId, 'main') : '<p class="cafe-variant-hint">Bạn chưa có voucher riêng.</p>') +
-      (pointList.length ? '<div class="co-sub">Voucher đổi điểm · dùng kèm được</div>' : '') +
-      (pointList.length ? rows(pointList, pointId, 'point') : '');
+      '<div class="co-sub">Voucher đổi điểm trong ví · dùng kèm được</div>' +
+      (pointList.length ? rows(pointList, pointId, 'point') : '<p class="cafe-variant-hint">Ví chưa có voucher đổi điểm. Đổi điểm bên dưới, voucher sẽ hiện ở đây để bạn chọn.</p>');
+    if (newPointId) { var nb = document.querySelector('#voucherList [data-voucher-id="' + newPointId + '"]'); if (nb) { var ob = nb.querySelector('.co-best'); if (ob) ob.remove(); nb.classList.add('is-new'); nb.insertAdjacentHTML('afterbegin', '<span class="co-best co-new">Mới · vừa đổi điểm</span>'); } }
     var balance = loyalty ? loyalty.getState().balance : 0;
     var remRedeem = Math.max(0, totals.total);
     var opt = loyalty ? loyalty.redeemOptions(remRedeem, balance) : { fit: [], over: null, rateText: '' };
@@ -144,10 +147,10 @@
     if (checkout.voucherSelection && checkout.voucherSelection.kind === 'code') document.getElementById('promoCodeInput').value = checkout.voucherSelection.code;
   }
   /* v1.3.2: chọn trong sheet là nháp — chỉ giữ khi bấm "Áp dụng"; đóng sheet cách khác thì trả lại như cũ. */
-  var vSnap = null, vApplied = false;
+  var vSnap = null, vApplied = false, newPointId = null;
   document.getElementById('voucherBtn').addEventListener('click', function () {
     vSnap = JSON.stringify({ v: checkout.voucherSelection || null, p: checkout.pointSelection || null }); vApplied = false;
-    renderVoucherSheet(); ui.openSheet(voucherSheet);
+    newPointId = null; renderVoucherSheet(); ui.openSheet(voucherSheet);
   });
   document.getElementById('voucherApply').addEventListener('click', function () {
     vApplied = true; removedNote = ''; ui.closeSheet(voucherSheet); render();
@@ -187,14 +190,15 @@
     if (!b || b.disabled || !loyalty) return;
     var points = Number(b.getAttribute('data-redeem'));
     var remNow = currentTotals().total, loss = loyalty.lossText(loyalty.vndForPoints(points), remNow);
-    ui.confirm({ title: 'Đổi ' + points + ' điểm?', text: 'Nhận voucher ' + fmt(loyalty.vndForPoints(points)) + ' (cafe & mỹ phẩm, dùng kèm voucher khác), áp dụng ngay cho đơn này. ' + (loss ? loss + ' ' : '') + loyalty.confirmNote, confirmLabel: 'Đổi điểm', cancelLabel: 'Để sau', danger: false, icon: '<svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.3 6.8 19.1l1-5.8L3.5 9.2l5.9-.8z"/></svg>' }).then(function (yes) {
+    ui.confirm({ title: 'Đổi ' + points + ' điểm?', text: 'Nhận voucher ' + fmt(loyalty.vndForPoints(points)) + ' vào ví (cafe & mỹ phẩm, dùng kèm voucher khác). Sau khi đổi, chọn voucher trong mục "Voucher đổi điểm" rồi bấm Áp dụng. ' + (loss ? loss + ' ' : '') + loyalty.confirmNote, confirmLabel: 'Đổi điểm', cancelLabel: 'Để sau', danger: false, icon: '<svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.3 6.8 19.1l1-5.8L3.5 9.2l5.9-.8z"/></svg>' }).then(function (yes) {
       if (!yes) return;
       var result = loyalty.redeemCustom(points);
       if (!result.ok) { if (window.appToast) window.appToast.error('Không đủ điểm để đổi.'); return; }
-      checkout.pointSelection = { id: 'wallet:' + result.voucher.id };
-      writeCheckout(checkout);
-      if (window.appToast) window.appToast.success('Đã đổi ' + points + ' điểm lấy voucher ' + fmt(loyalty.vndForPoints(points)));
+      /* v2.2.1: voucher vào ví, KHÔNG tự chọn — khách chọn rồi bấm Áp dụng. */
+      newPointId = 'wallet:' + result.voucher.id;
+      if (window.appToast) window.appToast.success('Voucher ' + fmt(loyalty.vndForPoints(points)) + ' đã vào ví · chọn voucher để áp dụng');
       renderVoucherSheet(); render();
+      var nv = document.querySelector('#voucherList .co-voucher.is-new'); if (nv && nv.scrollIntoView) nv.scrollIntoView({ block: 'center', behavior: 'smooth' });
     });
   });
   document.getElementById('voucherClear').addEventListener('click', function () {
@@ -238,7 +242,6 @@
     if (o.dataset.grp === 'wallet' && o.classList.contains('is-on')) { document.getElementById('payBtn').click(); return; }
     checkout.paymentMethod = o.dataset.pm2; writeCheckout(checkout); render();
   });
-  var ptsBtn = document.getElementById('pointsBtn'); if (ptsBtn) ptsBtn.addEventListener('click', function () { document.getElementById('voucherBtn').click(); });
   document.getElementById('payBtn').addEventListener('click', function () { document.getElementById('demoNewCustomer').checked = state.isDemoNewCustomer(); renderPaySheet(); ui.openSheet(paySheet); });
   document.getElementById('demoNewCustomer').addEventListener('change', function () {
     state.setDemoNewCustomer(this.checked);
@@ -274,10 +277,10 @@
     if (p && !Array.prototype.some.call(mEl.options, function (o) { return o.value === p[2]; })) mEl.insertAdjacentHTML('beforeend', '<option value="' + p[2] + '">' + p[2] + '</option>');
     mEl.value = p ? p[2] : '';
   }
-  /* ── Bộ cuộn Giờ : Phút kiểu iOS — CUỘN VÒNG (45 → 00, giờ cuối → giờ đầu), bước 15 phút.
-     Mỗi cột lặp lại danh sách nhiều lần; sau mỗi lần dừng, cột âm thầm nhảy về bản sao ở giữa
-     nên kéo mãi theo một chiều vẫn không hết. Giờ/phút ngoài khung hợp lệ bị mờ và tự bật về mốc gần nhất. ── */
-  var ITEM_H = 40, REPS = 9, MID = 4, wheelH = document.getElementById('wheelH'), wheelM = document.getElementById('wheelM');
+  /* ── Bộ cuộn Giờ : Phút kiểu iOS, bước 15 phút.
+     v2.2.1: KHÔNG cuộn vòng nữa — mỗi cột chỉ có đúng các giá trị (phút 00 · 15 · 30 · 45; giờ = các giờ còn khung trống hôm nay),
+     cuộn tới đầu/cuối là dừng. Phút không hợp lệ với giờ đang chọn bị mờ và tự bật về mốc hợp lệ gần nhất. ── */
+  var ITEM_H = 40, REPS = 1, MID = 0, wheelH = document.getElementById('wheelH'), wheelM = document.getElementById('wheelM');
   var MINS = ['00', '15', '30', '45'];
   var wheel = { slots: [], hours: [], h: null, m: null };
   function validMins(h) { return wheel.slots.filter(function (t) { return t.slice(0, 2) === h; }).map(function (t) { return t.slice(3); }); }
@@ -310,16 +313,15 @@
     var ok = validMins(h); if (!ok.length) return null;
     if (ok.indexOf(want) !== -1) return want;
     var w = Math.max(0, MINS.indexOf(want)), step = dir < 0 ? -1 : 1;
-    for (var k = 1; k <= MINS.length; k++) { var c = MINS[(((w + step * k) % 4) + 4) % 4]; if (ok.indexOf(c) !== -1) return c; }
+    /* Không vòng: tìm theo chiều vừa kéo trước, hết thì tìm chiều ngược lại. */
+    for (var k = 1; k < MINS.length; k++) { var c = MINS[w + step * k]; if (c && ok.indexOf(c) !== -1) return c; }
+    for (k = 1; k < MINS.length; k++) { c = MINS[w - step * k]; if (c && ok.indexOf(c) !== -1) return c; }
     return ok[0];
   }
   function commitWheel(smooth, dir) {
     var m = nearestMin(wheel.h, wheel.m, dir);
     if (m !== wheel.m) {
-      var cur = wheelM._cur, len = MINS.length, base = cur - (((cur % len) + len) % len);
-      var idx = base + MINS.indexOf(m);
-      if (dir > 0 && idx < cur) idx += len; if (dir < 0 && idx > cur) idx -= len;
-      wheel.m = m; scrollCol(wheelM, idx, smooth);
+      wheel.m = m; scrollCol(wheelM, MINS.indexOf(m), smooth);
     }
     paintWheel();
     if (wheel.h && wheel.m) checkTime(wheel.h + ':' + wheel.m, true);

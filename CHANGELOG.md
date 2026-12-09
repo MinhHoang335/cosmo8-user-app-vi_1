@@ -1,5 +1,11 @@
 # COSMO8 User App — Changelog
 ## Vercel connect
+## 2.2.1 (09/12/2026)
+**Voucher & đổi điểm gom 1 nhóm · Đổi điểm tuần tự · Bánh xe hẹn giờ không cuộn vòng**
+- Thanh toán mỹ phẩm: gộp 3 dòng Voucher COSMO8, Voucher ship, Đổi điểm thành 1 dòng "Voucher & đổi điểm", mở 1 bảng chung gồm: nhập mã · Voucher COSMO8 (chọn 1) · Voucher vận chuyển (chọn 1) · Voucher đổi điểm trong ví (dùng kèm) · Đổi điểm lấy voucher. Nhập mã nhận cả mã vận chuyển.
+- Thanh toán đặt nước: gộp dòng Voucher và Đổi điểm thành 1 dòng "Voucher & đổi điểm", bảng có mục "Voucher đổi điểm trong ví" luôn hiển thị.
+- Đổi điểm trong bảng voucher chạy tuần tự: chọn mức điểm → xác nhận → voucher vào ví (hiện trong mục Voucher đổi điểm, nhãn "Mới · vừa đổi điểm", không tự chọn) → khách chọn voucher → bấm Áp dụng. Trước đây đổi xong voucher tự áp vào đơn.
+- Hẹn giờ lấy: bánh xe Giờ/Phút không còn cuộn vòng vô hạn, mỗi cột chỉ có đúng các mốc (phút 00 · 15 · 30 · 45; giờ = các giờ còn khung trống hôm nay), kéo tới đầu/cuối là dừng.
 ## 2.2.0 (09/12/2026)
 **Đánh giá đơn trong 72 giờ · Ưu đãi ở chi tiết sản phẩm chỉ hiển thị · Đặt nước trong giờ mở cửa hôm nay**
 - Đánh giá đơn: khách chỉ đánh giá được trong 72 giờ kể từ khi nhận đơn (đơn cafe Hoàn thành, đơn mỹ phẩm Đã nhận hàng / nhận tại cửa hàng, đơn mua tại chỗ). Quá hạn: Lịch sử đơn hàng hiện nhãn "Hết hạn đánh giá" thay cho nút Đánh giá; màn Đánh giá khóa sao, nhãn và ô nhận xét, nút đổi thành "Hết hạn đánh giá"; mục "Cần đánh giá" chỉ còn đơn trong hạn, kèm dòng "Còn N giờ để đánh giá". Màn theo dõi đơn cafe cũng ẩn nút "Đánh giá đơn" khi quá hạn.

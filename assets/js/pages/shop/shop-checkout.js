@@ -86,10 +86,14 @@
         (ps.transfer ? '<span class="shop-warn">⏳ Thiếu ' + ps.missing.length + ' sản phẩm tại chi nhánh này (' + esc(ps.missing.map(function (l) { return l.product.name; }).join(', ')) + ') — COSMO8 sẽ chuyển từ chi nhánh khác. ' + esc(pe.long) + '</span>' : '<span class="shop-ok">✓ Đủ hàng · ' + esc(pe.long) + '</span>') + '</span><span class="co-amount">Miễn phí</span>' + CHEV
         : '<span class="co-row-copy"><strong>Không có cửa hàng nào đủ hàng</strong><span>Hãy chọn giao tận nơi hoặc bớt sản phẩm.</span></span>' + CHEV;
     }
-    /* Voucher */
-    var vparts = [t.shopVoucher, t.pointVoucher].filter(Boolean);
-    setRow('coShopVoucher', vparts.length ? vparts.map(function (v) { return v.title; }).join(' + ') : 'Chọn hoặc nhập mã', vparts.length ? '−' + fmt(vparts.reduce(function (a, v) { return a + v.amount; }, 0)) : (removedNote.shop || (S.shopVoucherList().length + S.pointVoucherList().length) + ' voucher khả dụng'), vparts.length > 0, !vparts.length && !!removedNote.shop);
-    setRow('coShipVoucher', t.shipVoucher ? t.shipVoucher.title : (ship.mode === 'pickup' ? 'Không cần — nhận tại cửa hàng miễn phí' : t.freeShip ? 'Không cần — đơn đã được miễn phí vận chuyển' : 'Chọn voucher vận chuyển'), t.shipVoucher ? '−' + fmt(t.shipVoucher.amount) : (removedNote.ship || ''), !!t.shipVoucher, !t.shipVoucher && !!removedNote.ship);
+    /* v2.2.1 — Voucher COSMO8 + voucher ship + đổi điểm gom chung 1 dòng "Voucher & đổi điểm" → 1 bảng chọn. */
+    var vparts = [t.shopVoucher, t.shipVoucher, t.pointVoucher].filter(Boolean);
+    var Lr = window.COSMO8_LOYALTY, balR = Lr ? (Lr.getState().balance || 0) : 0;
+    var nAvail = S.shopVoucherList().length + S.pointVoucherList().length + (ship.mode === 'delivery' ? S.shipVoucherList().length : 0);
+    var rmNote = [removedNote.shop, removedNote.ship].filter(Boolean).join(' · ');
+    setRow('coShopVoucher', vparts.length ? vparts.map(function (v) { return v.title; }).join(' + ') : 'Chọn voucher, voucher ship hoặc đổi điểm',
+      vparts.length ? '−' + fmt(vparts.reduce(function (a, v) { return a + v.amount; }, 0)) : (rmNote || nAvail + ' voucher khả dụng · ' + balR.toLocaleString('vi-VN') + ' điểm'),
+      vparts.length > 0, !vparts.length && !!rmNote);
     /* v2.1.0 — Figma: dòng "Tự động" (khuyến mãi tự áp) + dòng Đổi điểm (số điểm hiện có). */
     var ap = document.getElementById('coAutoPromo');
     if (ap) ap.innerHTML = t.promos.map(function (p) { return '<div class="co-auto-row"><span class="promo-auto-badge">Tự động</span><span>' + esc(p.title) + '</span><strong>−' + fmt(p.amount) + '</strong></div>'; }).join('');
@@ -177,14 +181,16 @@
   /* v1.3.2 — Chọn voucher theo kiểu nháp: chạm để chọn, chỉ áp vào đơn khi bấm "Áp dụng".
      Voucher shop chọn 1 + voucher đổi điểm dùng kèm; đổi điểm ngay trong sheet (giống đặt nước). */
   var vDraft = null;
+  /* v2.2.1 — 1 bảng chung: mã · Voucher COSMO8 (chọn 1) · Voucher vận chuyển (chọn 1) · Voucher đổi điểm trong ví (dùng kèm) · Đổi điểm lấy voucher.
+     Đổi điểm chạy tuần tự: chọn mức điểm → xác nhận → voucher vào ví (hiện trong mục "Voucher đổi điểm", gắn nhãn Mới, KHÔNG tự chọn)
+     → khách chọn voucher → bấm Áp dụng. Chọn trong bảng là nháp, chỉ lưu khi bấm Áp dụng. */
   function voucherSheet(kind, keepDraft) {
-    var isShip = kind === 'ship';
-    if (!keepDraft || !vDraft) vDraft = { shop: co.shopVoucherId || null, ship: co.shipVoucherId || null, point: co.pointVoucherId || null, msg: '' };
-    var listV = isShip ? S.shipVoucherList() : S.shopVoucherList();
+    if (!keepDraft || !vDraft) vDraft = { shop: co.shopVoucherId || null, ship: co.shipVoucherId || null, point: co.pointVoucherId || null, msg: '', newId: null };
+    var listV = S.shopVoucherList(), listShip = S.shipVoucherList(), pts = S.pointVoucherList();
     var preview = Object.assign({}, co, { shopVoucherId: vDraft.shop, shipVoucherId: vDraft.ship, pointVoucherId: vDraft.point });
     var t = S.totals(lines, preview);
     var base = t.subtotal - t.promoTotal;
-    var cur = isShip ? vDraft.ship : vDraft.shop;
+    var isDel = co.shipping.mode === 'delivery';
     function tagHtml(v) {
       var tg = [];
       if (v.scopeLabel) tg.push(esc(v.scopeLabel));
@@ -195,38 +201,38 @@
       var scored = list.map(function (v) { return { v: v, r: calc(v) }; });
       var best = scored.filter(function (x) { return x.r.ok; }).sort(function (a, b) { return b.r.amount - a.r.amount; })[0];
       return scored.map(function (x) {
-        var v = x.v, r = x.r, isBest = best && best.v.id === v.id;
-        return '<button type="button" class="co-voucher' + (curId === v.id ? ' is-selected' : '') + (isBest ? ' is-best' : '') + '" data-vid="' + esc(v.id) + '" data-kind="' + kind2 + '"' + (r.ok ? '' : ' disabled') + '>' + (isBest ? '<span class="co-best">★ Lựa chọn tốt nhất</span>' : '') + '<span class="co-voucher-stub' + (isShip ? ' is-ship' : '') + '">' + (isShip ? TRUCK_IC : (v.source === 'wallet' ? STAR_IC : PCT_IC)) + '</span><span class="co-voucher-copy"><strong>' + esc(v.title) + '</strong><span>' + esc(v.desc || '') + (v.expires ? ' · HSD ' + esc(v.expires) : '') + '</span>' + tagHtml(v) + (r.ok ? '<em style="color:var(--success)">Giảm ' + fmt(r.amount) + '</em>' + (r.loss ? '<em class="co-warn">Phần dư ' + fmt(r.loss) + ' sẽ không được hoàn</em>' : '') : '<em>' + esc(r.reason) + '</em>') + '</span><span class="' + 'co-radio' + '" aria-hidden="true"></span></button>';
+        var v = x.v, r = x.r, isBest = kind2 !== 'point' && best && best.v.id === v.id, isNew = kind2 === 'point' && vDraft.newId === v.id;
+        var ic = kind2 === 'ship' ? TRUCK_IC : (v.source === 'wallet' ? STAR_IC : PCT_IC);
+        return '<button type="button" class="co-voucher' + (curId === v.id ? ' is-selected' : '') + (isBest ? ' is-best' : '') + (isNew ? ' is-new' : '') + '" data-vid="' + esc(v.id) + '" data-kind="' + kind2 + '"' + (r.ok ? '' : ' disabled') + '>' + (isBest ? '<span class="co-best">★ Lựa chọn tốt nhất</span>' : '') + (isNew ? '<span class="co-best co-new">Mới · vừa đổi điểm</span>' : '') + '<span class="co-voucher-stub' + (kind2 === 'ship' ? ' is-ship' : '') + '">' + ic + '</span><span class="co-voucher-copy"><strong>' + esc(v.title) + '</strong><span>' + esc(v.desc || '') + (v.expires ? ' · HSD ' + esc(v.expires) : '') + '</span>' + tagHtml(v) + (r.ok ? '<em style="color:var(--success)">Giảm ' + fmt(r.amount) + '</em>' + (r.loss ? '<em class="co-warn">Phần dư ' + fmt(r.loss) + ' sẽ không được hoàn</em>' : '') : '<em>' + esc(r.reason) + '</em>') + '</span><span class="co-radio" aria-hidden="true"></span></button>';
       }).join('');
     }
-    var html;
-    if (isShip) {
-      html = rowsHtml(listV, function (v) { return S.shipVoucherDiscount(v, co.shipping, t.goodsAfterPromo, t.goodsAfterPromo); }, cur, 'main');
-    } else {
-      var L = window.COSMO8_LOYALTY, bal = L ? L.getState().balance : 0;
-      var pts = S.pointVoucherList();
-      var rem = Math.max(0, base - (t.shopVoucher ? t.shopVoucher.amount : 0));
-      html = '<div class="co-code-row"><input class="field-input" id="coCode" placeholder="Nhập mã (VD: SKIN50)" style="text-transform:uppercase"><button class="btn btn-md btn-secondary" type="button" id="coCodeApply">Dùng mã</button></div><p class="co-code-msg' + (vDraft.msg ? ' is-error' : '') + '" id="coCodeMsg">' + esc(vDraft.msg || '') + '</p>' +
-        '<div class="co-sub">Voucher &amp; mã giảm giá · chọn 1</div>' +
-        rowsHtml(listV, function (v) { return S.voucherDiscount(v, base); }, cur, 'main') +
-        (pts.length ? '<div class="co-sub">Voucher đổi điểm · dùng kèm được</div>' + rowsHtml(pts, function (v) { return { ok: rem > 0, amount: Math.min(v.amount, rem), reason: 'Đơn đã được giảm hết', loss: v.amount > rem && rem > 0 ? v.amount - rem : 0 }; }, vDraft.point, 'point') : '') +
-        (function () {
-          var remR = Math.max(0, rem - (t.pointVoucher ? t.pointVoucher.amount : 0));
-          var opt = L ? L.redeemOptions(remR, bal) : { fit: [], over: null, rateText: '' };
-          return '<div class="co-sub">Đổi điểm lấy voucher</div><div class="co-redeem"><p><strong>' + bal.toLocaleString('vi-VN') + ' điểm</strong> · ' + opt.rateText + '</p>' +
-            (opt.fit.length ? '<div class="co-redeem-grid">' + opt.fit.map(function (lv) { return '<button type="button" class="chip" data-redeem="' + lv.points + '">' + lv.points + ' điểm → ' + fmt(lv.vnd) + '</button>'; }).join('') + '</div>'
-              : opt.over ? '<p class="co-warn">' + esc(L.lossText(opt.over.vnd, remR)) + '</p><div class="co-redeem-grid"><button type="button" class="chip" data-redeem="' + opt.over.points + '">' + opt.over.points + ' điểm → ' + fmt(opt.over.vnd) + '</button></div>'
-              : '<p class="shop-muted">' + (remR <= 0 ? 'Đơn đã được giảm hết.' : 'Chưa đủ điểm để đổi.') + '</p>') + '</div>';
-        })();
-    }
-    var save = vDraft.shop !== co.shopVoucherId || vDraft.ship !== co.shipVoucherId || vDraft.point !== co.pointVoucherId;
-    var footer = '<div class="co-sheet-actions"><button class="btn btn-lg btn-neutral" type="button" id="coVoucherNone">Bỏ chọn</button><button class="btn btn-lg btn-primary" type="button" id="coVoucherApply">Áp dụng' + (save || t.shopVoucher || t.pointVoucher || t.shipVoucher ? ' · −' + fmt((isShip ? (t.shipVoucher ? t.shipVoucher.amount : 0) : (t.shopVoucher ? t.shopVoucher.amount : 0) + (t.pointVoucher ? t.pointVoucher.amount : 0))) : '') + '</button></div>';
-    openSheet(isShip ? 'Voucher vận chuyển' : 'Voucher COSMO8', html, function (ev) {
+    var L = window.COSMO8_LOYALTY, bal = L ? L.getState().balance : 0;
+    var rem = Math.max(0, base - (t.shopVoucher ? t.shopVoucher.amount : 0));
+    var remR = Math.max(0, rem - (t.pointVoucher ? t.pointVoucher.amount : 0));
+    var opt = L ? L.redeemOptions(remR, bal) : { fit: [], over: null, rateText: '' };
+    var html = '<div class="co-code-row"><input class="field-input" id="coCode" placeholder="Nhập mã (VD: SKIN50)" style="text-transform:uppercase"><button class="btn btn-md btn-secondary" type="button" id="coCodeApply">Dùng mã</button></div><p class="co-code-msg' + (vDraft.msg ? ' is-error' : '') + '" id="coCodeMsg">' + esc(vDraft.msg || '') + '</p>' +
+      '<div class="co-vgroup"><div class="co-sub">Voucher COSMO8 · chọn 1</div>' +
+      (listV.length ? rowsHtml(listV, function (v) { return S.voucherDiscount(v, base); }, vDraft.shop, 'main') : '<p class="cafe-variant-hint">Bạn chưa có voucher COSMO8.</p>') + '</div>' +
+      '<div class="co-vgroup"><div class="co-sub">Voucher vận chuyển · chọn 1</div>' +
+      (!isDel ? '<p class="cafe-variant-hint">Không cần — nhận tại cửa hàng miễn phí.</p>'
+        : t.freeShip && !vDraft.ship ? '<p class="cafe-variant-hint">Không cần — đơn đã được miễn phí vận chuyển.</p>'
+        : listShip.length ? rowsHtml(listShip, function (v) { return S.shipVoucherDiscount(v, co.shipping, t.goodsAfterPromo, t.goodsAfterPromo); }, vDraft.ship, 'ship') : '<p class="cafe-variant-hint">Bạn chưa có voucher vận chuyển.</p>') + '</div>' +
+      '<div class="co-vgroup" id="coPointGroup"><div class="co-sub">Voucher đổi điểm trong ví · dùng kèm được</div>' +
+      (pts.length ? rowsHtml(pts, function (v) { return { ok: rem > 0, amount: Math.min(v.amount, rem), reason: 'Đơn đã được giảm hết', loss: v.amount > rem && rem > 0 ? v.amount - rem : 0 }; }, vDraft.point, 'point') : '<p class="cafe-variant-hint">Ví chưa có voucher đổi điểm. Đổi điểm bên dưới, voucher sẽ hiện ở đây để bạn chọn.</p>') + '</div>' +
+      '<div class="co-vgroup"><div class="co-sub">Đổi điểm lấy voucher</div><div class="co-redeem"><p><strong>' + bal.toLocaleString('vi-VN') + ' điểm</strong> · ' + opt.rateText + '</p>' +
+        (opt.fit.length ? '<div class="co-redeem-grid">' + opt.fit.map(function (lv) { return '<button type="button" class="chip" data-redeem="' + lv.points + '">' + lv.points + ' điểm → ' + fmt(lv.vnd) + '</button>'; }).join('') + '</div>'
+          : opt.over ? '<p class="co-warn">' + esc(L.lossText(opt.over.vnd, remR)) + '</p><div class="co-redeem-grid"><button type="button" class="chip" data-redeem="' + opt.over.points + '">' + opt.over.points + ' điểm → ' + fmt(opt.over.vnd) + '</button></div>'
+          : '<p class="shop-muted">' + (remR <= 0 ? 'Đơn đã được giảm hết.' : 'Chưa đủ điểm để đổi.') + '</p>') +
+        '<p class="co-redeem-steps">Đổi điểm → xác nhận → voucher vào ví → chọn voucher → Áp dụng</p></div></div>';
+    var sum = (t.shopVoucher ? t.shopVoucher.amount : 0) + (t.shipVoucher ? t.shipVoucher.amount : 0) + (t.pointVoucher ? t.pointVoucher.amount : 0);
+    var footer = '<div class="co-sheet-actions"><button class="btn btn-lg btn-neutral" type="button" id="coVoucherNone">Bỏ chọn</button><button class="btn btn-lg btn-primary" type="button" id="coVoucherApply">Áp dụng' + (sum ? ' · −' + fmt(sum) : '') + '</button></div>';
+    var body0 = document.getElementById('coSheetBody'), keepTop = keepDraft && sheet.classList.contains('is-open') ? body0.scrollTop : 0;
+    openSheet('Voucher & đổi điểm', html, function (ev) {
       var b = ev.target.closest('[data-vid]');
       if (b && !b.disabled) {
-        var id = b.getAttribute('data-vid');
-        if (b.getAttribute('data-kind') === 'point') vDraft.point = vDraft.point === id ? null : id;
-        else if (isShip) vDraft.ship = vDraft.ship === id ? null : id;
+        var id = b.getAttribute('data-vid'), k = b.getAttribute('data-kind');
+        if (k === 'point') vDraft.point = vDraft.point === id ? null : id;
+        else if (k === 'ship') vDraft.ship = vDraft.ship === id ? null : id;
         else vDraft.shop = vDraft.shop === id ? null : id;
         vDraft.msg = ''; voucherSheet(kind, true); return;
       }
@@ -235,26 +241,30 @@
         var points = Number(rb.getAttribute('data-redeem')), L2 = window.COSMO8_LOYALTY;
         var tNow = S.totals(lines, Object.assign({}, co, { shopVoucherId: vDraft.shop, pointVoucherId: vDraft.point, shipVoucherId: vDraft.ship }));
         var lossT = L2.lossText(L2.vndForPoints(points), tNow.total - tNow.shippingFee + (tNow.shipVoucher ? tNow.shipVoucher.amount : 0));
-        ui.confirm({ title: 'Đổi ' + points + ' điểm?', text: 'Nhận voucher ' + fmt(L2.vndForPoints(points)) + ' (cafe & mỹ phẩm, dùng kèm voucher khác). ' + (lossT ? lossT + ' ' : '') + L2.confirmNote, confirmLabel: 'Đổi điểm', cancelLabel: 'Để sau', danger: false }).then(function (yes) {
+        ui.confirm({ title: 'Đổi ' + points + ' điểm?', text: 'Nhận voucher ' + fmt(L2.vndForPoints(points)) + ' vào ví (cafe & mỹ phẩm, dùng kèm voucher khác). Sau khi đổi, chọn voucher trong mục "Voucher đổi điểm" rồi bấm Áp dụng. ' + (lossT ? lossT + ' ' : '') + L2.confirmNote, confirmLabel: 'Đổi điểm', cancelLabel: 'Để sau', danger: false }).then(function (yes) {
           if (!yes) return;
           var res = L2.redeemCustom(points);
           if (!res.ok) { if (window.appToast) window.appToast.error('Không đủ điểm để đổi.'); return; }
-          vDraft.point = 'wallet:' + res.voucher.id;
-          if (window.appToast) window.appToast.success('Đã đổi ' + points + ' điểm lấy voucher ' + fmt(L2.vndForPoints(points)));
+          vDraft.newId = 'wallet:' + res.voucher.id;   /* vào ví, chưa chọn */
+          if (window.appToast) window.appToast.success('Voucher ' + fmt(L2.vndForPoints(points)) + ' đã vào ví · chọn voucher để áp dụng');
           voucherSheet(kind, true);
+          var nv = document.querySelector('#coSheetBody .co-voucher.is-new'); if (nv && nv.scrollIntoView) nv.scrollIntoView({ block: 'center', behavior: 'smooth' });
         });
         return;
       }
       if (ev.target.id === 'coCodeApply') {
         var code = document.getElementById('coCode').value.trim().toUpperCase();
-        var v = listV.find(function (x) { return x.code === code; });
+        var v = listV.find(function (x) { return x.code === code; }) || listShip.find(function (x) { return x.code === code; });
         if (!v) { vDraft.msg = 'Mã không tồn tại, đã dùng hoặc hết hạn.'; voucherSheet(kind, true); return; }
-        var r = S.voucherDiscount(v, base);
+        var isShipCode = listShip.indexOf(v) !== -1;
+        var r = isShipCode ? (isDel ? S.shipVoucherDiscount(v, co.shipping, t.goodsAfterPromo, t.goodsAfterPromo) : { ok: false, reason: 'Mã vận chuyển chỉ dùng khi giao tận nơi' }) : S.voucherDiscount(v, base);
         if (!r.ok) { vDraft.msg = 'Chưa áp dụng được: ' + r.reason.toLowerCase(); voucherSheet(kind, true); return; }
-        vDraft.shop = v.id; vDraft.msg = ''; voucherSheet(kind, true);
+        if (isShipCode) vDraft.ship = v.id; else vDraft.shop = v.id;
+        vDraft.msg = ''; voucherSheet(kind, true);
       }
     }, footer);
-    document.getElementById('coVoucherNone').onclick = function () { if (isShip) vDraft.ship = null; else { vDraft.shop = null; vDraft.point = null; } vDraft.msg = ''; voucherSheet(kind, true); };
+    if (keepTop) document.getElementById('coSheetBody').scrollTop = keepTop;
+    document.getElementById('coVoucherNone').onclick = function () { vDraft.shop = null; vDraft.ship = null; vDraft.point = null; vDraft.msg = ''; voucherSheet(kind, true); };
     document.getElementById('coVoucherApply').onclick = function () {
       co.shopVoucherId = vDraft.shop; co.shipVoucherId = vDraft.ship; co.pointVoucherId = vDraft.point; removedNote = { shop: '', ship: '' };
       vDraft = null; render(); ui.closeSheet(sheet);
@@ -301,8 +311,6 @@
     b.addEventListener('click', function () { co.shipping.mode = b.getAttribute('data-ship-mode'); if (co.shipping.mode === 'pickup') co.shipVoucherId = null; if (!co.shipping.carrier) co.shipping.carrier = 'ghn'; render(); });
   });
   document.getElementById('coShopVoucher').addEventListener('click', function () { voucherSheet('shop'); });
-  document.getElementById('coShipVoucher').addEventListener('click', function () { if (co.shipping.mode === 'delivery') voucherSheet('ship'); });
-  var ptsRow = document.getElementById('coPointsRow'); if (ptsRow) ptsRow.addEventListener('click', function () { voucherSheet('shop'); });
   document.getElementById('coPay').addEventListener('click', function (e) {
     var o = e.target.closest('[data-pm]'); if (!o) return;
     if (o.classList.contains('is-off')) { if (window.appToast) window.appToast.info('Đơn cần chuyển hàng: khách mới chưa dùng được tiền mặt.'); return; }
