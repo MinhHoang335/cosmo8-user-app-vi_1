@@ -102,7 +102,7 @@
         total: o.totals ? o.totals.total : undefined, receivedAt: o.receivedAt || doneAt(o.history),
         returnBadge: window.shopState && window.shopState.returnBadge ? window.shopState.returnBadge(o.id) : null,
         /* v1.6.1: đơn còn hạn đổi/trả → nút "Đổi/trả" ngay trên thẻ lịch sử và trong sheet chi tiết. */
-        canReturn: !pickup && window.shopState && window.shopState.canReturn ? window.shopState.canReturn(o).ok : false,
+        canReturn: !pickup && window.shopState && window.shopState.canReturn ? (function (c) { return c.ok && !c.qualityOnly; })(window.shopState.canReturn(o)) : false, /* v2.3.0: quá 15 ngày chỉ khiếu nại chất lượng ở chi tiết đơn */
         returnHref: '../shop/shop-order.html?order=' + encodeURIComponent(o.id) + '&rt=new',
         hasReturns: !!(window.shopState && window.shopState.returnsFor && window.shopState.returnsFor(o.id).length),
         items: (o.lines || []).map(function (l) { return [l.brand ? l.brand + ' ' + l.name : l.name, l.qty, l.unit]; })

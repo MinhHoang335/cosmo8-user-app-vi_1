@@ -422,7 +422,9 @@
      - Không tự đánh dấu hoàn tiền / đổi hàng thành công: mọi bước do cửa hàng / cổng thanh toán cập nhật. */
   var RETURNS_KEY = 'cosmo8-shop-returns-v1';
   var HOUR = 3600000;
-  var RT_POLICY = { autoReceiveHours: 72, windowHours: 72, returnShipFee: 25000, tz: 'Asia/Ho_Chi_Minh', hotline: '1900 0888', visitDays: 3 };
+  /* v2.3.0 — theo "COSMO8 – Chính sách đổi, trả và hoàn tiền": đổi ý trong 15 ngày kể từ ngày nhận hàng; khiếu nại chất lượng/an toàn
+     tiếp nhận cả khi đã mở hoặc quá 15 ngày; COSMO8 xác nhận tiếp nhận ≤3 ngày làm việc; lệnh hoàn ≤3 ngày làm việc sau khi duyệt. */
+  var RT_POLICY = { autoReceiveHours: 72, windowHours: 15 * 24, windowDays: 15, ackWorkDays: 3, refundWorkDays: 3, returnShipFee: 25000, tz: 'Asia/Ho_Chi_Minh', hotline: '1900 0888', visitDays: 3 };
   /* v2.0.3 — Ràng buộc ảnh/video bằng chứng đổi/trả (Hoàng chốt 08/12/2026; dùng cho SRS):
      ảnh: ≥1, tối đa 6, ≤10 MB/ảnh, JPG/PNG/HEIC, app nén về cạnh dài 1920px;
      video: tối đa 1, ≤50 MB, ≤60 giây, MP4/MOV, nén về 720p (production);
@@ -456,9 +458,10 @@
   var RT_REASONS = [
     { id: 'wrong_item', label: 'Giao sai sản phẩm / phân loại', fault: true },
     { id: 'missing', label: 'Thiếu hàng', fault: true },
-    { id: 'damaged', label: 'Hỏng / móp khi nhận', fault: true },
-    { id: 'not_as_described', label: 'Không đúng thông tin / chất lượng cam kết', fault: true },
-    { id: 'expiry', label: 'Hạn dùng / bao bì không đạt chính sách', fault: true },
+    { id: 'damaged', label: 'Sản phẩm lỗi / hỏng, móp khi nhận', fault: true },
+    { id: 'not_as_described', label: 'Không đúng thông tin đã công bố', fault: true },
+    { id: 'expiry', label: 'Hết hạn tại thời điểm bán', fault: true },
+    { id: 'irritation', label: 'Kích ứng / phản ứng không mong muốn khi dùng', fault: true },
     { id: 'change_mind', label: 'Đổi ý / đặt nhầm', fault: false },
     { id: 'other', label: 'Lý do khác', fault: false }
   ];
@@ -549,8 +552,9 @@
     var rs = receiveState(o);
     if (!rs) return { ok: false, reason: 'Đổi/trả chỉ áp dụng cho đơn giao tận nơi.' };
     if (rs.pending) return { ok: false, reason: 'Xác nhận "Đã nhận được hàng" để mở đổi/trả.' };
-    if (!rs.open) return { ok: false, expired: true, deadline: rs.deadline, reason: 'Đã hết hạn gửi yêu cầu đổi/trả (' + vnTime(rs.deadline) + ').' };
     if (!returnableLines(o).some(function (x) { return x.max > 0; })) return { ok: false, reason: 'Tất cả sản phẩm trong đơn đã có yêu cầu đổi/trả.' };
+    /* v2.3.0: quá 15 ngày vẫn tiếp nhận khiếu nại chất lượng/an toàn (lỗi, sai/thiếu, hết hạn khi bán, kích ứng); chỉ khóa lý do đổi ý/khác. */
+    if (!rs.open) return { ok: true, qualityOnly: true, expired: true, deadline: rs.deadline, reason: 'Đã quá ' + RT_POLICY.windowDays + ' ngày (' + vnTime(rs.deadline) + '): chỉ tiếp nhận khiếu nại chất lượng/an toàn.' };
     return { ok: true, deadline: rs.deadline };
   }
   /* v2.0.4 — Còn hủy được không + lý do (dùng chung cho nút hủy ở app và kiểm tra phía xử lý). */
@@ -640,7 +644,8 @@
     out.push({ kind: 'credit', label: 'Ví COSMO8 (số dư mua hàng)', note: 'Tự nguyện. Có ngay sau khi hoàn, dùng cho đơn sau.' });
     return out;
   }
-  function refundEta(kind) { return kind === 'credit' ? 'Ngay khi hoàn tất' : kind === 'original' ? '1–7 ngày làm việc' : '1–3 ngày làm việc'; }
+  /* v2.3.0: chính sách — COSMO8 gửi lệnh hoàn trong 3 ngày làm việc sau khi hoàn tất kiểm tra và chấp thuận; tiền về tùy đơn vị thanh toán. */
+  function refundEta(kind) { return kind === 'credit' ? 'Ngay khi hoàn tất' : 'Lệnh hoàn trong ' + RT_POLICY.refundWorkDays + ' ngày làm việc sau khi duyệt; tiền về tùy ' + (kind === 'bank' ? 'ngân hàng' : 'đơn vị thanh toán'); }
   /* Chi nhánh đổi hàng: còn hàng của phân loại muốn đổi. */
   function exchangeStores(productId, variantId) {
     var p = product(productId); if (!p) return [];
@@ -700,6 +705,7 @@
       if (form.type !== 'refund' && form.type !== 'exchange') throw new Error('Chọn Trả hàng / Hoàn tiền hoặc Đổi hàng.');
       var reason = RT_REASONS.find(function (x) { return x.id === form.reasonId; });
       if (!reason) throw new Error('Chọn lý do đổi/trả.');
+      if (cr.qualityOnly && !reason.fault) throw new Error('Đã quá ' + RT_POLICY.windowDays + ' ngày kể từ khi nhận hàng: chỉ tiếp nhận khiếu nại sản phẩm lỗi, sai/thiếu, hết hạn hoặc kích ứng.');
       if (!form.evidence || !form.evidence.length) throw new Error('Cần ít nhất một ảnh hoặc video.');
       var evErr = evidenceErrors(form.evidence, reason.id); /* v2.0.3: phía xử lý kiểm tra lại, không tin dữ liệu app gửi */
       if (evErr.length) throw new Error(evErr[0]);
@@ -707,7 +713,7 @@
       var store = null;
       if (form.type === 'exchange' || form.method === 'store') { store = stores().find(function (s) { return s.id === form.storeId; }); if (!store) throw new Error('Chọn chi nhánh.'); }
       var r = {
-        id: nextReturnId(o), orderId: o.id, createdAt: new Date().toISOString(), deadline: cr.deadline,
+        id: nextReturnId(o), orderId: o.id, createdAt: new Date().toISOString(), deadline: cr.deadline, qualityClaim: !!cr.qualityOnly,
         type: form.type, reasonId: reason.id, reasonLabel: reason.label, fault: reason.fault, note: String(form.note || '').slice(0, 300), conditionsAck: !!form.conditionsAck,
         items: picks.map(function (p) { var l = o.lines[p.idx]; return { idx: p.idx, productId: l.productId, variantId: l.variantId, variantName: l.variantName, name: l.name, brand: l.brand, tint: l.tint, qty: p.qty, unit: l.unit }; }),
         evidence: form.evidence.map(function (f) { return { name: f.name, type: f.type, kind: evKind(f), size: f.size, originalSize: f.originalSize || f.size, duration: f.duration || null, thumb: f.thumb || null, uploadedAt: f.uploadedAt || new Date().toISOString() }; }),

@@ -1,5 +1,13 @@
 # COSMO8 User App — Changelog
 ## Vercel connect
+## 2.3.0 (11/12/2026)
+**Đổi/trả theo Chính sách đổi, trả và hoàn tiền: 15 ngày · khiếu nại chất lượng không giới hạn hạn · thêm lý do kích ứng**
+- Thời hạn đổi/trả do đổi ý: 15 ngày kể từ ngày nhận hàng (trước: 72 giờ). Mốc tự xác nhận nhận hàng 72 giờ sau khi giao giữ nguyên.
+- Quá 15 ngày: đơn vẫn có nút "Khiếu nại chất lượng" ở chi tiết đơn; form chỉ cho chọn lý do lỗi/chất lượng/an toàn, chặn "Đổi ý / đặt nhầm" và "Lý do khác" (kiểm tra cả ở phía xử lý). Hồ sơ ghi "Loại hồ sơ: Khiếu nại chất lượng/an toàn". Lối tắt Đổi/trả ở danh sách đơn chỉ hiện trong 15 ngày.
+- Lý do: thêm "Kích ứng / phản ứng không mong muốn khi dùng"; đổi tên "Sản phẩm lỗi / hỏng, móp khi nhận", "Không đúng thông tin đã công bố", "Hết hạn tại thời điểm bán".
+- Thời gian: COSMO8 xác nhận tiếp nhận trong tối đa 3 ngày làm việc; lệnh hoàn tiền gửi trong 3 ngày làm việc sau khi kiểm tra và chấp thuận, tiền về tùy đơn vị thanh toán (thay mốc 24 giờ / 1–7 ngày cũ). Khiếu nại CSKH sau khi bị từ chối: phản hồi tối đa 3 ngày làm việc.
+- Điều khoản mục 3A viết lại theo chính sách: điều kiện đổi ý (nguyên tem, nhãn, niêm phong; đủ bộ và quà tặng), trường hợp không áp dụng (đã mở/thử/dùng, tester, mẫu thử, quà tặng), hàng khuyến mãi vẫn áp dụng, sản phẩm lỗi/kích ứng, hoàn theo số tiền thực trả, điều chỉnh điểm/voucher/quà.
+- Demo: nút "Tua nhanh 15 ngày (hết hạn)".
 ## 2.2.1 (09/12/2026)
 **Voucher & đổi điểm gom 1 nhóm · Đổi điểm tuần tự · Bánh xe hẹn giờ không cuộn vòng**
 - Thanh toán mỹ phẩm: gộp 3 dòng Voucher COSMO8, Voucher ship, Đổi điểm thành 1 dòng "Voucher & đổi điểm", mở 1 bảng chung gồm: nhập mã · Voucher COSMO8 (chọn 1) · Voucher vận chuyển (chọn 1) · Voucher đổi điểm trong ví (dùng kèm) · Đổi điểm lấy voucher. Nhập mã nhận cả mã vận chuyển.
