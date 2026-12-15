@@ -71,7 +71,7 @@
       b.dataset.pid = p.id; b.dataset.vid = firstVariant(p) || '';
       b.innerHTML = CART + '<span>+</span>';
       if (!S.onlineAvail(p, firstVariant(p))) { b.disabled = true; b.title = 'Tạm hết hàng'; }
-      b.addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); quickAdd(p, b); }, true);
+      b.addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); if (window.c8QuickAdd) window.c8QuickAdd(p.id, b.dataset.vid); else quickAdd(p, b); }, true);   /* v2.4.0 — mở sheet Thêm vào giỏ nhanh */
       ['pointerdown', 'mousedown', 'touchstart', 'keydown'].forEach(function (t) { b.addEventListener(t, function (ev) { ev.stopPropagation(); }); });
       var price = card.querySelector('.catalog-product-price');
       if (price) {
@@ -126,6 +126,43 @@
       var b = e.target.closest('[data-mode]'); if (!b) return;
       openBuy(product, b.getAttribute('data-mode'));
     });
+
+    /* v2.4.0 — Figma PDP: chọn PHÂN LOẠI (chip 32) và MÀU SẮC (ô màu 40, hết hàng có gạch chéo) ngay trên trang, dưới giá/điểm. */
+    shade = product.shades ? (product.defaultShade || product.shades[0].id) : '';
+    if (product.defaultVariant && S.onlineAvail(product, product.defaultVariant)) vid = product.defaultVariant;
+    paintDetailPrice();
+    setTimeout(paintPick, 0);
+  }
+  var shade;
+  function pickHtml(prefix) {
+    var h = '';
+    if (variants.length > 1) {
+      var cv = variants.filter(function (v) { return v.id === vid; })[0];
+      h += '<div class="c8-pick"><div class="c8-pick-label"><b>PHÂN LOẠI</b><span>' + esc(cv ? cv.name : '') + '</span></div><div class="c8-qa-chips">' +
+        variants.map(function (v) { var ok = S.onlineAvail(product, v.id); return '<button type="button" class="c8-qa-chip' + (v.id === vid ? ' is-on' : '') + '" data-' + prefix + 'v="' + esc(v.id) + '"' + (ok ? '' : ' disabled') + '>' + esc(v.name) + '</button>'; }).join('') + '</div></div>';
+    }
+    if (product.shades) {
+      var cs = product.shades.filter(function (x) { return x.id === shade; })[0];
+      h += '<div class="c8-pick"><div class="c8-pick-label"><b>MÀU SẮC</b><span>' + esc(cs ? cs.name : '') + '</span></div><div class="c8-swatches">' +
+        product.shades.map(function (x) { return '<button type="button" class="c8-swatch' + (x.id === shade ? ' is-on' : '') + (x.out ? ' is-out' : '') + '" data-' + prefix + 's="' + esc(x.id) + '" aria-label="' + esc(x.name) + (x.out ? ' (hết hàng)' : '') + '"' + (x.out ? ' disabled' : '') + '><i style="background:' + x.hex + '"></i></button>'; }).join('') + '</div></div>';
+    }
+    return h;
+  }
+  function paintPick() {
+    if (!inDetail || !product) return;
+    var host = document.getElementById('c8PdPick');
+    if (!host) {
+      host = document.createElement('div'); host.id = 'c8PdPick'; host.className = 'c8-pd-pick';
+      var anchorEl = document.querySelector('.pd-promos') || document.querySelector('.pd-earn') || document.querySelector('.pd-price');
+      if (!anchorEl) return;
+      if (anchorEl.classList.contains('pd-promos')) anchorEl.parentNode.insertBefore(host, anchorEl); else anchorEl.insertAdjacentElement('afterend', host);
+      host.addEventListener('click', function (e) {
+        var v = e.target.closest('[data-pv]'); if (v && !v.disabled) { vid = v.getAttribute('data-pv'); paintDetailPrice(); paintPick(); return; }
+        var sw = e.target.closest('[data-ps]'); if (sw && !sw.disabled) { shade = sw.getAttribute('data-ps'); paintPick(); }
+      });
+    }
+    host.innerHTML = pickHtml('p');
+    host.hidden = !host.innerHTML;
   }
 
   /* v1.4.1 — Mua 2 tặng 1: sheet cho biết đang đủ quà chưa, hay cần chọn thêm bao nhiêu. */
@@ -139,23 +176,37 @@
     return '<div class="shop-bundle-note">' + GIFT + '<span>Mua ' + (pr.bundle - 1) + ' tặng 1: ' + (free > 0 ? 'chọn thêm ' : 'chọn đủ ' + pr.bundle + ' ' + unit + ' — hiện có ' + n + ', thêm ') + (pr.bundle - left) + ' ' + unit + ' để được tặng 1.</span></div>';
   }
   function renderSheet() {
+    /* v2.4.0 — Figma "Chi tiết sản phẩm — Chọn phân loại (sheet)": ảnh 72 · giá Bold 18 · "phân loại · màu" · còn hàng tại chi nhánh · link tình trạng;
+       PHÂN LOẠI / MÀU SẮC; Số lượng; 2 nút L: THÊM VÀO GIỎ (viền) + MUA NGAY (đen). */
     var avail = S.onlineAvail(product, vid);
     var cov = S.coverage(product, vid);
+    var cv = variants.filter(function (v) { return v.id === vid; })[0], cs = (product.shades || []).filter(function (x) { return x.id === shade; })[0];
+    var sub = [cv ? cv.name : '', cs ? cs.name : ''].filter(Boolean).join(' · ');
+    var near = (S.stores ? S.stores() : []).filter(function (st) { return S.storeAvail && S.storeAvail(product, st.id, vid); })[0];
+    var unit = S.salePrice(product, vid).sale;
     sheet.innerHTML = '<div class="sheet-handle"></div>' +
-      '<div class="shop-buy-head">' + (product.image ? '<span class="shop-thumb has-img"><img src="' + esc(product.image) + '" alt=""></span>' : '<span class="shop-thumb tint-' + esc(product.tint || 'rose') + '"><span class="shop-thumb-shape is-' + esc(product.shape || 'bottle') + '"></span></span>') + '<div><strong class="shop-price-lg has-sale-price">' + S.priceHtml(product, vid) + '</strong><span class="' + (avail ? 'shop-ok' : 'pm-block') + '">' + (avail ? 'Còn hàng · ' + cov.available + '/' + cov.total + ' cửa hàng có sẵn' : 'Hết hàng phân loại này') + '</span><a class="co-link" href="./store-availability.html?product=' + encodeURIComponent(product.id) + (vid ? '&variant=' + encodeURIComponent(vid) : '') + '">Xem tồn kho từng chi nhánh ›</a></div><button class="sheet-close" type="button" data-close aria-label="Đóng"><svg viewBox="0 0 24 24"><path d="m18 6-12 12M6 6l12 12"/></svg></button></div>' +
-      '<div class="sheet-body">' +
-      (variants.length ? '<div class="co-sub">Phân loại</div><div class="shop-variant-grid">' + variants.map(function (v) { var ok = S.onlineAvail(product, v.id); return '<button type="button" class="chip' + (v.id === vid ? ' active' : '') + '" data-v="' + esc(v.id) + '"' + (ok ? '' : ' disabled') + '>' + esc(v.name) + (ok ? '' : ' · hết') + '</button>'; }).join('') + '</div>' : '') +
-      bundleNote() + '</div><div class="sheet-footer shop-buy-foot"><div class="shop-qty-row"><span>Số lượng</span><div class="cafe-stepper"><button type="button" data-q="-1"' + (qty <= 1 ? ' disabled' : '') + ' aria-label="Giảm"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><output>' + qty + '</output><button type="button" data-q="1"' + (qty >= 99 ? ' disabled' : '') + ' aria-label="Tăng"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div></div>' +
-      '<button class="btn btn-lg btn-primary btn-block" type="button" data-go' + (avail ? '' : ' disabled') + '>' + (mode === 'buy' ? 'Mua ngay · ' + fmt(S.salePrice(product, vid).sale * qty) : 'Thêm ' + qty + ' vào giỏ · ' + fmt(S.salePrice(product, vid).sale * qty)) + '</button></div>';
+      '<div class="c8-qa-head">' + (product.image ? '<span class="c8-qa-img"><img src="' + esc(product.image) + '" alt=""></span>' : '') +
+        '<div class="c8-qa-info"><div class="c8-qa-price">' + fmt(unit) + '</div>' + (sub ? '<div class="c8-qa-sub">' + esc(sub) + '</div>' : '') +
+        '<div class="c8-qa-stock' + (avail ? '' : ' is-out') + '">' + (avail ? (near ? 'Còn hàng tại ' + esc(near.name) : 'Còn hàng · giao tận nơi 1–3 ngày') : 'Tạm hết hàng online') + '</div>' +
+        '<a class="c8-qa-link" href="' + base.replace('shop/', 'products/') + 'store-availability.html?product=' + encodeURIComponent(product.id) + (vid ? '&variant=' + encodeURIComponent(vid) : '') + '">Xem tình trạng tại cửa hàng ›</a></div>' +
+        '<button type="button" class="c8-qa-close" data-close aria-label="Đóng"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>' +
+      '<div class="c8-qa-div"></div>' + pickHtml('') + (variants.length > 1 || product.shades ? '<div class="c8-qa-div"></div>' : '') +
+      bundleNote() +
+      '<div class="c8-qa-qty"><span>Số lượng</span><button type="button" class="c8-qa-qbtn" data-q="-1"' + (qty <= 1 ? ' disabled' : '') + ' aria-label="Giảm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M5 12h14"/></svg></button><b>' + qty + '</b><button type="button" class="c8-qa-qbtn" data-q="1" aria-label="Tăng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M5 12h14M12 5v14"/></svg></button></div>' +
+      '<div class="c8-qa-pair"><button class="btn btn-lg btn-secondary" type="button" data-go="cart"' + (avail ? '' : ' disabled') + '>Thêm vào giỏ</button><button class="btn btn-lg btn-primary" type="button" data-go="buy"' + (avail ? '' : ' disabled') + '>Mua ngay</button></div>';
+    sheet.classList.add('c8-qa-sheet', 'c8-buy-sheet');
   }
   sheet.addEventListener('click', function (e) {
-    var v = e.target.closest('[data-v]'); if (v && !v.disabled) { vid = v.getAttribute('data-v'); if (inDetail) paintDetailPrice(); renderSheet(); return; }
+    var v = e.target.closest('[data-v]'); if (v && !v.disabled) { vid = v.getAttribute('data-v'); if (inDetail) { paintDetailPrice(); paintPick(); } renderSheet(); return; }
+    var sw = e.target.closest('[data-s]'); if (sw && !sw.disabled) { shade = sw.getAttribute('data-s'); if (inDetail) paintPick(); renderSheet(); return; }
     var q = e.target.closest('[data-q]'); if (q && !q.disabled) { qty = Math.max(1, Math.min(99, qty + Number(q.getAttribute('data-q')))); renderSheet(); return; }
     if (e.target.closest('[data-close]')) { window.cafeUi.closeSheet(sheet); return; }
-    if (e.target.closest('[data-go]')) {
+    var go = e.target.closest('[data-go]');
+    if (go) { mode = go.getAttribute('data-go') === 'buy' ? 'buy' : 'cart'; }
+    if (go) {
       /* v1.4: Mua ngay = thanh toán riêng đúng SL vừa chọn; giỏ hàng giữ nguyên (không cộng dồn, không bỏ chọn món khác). */
-      if (mode === 'buy') { var co = S.readCheckout(); co.buyNow = { productId: product.id, variantId: vid, qty: qty }; co.shopVoucherId = null; co.pointVoucherId = null; co.shipVoucherId = null; S.writeCheckout(co); location.href = base + 'shop-checkout.html'; return; }
-      S.addToCart(product.id, vid, qty);
+      if (mode === 'buy') { var co = S.readCheckout(); co.buyNow = { productId: product.id, variantId: vid, qty: qty, shade: shade }; co.shopVoucherId = null; co.pointVoucherId = null; co.shipVoucherId = null; S.writeCheckout(co); location.href = base + 'shop-checkout.html'; return; }
+      S.addToCart(product.id, vid, qty, { shade: shade });
       window.cafeUi.closeSheet(sheet); refreshBadge();
       if (window.appToast) window.appToast.success('Đã thêm ' + qty + ' sản phẩm vào giỏ hàng');
     }

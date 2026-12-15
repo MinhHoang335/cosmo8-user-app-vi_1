@@ -271,7 +271,7 @@
       sheetBackdrop.classList.add('is-open');
       sheet.setAttribute('aria-hidden', 'false');
       if (filterTrigger) filterTrigger.setAttribute('aria-expanded', 'true');
-      setGroupOpen('brand', true);
+      setGroupOpen('brand', false);   /* v2.4.0 — Figma: nhóm Thương hiệu thu gọn khi mở bộ lọc */
       updateFilterChrome();
     }
 

@@ -1,5 +1,23 @@
 # COSMO8 User App — Changelog
 ## Vercel connect
+## 2.4.0 (15/12/2026)
+**Làm lại giao diện theo Figma (đợt 1) + đối chiếu SRS v0.6**
+- Lề trang thống nhất 16px trên mọi màn (biến --page-px), sheet dưới cũng theo lề 16. Các tab/segment chọn được căn đều 2 bên, không lệch như bản Figma.
+- Trang chủ: lối tắt chuyển xuống dưới header (ô 64px), thẻ hạng 5 bậc STAR · MOON · VENUS · SUN · GALAXY, banner 358×200, thanh điều hướng trắng có bong bóng QR nổi; 7 màu chủ đạo lấy đúng mã màu Figma.
+- Thành viên: 5 hạng theo SRS BR-LOY-01 (0 · 100 · 300 · 1.000 · 2.000 điểm), tích 10.000đ = 1 điểm cho mọi hạng. Bỏ voucher giảm % theo hạng Vàng/Kim cương; thay bằng Voucher sinh nhật 50K và Quà lên hạng VENUS (BR-LOY-13).
+- Đăng nhập/đăng ký: nút tiếp tục chỉ bật khi nhập hợp lệ, chữ "Nhập lại mật khẩu", "Gửi lại mã sau", căn chỉnh theo Figma.
+- Sản phẩm: bộ lọc dạng accordion (Sắp xếp, Loại da, Vấn đề da, Thương hiệu, Giá, Tồn kho, Thành phần), nút + tròn đen mở sheet "Thêm nhanh" chọn phân loại/màu + số lượng; bộ đếm dạng viên thuốc.
+- Chi tiết sản phẩm: chọn phân loại và màu ngay trên trang, mô tả thu gọn "Xem thêm", thành phần chính + bảng thành phần đầy đủ, sản phẩm liên quan, thanh mua 2 nút.
+- Giỏ hàng: tiêu đề "Sản phẩm (n)" + SỬA, khối "Gợi ý cho bạn".
+- Thanh toán mỹ phẩm: địa chỉ, đơn vị vận chuyển, phương thức thanh toán dạng 1 dòng mở sheet; khối Ưu đãi gom khuyến mãi tự động, voucher, điểm; nút ĐẶT HÀNG toàn chiều ngang; thêm "Bạn tiết kiệm".
+- Sheet Ưu đãi mới (dùng chung Café + Mỹ phẩm): nhập mã, Tự động áp dụng, "Voucher của bạn · chọn 1" dạng thẻ vé, Voucher vận chuyển · chọn 1, Đổi điểm lấy voucher (thẻ 10K/20K/30K + nút ĐỔI), đáy Tổng tiết kiệm + ÁP DỤNG.
+- SRS BR-VOU-01: mỗi đơn chỉ 1 voucher giảm giá (voucher riêng/mã HOẶC voucher đổi điểm) + 1 voucher vận chuyển cho mỹ phẩm; chọn cái này tự bỏ cái kia.
+- SRS BR-VOU-07: voucher trả lại giữ hạn cũ; chỉ khi cửa hàng hủy và voucher còn dưới 7 ngày thì gia hạn 7 ngày, 1 lần.
+- SRS BR-PAY-01: chỉ VietQR, MoMo, thẻ (Visa/Mastercard/JCB, ATM NAPAS); bỏ ZaloPay, ShopeePay, Apple Pay; tiền mặt chỉ còn ở đơn mỹ phẩm (COD), đơn Café không còn tiền mặt.
+- Đặt nước · Xác nhận đơn: tên gọi khi nhận món nằm trong mục Nhận tại quầy (điền sẵn tên tài khoản, tối đa 30 ký tự), "Món đã chọn (n)", bộ đếm −/+, khối Ưu đãi giống thanh toán mỹ phẩm, phương thức thanh toán 1 dòng mở sheet 3 lựa chọn, nút ĐẶT MÓN toàn chiều ngang.
+- SRS BR-ORD-03: mã đơn mới dạng C8C-YYMMDD-NNNN (đặt nước), C8S-… (Silence Order), C8M-… (mỹ phẩm), số thứ tự đánh lại mỗi ngày; mã hồ sơ đổi/trả theo dạng RT-C8M-0001.
+- Giờ trên thanh trạng thái thống nhất 9:41; sửa ảnh bài viết Khám phá không hiện.
+
 ## 2.3.0 (11/12/2026)
 **Đổi/trả theo Chính sách đổi, trả và hoàn tiền: 15 ngày · khiếu nại chất lượng không giới hạn hạn · thêm lý do kích ứng**
 - Thời hạn đổi/trả do đổi ý: 15 ngày kể từ ngày nhận hàng (trước: 72 giờ). Mốc tự xác nhận nhận hàng 72 giờ sau khi giao giữ nguyên.

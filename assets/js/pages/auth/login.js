@@ -343,6 +343,13 @@
     rgPw2.addEventListener('input', function () { setErr(rgPw2, $('rg-pw2-err'), false); });
     rgTerms.addEventListener('change', function () { if (rgTerms.checked) $('rg-terms-err').hidden = true; });
     $('rg-submit').addEventListener('click', register);
+    /* v2.4.0 — Figma Đăng ký 4: nút TẠO TÀI KHOẢN ở trạng thái Disabled (xám) cho tới khi điền đủ họ tên, mật khẩu đạt 4 điều kiện, nhập lại khớp và tích đồng ý. */
+    function syncRg() {
+      var ok = rgLast.value.trim() && rgFirst.value.trim() && /^(?=.*[A-Z])(?=.*[0-9])(?=.*[^A-Za-z0-9]).{8,}$/.test(rgPw.value) && rgPw2.value === rgPw.value && rgTerms.checked;
+      $('rg-submit').disabled = !ok;
+    }
+    [rgLast, rgFirst, rgPw, rgPw2].forEach(function (el) { el.addEventListener('input', syncRg); });
+    rgTerms.addEventListener('change', syncRg); syncRg();
 
     /* ══════════════ FORGOT PASSWORD ══════════════ */
     /* Hai đường vào, hai cách gửi mã (chốt PM 2026-09-11):
@@ -549,6 +556,9 @@
     rsPw2.addEventListener('input', function () { setErr(rsPw2, $('rs-pw2-err'), false); });
     rsPw2.addEventListener('keydown', function (e) { if (e.key === 'Enter') resetPw(); });
     $('rs-submit').addEventListener('click', resetPw);
+    /* v2.4.0 — Figma Quên mật khẩu 3: CẬP NHẬT MẬT KHẨU Disabled cho tới khi mật khẩu mới đạt điều kiện và nhập lại khớp. */
+    function syncRs() { $('rs-submit').disabled = !(/^(?=.*[A-Z])(?=.*[0-9])(?=.*[^A-Za-z0-9]).{8,}$/.test(rsPw.value) && rsPw2.value === rsPw.value); }
+    [rsPw, rsPw2].forEach(function (el) { el.addEventListener('input', syncRs); }); syncRs();
 
     /* ══════════════ Header tiện ích: sáng/tối + ngôn ngữ ══════════════
        Dùng API chung của app (user-app.js): lựa chọn lưu localStorage và áp cho

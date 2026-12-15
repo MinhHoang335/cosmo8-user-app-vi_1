@@ -14,7 +14,7 @@
   <div class="dynamic-island"></div>
   <!-- Status Bar -->
   <div class="status-bar">
-    <span class="time">11:37</span>
+    <span class="time">9:41</span>
     <div class="icons">
       <svg viewBox="0 0 16 12"><path d="M1 9h2v2H1zM5 6h2v5H5zM9 4h2v7H9zM13 1h2v10h-2z" fill="currentColor" stroke="none"/></svg>
       <svg viewBox="0 0 16 12"><path d="M8 2C5 2 2.5 3.5 1 5.5L8 12l7-6.5C13.5 3.5 11 2 8 2z" fill="currentColor" stroke="none"/></svg>
@@ -39,8 +39,11 @@
         <div class="greeting-name">Chào Homa</div>
         <div class="greeting-sub">Hành trình rạng rỡ của bạn bắt đầu từ đây</div>
       </a>
-      <div class="home-hero-line"></div>
-      <div class="quick-grid">
+    </header>
+
+    <div class="screen-content">
+      <!-- v2.4.0 — Figma: lối tắt là 4 ô xám nằm dưới header (không còn trong header tối) -->
+      <nav class="quick-grid c8-quick" aria-label="Lối tắt">
           <!-- v2.0.0 — Lối tắt: Ưu đãi · Yêu thích · Đơn hàng · Cài đặt (Đặt nước, Sản phẩm, Tôi đã có trên thanh điều hướng). -->
           <a href="../promotions/promotions.html" class="quick-item">
             <span class="quick-icon champ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 9a3 3 0 1 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 1 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M9 9h.01M15 9l-6 6M15 15h.01"/></svg></span>
@@ -58,10 +61,7 @@
             <span class="quick-icon ice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></span>
             <span class="quick-label">Cài đặt</span>
           </a>
-        </div>
-    </header>
-
-    <div class="screen-content">
+        </nav>
 
 
 
@@ -76,18 +76,20 @@
            The member's card itself lives on Personal, ⛔ not here. -->
       <a href="../loyalty/membership.html" class="tier-band tier-gold c8-tier" aria-label="Hạng thành viên — xem thành viên">
         <div class="tier-band-head">
-          <div><div class="c8-kicker">Hạng thành viên</div><div class="tier-band-name">Vàng</div></div>
+          <div><div class="c8-kicker">Hạng thành viên</div><div class="tier-band-name">Venus</div></div>
           <div class="c8-tier-pts"><div class="c8-kicker">Điểm khả dụng</div><div class="tier-band-points"><strong>450</strong><span hidden>điểm</span><svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></div></div>
         </div>
         <div class="tier-rail" aria-hidden="true">
           <div class="tier-rail-track"><div class="tier-rail-fill"></div></div>
           <div class="tier-rail-steps">
-            <div class="tier-step is-passed"><span class="tier-step-dot"></span><span class="tier-step-name">Bạc</span><span class="tier-step-goal">0</span></div>
-            <div class="tier-step is-current"><span class="tier-step-dot"></span><span class="tier-step-name">Vàng</span><span class="tier-step-goal">300</span></div>
-            <div class="tier-step"><span class="tier-step-dot"></span><span class="tier-step-name">Kim cương</span><span class="tier-step-goal">600</span></div>
+            <div class="tier-step"><span class="tier-step-dot"></span><span class="tier-step-name">Star</span><span class="tier-step-goal">0</span></div>
+            <div class="tier-step"><span class="tier-step-dot"></span><span class="tier-step-name">Moon</span><span class="tier-step-goal">100</span></div>
+            <div class="tier-step"><span class="tier-step-dot"></span><span class="tier-step-name">Venus</span><span class="tier-step-goal">300</span></div>
+            <div class="tier-step"><span class="tier-step-dot"></span><span class="tier-step-name">Sun</span><span class="tier-step-goal">1.000</span></div>
+            <div class="tier-step"><span class="tier-step-dot"></span><span class="tier-step-name">Galaxy</span><span class="tier-step-goal">2.000</span></div>
           </div>
         </div>
-        <div class="c8-tier-foot"><span class="tier-band-cta">Còn 150 điểm lên Kim cương</span><span class="btn btn-sm btn-primary">Quyền lợi</span></div>
+        <div class="c8-tier-foot"><span class="tier-band-cta">Còn 450 điểm lên Sun</span><span class="btn btn-sm btn-primary">Quyền lợi</span></div>
       </a>
 
       <!-- Content sheet — rides over the band, the way Starbucks lifts Recommendations

@@ -679,10 +679,10 @@
 .home-hero .icon-btn { color: #fff !important; }
 .home-hero .icon-btn:active { background: rgba(255,255,255,.12) !important; }
 .home-hero .notif-badge { background: #fff !important; color: #111 !important; box-shadow: none !important; }
-.home-hero-greet { display: grid; gap: 8px; padding: 22px 20px; text-transform: uppercase; }
+.home-hero-greet { display: grid; gap: 8px; padding: 22px var(--page-px); text-transform: uppercase; }
 .home-hero .greeting-name { color: #fff; font-family: 'Montserrat', sans-serif; font-size: 18px; font-weight: 600; letter-spacing: .06em; }
 .home-hero .greeting-sub { color: rgba(255,255,255,.62); font-family: 'Montserrat', sans-serif; font-size: 11px; font-weight: 500; letter-spacing: .07em; }
-.home-hero-line { height: 1px; margin: 0 20px; background: rgba(255,255,255,.14); }
+.home-hero-line { height: 1px; margin: 0 var(--page-px); background: rgba(255,255,255,.14); }
 .home-hero .quick-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; margin: 0; padding: 20px 12px 24px; background: none; border: 0; }
 .home-hero .quick-item { display: grid; justify-items: center; gap: 10px; background: none !important; box-shadow: none; padding: 0; }
 .home-hero .quick-icon { width: 26px; height: 26px; padding: 0; background: none !important; color: #fff !important; border-radius: 0; box-shadow: none; }
@@ -742,7 +742,7 @@
 .c8-pcard-name { display: -webkit-box; overflow: hidden; color: #111; font-size: 14px; font-weight: 500; line-height: 20px; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .c8-pcard-price { color: #111; font-size: 14px; font-weight: 600; }
 .home-erewhon .explore-item { flex: 0 0 160px; width: 160px; background: none !important; box-shadow: none !important; border: 0 !important; }
-.home-erewhon .explore-img { height: 172px !important; border-radius: 8px !important; background: #F3F2F0 !important; }
+.home-erewhon .explore-img { height: 172px !important; border-radius: 8px !important; background-color: #F3F2F0 !important; background-size: cover; background-position: center; }
 .home-erewhon .explore-title { color: #111; font-size: 14px !important; font-weight: 500 !important; line-height: 20px !important; }
 .home-erewhon .explore-date { color: #8A8A8A; font-size: 12px !important; }
 .home-erewhon .explore-tag, .home-erewhon .explore-cat { color: #8A8A8A !important; background: none !important; font-size: 12px; font-weight: 500; padding: 0; }

@@ -4,7 +4,15 @@
   if (!L) return;
   var fmt = function (n) { return Number(n || 0).toLocaleString('vi-VN'); };
   var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
-  var TIER_CLS = ['silver', 'gold', 'diamond'];
+  var TIER_CLS = ['star', 'moon', 'venus', 'sun', 'galaxy', 'silver', 'gold', 'diamond'];
+  /* v2.4.0 — 5 hạng: mốc trên thanh tiến độ đặt CÁCH ĐỀU (Figma), vị trí hiện tại nội suy giữa 2 mốc kề nhau. */
+  function railPos(tiers, lifetime) {
+    var n = tiers.length - 1, i = 0;
+    for (var k = 0; k < tiers.length; k++) if (lifetime >= tiers[k].min) i = k;
+    if (i >= n) return 100;
+    var a = tiers[i].min, b = tiers[i + 1].min;
+    return (i + Math.min(1, (lifetime - a) / (b - a))) / n * 100;
+  }
 
   function swapTier(el, prefix, key) {
     TIER_CLS.forEach(function (k) { el.classList.remove(prefix + k); });
@@ -33,15 +41,15 @@
         if (n) n.textContent = t.name;
         if (cta) cta.innerHTML = t.next ? 'Còn <b>' + fmt(t.toNext) + '</b> điểm lên ' + t.next.name : 'Bạn đang ở hạng cao nhất';
       }
-      var fill = el.querySelector('.tier-rail-fill'); if (fill) fill.style.width = Math.min(100, Math.round(t.lifetime / top * 100)) + '%';
+      var fill = el.querySelector('.tier-rail-fill'); if (fill) fill.style.width = railPos(tiers, t.lifetime) + '%';
       /* v2.1.0 — Figma: mốc hạng đặt đúng tỉ lệ điểm (Bạc 0 · Vàng 50% · Kim cương cuối), chấm "vị trí hiện tại" 12px trên vạch. */
       var track = el.querySelector('.tier-rail-track');
       if (track && el.classList.contains('c8-tier')) {
         track.querySelectorAll('.tr-dot, .tr-cur').forEach(function (d) { d.remove(); });
-        var cur = Math.min(100, t.lifetime / top * 100);
+        var cur = railPos(tiers, t.lifetime);
         tiers.forEach(function (tr, i) {
           var d = document.createElement('span'); d.className = 'tr-dot' + (i === 0 ? ' is-first' : i === tiers.length - 1 ? ' is-last' : '') + (t.lifetime >= tr.min ? '' : ' is-ahead');
-          d.style.left = (tr.min / top * 100) + '%'; track.appendChild(d);
+          d.style.left = (i / (tiers.length - 1) * 100) + '%'; track.appendChild(d);
         });
         if (cur > 0 && cur < 100) { var c = document.createElement('span'); c.className = 'tr-cur'; c.style.left = cur + '%'; track.appendChild(c); }
       }
@@ -58,7 +66,7 @@
     // Demo đổi hạng (màn Hội viên): chỉ đổi giao diện thẻ + điểm mẫu, không đụng dữ liệu điểm thật.
     var demoKey = ''; try { demoKey = localStorage.getItem('cosmo8-demo-tier') || ''; } catch (e) {}
     var demoTier = demoKey ? tiers.filter(function (x) { return x.key === demoKey; })[0] : null;
-    var DEMO_PTS = { silver: 120, gold: 550, diamond: 860 };
+    var DEMO_PTS = { star: 60, moon: 180, venus: 550, sun: 1240, galaxy: 2350 };
     var ct = demoTier || t, cardPts = demoTier ? DEMO_PTS[demoTier.key] : st.balance;
     var ctIdx = tiers.map(function (x) { return x.key; }).indexOf(ct.key), ctNext = tiers[ctIdx + 1];
     var caption = ct.name.toUpperCase() + ' · ' + (ctNext ? fmt(ct.min) + ' – ' + fmt(ctNext.min - 1) + ' điểm' : 'từ ' + fmt(ct.min) + ' điểm') + ' · tích điểm ×' + ct.multiplier;
@@ -80,7 +88,7 @@
     if (rw && !document.getElementById('tierDemo')) {
       var box = document.createElement('div'); box.className = 'tier-demo'; box.id = 'tierDemo';
       box.innerHTML = '<span>Xem thử hạng thẻ (demo)</span><div class="tier-demo-seg" role="group" aria-label="Xem thử hạng thẻ">' +
-        [['', 'Thật'], ['silver', 'Bạc'], ['gold', 'Vàng'], ['diamond', 'Kim cương']].map(function (o) { return '<button type="button" data-demo-tier="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div>';
+        [['', 'Thật'], ['star', 'Star'], ['moon', 'Moon'], ['venus', 'Venus'], ['sun', 'Sun'], ['galaxy', 'Galaxy']].map(function (o) { return '<button type="button" data-demo-tier="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div>';
       var capEl = rw.nextElementSibling && rw.nextElementSibling.classList.contains('mcard-caption') ? rw.nextElementSibling : rw;
       capEl.parentNode.insertBefore(box, capEl.nextSibling);
       box.addEventListener('click', function (e) {

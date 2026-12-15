@@ -28,10 +28,8 @@
     /* Voucher của shop (chọn 1) và voucher vận chuyển (chọn 1). */
     shopVouchers: [
       { id: 'sv-skin50', code: 'SKIN50', title: 'Giảm 50.000đ', desc: 'Đơn mỹ phẩm từ 400.000đ.', amount: 50000, minSubtotal: 400000, expires: '31/12/2026' },
-      { id: 'sv-beauty10', code: 'BEAUTY10', title: 'Giảm 10%, tối đa 80.000đ', desc: 'Đơn mỹ phẩm từ 300.000đ.', percent: 10, maxDiscount: 80000, minSubtotal: 300000, expires: '15/12/2026' },
-      { id: 'sv-gold8', title: 'Hạng Vàng: giảm 8%, tối đa 60.000đ', desc: 'Dành riêng hạng Vàng, đơn từ 250.000đ.', percent: 8, maxDiscount: 60000, minSubtotal: 250000, expires: '31/12/2026', personal: true, tier: 'gold' },
-      /* PLACEHOLDER — giá trị voucher Kim cương cần PM chốt */
-      { id: 'sv-diamond12', title: 'Hạng Kim cương: giảm 12%, tối đa 100.000đ', desc: 'Dành riêng hạng Kim cương, đơn từ 250.000đ.', percent: 12, maxDiscount: 100000, minSubtotal: 250000, expires: '31/12/2026', personal: true, tier: 'diamond' }
+      { id: 'sv-beauty10', code: 'BEAUTY10', title: 'Giảm 10%, tối đa 80.000đ', desc: 'Đơn mỹ phẩm từ 300.000đ.', percent: 10, maxDiscount: 80000, minSubtotal: 300000, expires: '15/12/2026' }
+      /* v2.4.0 — SRS BR-LOY-13: quyền lợi hạng chỉ gồm voucher sinh nhật / quà lên hạng (không còn voucher giảm % theo hạng Vàng/Kim cương) → bỏ sv-gold8, sv-diamond12. */
     ],
     shipVouchers: [
       { id: 'fs30', code: 'FREESHIP30', title: 'Giảm 30.000đ phí vận chuyển', desc: 'Đơn từ 200.000đ, giao tiêu chuẩn/tiết kiệm/nhanh.', shipAmount: 30000, minSubtotal: 200000, noExpress: true, expires: '31/12/2026' },

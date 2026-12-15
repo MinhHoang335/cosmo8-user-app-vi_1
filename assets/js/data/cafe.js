@@ -115,23 +115,20 @@
 
     /* ── Voucher riêng của khách (seed cho bản demo) ── */
     personalVouchers: [
-      { id: 'pv-birthday', title: 'Quà sinh nhật: tặng 1 đồ uống size M', desc: 'Giảm tối đa 65.000đ — áp dụng cho món nước có giá cao nhất trong đơn.', type: 'free-drink', maxDiscount: 65000, expires: '31/12/2026', channels: ['app', 'onsite'] },
-      { id: 'pv-gold25', title: 'Hạng Vàng: giảm 25.000đ', desc: 'Cho đơn cafe từ 99.000đ.', amount: 25000, minSubtotal: 99000, expires: '15/12/2026', tier: 'gold', channels: ['app', 'onsite'] },
-      /* PLACEHOLDER — giá trị voucher Kim cương cần PM chốt */
-      { id: 'pv-diamond40', title: 'Hạng Kim cương: giảm 40.000đ', desc: 'Cho đơn cafe từ 99.000đ.', amount: 40000, minSubtotal: 99000, expires: '15/12/2026', tier: 'diamond', channels: ['app', 'onsite'] },
+      /* v2.4.0 — SRS BR-LOY-13/14: quyền lợi theo hạng = voucher sinh nhật (VENUS 50.000đ) + quà lên hạng (VENUS: tặng 1 đồ uống); hiệu lực 30 ngày. Thay voucher hạng Vàng/Kim cương cũ. */
+      { id: 'pv-birthday', title: 'Voucher sinh nhật 50K', desc: 'Quà sinh nhật hạng VENUS · dùng cho Café và Mỹ phẩm.', amount: 50000, expires: '31/12/2026', channels: ['app', 'onsite'] },
+      { id: 'pv-tierup-venus', title: 'Quà lên hạng VENUS: tặng 1 đồ uống', desc: 'Giảm tối đa 65.000đ cho món nước có giá cao nhất trong đơn.', type: 'free-drink', maxDiscount: 65000, expires: '31/12/2026', channels: ['app', 'onsite'] },
       { id: 'pv-weekend', title: 'Cuối tuần: giảm 15%', desc: 'Tối đa 40.000đ, đơn từ 150.000đ.', percent: 15, maxDiscount: 40000, minSubtotal: 150000, expires: '28/12/2026', channels: ['app'] }
     ],
 
     /* ── Phương thức thanh toán ── */
+    /* v2.4.0 — SRS BR-PAY-01: chỉ VietQR, MoMo, thẻ (Visa/Mastercard/JCB, ATM NAPAS); tiền mặt chỉ là COD cho đơn mỹ phẩm. Bỏ ZaloPay, ShopeePay, Apple Pay. */
     paymentMethods: [
       { id: 'vietqr', group: 'Chuyển khoản', name: 'Chuyển khoản ngân hàng (VietQR)', note: 'Quét mã QR bằng app ngân hàng bất kỳ', icon: 'qr', online: true },
       { id: 'momo', group: 'Ví điện tử', name: 'Ví MoMo', note: 'Chuyển sang ứng dụng MoMo để xác nhận', icon: 'momo', online: true },
-      { id: 'zalopay', group: 'Ví điện tử', name: 'Ví ZaloPay', note: 'Chuyển sang ứng dụng ZaloPay để xác nhận', icon: 'zalopay', online: true },
-      { id: 'shopeepay', group: 'Ví điện tử', name: 'ShopeePay', note: 'Chuyển sang ứng dụng Shopee để xác nhận', icon: 'shopeepay', online: true },
-      { id: 'applepay', group: 'Ví điện tử', name: 'Apple Pay', note: 'Xác nhận bằng Face ID / Touch ID', icon: 'applepay', online: true },
       { id: 'card', group: 'Thẻ', name: 'Thẻ quốc tế Visa / Mastercard / JCB', note: 'Nhập thông tin thẻ, xác thực OTP 3-D Secure', icon: 'card', online: true },
-      { id: 'atm', group: 'Thẻ', name: 'Thẻ ATM nội địa (NAPAS)', note: 'Thẻ có đăng ký thanh toán trực tuyến', icon: 'atm', online: true },
-      { id: 'cod', group: 'Tiền mặt', name: 'Tiền mặt khi nhận món', note: 'Thanh toán tại quầy khi lấy món', icon: 'cash', online: false }
+      { id: 'atm', group: 'Thẻ', name: 'Thẻ ATM nội địa (NAPAS)', note: 'Thẻ có đăng ký thanh toán trực tuyến', icon: 'atm', online: true }
+      /* v2.4.0 — SRS BR-PAY-01: tiền mặt (COD) chỉ cho đơn mỹ phẩm; đơn café chỉ thanh toán online (VietQR · MoMo · thẻ). */
     ],
 
     /* 1 điểm cho mỗi 10.000đ thực trả — theo chính sách tích điểm của app. */

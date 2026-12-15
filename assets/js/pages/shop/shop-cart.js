@@ -8,7 +8,9 @@
   /* v1.4: vào giỏ hàng là thoát chế độ "Mua ngay". */
   (function () { var co = S.readCheckout(); if (co.buyNow) { co.buyNow = null; S.writeCheckout(co); } })();
 
-  document.getElementById('headerRight').innerHTML = '<button class="co-link" type="button" id="cartEdit">Sửa</button>';
+  /* v2.4.0 — Figma Giỏ hàng: hàng "Sản phẩm (n)" + link SỬA nằm trên danh sách (không còn ở thanh tiêu đề) */
+  document.getElementById('headerRight').innerHTML = '';
+  list.insertAdjacentHTML('beforebegin', '<div class="c8-cart-head"><strong>Sản phẩm <span id="cartHeadCount"></span></strong><button class="co-link" type="button" id="cartEdit">Sửa</button></div>');
   document.getElementById('cartEdit').addEventListener('click', function () { editing = !editing; this.textContent = editing ? 'Xong' : 'Sửa'; render(); });
 
   function thumb(p) { return (p.image ? '<span class="shop-thumb has-img" aria-hidden="true"><img src="' + esc(p.image) + '" alt="" loading="lazy"></span>' : '<span class="shop-thumb tint-' + esc(p.tint || 'rose') + '" aria-hidden="true"><span class="shop-thumb-shape is-' + esc(p.shape || 'bottle') + '"></span></span>'); }
@@ -17,7 +19,7 @@
     return '<article class="shop-line' + (l.available ? '' : ' is-out') + '" data-key="' + esc(l.key) + '">' +
       '<label class="shop-check"><input type="checkbox" data-select' + (l.selected && l.available ? ' checked' : '') + (l.available ? '' : ' disabled') + ' aria-label="Chọn ' + esc(l.product.name) + '"><span></span></label>' +
       '<a class="shop-line-thumb" href="../products/product-detail.html?product=' + encodeURIComponent(l.productId) + '">' + thumb(l.product) + '</a>' +
-      '<div class="shop-line-main"><span class="shop-line-brand">' + esc(l.product.brand) + '</span><strong class="shop-line-name">' + esc(l.product.name) + '</strong>' +
+      '<div class="shop-line-main"><span class="shop-line-brand">' + esc(l.product.brand) + '</span><strong class="shop-line-name">' + esc(l.variantName ? String(l.product.name).replace(/\s+\d+(?:[.,]\d+)?\s?(ml|g)$/i, '') : l.product.name) + '</strong>' +
         (l.variantName ? '<button class="shop-variant-chip" type="button" data-variant>Phân loại: ' + esc(l.variantName) + '<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>' : '') +
         (l.available ? '' : '<span class="shop-line-stock">Hết hàng — không thể đặt</span>') +
         '<div class="shop-line-foot"><span class="shop-price-wrap"><strong class="shop-price">' + fmt(l.unit) + '</strong>' + (l.salePercent ? ' <s class="px-list">' + fmt(l.listUnit) + '</s> <em class="px-off">−' + l.salePercent + '%</em>' : '') + '</span>' +
@@ -38,6 +40,20 @@
       }).join('') + '</div>' : '';
     }
     var edit = document.querySelector('.shop-edit-btn, #cartEdit'); if (edit) edit.hidden = !lines.length;
+    var hd = document.querySelector('.c8-cart-head'); if (hd) hd.hidden = !lines.length;
+    var hc = document.getElementById('cartHeadCount'); if (hc) hc.textContent = '(' + lines.length + ')';
+    /* v2.4.0 — Figma: rail "Gợi ý cho bạn" (thẻ nhỏ 112) dưới khuyến mãi */
+    var sg = document.getElementById('c8CartSuggest');
+    if (!sg) { sg = document.createElement('section'); sg.id = 'c8CartSuggest'; sg.className = 'pd-also c8-cart-suggest'; var pb = document.getElementById('cartPromoBox'); if (pb) pb.insertAdjacentElement('afterend', sg); }
+    sg.hidden = !lines.length;
+    if (lines.length && !sg.innerHTML) {
+      var inCart = lines.map(function (l) { return l.productId; });
+      var picks = (window.COSMO8_PRODUCTS.all ? window.COSMO8_PRODUCTS.all() : []).filter(function (p) { return p.image && p.inStock !== false && inCart.indexOf(p.id) === -1; }).slice(0, 6);
+      sg.innerHTML = '<div class="pd-also-head"><h2>Gợi ý cho bạn</h2></div><div class="pd-related">' + picks.map(function (p) {
+        return '<a class="pd-related-card" href="../products/product-detail.html?product=' + encodeURIComponent(p.id) + '"><span class="pd-related-visual"><img src="' + esc(p.image) + '" alt=""><button type="button" class="pd-related-add" data-quick="' + esc(p.id) + '" aria-label="Thêm vào giỏ">' + ICON_PLUS + '</button></span><span class="pd-related-brand">' + esc(p.brand) + '</span><span class="pd-related-name">' + esc(p.name) + '</span><span class="pd-related-price">' + fmt(S.salePrice(p, '').sale) + '</span></a>';
+      }).join('') + '</div>';
+      sg.addEventListener('click', function (e) { var b = e.target.closest('[data-quick]'); if (!b) return; e.preventDefault(); e.stopPropagation(); if (window.c8QuickAdd) window.c8QuickAdd(b.getAttribute('data-quick')); });
+    }
     document.getElementById('cartBar').hidden = !lines.length;
     document.getElementById('cartPromoBox').hidden = !lines.length;
     list.innerHTML = lines.map(lineMarkup).join('');

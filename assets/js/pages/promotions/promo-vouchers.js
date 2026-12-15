@@ -11,7 +11,7 @@
     if (L) L.getState().vouchers.filter(function (v) { return !v.used && !L.isExpired(v); }).forEach(function (v) {
       var amount = v.points ? L.vndForPoints(v.points) : (parseInt(String(v.value || 0), 10) || 0) * 1000;
       var dl = L.daysLeft(v), d = v.expiresAt ? new Date(v.expiresAt) : null;
-      out.push({ id: v.id, scope: 'Mỹ phẩm & Cafe', title: 'Voucher ' + fmt(amount), desc: 'Đổi từ ' + (v.points || 0) + ' điểm · dùng kèm voucher khác' + (v.returnedAt ? ' · đã gia hạn do hủy đơn' : ''), value: Math.round(amount / 1000) + 'K', unit: 'GIẢM', code: 'PT-' + String(v.id).slice(-6).toUpperCase(), expires: d ? String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + d.getFullYear() + (dl != null && dl <= 3 ? ' · còn ' + Math.max(0, dl) + ' ngày' : '') : '', soon: dl != null && dl <= 3 });
+      out.push({ id: v.id, scope: 'Mỹ phẩm & Cafe', title: 'Voucher ' + fmt(amount), desc: 'Đổi từ ' + (v.points || 0) + ' điểm · dùng kèm voucher khác' + (v.extendedOnce ? ' · đã gia hạn do cửa hàng hủy đơn' : ''), value: Math.round(amount / 1000) + 'K', unit: 'GIẢM', code: 'PT-' + String(v.id).slice(-6).toUpperCase(), expires: d ? String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + d.getFullYear() + (dl != null && dl <= 3 ? ' · còn ' + Math.max(0, dl) + ' ngày' : '') : '', soon: dl != null && dl <= 3 });
     });
     var usedCafe = read('cosmo8-cafe-used-vouchers-v1', []);
     ((window.COSMO8_CAFE_DATA || {}).personalVouchers || []).filter(function (v) { return usedCafe.indexOf(v.id) === -1; }).filter(function (v) { return !window.COSMO8_LOYALTY || window.COSMO8_LOYALTY.tierAllows(v); }).forEach(function (v) {

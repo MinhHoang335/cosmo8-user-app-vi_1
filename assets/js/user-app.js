@@ -277,9 +277,10 @@
     /* gradient 135.64° (như CSS) trải trên toàn khung thanh */
     var ang = 135.64 * Math.PI / 180, dx2 = Math.sin(ang), dy2 = -Math.cos(ang), half = (Math.abs(W * dx2) + Math.abs(H * dy2)) / 2;
     grad.setAttribute('x1', W / 2 - dx2 * half); grad.setAttribute('y1', H / 2 - dy2 * half); grad.setAttribute('x2', W / 2 + dx2 * half); grad.setAttribute('y2', H / 2 + dy2 * half);
-    var cy = 2, Rn = 38, yp = 7, dx = Math.sqrt(Rn * Rn - (yp - cy) * (yp - cy));
-    bgPath.setAttribute('d', 'M0,0 H' + (x - Rn - 9) + ' C' + (x - Rn - 3) + ',0 ' + (x - dx - 1.5) + ',' + (yp - 4) + ' ' + (x - dx) + ',' + yp + ' A' + Rn + ',' + Rn + ' 0 0 0 ' + (x + dx) + ',' + yp + ' C' + (x + dx + 1.5) + ',' + (yp - 4) + ' ' + (x + Rn + 3) + ',0 ' + (x + Rn + 9) + ',0 H' + W + ' V' + H + ' H0 Z');
-    bubble.style.transform = 'translateX(' + (x - 30) + 'px)';
+    /* v2.4.0 — Figma app/TabBar (Nghỉ): thanh đặc phẳng, chỗ nút QR có một "gò" nhô lên mềm (đỉnh cao 26px, rộng 116px) ôm nút tròn 56. */
+    var B = 26, Wb = 58;
+    bgPath.setAttribute('d', 'M0,0 H' + (x - Wb) + ' C' + (x - Wb + 20) + ',0 ' + (x - 40) + ',' + (-B) + ' ' + x + ',' + (-B) + ' C' + (x + 40) + ',' + (-B) + ' ' + (x + Wb - 20) + ',0 ' + (x + Wb) + ',0 H' + W + ' V' + H + ' H0 Z');
+    bubble.style.transform = 'translateX(' + (x - 28) + 'px)';
   }
   function place() { var c = centers()[qrIdx]; if (c) draw(c); }
   place(); nav.classList.add('tb-ready');
@@ -1456,3 +1457,19 @@
   ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach(function (ev) { window.addEventListener(ev, mark, { passive: true, capture: true }); });
   document.addEventListener('visibilitychange', function () { if (!document.hidden) mark(); });
 })();
+
+/* v2.4.0 — promo/CouponCard (Figma 53:34319): thẻ voucher dạng vé — cuống trái 96 (đen = dùng được, #E6E4E1 = khóa/đã dùng) ghi giá trị ExtraBold 26 + đơn vị,
+   thân #F3F2F0 (tiêu đề SemiBold 14 · mô tả 12/16 #444 · dòng meta SemiBold 10 IN HOA + nút Secondary S), 2 khuyết tròn 14 ở mép cuống. Dùng chung: Ưu đãi, Đổi điểm, Ví, sheet voucher. */
+window.c8Coupon = function (o) {
+  function e(x) { return String(x == null ? '' : x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  return '<div class="c8-cp' + (o.muted ? ' is-muted' : '') + (o.cls ? ' ' + o.cls : '') + '"' + (o.attr ? ' ' + o.attr : '') + '>' +
+    '<span class="c8-cp-stub"><b>' + e(o.value) + '</b><small>' + e(o.unit || 'Giảm') + '</small></span>' +
+    '<span class="c8-cp-body">' + (o.badge ? '<em class="c8-cp-badge">' + e(o.badge) + '</em>' : '') + '<strong>' + e(o.title) + '</strong>' + (o.desc ? '<span class="c8-cp-desc">' + e(o.desc) + '</span>' : '') +
+    '<span class="c8-cp-meta"><span>' + e(o.meta || '') + '</span>' + (o.action ? '<button type="button" class="c8-cp-act"' + (o.actionAttr ? ' ' + o.actionAttr : '') + (o.actionDisabled ? ' disabled' : '') + '>' + e(o.action) + '</button>' : '') + '</span></span>' +
+    '<i class="c8-cp-notch is-top"></i><i class="c8-cp-notch is-bot"></i></div>';
+};
+window.c8CouponValue = function (v) {
+  if (v && v.percent) return v.percent + '%';
+  var a = (v && (v.amount || v.value)) || 0; a = +a;
+  return a >= 1000 ? (a % 1000 === 0 ? a / 1000 + 'K' : (a / 1000).toFixed(1).replace('.', ',') + 'K') : String(a);
+};

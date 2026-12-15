@@ -49,18 +49,21 @@
   function lossText(vnd, remaining) {
     return vnd > remaining ? 'Voucher ' + vnd.toLocaleString('vi-VN') + 'đ lớn hơn số tiền còn lại ' + Math.max(0, remaining).toLocaleString('vi-VN') + 'đ — phần dư ' + (vnd - Math.max(0, remaining)).toLocaleString('vi-VN') + 'đ sẽ không được hoàn.' : '';
   }
-  var CONFIRM_NOTE = 'Điểm đã đổi không hoàn lại. Nếu hủy đơn, voucher được trả về ví (gia hạn thêm ' + 7 + ' ngày).';
+  var CONFIRM_NOTE = 'Điểm đã đổi không hoàn lại. Nếu đơn bị hủy, voucher được trả về ví với hạn cũ.';
 
-  /* v1.4 — Hạng thành viên theo ĐIỂM TÍCH LŨY (tổng điểm đã tích, đổi điểm không làm giảm hạng; điểm không hết hạn).
-     Bạc 0 · Vàng từ 300 (+20% điểm, hệ số 1,2) · Kim cương từ 600 (+50% điểm, hệ số 1,5). Điểm khả dụng = số điểm còn để đổi voucher. */
+  /* v2.4.0 — SRS v0.6 BR-LOY-01/02: 5 hạng STAR → MOON → VENUS → SUN → GALAXY, xét theo điểm tích lũy hợp lệ 12 tháng gần nhất.
+     STAR 0 · MOON 100 · VENUS 300 · SUN 1.000 · GALAXY 2.000. Mỗi 10.000 ₫ = 1 điểm cho mọi hạng (không còn hệ số nhân theo hạng).
+     Đổi điểm không làm tụt hạng. Thay hệ Bạc / Vàng / Kim cương cũ. */
   var TIERS = [
-    { key: 'silver', name: 'Bạc', min: 0, multiplier: 1 },
-    { key: 'gold', name: 'Vàng', min: 300, multiplier: 1.2 },
-    { key: 'diamond', name: 'Kim cương', min: 600, multiplier: 1.5 }
+    { key: 'star', name: 'Star', min: 0, multiplier: 1 },
+    { key: 'moon', name: 'Moon', min: 100, multiplier: 1 },
+    { key: 'venus', name: 'Venus', min: 300, multiplier: 1 },
+    { key: 'sun', name: 'Sun', min: 1000, multiplier: 1 },
+    { key: 'galaxy', name: 'Galaxy', min: 2000, multiplier: 1 }
   ];
   var EARN_VND_PER_POINT = 10000;   /* 1 điểm gốc / 10.000đ chi tiêu, nhân hệ số hạng */
   var VOUCHER_DAYS = 30;            /* HSD voucher đổi điểm */
-  var RETURN_EXTEND_DAYS = 7;       /* Voucher trả về do hủy đơn được gia hạn thêm — PM chốt số ngày */
+  var RETURN_EXTEND_DAYS = 7;       /* BR-VOU-07: chỉ khi chi nhánh hủy và hạn cũ còn dưới 7 ngày → hạn = lúc hủy + 7 ngày */
   var EXPIRY_WARN_DAYS = 3;
   function tierOf(lifetime) {
     var cur = TIERS[0];
@@ -78,7 +81,7 @@
 
   function clone(value) { return JSON.parse(JSON.stringify(value)); }
 
-  /* Lịch sử mẫu khớp số dư: tích 550, đổi 100 → còn 450 điểm, hạng Vàng (tích lũy 550). */
+  /* Lịch sử mẫu khớp số dư: tích 550, đổi 100 → còn 450 điểm, hạng Venus (tích lũy 550). */
   function seed() {
     var d = function (days, h) { var x = new Date(Date.now() - days * 864e5); x.setHours(h, 15, 0, 0); return x.toISOString(); };
     var tx = [
@@ -171,20 +174,25 @@
     return { ok: true, state: write(state) };
   }
 
-  /* Bổ sung cho đặt nước: trả voucher khi đơn bị hủy, tích điểm khi đơn hoàn thành. */
-  function restoreVoucher(id) {
+  /* Bổ sung cho đặt nước: trả voucher khi đơn bị hủy, tích điểm khi đơn hoàn thành.
+     v2.4.0 — SRS BR-VOU-07: voucher quay về ví với ĐÚNG HẠN CŨ (đã quá hạn thì thành Hết hạn).
+     Riêng đơn do CHI NHÁNH hủy (by = 'store' / 'shop'): hạn cũ còn dưới 7 ngày thì nâng thành lúc hủy + 7 ngày, mỗi voucher chỉ nâng 1 lần.
+     Khách tự hủy hoặc hết thời gian thanh toán: không cộng ngày. Lưu bên hủy, hạn trước và sau khi gia hạn. */
+  function restoreVoucher(id, by) {
     var state = read();
     var voucher = state.vouchers.filter(function (item) { return item.id === id; })[0];
     if (!voucher || !voucher.used) return false;
     voucher.used = false;
     delete voucher.usedAt;
-    /* Trả về do hủy đơn: cộng thật thêm RETURN_EXTEND_DAYS ngày vào HSD hiện tại (nếu đã quá hạn thì tính từ hôm nay). */
-    if (voucher.expiresAt) {
-      var baseMs = Math.max(Date.parse(voucher.expiresAt), Date.now());
-      voucher.expiresAt = new Date(baseMs + RETURN_EXTEND_DAYS * 86400000).toISOString();
+    var byStore = by === 'store' || by === 'shop';
+    var before = voucher.expiresAt || null, extended = false;
+    if (byStore && voucher.expiresAt && !voucher.extendedOnce) {
+      var limit = Date.now() + RETURN_EXTEND_DAYS * 86400000;
+      if (Date.parse(voucher.expiresAt) < limit) { voucher.expiresAt = new Date(limit).toISOString(); voucher.extendedOnce = true; extended = true; }
     }
     voucher.returnedAt = new Date().toISOString();
-    state.transactions.unshift({ id: voucherId('tx'), type: 'RETURN_VOUCHER', points: 0, voucherId: id, title: 'Voucher được trả về ví (gia hạn ' + RETURN_EXTEND_DAYS + ' ngày)', createdAt: new Date().toISOString() });
+    voucher.returnLog = { by: by || 'customer', expiresBefore: before, expiresAfter: voucher.expiresAt || null };
+    state.transactions.unshift({ id: voucherId('tx'), type: 'RETURN_VOUCHER', points: 0, voucherId: id, title: extended ? 'Voucher được trả về ví (cửa hàng hủy đơn, gia hạn tới ' + new Date(voucher.expiresAt).toLocaleDateString('vi-VN') + ')' : 'Voucher được trả về ví (giữ hạn cũ)', createdAt: new Date().toISOString() });
     write(state);
     return true;
   }

@@ -15,14 +15,12 @@
           <button class="chip" type="button" data-pickup="later" aria-pressed="false" id="pickupLater">Hẹn giờ lấy</button>
         </div>
         <p class="co-pickup-note" id="pickupNote"></p>
+        <label class="c8-field-label c8-call-label" for="callName">Tên gọi khi nhận món</label><input class="field-input c8-call-input" id="callName" type="text" maxlength="30" autocomplete="given-name" placeholder="Ví dụ: Hoa" enterkeyhint="done">
+        <p class="c8-call-hint" id="callNameHint">Quầy sẽ gọi tên này khi món sẵn sàng · tối đa 30 ký tự</p>
         <div class="co-demo-now" id="demoNowBar" hidden><span id="demoNowText"></span><button class="co-link" type="button" id="demoNowReset">Về giờ thật</button></div>
       </section>
 
-      <section class="co-section" id="callNameSection">
-        <div class="co-head"><h2 class="co-title">Tên gọi khi nhận món</h2></div>
-        <label class="vat-field"><span class="c8-field-label">Tên gọi khi nhận món</span><input class="field-input" id="callName" type="text" maxlength="30" autocomplete="given-name" placeholder="Ví dụ: Hoa" enterkeyhint="done"></label>
-        <p class="co-pickup-note" id="callNameHint">Không bắt buộc. Nếu để trống, nhân viên sẽ gọi theo tên tài khoản của bạn.</p>
-      </section>
+      
 
       <section class="co-section">
         <div class="co-head"><h2 class="co-title">Món đã chọn</h2><a class="co-link" id="reviewMenuLink2" href="./order-cafe.html">Thêm món</a></div>
@@ -57,9 +55,10 @@
           <div class="co-bill-row is-discount" id="billAutoRow" hidden><span id="billAutoLabel">Khuyến mãi</span><strong id="billAuto"></strong></div>
           <div class="co-bill-row is-discount" id="billVoucherRow" hidden><span id="billVoucherLabel">Voucher</span><strong id="billVoucher"></strong></div>
           <div class="co-bill-row is-total"><span>Tổng thanh toán</span><strong id="reviewTotal">0đ</strong></div>
+          <div class="co-bill-row is-saved" id="billSavedRow" hidden><span>Bạn tiết kiệm</span><strong id="billSaved"></strong></div>
         </div>
         <div class="co-points" id="billPoints">✦ Nhận thêm 0 điểm khi đơn hoàn thành</div>
-        <p class="cafe-order-note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM8 9h8M8 13h5"/></svg><span>Đơn được gửi thẳng tới quầy cafe. Bạn có thể hủy đơn miễn phí trước khi cửa hàng xác nhận.</span></p>
+        
       </section>
     </div>
   </main>
@@ -70,19 +69,14 @@
     </a><a href="../qr/member-card.html" class="tab-item" aria-label="QR"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM17 17h3v3h-3z"/></svg><span>QR</span></a><a href="../promotions/promotions.html" class="tab-item" aria-label="Promotion"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2.1a2.4 2.4 0 0 0 0 4.8v2.1a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2.1a2.4 2.4 0 0 0 0-4.8z"/><line x1="12" y1="6" x2="12" y2="18"/></svg><span>Promotion</span></a><a href="../personal/personal.html" class="tab-item" aria-label="Personal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Personal</span></a></nav><div class="home-indicator"></div>
   <section class="sheet co-sheet" id="voucherSheet" data-cafe-sheet role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="voucherSheetTitle" inert>
     <div class="sheet-handle"></div>
-    <div class="sheet-header"><div class="sheet-title" id="voucherSheetTitle">Voucher &amp; đổi điểm</div><button class="sheet-close" type="button" data-close-sheet aria-label="Đóng"><svg viewBox="0 0 24 24"><path d="m18 6-12 12M6 6l12 12"/></svg></button></div>
-    <div class="sheet-body">
-      <div class="co-code-row"><input class="field-input" id="promoCodeInput" type="text" maxlength="20" placeholder="Nhập mã (VD: CAFE20)" autocomplete="off" aria-label="Mã khuyến mãi"><button class="btn btn-md btn-secondary" type="button" id="promoCodeApply">Áp dụng</button></div>
-      <p class="co-code-msg" id="promoCodeMsg"></p>
-      <div class="co-sub">Khuyến mãi chung (tự động áp dụng)</div>
-      <div id="autoPromoList"></div>
-      <div class="co-sub">Voucher &amp; mã giảm giá · chọn 1 · voucher đổi điểm dùng kèm</div>
-      <div id="voucherList"></div>
-      <div class="co-sub">Đổi điểm lấy voucher</div>
-      <div class="co-redeem" id="redeemBox"></div>
-      <p class="co-redeem-steps">Đổi điểm → xác nhận → voucher vào ví → chọn voucher → Áp dụng</p>
-    </div>
-    <div class="sheet-footer"><button class="btn btn-lg btn-neutral" type="button" id="voucherClear">Bỏ chọn</button><button class="btn btn-lg btn-primary" type="button" id="voucherApply">Áp dụng</button></div>
+    <div class="sheet-header"><div class="sheet-title" id="voucherSheetTitle">Ưu đãi</div><button class="sheet-close" type="button" data-close-sheet aria-label="Đóng"><svg viewBox="0 0 24 24"><path d="m18 6-12 12M6 6l12 12"/></svg></button><p class="sheet-sub c8-sheet-sub" id="voucherSheetSub"></p></div>
+    <div class="sheet-body"><div class="c8-vs">
+      <div class="c8-vs-sec"><div class="c8-vs-label">Mã khuyến mãi</div><div class="c8-vs-code"><input class="field-input" id="promoCodeInput" type="text" maxlength="20" placeholder="Nhập mã (VD: CAFE20)" autocomplete="off" aria-label="Mã khuyến mãi"><button type="button" id="promoCodeApply">Áp dụng</button></div><p class="co-code-msg" id="promoCodeMsg"></p></div>
+      <div class="c8-vs-sec" id="autoPromoSec"><div class="c8-vs-label">Tự động áp dụng</div><div id="autoPromoList"></div></div>
+      <div class="c8-vs-sec"><div class="c8-vs-label">Voucher của bạn · chọn 1</div><div class="c8-vs-list" id="voucherList"></div></div>
+      <div class="c8-vs-sec"><div class="c8-vs-label">Đổi điểm lấy voucher</div><div class="c8-vs-list" id="redeemBox"></div><p class="c8-vs-note">Đổi xong, voucher vào Ví ưu đãi và hiện ở "Voucher của bạn" để chọn áp dụng.</p></div>
+    </div></div>
+    <div class="sheet-footer"><div class="c8-vs-foot"><span><small>Tổng tiết kiệm</small><b id="vsSumAmt">0đ</b><em id="vsSumLabel"></em></span><button class="btn btn-lg btn-primary" type="button" id="voucherApply">Áp dụng</button><button type="button" id="voucherClear" hidden></button></div></div>
   </section>
   <section class="sheet co-sheet co-time-sheet" id="timeSheet" data-cafe-sheet role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="timeSheetTitle" inert>
     <div class="sheet-handle"></div>
@@ -104,7 +98,7 @@
   </section>
   <section class="sheet co-sheet" id="paySheet" data-cafe-sheet role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="paySheetTitle" inert>
     <div class="sheet-handle"></div>
-    <div class="sheet-header"><div class="sheet-title" id="paySheetTitle">Chọn phương thức thanh toán</div><button class="sheet-close" type="button" data-close-sheet aria-label="Đóng"><svg viewBox="0 0 24 24"><path d="m18 6-12 12M6 6l12 12"/></svg></button></div>
+    <div class="sheet-header"><div class="sheet-title" id="paySheetTitle">Phương thức thanh toán</div><button class="sheet-close" type="button" data-close-sheet aria-label="Đóng"><svg viewBox="0 0 24 24"><path d="m18 6-12 12M6 6l12 12"/></svg></button></div>
     <div class="sheet-body"><div id="payList"></div><label class="co-demo-toggle"><input type="checkbox" id="demoNewCustomer"> <span>Giả lập khách mới (chưa có đơn online thành công, chưa tích điểm) — demo</span></label></div>
   </section>
 </div><script src="../../assets/js/data/stores.js"></script><script src="../../assets/js/data/cafe.js"></script><script src="../../assets/js/data/loyalty-store.js"></script><script src="../../assets/js/pages/cafe/cafe-order-state.js"></script><script src="../../assets/js/pages/cafe/cafe-ui.js"></script><script src="../../assets/js/pages/cafe/vat-invoice.js"></script><script src="../../assets/js/pages/cafe/cafe-review.js"></script><script src="../../assets/js/i18n-vi.js"></script><script src="../../assets/js/user-app.js"></script></body></html>

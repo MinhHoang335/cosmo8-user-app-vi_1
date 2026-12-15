@@ -235,7 +235,7 @@
     var s = load();
     if (s.seeded || !window.cafeOrderState || !window.cafeOrderState.computeTotals || window.COSMO8_CAFE_CHANNEL !== 'onsite') return;
     var cs = window.cafeOrderState, t = Date.now(), dd = new Date();
-    var pre = 'CF' + String(dd.getDate()).padStart(2, '0') + String(dd.getMonth() + 1).padStart(2, '0') + '-';
+    var pre = 'C8S-' + String(dd.getFullYear()).slice(2) + String(dd.getMonth() + 1).padStart(2, '0') + String(dd.getDate()).padStart(2, '0') + '-'; /* v2.4.0 — BR-ORD-03 */
     var t08 = locationOf(station('F2-T08'));
     function mk(id, cust, name, lines, pay, status, minsAgo) {
       var tot = cs.computeTotals(lines, null, null);
@@ -250,9 +250,9 @@
         status: status, payment: pay, history: hist, events: [{ type: 'ORDER_CREATED', at: at, actor: cust, source: 'app' }], createdAt: at
       };
     }
-    var o1 = mk('7208', 'C8-2048', 'Quốc Bảo', [line('collagen-inner-b', { ice: ['regular'], sweetness: ['seventy'] }, 1), line('calamansi-tea', { temperature: ['iced'], ice: ['less'], sweetness: ['regular'] }, 1)],
+    var o1 = mk('0001', 'C8-2048', 'Quốc Bảo', [line('collagen-inner-b', { ice: ['regular'], sweetness: ['seventy'] }, 1), line('calamansi-tea', { temperature: ['iced'], ice: ['less'], sweetness: ['regular'] }, 1)],
       { method: 'momo', label: 'Ví MoMo', online: true, status: 'paid', paidAt: new Date(t - 6 * 60000).toISOString(), expiresAt: null }, 'making', 6);
-    var o2 = mk('7311', 'C8-3072', 'Thu Hà', [line('spirulina-inner-b', { ice: ['less'], sweetness: ['less'] }, 2)],
+    var o2 = mk('0002', 'C8-3072', 'Thu Hà', [line('spirulina-inner-b', { ice: ['less'], sweetness: ['less'] }, 2)],
       { method: 'cash', label: 'Tiền mặt', online: false, status: 'pending_collection', expiresAt: null }, 'placed', 2);
     cs.saveOrder(o2); cs.saveOrder(o1);
     mutate(function (st) {

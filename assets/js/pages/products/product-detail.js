@@ -47,20 +47,24 @@
   }
 
   function renderIngredients() {
-    var keys = product.ingredients.slice(0, 3);
-    document.getElementById('productKeyIngredients').innerHTML = keys.map(function (ingredient) {
-      /* PD22 — ô bên phải chỉ mang NỒNG ĐỘ. Không công bố nồng độ thì để trống, và nhãn
-         `Key` đọc CỜ hoạt chất chính (ingredient[3]) chứ ⛔ không suy theo vị trí trong mảng.
-         Bản cũ điền 'Featured' khi thiếu nồng độ — đọc như một phân loại, trong khi nó chỉ
-         nghĩa là "không công bố nồng độ". */
-      var marker = ingredient[2]
-        ? '<span class="pd-active-pct">' + escapeHtml(ingredient[2]) + '</span>'
-        : (ingredient[3] ? '<span class="pd-active-tag">Key</span>' : '');
-      return '<div class="pd-active"><div class="pd-active-top"><span class="pd-active-name">' +
-        escapeHtml(ingredient[0]) + '</span>' + marker + '</div><div class="pd-active-fn">' +
-        escapeHtml(ingredient[1]) + '</div></div>';
-    }).join('');
-    document.getElementById('productIngredientsCount').textContent = 'View all ' + product.ingredients.length + ' ingredients';
+    /* v2.4.0 — Figma "Tab Thành phần · thu gọn / mở rộng tại chỗ": danh sách hàng (tên SemiBold 13 · công dụng 11 #444, kẻ dưới),
+       thu gọn chỉ hiện thành phần nổi bật + "XEM THÊM"; mở rộng hiện đủ thành phần + "BẢNG THÀNH PHẦN ĐẦY ĐỦ" + "THU GỌN". */
+    var all = product.ingredients || [];
+    var keyList = all.filter(function (i) { return i[3]; }); if (!keyList.length) keyList = all.slice(0, 3);
+    function row(ingredient) {
+      return '<div class="pd-active"><div class="pd-active-top"><span class="pd-active-name">' + escapeHtml(ingredient[0]) + (ingredient[2] ? ' ' + escapeHtml(ingredient[2]) : '') + '</span></div><div class="pd-active-fn">' + escapeHtml(ingredient[1]) + '</div></div>';
+    }
+    var box = document.getElementById('productKeyIngredients');
+    var full = all.map(function (i) { return i[0]; }).join(', ') + '.';
+    box.innerHTML = '<div class="pd-ing-key">' + keyList.map(row).join('') + '</div>' +
+      '<div class="pd-ing-more" hidden>' + all.filter(function (i) { return keyList.indexOf(i) === -1; }).map(row).join('') +
+      '<div class="pd-ing-full"><b>BẢNG THÀNH PHẦN ĐẦY ĐỦ</b><p>' + escapeHtml(full) + '</p></div></div>' +
+      '<button type="button" class="pd-more pd-ing-toggle"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg><span>Xem thêm</span></button>';
+    box.querySelector('.pd-ing-toggle').addEventListener('click', function () {
+      var more = box.querySelector('.pd-ing-more'), open = more.hidden;
+      more.hidden = !open; this.classList.toggle('is-open', open); this.querySelector('span').textContent = open ? 'Thu gọn' : 'Xem thêm';
+    });
+    var cnt = document.getElementById('productIngredientsCount'); if (cnt) cnt.textContent = 'View all ' + all.length + ' ingredients';
     document.getElementById('productIngredientsLink').href = './ingredients.html?product=' + encodeURIComponent(product.id);
   }
 
@@ -143,7 +147,14 @@
       .slice(0, n).map(function (r) { return r.x; });
   }
   function renderRelated() {
-    var related = relatedByRelevance(product, 3);
+    var related = relatedByRelevance(product, 5);   /* v2.4.0 — Figma: rail 5 thẻ nhỏ 112 */
+    /* v2.4.0 — Figma luôn có đủ rail (3 thẻ + thẻ thứ 4 ló mép phải): thiếu thì bù bằng sản phẩm có ảnh khác danh mục (thứ tự gốc). */
+    if (related.length < 5) {
+      var have = related.map(function (x) { return x.id; }).concat([product.id]);
+      (window.COSMO8_PRODUCTS.all ? window.COSMO8_PRODUCTS.all() : []).forEach(function (x) {
+        if (related.length < 5 && x.image && x.inStock !== false && x.category !== product.category && have.indexOf(x.id) === -1) { related.push(x); have.push(x.id); }
+      });
+    }
     document.getElementById('productRelated').innerHTML = related.map(function (item) {
       return '<a href="./product-detail.html?product=' + encodeURIComponent(item.id) + '" class="pd-related-card"><div class="pd-related-visual tint-' +
         item.tint + '">' + visualMarkup(item) + '</div><span class="pd-related-brand">' + escapeHtml(item.brand) +
@@ -200,8 +211,9 @@ document.addEventListener('DOMContentLoaded', function () {
   var L = window.COSMO8_LOYALTY, priceEl = $('.pd-price');
   var vnd = parseInt(String(product.price).replace(/\D/g, ''), 10) || 0;
   if (priceEl && vnd) {
-    var tierName = L ? L.tier().name : 'Vàng', pts = L ? L.pointsFor(vnd) : Math.floor(vnd / 10000 * 1.2);
-    priceEl.insertAdjacentHTML('afterend', '<a class="pd-earn" href="../loyalty/membership.html"><span class="pd-earn-c8">C8</span><span><u>Hạng ' + esc(tierName) + '</u> tích <b>+' + pts + ' điểm</b> cho sản phẩm này</span></a>');
+    var pts = L ? L.pointsFor(vnd) : Math.floor(vnd / 10000);
+    /* v2.4.0 — Figma: "Tích +N điểm cho sản phẩm này" (SRS BR-LOY-02: 10.000đ = 1 điểm, mọi hạng như nhau) */
+    priceEl.insertAdjacentHTML('afterend', '<a class="pd-earn" href="../loyalty/membership.html"><span class="pd-earn-c8">C8</span><span><u>Tích +' + pts + ' điểm cho sản phẩm này</u></span></a>');
   }
 
   /* v2.2.0 — Thẻ ưu đãi chỉ hiển thị thông tin cơ bản (tên + mô tả ngắn); bỏ nút XEM / (i), không mở xem chi tiết voucher. */
@@ -219,7 +231,7 @@ document.addEventListener('DOMContentLoaded', function () {
     var wrap = document.createElement('div'); wrap.className = 'pd-acc-body'; if (body) wrap.appendChild(body); d.appendChild(wrap); return d;
   }
   var box = document.createElement('div'); box.className = 'pd86-blocks';
-  box.appendChild(acc('is-how', '<svg viewBox="0 0 24 24"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/></svg>', 'Cách dùng', /sáng|tối/i.test(how) ? how : 'Sáng & tối, ngay sau bước làm sạch', bodies[2]));
+  box.appendChild(acc('is-how', '<svg viewBox="0 0 24 24"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/></svg>', 'Cách dùng', how || 'Sáng & tối, ngay sau bước làm sạch', bodies[2]));
   box.appendChild(acc('is-stock', '<svg viewBox="0 0 24 24"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg>', 'Tình trạng hàng', verdict === 'in' ? 'Còn hàng · giao tiêu chuẩn' : 'Tạm hết · xem chi nhánh khác', bodies[3]));
   var tabs = document.createElement('div'); tabs.className = 'pd-tabs';
   tabs.innerHTML = '<div class="pd-tabs-head" role="tablist"><button type="button" class="is-active" data-pdtab="0">Mô tả</button><button type="button" data-pdtab="1">Thành phần</button></div><div class="pd-tab" data-pane="0"></div><div class="pd-tab" data-pane="1" hidden></div>';
@@ -230,6 +242,16 @@ document.addEventListener('DOMContentLoaded', function () {
     tabs.querySelectorAll('[data-pdtab]').forEach(function (x) { x.classList.toggle('is-active', x === b); });
     tabs.querySelectorAll('[data-pane]').forEach(function (p) { p.hidden = p.getAttribute('data-pane') !== b.getAttribute('data-pdtab'); });
   });
+  /* v2.4.0 — Figma: Mô tả thu gọn 3 dòng + lớp mờ, nút "XEM THÊM ⌄" / "THU GỌN ⌃" */
+  (function () {
+    var pane = tabs.querySelector('[data-pane="0"]'); if (!pane) return;
+    pane.classList.add('pd-desc-clamp');
+    var more = document.createElement('button'); more.type = 'button'; more.className = 'pd-more';
+    more.innerHTML = '<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg><span>Xem thêm</span>';
+    pane.insertAdjacentElement('afterend', more);
+    more.addEventListener('click', function () { var open = pane.classList.toggle('is-open'); more.classList.toggle('is-open', open); more.querySelector('span').textContent = open ? 'Thu gọn' : 'Xem thêm'; });
+    tabs.addEventListener('click', function (e) { var b = e.target.closest('[data-pdtab]'); if (b) more.hidden = b.getAttribute('data-pdtab') !== '0'; });
+  })();
   box.appendChild(tabs);
   var rel = document.createElement('section'); rel.className = 'pd-also';
   rel.innerHTML = '<a class="pd-also-head" href="./products.html"><h2>Thường mua cùng</h2>' + CHEV + '</a>';

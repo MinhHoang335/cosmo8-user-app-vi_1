@@ -45,41 +45,92 @@
   var active = blank(), draft = blank();
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
 
-  /* ── Giao diện các nhóm lọc ── */
-  function chips(group, items) {
-    return '<div class="pf-chips">' + items.map(function (x) { return '<button type="button" class="chip pf-chip" data-pf-multi="' + group + '" data-v="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>';
+  /* ── Giao diện các nhóm lọc ──
+     v2.4.0 — Figma "Sản phẩm — Bộ lọc (sheet)": mỗi nhóm là 1 hàng tiêu đề cao 52 (Bold 15 · huy hiệu số đã chọn · tóm tắt xám 13 canh phải · chevron),
+     chạm để thu gọn / mở. Lựa chọn là các hàng 44 chia 2 cột: Sắp xếp = radio 20, các nhóm khác = checkbox 20 bo 4. Thứ tự theo Figma:
+     Sắp xếp theo (mở) · Loại da (mở) · Vấn đề da · Thương hiệu · Khoảng giá; sau đó giữ thêm Tình trạng hàng và Thành phần nổi bật (SRS UC-SHP-01). */
+  var CHEV = '<svg class="fg-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+  function head(key, title) {
+    return '<button type="button" class="fg-head" data-fg-toggle="' + key + '" aria-expanded="false"><span class="fg-title">' + title + '</span><span class="fg-badge" data-fg-badge="' + key + '" hidden></span><span class="fg-sum" data-fg-sum="' + key + '"></span>' + CHEV + '</button>';
   }
+  function rows(group, items, radio) {
+    return '<div class="fg-rows">' + items.map(function (x) {
+      return '<button type="button" class="fg-row' + (radio ? ' is-radio' : '') + '" ' + (radio ? 'data-pf-sort' : 'data-pf-multi="' + group + '" data-v') + '="' + x[0] + '"><span class="fg-box" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span><span class="fg-label">' + x[1] + '</span></button>';
+    }).join('') + '</div>';
+  }
+  function group(key, title, body, open) { return '<section class="pf-group fg' + (open ? ' is-open' : '') + '" data-fg="' + key + '">' + head(key, title) + '<div class="fg-panel">' + body + '</div></section>'; }
+  var SORTS = [['relevant', 'Phù hợp nhất'], ['new', 'Mới nhất'], ['price-asc', 'Giá thấp → cao'], ['price-desc', 'Giá cao → thấp'], ['sale', 'Đang giảm giá trước']];
   var storeOptions = S.stores().map(function (st) { return '<option value="' + st.id + '">' + st.name.replace('COSMO8 ', '') + '</option>'; }).join('');
-  var wrap = document.createElement('div');
-  wrap.className = 'pf-wrap';
+  var wrap = document.createElement('div'), wrap2 = document.createElement('div');
+  wrap.className = 'pf-wrap'; wrap2.className = 'pf-wrap pf-wrap-2';
   wrap.innerHTML =
-    '<section class="pf-group"><h3>Sắp xếp theo</h3><div class="pf-chips">' + [['relevant', 'Phù hợp nhất'], ['new', 'Mới nhất'], ['price-asc', 'Giá thấp → cao'], ['price-desc', 'Giá cao → thấp'], ['sale', 'Đang giảm giá trước']].map(function (x) { return '<button type="button" class="chip pf-chip" data-pf-sort="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div></section>' +
-    '<section class="pf-group"><h3>Khoảng giá <span class="pf-range-label" id="pfRangeLabel"></span></h3>' +
+    group('sort', 'Sắp xếp theo', rows('sort', SORTS, true), true) +
+    group('skin', 'Loại da', rows('skin', SKIN), true) +
+    group('concern', 'Vấn đề da', rows('concern', CONCERN));
+  wrap2.innerHTML =
+    group('price', 'Khoảng giá',
       '<div class="pf-range"><div class="pf-range-track"><div class="pf-range-fill" id="pfRangeFill"></div></div>' +
       '<input type="range" id="pfMin" min="0" max="' + PRICE_MAX + '" step="' + STEP + '" aria-label="Giá thấp nhất"><input type="range" id="pfMax" min="0" max="' + PRICE_MAX + '" step="' + STEP + '" aria-label="Giá cao nhất"></div>' +
-      '<div class="pf-range-scale"><span>0đ</span><span>500.000đ</span><span>Không giới hạn</span></div>' +
-      '<div class="pf-chips pf-presets">' + [[0, 200000, 'Dưới 200K'], [200000, 400000, '200K–400K'], [400000, PRICE_MAX, 'Trên 400K']].map(function (x) { return '<button type="button" class="chip pf-chip" data-pf-preset="' + x[0] + '-' + x[1] + '">' + x[2] + '</button>'; }).join('') + '</div></section>' +
-    '<section class="pf-group"><h3>Tình trạng hàng</h3>' +
-      '<label class="pf-toggle"><span><strong>Còn hàng</strong></span><input type="checkbox" class="shop-switch" id="pfStock"></label>' +
-      '<label class="pf-toggle"><span><strong>Hàng mới về</strong></span><input type="checkbox" class="shop-switch" id="pfNew"></label>' +
-      '<div class="pf-store"><label for="pfStore">Có sẵn tại chi nhánh</label><select class="field-input" id="pfStore"><option value="">Tất cả chi nhánh</option>' + storeOptions + '</select></div></section>' +
-    '<section class="pf-group"><h3>Loại da</h3>' + chips('skin', SKIN) + '</section>' +
-    '<section class="pf-group"><h3>Vấn đề da</h3>' + chips('concern', CONCERN) + '</section>' +
-    '<section class="pf-group"><h3>Thành phần nổi bật</h3>' + chips('ingr', INGR) + '</section>';
+      '<div class="pf-range-scale"><span>0đ</span><span id="pfRangeLabel"></span><span>Không giới hạn</span></div>' +
+      '<div class="fg-rows">' + [[0, 200000, 'Dưới 200K'], [200000, 400000, '200K – 400K'], [400000, PRICE_MAX, 'Trên 400K']].map(function (x) { return '<button type="button" class="fg-row is-radio" data-pf-preset="' + x[0] + '-' + x[1] + '"><span class="fg-box" aria-hidden="true"></span><span class="fg-label">' + x[2] + '</span></button>'; }).join('') + '</div>') +
+    group('stock', 'Tình trạng hàng',
+      '<div class="fg-rows"><label class="fg-row"><input type="checkbox" id="pfStock" hidden><span class="fg-box" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span><span class="fg-label">Còn hàng</span></label>' +
+      '<label class="fg-row"><input type="checkbox" id="pfNew" hidden><span class="fg-box" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span><span class="fg-label">Hàng mới về</span></label></div>' +
+      '<div class="pf-store"><label for="pfStore">Có sẵn tại chi nhánh</label><select class="field-input" id="pfStore"><option value="">Tất cả chi nhánh</option>' + storeOptions + '</select></div>') +
+    group('ingr', 'Thành phần nổi bật', rows('ingr', INGR));
+  var brandSec = accordion.querySelector('[data-filter-group="brand"]');
   accordion.insertBefore(wrap, accordion.firstChild);
+  if (brandSec && brandSec.nextSibling) accordion.insertBefore(wrap2, brandSec.nextSibling); else accordion.appendChild(wrap2);
+  /* Thương hiệu (do products.js dựng): thêm ô tóm tắt "Tất cả" / tên đã chọn vào hàng tiêu đề như Figma */
+  if (brandSec) {
+    var bh = brandSec.querySelector('.catalog-filter-group-head');
+    if (bh && !bh.querySelector('.fg-sum')) {
+      var bt = bh.querySelector('.catalog-filter-group-title'); if (bt) bt.textContent = 'Thương hiệu';
+      var tools = bh.querySelector('.catalog-filter-group-tools');
+      if (tools) tools.insertAdjacentHTML('beforebegin', '<span class="fg-sum" data-fg-sum="brand">Tất cả</span>');
+    }
+  }
+  function shortK(v) { return v >= PRICE_MAX ? 'Không giới hạn' : v === 0 ? '0' : (v / 1000) + 'K'; }
+  function labelsOf(list, sel) { return list.filter(function (x) { return sel.indexOf(x[0]) !== -1; }).map(function (x) { return x[1]; }).join(' · '); }
+  function paintHeads() {
+    function set(key, n, sum) {
+      var b = accordion.querySelector('[data-fg-badge="' + key + '"]'); if (b) { b.hidden = !n; b.textContent = n || ''; }
+      var sm = accordion.querySelector('[data-fg-sum="' + key + '"]'); if (sm) sm.textContent = sum || '';
+    }
+    set('sort', 0, '');
+    set('skin', draft.skin.length, draft.skin.length ? labelsOf(SKIN, draft.skin) : 'Tất cả');
+    set('concern', draft.concern.length, draft.concern.length ? labelsOf(CONCERN, draft.concern) : 'Tất cả');
+    var priced = draft.min > 0 || draft.max < PRICE_MAX;
+    set('price', priced ? 1 : 0, priced ? shortK(draft.min) + ' – ' + shortK(draft.max) : 'Tất cả');
+    var st = []; if (draft.inStock) st.push('Còn hàng'); if (draft.isNew) st.push('Hàng mới về'); if (draft.store) { var o = accordion.querySelector('#pfStore option[value="' + draft.store + '"]'); if (o) st.push(o.textContent); }
+    set('stock', st.length, st.length ? st.join(' · ') : 'Tất cả');
+    set('ingr', draft.ingr.length, draft.ingr.length ? labelsOf(INGR, draft.ingr) : 'Tất cả');
+    if (brandSec) {
+      var on = Array.prototype.slice.call(brandSec.querySelectorAll('.catalog-filter-option[aria-pressed="true"]')).map(function (x) { return x.getAttribute('data-filter-label'); });
+      var bs = brandSec.querySelector('[data-fg-sum="brand"]'); if (bs) bs.textContent = on.length ? on.join(' · ') : 'Tất cả';
+    }
+  }
+  accordion.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-fg-toggle]'); if (!t) return;
+    var sec = t.closest('.fg'); var open = !sec.classList.contains('is-open');
+    sec.classList.toggle('is-open', open); t.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+  accordion.querySelectorAll('.fg.is-open > .fg-head').forEach(function (h) { h.setAttribute('aria-expanded', 'true'); });
+  if (brandSec) new MutationObserver(function () { paintHeads(); }).observe(brandSec, { attributes: true, subtree: true, attributeFilter: ['aria-pressed'] });
 
   var minEl = document.getElementById('pfMin'), maxEl = document.getElementById('pfMax');
   function priceLabel(v) { return v >= PRICE_MAX ? 'Không giới hạn' : fmt(v); }
   function paint() {
     minEl.value = draft.min; maxEl.value = draft.max;
     document.getElementById('pfRangeLabel').textContent = priceLabel(draft.min) + ' – ' + priceLabel(draft.max);
+    paintHeads();
     var fill = document.getElementById('pfRangeFill');
     fill.style.left = (draft.min / PRICE_MAX * 100) + '%'; fill.style.right = (100 - draft.max / PRICE_MAX * 100) + '%';
-    wrap.querySelectorAll('[data-pf-sort]').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-pf-sort') === draft.sort); });
-    wrap.querySelectorAll('[data-pf-preset]').forEach(function (b) { var r = b.getAttribute('data-pf-preset').split('-'); b.classList.toggle('active', +r[0] === draft.min && +r[1] === draft.max); });
-    wrap.querySelectorAll('[data-pf-multi]').forEach(function (b) { b.classList.toggle('active', draft[b.getAttribute('data-pf-multi')].indexOf(b.getAttribute('data-v')) !== -1); });
-    document.getElementById('pfStock').checked = draft.inStock;
-    document.getElementById('pfNew').checked = draft.isNew;
+    accordion.querySelectorAll('[data-pf-sort]').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-pf-sort') === draft.sort); });
+    accordion.querySelectorAll('[data-pf-preset]').forEach(function (b) { var r = b.getAttribute('data-pf-preset').split('-'); b.classList.toggle('active', +r[0] === draft.min && +r[1] === draft.max); });
+    accordion.querySelectorAll('[data-pf-multi]').forEach(function (b) { b.classList.toggle('active', draft[b.getAttribute('data-pf-multi')].indexOf(b.getAttribute('data-v')) !== -1); });
+    document.getElementById('pfStock').checked = draft.inStock; document.getElementById('pfStock').closest('.fg-row').classList.toggle('active', draft.inStock);
+    document.getElementById('pfNew').checked = draft.isNew; document.getElementById('pfNew').closest('.fg-row').classList.toggle('active', draft.isNew);
     document.getElementById('pfStore').value = draft.store;
     refreshCount();
     if (window.productFilterChrome) window.productFilterChrome();
@@ -93,12 +144,12 @@
   window.productExtraRefreshCount = refreshCount;
   minEl.addEventListener('input', function () { draft.min = Math.min(+minEl.value, draft.max - STEP); paint(); });
   maxEl.addEventListener('input', function () { draft.max = Math.max(+maxEl.value, draft.min + STEP); paint(); });
-  wrap.addEventListener('click', function (e) {
+  accordion.addEventListener('click', function (e) {
     var b = e.target.closest('[data-pf-sort]'); if (b) { draft.sort = b.getAttribute('data-pf-sort'); paint(); return; }
     b = e.target.closest('[data-pf-preset]'); if (b) { var r = b.getAttribute('data-pf-preset').split('-'); var same = +r[0] === draft.min && +r[1] === draft.max; draft.min = same ? 0 : +r[0]; draft.max = same ? PRICE_MAX : +r[1]; paint(); return; }
     b = e.target.closest('[data-pf-multi]'); if (b) { var g = b.getAttribute('data-pf-multi'), v = b.getAttribute('data-v'); var i = draft[g].indexOf(v); if (i === -1) draft[g].push(v); else draft[g].splice(i, 1); paint(); }
   });
-  wrap.addEventListener('change', function (e) {
+  accordion.addEventListener('change', function (e) {
     if (e.target.id === 'pfStock') draft.inStock = e.target.checked;
     if (e.target.id === 'pfNew') draft.isNew = e.target.checked;
     if (e.target.id === 'pfStore') draft.store = e.target.value;

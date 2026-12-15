@@ -42,7 +42,7 @@
     if (line.note) detail += (detail ? ' · ' : '') + 'Ghi chú: ' + line.note;
     return '<article class="cafe-review-line" data-line-id="' + esc(line.lineId) + '"><div class="cafe-review-line-head"><span class="cafe-item-img ' + esc(item.tint) + (item.image ? ' has-img' : '') + '" aria-hidden="true">' + (item.image ? '<img src="' + esc(item.image) + '" alt="" loading="lazy">' : esc(item.emoji)) + '</span><span class="cafe-review-line-copy"><strong>' + esc(item.name) + '</strong><span>' + esc(detail || 'Tiêu chuẩn') + '</span><span>' + fmt(state.lineUnitPrice(line)) + '</span></span><span class="cafe-review-line-price">' + fmt(state.lineUnitPrice(line) * line.qty) + '</span></div>' +
       '<div class="cafe-review-line-controls"><button class="btn btn-sm btn-danger-soft cafe-remove-line" type="button" data-remove-line>Xóa</button>' +
-      '<div class="cafe-stepper" role="group" aria-label="Số lượng ' + esc(item.name) + '"><button type="button" data-qty-change="-1" class="' + (line.qty <= 1 ? 'is-trash' : '') + '" aria-label="' + (line.qty <= 1 ? 'Xóa ' : 'Bớt một ') + esc(item.name) + '">' + (line.qty <= 1 ? ICON_TRASH : ICON_MINUS) + '</button><output aria-live="polite">' + line.qty + '</output><button type="button" data-qty-change="1" aria-label="Thêm một ' + esc(item.name) + '">' + ICON_PLUS + '</button></div></div></article>';
+      '<div class="cafe-stepper c8-ring-step" role="group" aria-label="Số lượng ' + esc(item.name) + '"><button type="button" data-qty-change="-1" aria-label="' + (line.qty <= 1 ? 'Xóa ' : 'Bớt một ') + esc(item.name) + '">' + ICON_MINUS + '</button><output aria-live="polite">' + line.qty + '</output><button type="button" data-qty-change="1" aria-label="Thêm một ' + esc(item.name) + '">' + ICON_PLUS + '</button></div></div></article>';
   }
   function askRemove(line) {
     var item = state.itemById(line.productId);
@@ -72,78 +72,61 @@
   if (checkout.voucherSelection && checkout.voucherSelection.kind === 'voucher' && String(checkout.voucherSelection.id).indexOf('wallet:') === 0) { checkout.pointSelection = { id: checkout.voucherSelection.id }; checkout.voucherSelection = null; writeCheckout(checkout); }
   function currentTotals() { return state.computeTotals(state.getDraft().lines, checkout.voucherSelection || null, checkout.pointSelection || null); }
   var BEST = '<span class="co-best">★ Lựa chọn tốt nhất</span>';
+  /* v2.4.0 — Figma 53:31016: khối Ưu đãi nền #F3F2F0 — các dòng đang áp dụng (Tự động · voucher · điểm) + "Chọn voucher, đổi điểm". */
+  var IC_T = '<svg viewBox="0 0 24 24"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2M13 17v2M13 11v2"/></svg>';
+  var IC_W = '<svg viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>';
+  var IC_P = '<svg viewBox="0 0 24 24"><path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"/><path d="m15 9-6 6M9 9h.01M15 15h.01"/></svg>';
   function renderPromo(totals) {
     var auto = document.getElementById('autoPromo');
-    var gift = '<svg viewBox="0 0 24 24"><path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7c-1.5-3-5-3-5-1s3 1 5 1c2 0 5 1 5-1s-3.5-2-5 1"/></svg>';
-    if (totals.autoPromotion) {
-      auto.innerHTML = '<div class="co-auto-row"><span class="promo-auto-badge">Tự động</span><span>' + esc(totals.autoPromotion.title) + '</span><strong>−' + fmt(totals.autoPromotion.amount) + '</strong></div>';
-    } else if (totals.autoHint) {
-      auto.innerHTML = '<div class="co-promo-auto is-hint">' + gift + '<div><strong>Gợi ý khuyến mãi</strong><span>' + esc(totals.autoHint) + '</span></div></div>';
-    } else auto.innerHTML = '';
-    var btn = document.getElementById('voucherBtn');
-    var title = document.getElementById('voucherBtnTitle');
-    var sub = document.getElementById('voucherBtnSub');
-    var amount = document.getElementById('voucherBtnAmount');
-    if (totals.voucher || totals.pointVoucher) {
-      sub.classList.remove('co-warn');
-      btn.classList.add('is-applied');
-      var parts = [totals.voucher, totals.pointVoucher].filter(Boolean);
-      title.textContent = parts.map(function (v) { return v.title; }).join(' + ');
-      sub.textContent = (totals.voucher && totals.voucher.source === 'code' ? 'Mã khuyến mãi đã áp dụng' : parts.length > 1 ? 'Đang dùng ' + parts.length + ' voucher' : 'Voucher của bạn') + ' · nhấn để đổi';
-      amount.textContent = parts.map(function (v) { return v.title; }).join(' + ');
-    } else {
-      btn.classList.remove('is-applied');
-      title.textContent = 'Chọn voucher hoặc đổi điểm';
-      var count = state.availableVouchers().length;
-      var bal0 = loyalty ? (loyalty.getState().balance || 0) : 0;
-      sub.textContent = removedNote || (count + ' voucher khả dụng · ' + bal0.toLocaleString('vi-VN') + ' điểm');
-      sub.classList.toggle('co-warn', !!removedNote);
-      amount.textContent = '';
-    }
+    var rows = [];
+    if (totals.autoPromotion) rows.push('<div class="c8-off-row"><span class="promo-auto-badge">Tự động</span><span>' + esc(totals.autoPromotion.title) + '</span><strong>−' + fmt(totals.autoPromotion.amount) + '</strong></div>');
+    else if (totals.autoHint) rows.push('<div class="c8-off-row is-hint"><span>' + esc(totals.autoHint) + '</span></div>');
+    if (totals.voucher) rows.push('<div class="c8-off-row"><span class="c8-off-ic">' + IC_T + '</span><span>' + esc(totals.voucher.source === 'code' ? 'Mã ' + totals.voucher.code : totals.voucher.title) + '</span><strong>−' + fmt(totals.voucher.amount) + '</strong></div>');
+    if (totals.pointVoucher) rows.push('<div class="c8-off-row"><span class="c8-off-ic">' + IC_W + '</span><span>' + esc(totals.pointVoucher.title) + '</span><strong>−' + fmt(totals.pointVoucher.amount) + '</strong></div>');
+    else { var bal0 = loyalty ? (loyalty.getState().balance || 0) : 0; rows.push('<div class="c8-off-row"><span class="c8-off-ic">' + IC_W + '</span><span>' + bal0.toLocaleString('vi-VN') + ' điểm · đổi lấy voucher</span></div>'); }
+    if (removedNote) rows.push('<div class="c8-off-row is-warn"><span>' + esc(removedNote) + '</span></div>');
+    auto.className = 'c8-off-box';
+    auto.innerHTML = '<div class="c8-off-list">' + rows.join('') + '</div><button type="button" class="c8-off-open" id="cafeOffOpen"><span class="c8-off-pic">' + IC_P + '</span><span>Chọn voucher, đổi điểm</span><svg class="co-row-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>';
+    document.getElementById('cafeOffOpen').onclick = function () { document.getElementById('voucherBtn').click(); };
+    document.getElementById('voucherBtn').hidden = true;
   }
+  /* v2.4.0 — Figma 53:35383 "Ưu đãi — chọn voucher & đổi điểm (sheet, dùng chung)" + SRS BR-VOU-01 (1 voucher/đơn). */
+  function hsd(v) { var d = v.expiresAt ? new Date(v.expiresAt) : null; if (d && !isNaN(d)) return 'HSD ' + d.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' }); if (v.expires) return 'HSD ' + v.expires; return v.daysLeft != null ? 'Còn ' + Math.max(0, v.daysLeft) + ' ngày' : ''; }
   function renderVoucherSheet() {
     var draftNow = state.getDraft();
     var subtotal = state.cartSummary(draftNow).total;
     var totals = currentTotals();
-    document.getElementById('autoPromoList').innerHTML = (data.autoPromotions || []).map(function (p) {
-      var r = state.offerDiscount(p, subtotal, draftNow.lines);
-      var applied = totals.autoPromotion && totals.autoPromotion.id === p.id;
-      return '<div class="co-voucher' + (applied ? ' is-best' : '') + '" style="cursor:default">' + (applied ? BEST : '') + '<span class="co-voucher-stub"><svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h16v9H4zM3 7.5h18V11H3zM12 7.5V20M12 7.5c-1.5-3-5-3-5-1s3 1 5 1c2 0 5 1 5-1s-3.5-2-5 1"/></svg></span><span class="co-voucher-copy"><strong>' + esc(p.title) + '</strong><span>' + esc(p.desc) + '</span>' + (applied ? '<em style="color:var(--success)">Đang áp dụng · −' + fmt(r.amount) + '</em>' : r.ok ? '<em>Có mức tốt hơn đang được áp dụng</em>' : '<em>' + esc(r.reason) + '</em>') + '</span><span></span></div>';
-    }).join('');
+    var autos = (data.autoPromotions || []).map(function (p) { var r = state.offerDiscount(p, subtotal, draftNow.lines); return { p: p, r: r, on: totals.autoPromotion && totals.autoPromotion.id === p.id }; }).filter(function (x) { return x.on; });
+    document.getElementById('autoPromoSec').hidden = !autos.length;
+    document.getElementById('autoPromoList').innerHTML = autos.map(function (x) { return '<div class="c8-vs-auto"><span class="promo-auto-badge">Tự động</span><span>' + esc(x.p.title) + '</span><strong>−' + fmt(totals.autoPromotion.amount) + '</strong></div>'; }).join('');
     var selectedId = checkout.voucherSelection && checkout.voucherSelection.kind === 'voucher' ? checkout.voucherSelection.id : null;
     var pointId = checkout.pointSelection ? checkout.pointSelection.id : null;
-    var all = state.availableVouchers();
-    var remainingForPoint = totals.total + (totals.pointVoucher ? totals.pointVoucher.amount : 0);
-    function tagHtml(v) {
-      var t = [];
-      if (v.scopeLabel) t.push(esc(v.scopeLabel));
-      if (v.daysLeft != null) t.push(v.daysLeft <= 3 ? '<b class="co-exp">Còn ' + Math.max(0, v.daysLeft) + ' ngày</b>' : 'HSD còn ' + v.daysLeft + ' ngày');
-      return t.length ? '<small class="co-scope">' + t.join(' · ') + '</small>' : '';
-    }
-    function rows(list, selId, kind) {
-      var scored = list.map(function (v) {
-        if (kind === 'point') { var rem = remainingForPoint; return { v: v, r: { ok: rem > 0, amount: Math.min(v.amount, rem), reason: 'Đơn đã được giảm hết', loss: v.amount > rem && rem > 0 ? v.amount - rem : 0 } }; }
-        return { v: v, r: state.offerDiscount(v, subtotal, draftNow.lines) };
-      });
-      var best = scored.filter(function (x) { return x.r.ok; }).sort(function (a, b) { return b.r.amount - a.r.amount; })[0];
-      return scored.map(function (x) {
-        var v = x.v, r = x.r, isBest = best && best.v.id === v.id && scored.filter(function (y) { return y.r.ok; }).length > 0;
-        return '<button type="button" class="co-voucher' + (selId === v.id ? ' is-selected' : '') + (isBest ? ' is-best' : '') + '" data-voucher-id="' + esc(v.id) + '" data-kind="' + kind + '"' + (r.ok ? '' : ' disabled') + '>' + (isBest ? BEST : '') + '<span class="co-voucher-stub">' + (v.source === 'wallet' ? '<svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg>' : '<svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5A1.5 1.5 0 0 1 5.5 6h13A1.5 1.5 0 0 1 20 7.5v2a2.5 2.5 0 0 0 0 5v2a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 16.5v-2a2.5 2.5 0 0 0 0-5z"/><path d="M14 6v12" stroke-dasharray="2 2"/></svg>') + '</span><span class="co-voucher-copy"><strong>' + esc(v.title) + '</strong><span>' + esc(v.desc) + (v.expires ? ' · HSD ' + esc(v.expires) : '') + '</span>' + tagHtml(v) + (r.ok ? '<em style="color:var(--success)">Giảm ' + fmt(r.amount) + ' cho đơn này</em>' + (r.loss ? '<em class="co-warn">Phần dư ' + fmt(r.loss) + ' sẽ không được hoàn</em>' : '') : '<em>' + esc(r.reason) + '</em>') + '</span><span class="' + 'co-radio' + '" aria-hidden="true"></span></button>';
-      }).join('');
-    }
-    var mainList = all.filter(function (v) { return v.source !== 'wallet'; }), pointList = all.filter(function (v) { return v.source === 'wallet'; });
-    /* v2.2.1: luôn hiện mục "Voucher đổi điểm trong ví" — voucher vừa đổi hiện ở đây (nhãn Mới), khách tự chọn rồi Áp dụng. */
-    document.getElementById('voucherList').innerHTML = (mainList.length ? rows(mainList, selectedId, 'main') : '<p class="cafe-variant-hint">Bạn chưa có voucher riêng.</p>') +
-      '<div class="co-sub">Voucher đổi điểm trong ví · dùng kèm được</div>' +
-      (pointList.length ? rows(pointList, pointId, 'point') : '<p class="cafe-variant-hint">Ví chưa có voucher đổi điểm. Đổi điểm bên dưới, voucher sẽ hiện ở đây để bạn chọn.</p>');
-    if (newPointId) { var nb = document.querySelector('#voucherList [data-voucher-id="' + newPointId + '"]'); if (nb) { var ob = nb.querySelector('.co-best'); if (ob) ob.remove(); nb.classList.add('is-new'); nb.insertAdjacentHTML('afterbegin', '<span class="co-best co-new">Mới · vừa đổi điểm</span>'); } }
+    var afterAuto = Math.max(0, totals.subtotal - (totals.autoPromotion ? totals.autoPromotion.amount : 0));
+    var scored = state.availableVouchers().map(function (v) {
+      if (v.source === 'wallet') return { v: v, k: 'point', r: { ok: afterAuto > 0, amount: Math.min(v.amount, afterAuto), reason: 'Đơn đã được giảm hết' } };
+      return { v: v, k: 'main', r: state.offerDiscount(v, subtotal, draftNow.lines) };
+    });
+    var best = scored.filter(function (x) { return x.r.ok; }).sort(function (a, b) { return b.r.amount - a.r.amount; })[0];
+    document.getElementById('voucherList').innerHTML = scored.length ? scored.map(function (x) {
+      var v = x.v, on = x.k === 'point' ? pointId === v.id && !selectedId : selectedId === v.id;
+      var meta = !x.r.ok ? (x.r.reason || 'Chưa đủ điều kiện') : [hsd(v), on ? 'Đã chọn' : ''].filter(Boolean).join(' · ');
+      var badge = newPointId === v.id ? 'Mới · vừa đổi điểm' : best && best.v.id === v.id ? 'Lựa chọn tốt nhất' : '';
+      return '<button type="button" class="c8-vs-pick' + (on ? ' is-on' : '') + '" data-voucher-id="' + esc(v.id) + '" data-kind="' + x.k + '"' + (x.r.ok ? '' : ' disabled') + '><span class="c8-vs-radio" aria-hidden="true"></span>' +
+        window.c8Coupon({ value: v.type === 'free-drink' ? '1' : window.c8CouponValue(v), unit: v.type === 'free-drink' ? 'Đồ uống' : 'Giảm', title: v.title, desc: v.desc || v.scopeLabel || '', meta: meta, muted: !x.r.ok, badge: badge }) + '</button>';
+    }).join('') : '<p class="c8-vs-note">Bạn chưa có voucher. Đổi điểm bên dưới để nhận voucher.</p>';
     var balance = loyalty ? loyalty.getState().balance : 0;
     var remRedeem = Math.max(0, totals.total);
     var opt = loyalty ? loyalty.redeemOptions(remRedeem, balance) : { fit: [], over: null, rateText: '' };
-    document.getElementById('redeemBox').innerHTML = '<p><strong>' + balance.toLocaleString('vi-VN') + ' điểm</strong> · ' + opt.rateText + '</p>' +
-      (opt.fit.length ? '<div class="co-redeem-grid">' + opt.fit.map(function (lv) { return '<button type="button" class="chip" data-redeem="' + lv.points + '">' + lv.points + ' điểm → ' + fmt(lv.vnd) + '</button>'; }).join('') + '</div>'
-        : opt.over ? '<p class="co-warn">' + esc(loyalty.lossText(opt.over.vnd, remRedeem)) + '</p><div class="co-redeem-grid"><button type="button" class="chip" data-redeem="' + opt.over.points + '">' + opt.over.points + ' điểm → ' + fmt(opt.over.vnd) + '</button></div>'
-        : '<p class="shop-muted">' + (remRedeem <= 0 ? 'Đơn đã được giảm hết.' : 'Chưa đủ điểm để đổi.') + '</p>');
+    function card(lv) { return window.c8Coupon({ value: window.c8CouponValue({ amount: lv.vnd }), unit: 'VND', title: 'Voucher ' + fmt(lv.vnd), meta: lv.points + ' điểm', action: 'Đổi', actionAttr: 'data-redeem="' + lv.points + '"' }); }
+    document.getElementById('redeemBox').innerHTML = '<div class="c8-vs-pts"><span><b>Điểm khả dụng</b><small>' + esc((opt.rateText || '100 điểm = 10.000đ') + ' · bội số 100') + '</small></span><strong>' + balance.toLocaleString('vi-VN') + '</strong></div>' +
+      (opt.fit.length ? opt.fit.slice(0, 3).map(card).join('')
+        : opt.over ? '<p class="c8-vs-note is-warn">' + esc(loyalty.lossText(opt.over.vnd, remRedeem)) + '</p>' + card(opt.over)
+        : '<p class="c8-vs-note">' + (remRedeem <= 0 ? 'Đơn đã được giảm hết.' : 'Chưa đủ điểm để đổi.') + '</p>');
+    document.getElementById('voucherSheetSub').textContent = 'Bạn có ' + balance.toLocaleString('vi-VN') + ' điểm · chọn voucher hoặc đổi điểm ngay tại đây';
+    var parts = [totals.voucher, totals.pointVoucher].filter(Boolean);
+    var sum = (totals.autoPromotion ? totals.autoPromotion.amount : 0) + parts.reduce(function (a, v) { return a + v.amount; }, 0);
+    document.getElementById('vsSumAmt').textContent = fmt(sum);
+    document.getElementById('vsSumLabel').textContent = parts.map(function (v) { return v.title; }).concat(totals.autoPromotion ? ['KM tự động'] : []).join(' + ') || 'Chưa chọn ưu đãi';
     if (checkout.voucherSelection && checkout.voucherSelection.kind === 'code') document.getElementById('promoCodeInput').value = checkout.voucherSelection.code;
   }
   /* v1.3.2: chọn trong sheet là nháp — chỉ giữ khi bấm "Áp dụng"; đóng sheet cách khác thì trả lại như cũ. */
@@ -165,8 +148,9 @@
     var b = event.target.closest('[data-voucher-id]');
     if (!b || b.disabled) return;
     var id = b.getAttribute('data-voucher-id');
-    if (b.getAttribute('data-kind') === 'point') { checkout.pointSelection = (checkout.pointSelection && checkout.pointSelection.id === id) ? null : { id: id }; writeCheckout(checkout); renderVoucherSheet(); render(); return; }
+    if (b.getAttribute('data-kind') === 'point') { checkout.pointSelection = (checkout.pointSelection && checkout.pointSelection.id === id) ? null : { id: id }; if (checkout.pointSelection) checkout.voucherSelection = null; writeCheckout(checkout); renderVoucherSheet(); render(); return; }
     checkout.voucherSelection = (checkout.voucherSelection && checkout.voucherSelection.id === id) ? null : { kind: 'voucher', id: id };
+    if (checkout.voucherSelection) checkout.pointSelection = null;
     document.getElementById('promoCodeInput').value = '';
     writeCheckout(checkout); renderVoucherSheet(); render();
   });
@@ -180,7 +164,7 @@
     var d = state.getDraft();
     var r = state.offerDiscount(offer, state.cartSummary(d).total, d.lines);
     if (!r.ok) { msg.className = 'co-code-msg is-error'; msg.textContent = 'Chưa áp dụng được: ' + r.reason.toLowerCase() + '.'; return; }
-    checkout.voucherSelection = { kind: 'code', code: code };
+    checkout.voucherSelection = { kind: 'code', code: code }; checkout.pointSelection = null;
     writeCheckout(checkout);
     msg.className = 'co-code-msg is-ok'; msg.textContent = 'Đã áp dụng · giảm ' + fmt(r.amount);
     renderVoucherSheet(); render();
@@ -190,7 +174,7 @@
     if (!b || b.disabled || !loyalty) return;
     var points = Number(b.getAttribute('data-redeem'));
     var remNow = currentTotals().total, loss = loyalty.lossText(loyalty.vndForPoints(points), remNow);
-    ui.confirm({ title: 'Đổi ' + points + ' điểm?', text: 'Nhận voucher ' + fmt(loyalty.vndForPoints(points)) + ' vào ví (cafe & mỹ phẩm, dùng kèm voucher khác). Sau khi đổi, chọn voucher trong mục "Voucher đổi điểm" rồi bấm Áp dụng. ' + (loss ? loss + ' ' : '') + loyalty.confirmNote, confirmLabel: 'Đổi điểm', cancelLabel: 'Để sau', danger: false, icon: '<svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.3 6.8 19.1l1-5.8L3.5 9.2l5.9-.8z"/></svg>' }).then(function (yes) {
+    ui.confirm({ title: 'Đổi ' + points + ' điểm?', text: 'Nhận voucher ' + fmt(loyalty.vndForPoints(points)) + ' vào ví (dùng cho Café và Mỹ phẩm). Sau khi đổi, chọn voucher trong mục "Voucher của bạn" rồi bấm Áp dụng. ' + (loss ? loss + ' ' : '') + loyalty.confirmNote, confirmLabel: 'Đổi điểm', cancelLabel: 'Để sau', danger: false, icon: '<svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.3 6.8 19.1l1-5.8L3.5 9.2l5.9-.8z"/></svg>' }).then(function (yes) {
       if (!yes) return;
       var result = loyalty.redeemCustom(points);
       if (!result.ok) { if (window.appToast) window.appToast.error('Không đủ điểm để đổi.'); return; }
@@ -198,7 +182,7 @@
       newPointId = 'wallet:' + result.voucher.id;
       if (window.appToast) window.appToast.success('Voucher ' + fmt(loyalty.vndForPoints(points)) + ' đã vào ví · chọn voucher để áp dụng');
       renderVoucherSheet(); render();
-      var nv = document.querySelector('#voucherList .co-voucher.is-new'); if (nv && nv.scrollIntoView) nv.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      var nv = document.querySelector('#voucherList [data-voucher-id="' + newPointId + '"]'); if (nv && nv.scrollIntoView) nv.scrollIntoView({ block: 'center', behavior: 'smooth' });
     });
   });
   document.getElementById('voucherClear').addEventListener('click', function () {
@@ -215,32 +199,34 @@
     var box = document.getElementById('payList2');
     if (box) {
       var IC = { qr: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="5" height="5" rx="1"/><rect x="16" y="3" width="5" height="5" rx="1"/><rect x="3" y="16" width="5" height="5" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3M21 21v.01M12 7v3a2 2 0 0 1-2 2H7M3 12h.01M12 3h.01M12 16v.01M16 12h1M21 12v.01M12 21v-1"/></svg>', wallet: '<svg viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>', card: '<svg viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="5" rx="2"/><path d="M2 10h20"/></svg>', cash: '<svg viewBox="0 0 24 24"><rect width="16" height="20" x="4" y="2" rx="2"/><path d="M12 6v12M15 9.5c0-1.4-1.3-2.5-3-2.5s-3 1-3 2.5 1.3 2 3 2.5 3 1 3 2.5-1.3 2.5-3 2.5-3-1.1-3-2.5"/></svg>' };
-      var walletIds = ['momo', 'zalopay', 'shopeepay', 'applepay'], cardIds = ['card', 'atm'];
-      var cur = m.id, grp = cur === 'vietqr' ? 'qr' : walletIds.indexOf(cur) !== -1 ? 'wallet' : cardIds.indexOf(cur) !== -1 ? 'card' : 'cash';
-      var codOk = state.codEligibility().ok;
-      var opts = [['qr', 'vietqr', 'Chuyển khoản VietQR', 'Quét mã bằng app ngân hàng bất kỳ'], ['wallet', walletIds.indexOf(cur) !== -1 ? cur : 'momo', grp === 'wallet' ? 'Ví điện tử · ' + m.name : 'Ví điện tử (MoMo, ZaloPay…)', ''], ['card', cardIds.indexOf(cur) !== -1 ? cur : 'card', 'Thẻ quốc tế · Thẻ ATM nội địa', ''], ['cash', 'cod', 'Tiền mặt khi nhận món', codOk ? 'Thanh toán tại quầy khi lấy món' : state.codEligibility().reason]];
-      box.innerHTML = '<span class="co-opts">' + opts.map(function (o) { return '<span role="button" tabindex="0" class="co-opt' + (o[0] === grp ? ' is-on' : '') + (o[0] === 'cash' && !codOk ? ' is-off' : '') + '" data-pm2="' + o[1] + '" data-grp="' + o[0] + '"><span class="co-radio" aria-hidden="true"></span><span class="co-opt-ic is-plain">' + IC[o[0]] + '</span><span class="co-opt-copy"><strong>' + esc(o[2]) + '</strong>' + (o[3] ? '<span>' + esc(o[3]) + '</span>' : '') + '</span></span>'; }).join('') + '</span>';
+      /* v2.4.0 — Figma 53:31016/40659: trang chỉ hiện 1 dòng phương thức đang chọn (bấm mở sheet); sheet có 3 lựa chọn.
+         SRS BR-PAY-01: café chỉ VietQR · MoMo · thẻ (Visa/MC/JCB + ATM NAPAS), không tiền mặt; không có ZaloPay. */
+      var cardIds = ['card', 'atm'];
+      var cur = m.id, grp = cur === 'vietqr' ? 'qr' : cur === 'momo' ? 'wallet' : 'card';
+      var OPTS = [['qr', 'vietqr', 'Chuyển khoản VietQR', 'Quét mã bằng app ngân hàng bất kỳ'], ['wallet', 'momo', 'Ví điện tử MoMo', 'Chuyển sang ứng dụng MoMo để xác nhận'], ['card', cardIds.indexOf(cur) !== -1 ? cur : 'card', 'Thẻ quốc tế · Thẻ ATM nội địa', 'Visa, Mastercard, JCB hoặc thẻ ATM NAPAS']];
+      var sel = OPTS.filter(function (o) { return o[0] === grp; })[0];
+      box.innerHTML = '<button type="button" class="co-row-btn c8-pay-row" data-pay-open><span class="c8-co-ic">' + IC[sel[0]] + '</span><span class="co-row-copy"><strong>' + esc(sel[2]) + '</strong><span>' + esc(sel[3]) + '</span></span><svg class="co-row-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>';
+      window.__c8CafePayOpts = OPTS.map(function (o) { return '<span role="button" tabindex="0" class="co-opt' + (o[0] === grp ? ' is-on' : '') + '" data-pm2="' + o[1] + '" data-grp="' + o[0] + '"><span class="co-radio" aria-hidden="true"></span><span class="co-opt-ic is-plain">' + IC[o[0]] + '</span><span class="co-opt-copy"><strong>' + esc(o[2]) + '</strong></span></span>'; }).join('');
+      window.__c8CafePaySub = OPTS.reduce(function (a, o) { a[o[0]] = o[3]; return a; }, {});
     }
     document.getElementById('payBtnIcon').outerHTML = pmIcon(m).replace('class="pm-icon', 'id="payBtnIcon" class="pm-icon');
     document.getElementById('payBtnName').textContent = m.name;
     document.getElementById('payBtnNote').textContent = m.note;
   }
   function renderPaySheet() {
-    var groups = [];
-    data.paymentMethods.forEach(function (m) { if (groups.indexOf(m.group) === -1) groups.push(m.group); });
-    document.getElementById('payList').innerHTML = groups.map(function (g) {
-      return '<div class="pm-group-title">' + esc(g) + '</div>' + data.paymentMethods.filter(function (m) { return m.group === g; }).map(function (m) {
-        var block = !m.online && !state.codEligibility().ok;
-        return '<button type="button" class="pm-option' + (m.id === checkout.paymentMethod ? ' is-selected' : '') + '" data-pm="' + m.id + '"' + (block ? ' disabled' : '') + '>' + pmIcon(m) + '<span class="pm-copy"><strong>' + esc(m.name) + '</strong><span' + (block ? ' class="pm-block"' : '') + '>' + esc(block ? state.codEligibility().reason : (!m.online ? m.note + ' · ' + state.codEligibility().basis : m.note)) + '</span></span><span class="co-radio" aria-hidden="true"></span></button>';
-      }).join('');
-    }).join('');
+    renderPayment();
+    var cur = state.paymentMethodById(checkout.paymentMethod).id, grp = cur === 'vietqr' ? 'qr' : cur === 'momo' ? 'wallet' : 'card';
+    document.getElementById('payList').innerHTML = '<span class="co-opts c8-pay-opts">' + (window.__c8CafePayOpts || '').replace(/<\/strong><\/span><\/span>/g, '</strong></span></span>') + '</span>';
+    Array.prototype.forEach.call(document.querySelectorAll('#payList .co-opt'), function (o) { if (o.dataset.grp === grp) { var c = o.querySelector('.co-opt-copy'); c.insertAdjacentHTML('beforeend', '<span>' + esc(window.__c8CafePaySub[grp]) + '</span>'); } });
   }
+  document.getElementById('payList').addEventListener('click', function (e) {
+    var o = e.target.closest('[data-pm2]'); if (!o) return;
+    checkout.paymentMethod = o.dataset.pm2; writeCheckout(checkout); render(); renderPaySheet();
+    setTimeout(function () { ui.closeSheet(paySheet); }, 180);
+  });
   var pl2 = document.getElementById('payList2');
   if (pl2) pl2.addEventListener('click', function (e) {
-    var o = e.target.closest('[data-pm2]'); if (!o) return;
-    if (o.classList.contains('is-off')) { if (window.appToast) window.appToast.info(state.codEligibility().reason); return; }
-    if (o.dataset.grp === 'wallet' && o.classList.contains('is-on')) { document.getElementById('payBtn').click(); return; }
-    checkout.paymentMethod = o.dataset.pm2; writeCheckout(checkout); render();
+    if (e.target.closest('[data-pay-open]')) document.getElementById('payBtn').click();
   });
   document.getElementById('payBtn').addEventListener('click', function () { document.getElementById('demoNewCustomer').checked = state.isDemoNewCustomer(); renderPaySheet(); ui.openSheet(paySheet); });
   document.getElementById('demoNewCustomer').addEventListener('change', function () {
@@ -442,7 +428,8 @@
     document.getElementById('pickupAsap').innerHTML = '<span class="co-radio" aria-hidden="true"></span><span class="co-opt-ic is-plain">' + CLK + '</span><span class="co-opt-copy"><strong>' + (st.ok ? 'Lấy sớm nhất · khoảng ' + state.fromMin(st.earliest) : 'Lấy sớm nhất') + '</strong><span>Sẵn sàng sau ' + esc(store.eta) + ' kể từ khi quầy xác nhận</span></span>';
     document.getElementById('pickupLater').innerHTML = '<span class="co-radio" aria-hidden="true"></span><span class="co-opt-ic is-plain">' + CAL + '</span><span class="co-opt-copy"><strong>' + (sched ? 'Hẹn lấy ' + checkout.pickup.time + ' · ' + state.dayLabel(checkout.pickup.date) : 'Hẹn giờ lấy') + '</strong><span>Trong hôm nay, ' + state.fromMin(w0.start) + ' – ' + state.fromMin(w0.end) + '</span></span>';
     ['pickupAsap', 'pickupLater'].forEach(function (id) { var b = document.getElementById(id); b.classList.add('co-opt'); b.classList.toggle('is-on', b.classList.contains('active')); });
-    document.getElementById('pickupNote').textContent = st.ok ? 'Chỉ nhận đơn trong ngày. Giờ đặt và giờ lấy nằm trong giờ mở cửa ' + state.fromMin(w0.start) + '–' + state.fromMin(w0.end) + '.' : '';
+    /* v2.4.0 — Figma không hiện dòng ghi chú giờ mở cửa dưới 2 lựa chọn (giờ mở cửa đã ghi trong thẻ "Hẹn giờ lấy"). */
+    document.getElementById('pickupNote').textContent = '';
     return { ok: st.ok, window: st.window, earliest: st.earliest };
   }
   function setTimeMsg(text, ok) { var m = document.getElementById('timeMsg'); m.textContent = text || ''; m.className = 'co-code-msg' + (text ? (ok ? ' is-ok' : ' is-error') : ''); }
@@ -524,10 +511,12 @@
     var pvRow = document.getElementById('billPointRow');
     if (!pvRow) { document.getElementById('billVoucherRow').insertAdjacentHTML('afterend', '<div class="co-bill-row is-discount" id="billPointRow" hidden><span>✦ Voucher đổi điểm</span><strong id="billPoint"></strong></div>'); pvRow = document.getElementById('billPointRow'); }
     pvRow.hidden = !totals.pointVoucher;
-    if (totals.pointVoucher) document.getElementById('billPoint').textContent = '−' + fmt(totals.pointVoucher.amount);
+    if (totals.pointVoucher) { document.getElementById('billPoint').textContent = '−' + fmt(totals.pointVoucher.amount); pvRow.querySelector('span').textContent = totals.pointVoucher.title; }
     document.getElementById('billVoucherRow').hidden = !totals.voucher;
-    if (totals.voucher) { document.getElementById('billVoucherLabel').textContent = totals.voucher.source === 'code' ? 'Mã ' + totals.voucher.code : 'Voucher'; document.getElementById('billVoucher').textContent = '−' + fmt(totals.voucher.amount); }
+    if (totals.voucher) { document.getElementById('billVoucherLabel').textContent = totals.voucher.source === 'code' ? 'Mã ' + totals.voucher.code : totals.voucher.title; document.getElementById('billVoucher').textContent = '−' + fmt(totals.voucher.amount); }
     document.getElementById('reviewTotal').textContent = fmt(totals.total);
+    var svd = totals.subtotal - totals.total; document.getElementById('billSavedRow').hidden = !(svd > 0); document.getElementById('billSaved').textContent = fmt(svd);
+    var it = document.querySelector('#reviewList'); var ttl = it && it.closest('.co-section').querySelector('.co-title'); if (ttl) ttl.textContent = 'Món đã chọn (' + summary.count + ')';
     document.getElementById('billPoints').textContent = 'Dự kiến tích +' + totals.pointsEarned + ' điểm khi nhận món';
     var bt = document.getElementById('barTotal'); if (bt) bt.textContent = fmt(totals.total);
     var bs = document.getElementById('barSaved'); if (bs) { var sv = totals.subtotal - totals.total; bs.textContent = sv > 0 ? 'Tiết kiệm ' + fmt(sv) : ''; }
@@ -560,8 +549,9 @@
     } catch (e) { return ''; }
   }
   var acctName = accountName();
-  callInput.value = checkout.callName || '';
-  callInput.placeholder = acctName ? 'Để trống để dùng tên tài khoản: ' + acctName : 'Ví dụ: Hoa';
+  /* v2.4.0 — Figma: điền sẵn tên tài khoản (vẫn sửa/xóa được; để trống thì quầy gọi theo tên tài khoản — SRS BR-CAF-10). */
+  callInput.value = checkout.callName != null ? checkout.callName : acctName;
+  callInput.placeholder = acctName || 'Ví dụ: Hoa';
   callInput.addEventListener('input', function () { checkout.callName = callInput.value; writeCheckout(checkout); });
   var vat = window.vatInvoice ? window.vatInvoice.mount(document.getElementById('vatSection')) : null;
   placeButton.addEventListener('click', function () {

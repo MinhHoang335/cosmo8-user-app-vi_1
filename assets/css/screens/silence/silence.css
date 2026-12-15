@@ -1,6 +1,6 @@
 /* v1.9.0 — Đặt món tại quán (Silence Order): màn vào từ QR, giỏ/thanh toán, theo dõi đơn, demo nhân viên.
    Phong cách Erewhon: đen/trắng/xám, viền mảnh, thẻ bo 8, nút pill. */
-.so-entry-content { padding: 8px 20px 140px; }
+.so-entry-content { padding: 8px var(--page-px) 140px; }
 .so-entry-card { display: grid; justify-items: center; gap: 10px; margin-top: 24px; padding: 28px 20px; border: 1px solid #E6E4E1; border-radius: 8px; background: #fff; text-align: center; }
 .so-entry-card h2 { margin: 4px 0 0; font-size: 17px; line-height: 23px; }
 .so-entry-card p { margin: 0; color: #8A8A8A; font-size: 13px; line-height: 19px; }
@@ -12,7 +12,7 @@
 .so-spinner { width: 36px; height: 36px; border: 2px solid #E6E4E1; border-top-color: #111; border-radius: 50%; animation: soSpin .8s linear infinite; }
 @keyframes soSpin { to { transform: rotate(360deg); } }
 .so-demo-note { margin: 14px 0 0; padding: 10px 12px; border: 1px dashed #A8A6A3; border-radius: 8px; color: #6B6B6B; font-size: 11px; line-height: 16px; }
-.so-notice { display: block; margin: 0 20px 12px; padding: 10px 12px; border: 1px solid #E6E4E1; border-radius: 8px; background: #F3F2F0; color: #111; font-size: 12px; line-height: 17px; }
+.so-notice { display: block; margin: 0 var(--page-px) 12px; padding: 10px 12px; border: 1px solid #E6E4E1; border-radius: 8px; background: #F3F2F0; color: #111; font-size: 12px; line-height: 17px; }
 .co-section + .so-notice, .so-notice + .co-section { margin-top: 0; }
 .so-notice.is-warn { border-color: #111; background: #fff; }
 .so-notice.is-link { display: flex; align-items: center; gap: 10px; text-decoration: none; }
@@ -45,7 +45,7 @@
 .so-pay-copy strong { font-size: 13px; }
 .so-pay-copy span { color: #8A8A8A; font-size: 11px; line-height: 15px; }
 /* Theo dõi đơn */
-.so-hero { display: grid; justify-items: center; gap: 6px; margin: 4px 20px 14px; padding: 20px; border-radius: 8px; background: #111; color: #fff; text-align: center; }
+.so-hero { display: grid; justify-items: center; gap: 6px; margin: 4px var(--page-px) 14px; padding: 20px; border-radius: 8px; background: #111; color: #fff; text-align: center; }
 .so-hero h2 { margin: 0; font-size: 16px; line-height: 22px; }
 .so-hero p { margin: 0; font-size: 12px; line-height: 17px; opacity: .78; }
 .so-hero-icon { display: grid; width: 44px; height: 44px; place-items: center; border-radius: 50%; background: #fff; color: #111; }
@@ -79,12 +79,12 @@
 .so-oline small { display: block; color: #8A8A8A; font-size: 11px; }
 .so-payrow { display: flex; justify-content: space-between; margin-top: 10px; font-size: 12px; }
 .so-payrow span { color: #8A8A8A; }
-.so-actions { display: grid; gap: 10px; margin: 4px 20px 24px; }
+.so-actions { display: grid; gap: 10px; margin: 4px var(--page-px) 24px; }
 .so-cancel { border: 1px solid #111 !important; background: transparent !important; color: #111 !important; }
 /* Demo nhân viên */
 .so-demo-badge { margin-left: auto; padding: 4px 8px; border: 1px dashed rgba(255,255,255,.6); border-radius: 999px; font-size: 9px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
-.so-staff-tabs { margin: 0 20px 12px; }
-.so-staff-content { padding: 0 20px 60px; }
+.so-staff-tabs { margin: 0 var(--page-px) 12px; }
+.so-staff-content { padding: 0 var(--page-px) 60px; }
 .so-staff-content .co-section { margin-left: 0; margin-right: 0; }
 .so-chips { padding: 0 0 12px !important; }
 .so-chips .chip, .so-sim-chips .chip { min-height: 36px; }
@@ -128,14 +128,14 @@
 :root[data-theme="dark"] .so-oline, :root[data-theme="dark"] .so-station, :root[data-theme="dark"] .so-events li { border-color: #2A2A2A; }
 /* v1.9.8 — hàng lọc trạng thái (Đã đặt / Thực hiện món / …) ghim dưới tab Đơn · Gọi NV · Mô phỏng */
 .so-staff-sub:empty { display: none; }
-.so-staff-sub .so-chips { margin: 0; padding: 0 20px 12px !important; }
+.so-staff-sub .so-chips { margin: 0; padding: 0 var(--page-px) 12px !important; }
 .so-staff-sub .chip { flex: none; }
 /* v1.9.9 — Demo nhân viên: nhịp khoảng cách thống nhất
    header ─16─ tab ─12─ hàng lọc ─12─ │đường kẻ│ ─16─ nội dung. Lề trái/phải 20px. */
 .so-staff .promotion-sticky-region { padding-bottom: 12px; border-bottom: 1px solid #E6E4E1; }
-.so-staff .so-staff-tabs { margin: 16px 20px 0 !important; }
+.so-staff .so-staff-tabs { margin: 16px var(--page-px) 0 !important; }
 .so-staff-sub { margin-top: 12px; }
-.so-staff-sub .so-chips { display: flex; gap: 8px; margin: 0 !important; padding: 0 20px !important; overflow-x: auto; scrollbar-width: none; }
+.so-staff-sub .so-chips { display: flex; gap: 8px; margin: 0 !important; padding: 0 var(--page-px) !important; overflow-x: auto; scrollbar-width: none; }
 .so-staff-sub .so-chips::-webkit-scrollbar { display: none; }
 .so-staff-sub .so-chips::after { content: ''; flex: 0 0 12px; }
 .so-staff-sub .chip { min-height: 36px; padding: 0 14px; }

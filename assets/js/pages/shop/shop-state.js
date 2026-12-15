@@ -37,6 +37,7 @@
     var base = basePrice(p);
     var vs = p.variants || [];
     if (!vs.length || !variantId) return base;
+    var vv = variantOf(p, variantId); if (vv && vv.price) return vv.price;   /* v2.4.0 — phân loại có giá riêng */
     var first = ml(vs[0].name), cur = ml((variantOf(p, variantId) || {}).name);
     if (!first || !cur || first === cur) return base;
     return Math.round(base * Math.pow(cur / first, 0.8) / 1000) * 1000;
@@ -57,18 +58,21 @@
   function stores() { return ((window.COSMO8_STORES && window.COSMO8_STORES.all()) || []).filter(function (s) { return s.isActive !== false; }); }
   function storeAvail(p, storeId, variantId) { return S.isAvailable(p, storeId, variantId || ''); }
   /* Giao hàng xuất từ kho tổng: còn hàng nếu còn ở ít nhất 1 cửa hàng. */
-  function onlineAvail(p, variantId) { return p.inStock !== false && S.coverage(p, variantId || '').available > 0; }
+  function onlineAvail(p, variantId) { var vv = variantOf(p, variantId); if (vv && vv.out) return false; return p.inStock !== false && S.coverage(p, variantId || '').available > 0; }
   function coverage(p, variantId) { return S.coverage(p, variantId || ''); }
 
   /* ── Giỏ hàng ── */
   function cart() { return read(CART_KEY, []).filter(function (l) { return !!product(l.productId); }); }
   function saveCart(c) { return write(CART_KEY, c); }
-  function lineKey(pid, vid) { return pid + '|' + (vid || ''); }
+  function lineKey(pid, vid, shade) { return pid + '|' + (vid || '') + (shade ? '@' + shade : ''); }
+  function shadeOf(p, id) { return ((p && p.shades) || []).filter(function (x) { return x.id === id; })[0] || null; }
   function addToCart(pid, vid, qty, opts) {
-    var c = cart(); var key = lineKey(pid, vid);
+    /* v2.4.0 — sản phẩm có màu sắc (Figma PDP): mỗi tổ hợp phân loại × màu là một dòng giỏ riêng */
+    var pp = product(pid), shade = (opts && opts.shade) || (pp && pp.shades ? pp.defaultShade || '' : '');
+    var c = cart(); var key = lineKey(pid, vid, shade);
     var ex = c.find(function (l) { return l.key === key; });
     if (ex) { ex.qty = Math.min(99, ex.qty + qty); ex.addedAt = Date.now(); }
-    else c.unshift({ key: key, productId: pid, variantId: vid || '', qty: qty, selected: true, addedAt: Date.now() });
+    else c.unshift({ key: key, productId: pid, variantId: vid || '', shade: shade || '', qty: qty, selected: true, addedAt: Date.now() });
     if (opts && opts.only) c.forEach(function (l) { l.selected = l.key === key; });
     return saveCart(c);
   }
@@ -76,7 +80,8 @@
     var p = product(l.productId); if (!p) return null;
     var v = variantOf(p, l.variantId);
     var sp = salePrice(p, l.variantId);
-    return Object.assign({}, l, { product: p, variantName: v ? v.name : '', unit: sp.sale, listUnit: sp.list, salePercent: sp.percent, available: onlineAvail(p, l.variantId) });
+    var sh = shadeOf(p, l.shade);
+    return Object.assign({}, l, { product: p, variantName: (v ? v.name : '') + (sh ? (v ? ' · ' : '') + sh.name : ''), unit: sp.sale, listUnit: sp.list, salePercent: sp.percent, available: onlineAvail(p, l.variantId) });
   }
   function selectedLines(c) { return (c || cart()).map(lineView).filter(function (l) { return l && l.selected && l.available; }); }
   /* v1.4: "Mua ngay" đi thẳng thanh toán với đúng SL vừa chọn — không cộng dồn vào giỏ, không bỏ chọn món khác trong giỏ. */
@@ -251,7 +256,8 @@
     var fv = shipVoucherDiscount(shipV, ship, afterPromo, afterPromo);
     var afterShopV = Math.max(0, afterPromo - (sv.ok ? sv.amount : 0));
     /* v1.2: voucher đổi điểm dùng KÈM voucher shop. */
-    var ptV = co.pointVoucherId ? walletVouchers().find(function (v) { return v.id === co.pointVoucherId; }) : null;
+    /* v2.4.0 — SRS BR-VOU-01: mỗi đơn chỉ 1 voucher giảm giá (voucher cửa hàng tặng HOẶC voucher đổi điểm) + 1 voucher vận chuyển. Đã có voucher cửa hàng thì bỏ qua voucher đổi điểm. */
+    var ptV = co.pointVoucherId && !co.shopVoucherId ? walletVouchers().find(function (v) { return v.id === co.pointVoucherId; }) : null;
     var ptVAmount = ptV ? Math.min(ptV.amount, afterShopV) : 0;
     var goods = Math.max(0, afterShopV - ptVAmount);
     var L = window.COSMO8_LOYALTY;
@@ -304,7 +310,16 @@
   }
   var FLOW = { delivery: ['placed', 'confirmed', 'shipping', 'delivered', 'done'], pickup: ['placed', 'preparing', 'ready', 'done'] };
   var LABEL = { awaiting_payment: 'Chờ thanh toán', placed: 'Đã đặt', confirmed: 'Chờ lấy hàng', shipping: 'Đang giao', delivered: 'Đã giao', preparing: 'Đang chuẩn bị', ready: 'Sẵn sàng', done: 'Đã nhận hàng', cancelled: 'Đã hủy' };
-  function makeId() { var d = new Date(); return 'MP' + pad(d.getDate()) + pad(d.getMonth() + 1) + '-' + String(Math.floor(10000 + Math.random() * 89999)); }
+  var nextOrderCode = function (prefix) {
+    /* v2.4.0 — SRS BR-ORD-03: mã đơn = tiền tố (C8C đặt nước · C8S Silence Order · C8M mỹ phẩm) + YYMMDD + số thứ tự 4 chữ số trong ngày của loại đơn, bắt đầu 0001. */
+    var d = new Date(), ymd = String(d.getFullYear()).slice(2) + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
+    var key = 'cosmo8-order-seq-v1', seq = {};
+    try { seq = JSON.parse(localStorage.getItem(key)) || {}; } catch (e) {}
+    var k = prefix + '-' + ymd, n = (seq[k] || 0) + 1; seq[k] = n;
+    try { localStorage.setItem(key, JSON.stringify(seq)); } catch (e) {}
+    return k + '-' + String(n).padStart(4, '0');
+  };
+  function makeId() { return nextOrderCode('C8M'); }
 
   var service = {
     placeOrder: function (co) {
@@ -370,14 +385,14 @@
       o.status = 'cancelled'; o.cancelReason = reason || 'Đơn đã bị hủy'; o.cancelledBy = by || 'shop'; o.cancelledAt = new Date().toISOString();
       o.history.push({ status: 'cancelled', at: o.cancelledAt });
       var t = o.totals;
-      if (t.shopVoucher) { if (t.shopVoucher.source === 'wallet' && window.COSMO8_LOYALTY.restoreVoucher) window.COSMO8_LOYALTY.restoreVoucher(t.shopVoucher.walletId); else setUsed(t.shopVoucher.id, false); }
+      if (t.shopVoucher) { if (t.shopVoucher.source === 'wallet' && window.COSMO8_LOYALTY.restoreVoucher) window.COSMO8_LOYALTY.restoreVoucher(t.shopVoucher.walletId, o.cancelledBy); else setUsed(t.shopVoucher.id, false); }
       if (t.shipVoucher) setUsed(t.shipVoucher.id, false);
-      if (t.pointVoucher && window.COSMO8_LOYALTY.restoreVoucher) window.COSMO8_LOYALTY.restoreVoucher(t.pointVoucher.walletId);
+      if (t.pointVoucher && window.COSMO8_LOYALTY.restoreVoucher) window.COSMO8_LOYALTY.restoreVoucher(t.pointVoucher.walletId, o.cancelledBy);
       if (t.pointsUsed && window.COSMO8_LOYALTY) window.COSMO8_LOYALTY.earn(t.pointsUsed, o.id + ':refund-points');
       var wasPaid = o.payment.status === 'paid' && !o.payment.zeroTotal;
       if (wasPaid) o.payment.status = 'refunding';
       else if (o.payment.status === 'pending') o.payment.status = 'failed';
-      o.refundNote = (t.shopVoucher || t.shipVoucher || t.pointVoucher ? 'Voucher đã được trả về ví' + (t.pointVoucher || (t.shopVoucher && t.shopVoucher.source === 'wallet') ? ' (voucher đổi điểm được gia hạn thêm ' + ((window.COSMO8_LOYALTY && window.COSMO8_LOYALTY.policy.returnExtendDays) || 7) + ' ngày)' : '') + '. ' : '') + (t.pointsUsed ? t.pointsUsed + ' điểm đã được hoàn. ' : '');
+      o.refundNote = (t.shopVoucher || t.shipVoucher || t.pointVoucher ? 'Voucher đã được trả về ví' + (o.cancelledBy === 'shop' || o.cancelledBy === 'store' ? ' (giữ hạn cũ; hạn còn dưới 7 ngày thì được nâng thành 7 ngày kể từ lúc hủy)' : ' với hạn cũ') + '. ' : '') + (t.pointsUsed ? t.pointsUsed + ' điểm đã được hoàn. ' : '');
       return saveOrder(o);
     },
     changePaymentMethod: function (id, methodId) {

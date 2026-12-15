@@ -159,12 +159,14 @@
   var IMG = '../../assets/img/products/';
   var FIGMA_CATALOG = {
     'beauty-of-joseon-glow-deep-serum-rice-arbutin': { brand: 'Anua', name: 'PDRN Hyaluronic Acid Capsule 100 Serum 30ml', price: '829,000 VND', image: '03ab1d69',
+      variants: [{ id: 'v-30ml', name: '30ml' }, { id: 'v-50ml', name: '50ml' }],   /* v2.4.0 — Figma: 30ml (829.000đ) · 50ml */
       description: 'Serum cấp ẩm với PDRN và hyaluronic acid dạng viên nang, giúp da căng mọng, mềm mịn và trông tươi tắn hơn.',
       badges: ['Cấp ẩm', 'Mọi loại da'], ingredients: [['PDRN', 'Hỗ trợ phục hồi, làm da căng mọng', '', true], ['Hyaluronic Acid', 'Cấp ẩm nhiều tầng', '', true], ['Niacinamide', 'Hỗ trợ đều màu da', '', true], ['Panthenol', 'Làm dịu'], ['Glycerin', 'Giữ ẩm']] },
     'torriden-dive-in-low-molecular-serum': { brand: 'JUMISO', name: 'Niacinamide 10% Serum 40ml', price: '589,000 VND', image: '264adcfc',
       description: 'Serum niacinamide 10% giúp làm đều màu da, se lỗ chân lông và kiểm soát dầu nhờn.',
       badges: ['Làm sáng', 'Da dầu · hỗn hợp'], ingredients: [['Niacinamide', 'Làm đều màu, se lỗ chân lông', '10%', true], ['Panthenol', 'Làm dịu', '', true], ['Glycerin', 'Giữ ẩm']] },
     'anua-heartleaf-77-soothing-toner': { price: '659,000 VND', image: '9fe37a94', name: 'Heartleaf 77% Soothing Toner 250ml',
+      variants: [{ id: 'v-250ml', name: '250ml' }, { id: 'v-500ml', name: '500ml' }],   /* v2.4.0 — Figma giỏ hàng / tình trạng cửa hàng: 250ml · 500ml */
       description: 'Toner dạng nước dùng hằng ngày với 77% chiết xuất diếp cá, giúp làm tươi, làm dịu và chuẩn bị da cho các bước dưỡng tiếp theo. Dùng được cho mọi loại da, kể cả da dầu và da nhạy cảm.',
       badges: ['Mọi loại da', 'Làm dịu', 'Diếp cá 77%'] },
     'round-lab-birch-juice-sunscreen-spf50': { brand: 'La Roche-Posay', name: 'Anthelios UVAir SPF50+ 50ml', price: '629,000 VND', image: 'e6b61d08',
@@ -194,9 +196,16 @@
     'beauty-of-joseon-revive-eye-serum-ginseng-retinal': { brand: 'La Roche-Posay', name: 'Cicaplast B5 Serum 30ml', image: '1b1d185c', category: 'serum',
       description: 'Serum phục hồi với vitamin B5 và madecassoside, giúp da dịu và khỏe hơn.',
       badges: ['Phục hồi', 'Da nhạy cảm'], ingredients: [['Panthenol 10%', 'Phục hồi', '10%', true], ['Madecassoside', 'Làm dịu', '', true]] },
-    'laneige-lip-sleeping-mask-berry': { brand: '3CE', name: 'Gummy Oil Tint #09 Taupe Drop', price: '359,000 VND', image: 'e10a63d0',
-      description: 'Son tint dạng dầu bóng nhẹ, lên màu trong trẻo và giữ môi mềm.',
-      badges: ['Son môi', 'Bóng nhẹ'], ingredients: [['Hệ dầu dưỡng', 'Giữ môi mềm', '', true]] },
+    /* v2.4.0 — Figma PDP (53:29831): tên không kèm màu; Phân loại Mini 2g (hết hàng) · Fullsize 4g · Bộ đôi 2 × 4g; Màu sắc 5 ô (#07 Brick hết hàng).
+       Giá Mini / Bộ đôi chưa có trong Figma → giả định 199.000đ / 649.000đ. */
+    'laneige-lip-sleeping-mask-berry': { brand: '3CE', name: 'Gummy Oil Tint', price: '359,000 VND', image: 'e10a63d0',
+      variants: [{ id: 'v-mini', name: 'Mini 2g', price: 199000, out: true }, { id: 'v-full', name: 'Fullsize 4g', price: 359000 }, { id: 'v-duo', name: 'Bộ đôi 2 × 4g', price: 649000 }],
+      defaultVariant: 'v-full',
+      shades: [{ id: '01', name: '#01 Rosy', hex: '#C9707A' }, { id: '02', name: '#02 Coral', hex: '#E07A5E' }, { id: '04', name: '#04 Peach', hex: '#EDA38A' }, { id: '07', name: '#07 Brick', hex: '#B5574A', out: true }, { id: '09', name: '#09 Taupe Drop', hex: '#6B2B3D' }],
+      defaultShade: '09',
+      description: 'Son tint dạng dầu cho đôi môi bóng mọng như thạch, màu lên chuẩn ngay từ lần thoa đầu và giữ màu lâu. Kết cấu mỏng nhẹ, không bết dính; dầu dưỡng giúp môi mềm mại, hạn chế khô và bong tróc suốt ngày dài. Thoa nhiều lớp để tăng độ đậm hoặc tán nhẹ cho hiệu ứng môi tự nhiên.',
+      howTo: ['Thoa lên môi, tán nhẹ bằng đầu ngón tay'],
+      badges: ['Bóng mọng', 'Lâu trôi', 'Dưỡng ẩm môi'], ingredients: [['Hệ dầu dưỡng', 'Giữ môi mềm', '', true]] },
     'vaseline-gluta-hya-serum-burst-lotion': { brand: 'Cocoon', name: 'Gel bí đao rửa mặt 140ml', price: '199,000 VND', image: '12393c2e', category: 'cleanser',
       description: 'Gel rửa mặt bí đao làm sạch dịu nhẹ, giảm dầu cho da dầu và da mụn.',
       badges: ['Làm sạch', 'Da dầu · mụn'], ingredients: [['Chiết xuất bí đao', 'Giảm dầu', '', true], ['Rau má', 'Làm dịu']] }

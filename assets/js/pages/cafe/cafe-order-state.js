@@ -260,7 +260,8 @@
     }
     var afterVoucher = Math.max(0, afterAuto - (voucher ? voucher.amount : 0));
     var pointVoucher = null;
-    if (pointSel && pointSel.id) {
+    /* v2.4.0 — SRS BR-VOU-01: 1 voucher mỗi đơn (voucher riêng/mã HOẶC voucher đổi điểm) — đã có voucher riêng thì bỏ voucher đổi điểm. */
+    if (pointSel && pointSel.id && !(selection && voucher)) {
       var pv = walletVouchers().find(function (v) { return v.id === pointSel.id; });
       if (pv && afterVoucher > 0) pointVoucher = { id: pv.id, source: 'wallet', walletId: pv.walletId, title: pv.title, amount: Math.min(pv.amount, afterVoucher) };
     }
@@ -282,10 +283,10 @@
     if (voucher.source === 'personal') setPersonalVoucherUsed(voucher.id, true);
     if (voucher.source === 'wallet' && window.COSMO8_LOYALTY) window.COSMO8_LOYALTY.markUsed(voucher.walletId);
   }
-  function returnVoucher(voucher) {
+  function returnVoucher(voucher, by) {
     if (!voucher) return false;
     if (voucher.source === 'personal') { setPersonalVoucherUsed(voucher.id, false); return true; }
-    if (voucher.source === 'wallet' && window.COSMO8_LOYALTY && window.COSMO8_LOYALTY.restoreVoucher) return window.COSMO8_LOYALTY.restoreVoucher(voucher.walletId);
+    if (voucher.source === 'wallet' && window.COSMO8_LOYALTY && window.COSMO8_LOYALTY.restoreVoucher) return window.COSMO8_LOYALTY.restoreVoucher(voucher.walletId, by);
     return false;
   }
   function paymentMethodById(id) { return (data.paymentMethods || []).find(function (m) { return m.id === id; }); }
@@ -448,7 +449,7 @@
       list.forEach(function (o) {
         if (o.status === 'awaiting_payment' && o.payment && o.payment.expiresAt && Date.parse(o.payment.expiresAt) < nowMs) {
           o.status = 'cancelled'; o.cancelReason = 'Quá hạn thanh toán'; o.cancelledBy = 'payment'; o.cancelledAt = new Date().toISOString();
-          o.voucherReturned = returnVoucher(o.voucher); if (o.pointVoucher) o.voucherReturned = returnVoucher(o.pointVoucher) || o.voucherReturned;
+          o.voucherReturned = returnVoucher(o.voucher, 'payment'); if (o.pointVoucher) o.voucherReturned = returnVoucher(o.pointVoucher, 'payment') || o.voucherReturned;
           o.payment.status = 'failed'; o.history = (o.history || []).concat([{ status: 'cancelled', at: o.cancelledAt }]); changed = true;
           if (window.COSMO8_NOTIFY && isMine(o)) { try { window.COSMO8_NOTIFY.orderStatus(o, 'cafe', 'awaiting_payment'); } catch (e) {} }
         }
@@ -566,12 +567,16 @@
     }
   };
 
-  function makeOrderId() {
-    var d = new Date();
-    var dd = String(d.getDate()).padStart(2, '0');
-    var mm = String(d.getMonth() + 1).padStart(2, '0');
-    return 'CF' + dd + mm + '-' + String(Math.floor(1000 + Math.random() * 9000));
-  }
+  var nextOrderCode = function (prefix) {
+    /* v2.4.0 — SRS BR-ORD-03: mã đơn = tiền tố (C8C đặt nước · C8S Silence Order · C8M mỹ phẩm) + YYMMDD + số thứ tự 4 chữ số trong ngày của loại đơn, bắt đầu 0001. */
+    var d = new Date(), ymd = String(d.getFullYear()).slice(2) + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
+    var key = 'cosmo8-order-seq-v1', seq = {};
+    try { seq = JSON.parse(localStorage.getItem(key)) || {}; } catch (e) {}
+    var k = prefix + '-' + ymd, n = (seq[k] || 0) + 1; seq[k] = n;
+    try { localStorage.setItem(key, JSON.stringify(seq)); } catch (e) {}
+    return k + '-' + String(n).padStart(4, '0');
+  };
+  function makeOrderId() { return nextOrderCode(CHANNEL === 'onsite' ? 'C8S' : 'C8C'); }
 
   /* Ghi chú thanh toán: online → payment.status 'pending' tới khi cổng trả kết quả; COD → 'cod'. */
   window.cafeOrderState = state;
@@ -600,7 +605,7 @@
         return isAvailable(draft.storeId, line.productId) && validateModifiers(item, line.modifiers) && Number.isInteger(line.qty) && line.qty > 0;
       });
       if (!validLines) return Promise.reject(new Error('Đơn của bạn có món hiện đã tạm hết. Vui lòng kiểm tra lại giỏ hàng.'));
-      var method = paymentMethodById(checkout.paymentMethod || 'cod') || paymentMethodById('cod');
+      var method = paymentMethodById(checkout.paymentMethod || 'vietqr') || paymentMethodById('vietqr');
       var orderSt = orderingStatus(store);
       var pickup;
       if (checkout.pickup && checkout.pickup.mode === 'scheduled') {
@@ -689,8 +694,8 @@
       order.cancelReason = reason || 'Đơn đã bị hủy';
       order.cancelledBy = by || 'store';
       order.cancelledAt = new Date().toISOString();
-      order.voucherReturned = returnVoucher(order.voucher);
-      if (order.pointVoucher) order.voucherReturned = returnVoucher(order.pointVoucher) || order.voucherReturned;
+      order.voucherReturned = returnVoucher(order.voucher, order.cancelledBy);
+      if (order.pointVoucher) order.voucherReturned = returnVoucher(order.pointVoucher, order.cancelledBy) || order.voucherReturned;
       if (order.payment.status === 'paid_cash') order.payment.status = 'refund_cash_pending';
       else if (order.payment.status === 'pending_collection') order.payment.status = 'not_collected';
       else if (order.payment.status === 'paid' && !order.payment.zeroTotal) order.payment.status = 'refunding';

@@ -345,8 +345,8 @@ input[type="checkbox"], input[type="radio"] { accent-color: #111; }
   min-height: 60px; margin: 0 !important; padding: 6px 16px 16px 12px !important; border: 0 !important;
   background: linear-gradient(165.6deg, #0D0D0D 7.4%, #2B2A29 81.5%) !important; color: #fff !important; text-align: left !important; box-shadow: none !important;
 }
-.screen > .screen-title, .products-sticky-header > .screen-title { padding-left: 20px !important; }
-.products-sticky-header { flex-wrap: wrap; padding: 6px 20px 16px !important; }
+.screen > .screen-title, .products-sticky-header > .screen-title { padding-left: var(--page-px) !important; }
+.products-sticky-header { flex-wrap: wrap; padding: 6px var(--page-px) 16px !important; }
 .products-sticky-header > .screen-title { flex: 1 0 100%; padding: 0 !important; margin: 0 !important; min-height: 40px; display: flex; align-items: center; background: none !important; }
 .products-sticky-header .catalog-search-row { flex: 1 0 100%; }
 .promotion-sticky-header > div { flex: 1; min-width: 0; }
@@ -571,7 +571,7 @@ html[data-nav="back"]::view-transition-old(c8-page) { animation-name: c8-pop-out
 .pv-wallet-link { position: relative; color: #fff !important; }
 .pv-wallet-link svg { width: 24px; height: 24px; fill: none; stroke: #fff; stroke-width: 1.5; }
 .pv-badge { position: absolute; top: 2px; right: 0; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 999px; background: #fff; color: #111; font-size: 10px; font-weight: 700; line-height: 16px; text-align: center; }
-.pv-content { padding: 16px 20px 120px !important; display: block; }
+.pv-content { padding: 16px var(--page-px) 120px !important; display: block; }
 .pv-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin-bottom: 18px; border-radius: 999px; background: #F3F2F0; }
 .pv-tabs button { height: 36px; border: 0; border-radius: 999px; background: transparent; color: #111; font: 500 13px/1 'Montserrat', sans-serif; cursor: pointer; }
 .pv-tabs button.is-active { background: #111; color: #fff; font-weight: 600; }
@@ -647,7 +647,7 @@ html[data-nav="back"]::view-transition-old(c8-page) { animation-name: c8-pop-out
 .pv-cond { margin-top: 18px; }
 .pv-cond h3 { margin: 0 0 8px; color: #8A8A8A; font-size: 10px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; }
 .pv-cond ul { margin: 0; padding-left: 16px; color: #444; font-size: 12px; line-height: 1.6; }
-.pv-detail-cta { position: absolute; left: 0; right: 0; bottom: 0; padding: 12px 20px 30px; background: #fff; box-shadow: 0 -1px 0 #E6E4E1; z-index: 5; }
+.pv-detail-cta { position: absolute; left: 0; right: 0; bottom: 0; padding: 12px var(--page-px) 30px; background: #fff; box-shadow: 0 -1px 0 #E6E4E1; z-index: 5; }
 .device.pv-no-tabbar > .tab-bar { display: none !important; }
 /* QR tích điểm: tiêu đề + tên/hạng, tab Mỹ phẩm/Café, nút Quét mã dưới thẻ */
 .screen > .screen-title.qr-title { display: grid !important; gap: 2px; align-content: center; }
@@ -700,7 +700,7 @@ html[data-nav="back"]::view-transition-old(c8-page) { animation-name: c8-pop-out
 .pd-promo-info { width: 28px; height: 28px; border: 0; background: none; display: grid; place-items: center; cursor: pointer; }
 .pd-promo-info svg { width: 18px; height: 18px; fill: none; stroke: #6B6B6B; stroke-width: 1.5; }
 .pd86 .pd-badge { border-radius: 999px !important; background: #F3F2F0 !important; color: #111 !important; border: 0 !important; padding: 7px 14px !important; font-size: 11px !important; }
-.pd86-blocks { padding: 0 20px 24px; }
+.pd86-blocks { padding: 0 var(--page-px) 24px; }
 .pd-acc { border-top: 1px solid #E6E4E1; }
 .pd-acc:last-of-type { border-bottom: 1px solid #E6E4E1; }
 .pd-acc summary { display: grid; grid-template-columns: 28px minmax(0,1fr) 24px; align-items: center; gap: 10px; padding: 14px 0; list-style: none; cursor: pointer; }
@@ -711,13 +711,13 @@ html[data-nav="back"]::view-transition-old(c8-page) { animation-name: c8-pop-out
 .pd-acc[open] .pd-acc-plus { transform: rotate(45deg); }
 .pd-acc-plus { transition: transform .2s; }
 .pd-acc-body { padding: 0 0 14px 38px; }
-.pd-tabs { margin: 22px -20px 0; }
+.pd-tabs { margin: 22px calc(-1 * var(--page-px)) 0; }
 .pd-tabs-head { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid #E6E4E1; }
 .pd-tabs-head button { height: 44px; border: 0; background: none; color: #8A8A8A; font: 600 13px/1 'Montserrat', sans-serif; letter-spacing: .1em; text-transform: uppercase; cursor: pointer; }
 .pd-tabs-head button.is-active { color: #111; box-shadow: inset 0 -2px 0 #111; }
-.pd-tab { padding: 16px 20px 6px; }
+.pd-tab { padding: 16px var(--page-px) 6px; }
 .pd-tab .pd-desc { font-size: 13px; line-height: 1.6; color: #333; }
-.pd-also { margin-top: 20px; padding-top: 20px; border-top: 8px solid #F3F2F0; margin-left: -20px; margin-right: -20px; padding-left: 20px; }
+.pd-also { margin-top: 20px; padding-top: 20px; border-top: 8px solid #F3F2F0; margin-left: calc(-1 * var(--page-px)); margin-right: calc(-1 * var(--page-px)); padding-left: var(--page-px); }
 .pd-also-head { display: flex; justify-content: space-between; align-items: center; padding-right: 20px; margin-bottom: 12px; color: #111; text-decoration: none; }
 .pd-also-head h2 { margin: 0; font: 700 18px/1.2 'Montserrat', sans-serif; text-transform: uppercase; letter-spacing: .04em; }
 .pd-also-head svg { width: 20px; height: 20px; fill: none; stroke: #111; stroke-width: 1.6; }
@@ -790,9 +790,9 @@ html[data-nav="back"]::view-transition-old(c8-page) { animation-name: c8-pop-out
 .pd-acc-body .coverage-value { flex: none; display: inline-flex; align-items: center; gap: 4px; }
 .pd-tab .pd-fold-body { padding: 0 !important; margin: 0 !important; }
 .pd-also { padding-left: 0 !important; }
-.pd-also-head { padding: 0 20px !important; }
+.pd-also-head { padding: 0 var(--page-px) !important; }
 .pd-also .pd-fold-body { padding: 0 !important; margin: 0 !important; }
-.pd-also .pd-related { display: flex; gap: 12px; margin: 0 !important; padding: 0 20px 4px !important; scroll-padding: 0 20px; overflow-x: auto; scroll-snap-type: x mandatory; }
+.pd-also .pd-related { display: flex; gap: 12px; margin: 0 !important; padding: 0 var(--page-px) 4px !important; scroll-padding: 0 var(--page-px); overflow-x: auto; scroll-snap-type: x mandatory; }
 .pd-also .pd-related::after { content: ''; flex: 0 0 8px; }
 .pd-also .pd-related-card { flex: 0 0 calc((100% - 12px) / 2.35); scroll-snap-align: start; }
 .pd-also ~ .pd-disclaimer, .pd86-blocks > .pd-disclaimer { margin-top: 18px; }
@@ -849,9 +849,9 @@ html[data-nav="back"]::view-transition-old(c8-page) { animation-name: c8-pop-out
 .mcard.mcard-diamond { background: linear-gradient(150deg, rgba(255,255,255,0) 30%, rgba(255,255,255,.08) 42%, rgba(255,255,255,0) 50%), linear-gradient(160deg, #1B1B1B 0%, #0B0B0B 60%, #151515 100%) !important; box-shadow: 0 8px 20px rgba(0,0,0,.25) !important; }
 .mcard.mcard-diamond .mcard-tier { background: #fff !important; color: #111 !important; border-color: #fff !important; }
 .mcard-caption { margin: 8px 2px 0; color: #8A8A8A; font-size: 11px; letter-spacing: .02em; }
-.rw-card + .mcard-caption { margin: 8px 20px 0; }
-.pf-member-card + .mcard-caption { margin: 8px 20px 0; }
-.tier-demo { display: grid; gap: 8px; margin: 14px 20px 4px; padding: 12px; border: 1px dashed #CFCFCA; border-radius: 8px; }
+.rw-card + .mcard-caption { margin: 8px var(--page-px) 0; }
+.pf-member-card + .mcard-caption { margin: 8px var(--page-px) 0; }
+.tier-demo { display: grid; gap: 8px; margin: 14px var(--page-px) 4px; padding: 12px; border: 1px dashed #CFCFCA; border-radius: 8px; }
 .tier-demo > span { color: #8A8A8A; font-size: 10px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; }
 .tier-demo-seg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 4px; border-radius: 999px; background: #F3F2F0; }
 .tier-demo-seg button { height: 32px; border: 0; border-radius: 999px; background: transparent; color: #111; font: 500 12px/1 'Montserrat', sans-serif; cursor: pointer; }
@@ -873,7 +873,7 @@ html[data-nav="back"]::view-transition-old(c8-page) { animation-name: c8-pop-out
 .device:has(.cafe-fixed-action:not([hidden])) .so-bubble { bottom: calc(18px + 66px + 84px + 64px); }
 @keyframes soBubbleIn { from { opacity: 0; transform: translateY(8px) scale(.96); } to { opacity: 1; transform: none; } }
 .so-demo-pill { position: absolute; z-index: 119; top: 58px; right: 16px; padding: 6px 10px; border: 1px dashed #8A8A8A; border-radius: 999px; background: rgba(255,255,255,.92); color: #555; font: 600 10px/1 'Montserrat', sans-serif; letter-spacing: .1em; text-transform: uppercase; text-decoration: none; }
-.so-loc-wrap { margin: 0 20px 12px; }
+.so-loc-wrap { margin: 0 var(--page-px) 12px; }
 .so-loc { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid #111; border-radius: 8px; background: #111; color: #fff; }
 .so-loc > svg { flex: none; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.5; }
 .so-loc-copy { display: grid; flex: 1; min-width: 0; gap: 2px; }
@@ -936,7 +936,7 @@ html[data-nav="back"]::view-transition-old(c8-page) { animation-name: c8-pop-out
 .so-loc { padding: 12px 14px; }
 .so-loc-copy span { white-space: normal; line-height: 15px; }
 .so-loc-tag { align-self: center; padding: 4px 7px; font-size: 8px; }
-.so-loc-wrap { margin: 12px 20px 12px !important; }
+.so-loc-wrap { margin: 12px var(--page-px) 12px !important; }
 .promotion-sticky-header .so-demo-pill.is-inline { margin-right: 4px; }
 
 /* ═══ v2.0.1 — Trang chủ: lời chào "Chào …" là liên kết tới trang Tôi (giữ nguyên giao diện) ═══ */
@@ -1030,7 +1030,7 @@ a.home-hero-greet:focus-visible { outline: 1px solid rgba(255,255,255,.6); outli
 .home-erewhon .explore-date { font-weight: 400 !important; margin: 0 !important; }
 
 /* ── Cài đặt (Figma: nhóm có nhãn, app/ListRow, Segmented Chip, ô màu 4 cột) ── */
-.c8-settings { display: flex; flex-direction: column; gap: 18px; padding: 20px 20px 142px !important; }
+.c8-settings { display: flex; flex-direction: column; gap: 18px; padding: 20px var(--page-px) 142px !important; }
 .c8-set-group { display: flex; flex-direction: column; margin: 0 !important; }
 .c8-set-group.is-gap { gap: 10px; }
 .c8-set-label { margin: 0 !important; color: #8A8A8A !important; font: 600 11px/normal 'Montserrat', sans-serif !important; letter-spacing: .1em !important; text-transform: uppercase; }
@@ -1131,12 +1131,12 @@ a.home-hero-greet:focus-visible { outline: 1px solid rgba(255,255,255,.6); outli
 .login-screen .status-bar svg, .login-screen .status-bar svg * { fill: #111 !important; stroke: #111 !important; }
 :root[data-theme="dark"] .login-screen .status-bar { background: #0D0D0D !important; color: #F5F5F5 !important; }
 :root[data-theme="dark"] .login-screen .status-bar svg, :root[data-theme="dark"] .login-screen .status-bar svg * { fill: #F5F5F5 !important; stroke: #F5F5F5 !important; }
-.login-screen .auth-utils { position: relative !important; top: auto !important; right: auto !important; display: flex !important; justify-content: flex-end; align-items: flex-start; gap: 8px; padding: 4px 20px 0 !important; margin: 0 !important; }
+.login-screen .auth-utils { position: relative !important; top: auto !important; right: auto !important; display: flex !important; justify-content: flex-end; align-items: flex-start; gap: 8px; padding: 4px var(--page-px) 0 !important; margin: 0 !important; }
 .login-screen .util-btn { width: 32px !important; height: 32px !important; border: 1.5px solid var(--c8-border) !important; border-radius: 999px !important; background: #fff !important; color: #111 !important; box-shadow: none !important; }
 .login-screen .util-btn svg { width: 20px !important; height: 20px !important; stroke-width: 1.5 !important; }
 .login-screen .util-btn.util-lang { width: 36px !important; height: 36px !important; border-width: 1px !important; border-radius: 18px !important; font: 700 11px/1 'Montserrat', sans-serif !important; }
 .login-screen .login-body { display: none; }
-.login-screen .login-body.active { display: flex !important; flex-direction: column; align-items: center; gap: 14px; padding: 20px 24px 0 !important; margin: 0 !important; }
+.login-screen .login-body.active { display: flex !important; flex-direction: column; align-items: center; gap: 14px; padding: 20px var(--page-px) 0 !important; margin: 0 !important; }
 .login-screen .login-hero { display: contents !important; }
 .login-screen .c8-auth-logo { display: block; width: 140px; height: 22px; margin: 0 0 8px; object-fit: contain; filter: brightness(0); }
 :root[data-theme="dark"] .login-screen .c8-auth-logo { filter: none; }
@@ -1193,8 +1193,8 @@ a.home-hero-greet:focus-visible { outline: 1px solid rgba(255,255,255,.6); outli
 
 /* ── v2.1.0 Figma: Sản phẩm — Danh sách ── */
 .products-sticky-header { flex-direction: column !important; align-items: stretch !important; gap: 0 !important; padding: 0 0 16px !important; }
-.products-sticky-header > .screen-title { min-height: 52px !important; padding: 6px 92px 6px 20px !important; background: none !important; display: flex !important; align-items: center; font: 700 20px/normal 'Montserrat', sans-serif !important; letter-spacing: .04em !important; }
-.products-sticky-header .catalog-search-row { display: flex !important; gap: 10px !important; padding: 6px 20px 0 !important; margin: 0 !important; }
+.products-sticky-header > .screen-title { min-height: 52px !important; padding: 6px 92px 6px var(--page-px) !important; background: none !important; display: flex !important; align-items: center; font: 700 20px/normal 'Montserrat', sans-serif !important; letter-spacing: .04em !important; }
+.products-sticky-header .catalog-search-row { display: flex !important; gap: 10px !important; padding: 6px var(--page-px) 0 !important; margin: 0 !important; }
 .products-sticky-header .catalog-filter-toggle { width: auto !important; height: 40px !important; min-height: 40px; padding: 0 20px !important; gap: 8px; border: 1.5px solid #fff !important; border-radius: 999px !important; background: #161616 !important; color: #fff !important; font: 600 13px/1 'Montserrat', sans-serif !important; letter-spacing: .08em !important; text-transform: uppercase; }
 .products-sticky-header .catalog-filter-toggle svg { width: 18px !important; height: 18px !important; stroke-width: 1.5; }
 .products-sticky-header .catalog-search { flex: 1; height: 40px !important; min-height: 40px; padding: 0 14px !important; gap: 10px; border-radius: 999px !important; background: rgba(255,255,255,.1) !important; border: 0 !important; }
@@ -1223,7 +1223,7 @@ a.home-hero-greet:focus-visible { outline: 1px solid rgba(255,255,255,.6); outli
 .catalog-section-title { font-size: 14px !important; }
 :root[data-theme="dark"] .category-item { color: #C8C8C8 !important; background: #1C1C1C !important; }
 .products-sticky-header > * { flex: none !important; }
-.products-sticky-header .shop-title-row { min-height: 52px !important; padding: 6px 12px 6px 20px !important; }
+.products-sticky-header .shop-title-row { min-height: 52px !important; padding: 6px 8px 6px var(--page-px) !important; }
 .products-sticky-header .shop-title-row .screen-title { padding: 0 !important; min-height: 0 !important; font: 700 20px/normal 'Montserrat', sans-serif !important; letter-spacing: .04em !important; }
 .products-sticky-header .shop-head-actions { display: flex; gap: 0; }
 .products-sticky-header .shop-head-actions .icon-btn { width: 40px !important; height: 40px !important; }
@@ -1241,11 +1241,11 @@ a.home-hero-greet:focus-visible { outline: 1px solid rgba(255,255,255,.6); outli
 .c8-head-link:disabled { opacity: .5; }
 :root[data-accent]:not([data-accent="night"]) .c8-head-link { color: #111 !important; }
 .c8-notif { padding: 0 !important; }
-.c8-chip-row { display: flex; gap: 8px; padding: 12px 20px; overflow-x: auto; scrollbar-width: none; }
+.c8-chip-row { display: flex; gap: 8px; padding: 12px var(--page-px); overflow-x: auto; scrollbar-width: none; }
 .c8-chip-row::-webkit-scrollbar { display: none; }
 .c8-chip-row .chip { flex: none; }
 .c8-notif .notif-list { display: flex; flex-direction: column; gap: 0 !important; margin: 0 !important; padding: 0 !important; background: none !important; border: 0 !important; border-radius: 0 !important; }
-.c8-notif .notif-item { position: relative; display: flex !important; align-items: flex-start; gap: 16px !important; width: 100%; padding: 14px 20px 16px !important; margin: 0 !important; border: 0 !important; border-bottom: 1px solid var(--c8-border) !important; border-radius: 0 !important; background: #fff !important; box-shadow: none !important; text-align: left; }
+.c8-notif .notif-item { position: relative; display: flex !important; align-items: flex-start; gap: 16px !important; width: 100%; padding: 14px var(--page-px) 16px !important; margin: 0 !important; border: 0 !important; border-bottom: 1px solid var(--c8-border) !important; border-radius: 0 !important; background: #fff !important; box-shadow: none !important; text-align: left; }
 .c8-notif .notif-item.is-unread { background: #F3F2F0 !important; }
 .c8-notif .notif-icon { display: grid; place-items: center; width: 36px !important; height: 36px !important; flex: none; border-radius: 50% !important; background: #F3F2F0 !important; color: #111 !important; }
 .c8-notif .notif-item.is-unread .notif-icon { background: #fff !important; }
@@ -1261,9 +1261,9 @@ a.home-hero-greet:focus-visible { outline: 1px solid rgba(255,255,255,.6); outli
 :root[data-theme="dark"] .c8-notif .notif-item.is-unread, :root[data-theme="dark"] .c8-notif .notif-icon { background: #1C1C1C !important; color: #F5F5F5 !important; }
 :root[data-theme="dark"] .c8-notif .notif-title { color: #F5F5F5 !important; }
 :root[data-theme="dark"] .c8-notif .notif-text { color: #C8C8C8 !important; }
-.c8-notif .c8-chip-row { padding: 12px 20px 8px; }
+.c8-notif .c8-chip-row { padding: 12px var(--page-px) 8px; }
 .c8-notif .notif-text { line-height: normal !important; }
-.c8-notif .notif-item { padding: 14px 20px 14px !important; }
+.c8-notif .notif-item { padding: 14px var(--page-px) 14px !important; }
 .c8-notif .notif-dot { top: 20px; right: 20px; }
 .c8-notif .notif-body { padding-right: 16px; }
 .device:has(.c8-notif) .notif-count { display: none !important; }
@@ -1303,7 +1303,7 @@ a.home-hero-greet:focus-visible { outline: 1px solid rgba(255,255,255,.6); outli
 .device:has(.pd86) .shop-buybar-cart, .device:has(.pd86) .shop-buybar-buy { flex: 1 1 0 !important; height: 52px !important; min-height: 52px !important; border-radius: 999px !important; font: 600 15px/1 'Montserrat', sans-serif !important; letter-spacing: .08em !important; text-transform: uppercase; }
 .device:has(.pd86) .shop-buybar-cart { background: #fff !important; border: 1.5px solid #111 !important; color: #111 !important; }
 .device:has(.pd86) .shop-buybar-buy { background: var(--c8-acc) !important; border: 1.5px solid var(--c8-acc) !important; color: #fff !important; }
-.pd86 .pd-hero { margin: 0 -20px !important; width: auto !important; }
+.pd86 .pd-hero { margin: 0 calc(-1 * var(--page-px)) !important; width: auto !important; }
 .pd86 .pd-head { margin-top: 0 !important; }
 .pd86 .pd-brand a, .pd86 .pd-brand * { font: inherit !important; letter-spacing: inherit !important; color: inherit !important; }
 .pd86 .pd-brand svg { width: 18px !important; height: 18px !important; }
@@ -1321,14 +1321,14 @@ a.home-hero-greet:focus-visible { outline: 1px solid rgba(255,255,255,.6); outli
 .pd86 .pd-acc-ic { width: 24px !important; }
 .pd86 .pd-acc-copy strong, .pd86 .pd-acc-copy b { font: 600 14px/normal 'Montserrat', sans-serif !important; letter-spacing: .08em !important; text-transform: uppercase; color: #111 !important; }
 .pd86 .pd-acc-copy small, .pd86 .pd-acc-copy span { font-size: 13px !important; color: #8A8A8A !important; }
-.pd86 .pd-tabs { margin: 32px -20px 0 !important; padding: 0 0 32px !important; background: #F3F2F0 !important; }
-.pd86 .pd-tabs-head { display: flex !important; padding: 0 20px !important; border: 0 !important; background: none !important; }
+.pd86 .pd-tabs { margin: 32px calc(-1 * var(--page-px)) 0 !important; padding: 0 0 32px !important; background: #F3F2F0 !important; }
+.pd86 .pd-tabs-head { display: flex !important; padding: 0 var(--page-px) !important; border: 0 !important; background: none !important; }
 .pd86 .pd-tabs-head button { flex: 0 0 140px !important; height: 52px !important; border: 0 !important; border-bottom: 2px solid transparent !important; background: none !important; color: #A8A6A3 !important; font: 600 15px/normal 'Montserrat', sans-serif !important; letter-spacing: .08em !important; text-transform: uppercase; }
 .pd86 .pd-tabs-head button.is-active { color: #111 !important; border-bottom-color: #111 !important; }
 .pd86 .pd-tab { background: none !important; }
 .pd86 .pd-tab .pd-fold-body { padding: 24px 28px 0 !important; color: #444 !important; font: 400 15px/24px 'Montserrat', sans-serif !important; }
-.pd86 .pd-also { margin: 0 -20px !important; padding: 40px 0 0 !important; }
-.pd86 .pd-also-head { padding: 0 16px 0 20px !important; }
+.pd86 .pd-also { margin: 0 calc(-1 * var(--page-px)) !important; padding: 40px 0 0 !important; }
+.pd86 .pd-also-head { padding: 0 var(--page-px) !important; }
 .pd86 .pd-also-head h2 { font: 700 20px/normal 'Montserrat', sans-serif !important; letter-spacing: .03em !important; text-transform: uppercase; color: #111 !important; }
 .pd86 .pd-also-head svg { width: 24px !important; height: 24px !important; }
 .pd86 .pd-disclaimer { margin: 24px 0 24px !important; color: #8A8A8A !important; font: 400 12px/18px 'Montserrat', sans-serif !important; }
@@ -1337,7 +1337,7 @@ a.home-hero-greet:focus-visible { outline: 1px solid rgba(255,255,255,.6); outli
 .pd86 .pd-tab { padding: 0 !important; }
 .pd86 .pd-tab .pd-fold-body { padding: 24px 28px 0 !important; margin: 0 !important; }
 .pd86 .pd-tabs { margin-top: 32px !important; }
-.pd86 .pd-related { gap: 12px !important; padding: 0 20px !important; }
+.pd86 .pd-related { gap: 12px !important; padding: 0 var(--page-px) !important; }
 .pd86 .pd-related-card { flex: 0 0 160px !important; width: 160px !important; display: flex !important; flex-direction: column; gap: 6px; }
 .pd86 .pd-related-visual { height: 172px !important; margin-bottom: 6px; border-radius: 8px !important; background: #F3F2F0 !important; }
 .pd86 .pd-related-brand { color: #8A8A8A !important; font: 500 12px/normal 'Montserrat', sans-serif !important; letter-spacing: 0 !important; text-transform: uppercase; }
@@ -1387,7 +1387,7 @@ a.home-hero-greet:focus-visible { outline: 1px solid rgba(255,255,255,.6); outli
 
 /* ── v2.1.0 Figma: Thanh toán (mỹ phẩm) & dùng chung các màn xác nhận đơn ── */
 .device:has(#coItems) .screen-content { padding: 0 0 24px !important; background: #F3F2F0 !important; display: flex !important; flex-direction: column; gap: 8px !important; }
-.device:has(#coItems) .co-section, .device:has(#coItems) #vatSection:not(:empty) { margin: 0 !important; padding: 20px 20px 24px !important; border: 0 !important; border-radius: 0 !important; background: #fff !important; box-shadow: none !important; }
+.device:has(#coItems) .co-section, .device:has(#coItems) #vatSection:not(:empty) { margin: 0 !important; padding: 20px var(--page-px) 24px !important; border: 0 !important; border-radius: 0 !important; background: #fff !important; box-shadow: none !important; }
 .device:has(#coItems) .co-head { margin: 0 0 12px !important; padding: 0 !important; display: flex; align-items: center; justify-content: space-between; }
 .device:has(#coItems) .co-title { color: #111 !important; font: 700 15px/normal 'Montserrat', sans-serif !important; letter-spacing: 0 !important; text-transform: none !important; }
 .device:has(#coItems) .co-link { color: #111 !important; font: 600 13px/normal 'Montserrat', sans-serif !important; text-decoration: none !important; }
@@ -1447,7 +1447,7 @@ a.home-hero-greet:focus-visible { outline: 1px solid rgba(255,255,255,.6); outli
 .shop-bottombar-total small { white-space: nowrap; }
 
 /* ── v2.1.0 Figma: Thanh toán VietQR / ví / thẻ (dùng chung mỹ phẩm · đặt nước · tại quán) ── */
-#payRoot { display: flex !important; flex-direction: column; gap: 12px; padding: 16px 20px 32px !important; }
+#payRoot { display: flex !important; flex-direction: column; gap: 12px; padding: 16px var(--page-px) 32px !important; }
 .c8-pay-head { display: flex !important; flex-direction: column; align-items: stretch !important; gap: 10px !important; margin: 0 !important; padding: 16px !important; border: 0 !important; border-radius: 8px !important; background: #F3F2F0 !important; text-align: left !important; box-shadow: none !important; }
 .c8-pay-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .c8-pay-row strong { color: #111; font: 700 14px/normal 'Montserrat', sans-serif; }
@@ -1498,8 +1498,8 @@ a.home-hero-greet:focus-visible { outline: 1px solid rgba(255,255,255,.6); outli
 .c8-store-bar-link { font: 600 13px/normal 'Montserrat', sans-serif; }
 :root[data-accent]:not([data-accent="night"]) .c8-store-bar { background: rgba(17,17,17,.08); color: #111; }
 :root[data-accent]:not([data-accent="night"]) .c8-store-bar-copy span { color: rgba(17,17,17,.62); }
-.promotion-sticky-region:has(.c8-store-bar) .cafe-chips { padding: 14px 20px 6px !important; background: #fff !important; }
-.c8-menu-list.cafe-menu { display: flex !important; flex-direction: column; gap: 0 !important; padding: 0 20px !important; }
+.promotion-sticky-region:has(.c8-store-bar) .cafe-chips { padding: 14px var(--page-px) 6px !important; background: #fff !important; }
+.c8-menu-list.cafe-menu { display: flex !important; flex-direction: column; gap: 0 !important; padding: 0 var(--page-px) !important; }
 .c8-menu-list .cafe-menu-section { margin: 14px 0 4px !important; color: #8A8A8A !important; font: 700 13px/normal 'Montserrat', sans-serif !important; letter-spacing: .04em !important; }
 .c8-menu-list .cafe-menu-section small { display: none; }
 .c8-menu-list .cafe-item { flex-direction: row !important; align-items: center; gap: 12px; padding: 10px 0 !important; border-bottom: 1px solid #E6E4E1 !important; border-radius: 0 !important; background: none !important; overflow: visible; container-type: normal; }
@@ -1529,7 +1529,7 @@ a.home-hero-greet:focus-visible { outline: 1px solid rgba(255,255,255,.6); outli
 .device:has(.c8-menu-list) .cafe-flow-content { padding-left: 0 !important; padding-right: 0 !important; }
 
 /* ── v2.1.0 Figma: Đặt nước — Chọn chi nhánh ── */
-.device:has(#cafeModeChips) .cafe-flow-content { padding: 16px 20px 160px !important; display: flex; flex-direction: column; gap: 12px; }
+.device:has(#cafeModeChips) .cafe-flow-content { padding: 16px var(--page-px) 160px !important; display: flex; flex-direction: column; gap: 12px; }
 .c8-mode-chips { padding: 0 !important; margin: 0 0 0 !important; }
 .c8-sec-title { margin: 0 !important; color: #111; font: 700 15px/normal 'Montserrat', sans-serif; }
 .device:has(#cafeModeChips) .cafe-store-list { display: flex !important; flex-direction: column; gap: 12px !important; margin: 0 !important; }
@@ -1546,7 +1546,7 @@ a.home-hero-greet:focus-visible { outline: 1px solid rgba(255,255,255,.6); outli
 .c8-store-meta { color: #8A8A8A; font: 500 11px/normal 'Montserrat', sans-serif; }
 .c8-store-km { flex: none; color: #111; font: 600 12px/normal 'Montserrat', sans-serif; }
 .c8-list-note { margin: 0; color: #8A8A8A; font: 400 11px/16px 'Montserrat', sans-serif; }
-.cafe-fixed-action.c8-inline-action { bottom: 126px !important; padding: 0 20px !important; background: none !important; border: 0 !important; }
+.cafe-fixed-action.c8-inline-action { bottom: 126px !important; padding: 0 var(--page-px) !important; background: none !important; border: 0 !important; }
 .cafe-fixed-action.c8-inline-action { left: 0 !important; right: 0 !important; width: auto !important; } .cafe-fixed-action.c8-inline-action .btn { width: 100% !important; }
 
 /* ── v2.1.0 Figma: Đặt nước — Tuỳ chọn món (sheet) ── */
@@ -1554,7 +1554,7 @@ a.home-hero-greet:focus-visible { outline: 1px solid rgba(255,255,255,.6); outli
 .cafe-modifier-sheet .sheet-title { display: none !important; }
 .cafe-modifier-sheet .sheet-close { width: 40px !important; height: 40px !important; background: none !important; }
 .cafe-modifier-sheet .sheet-close svg { width: 24px; height: 24px; stroke-width: 1.5; }
-.cafe-modifier-sheet .sheet-body { padding: 24px 20px 20px !important; }
+.cafe-modifier-sheet .sheet-body { padding: 24px var(--page-px) 20px !important; }
 .cafe-modifier-hero { display: flex !important; align-items: flex-start; gap: 14px; margin: 0 0 18px !important; padding: 0 44px 0 0 !important; background: none !important; }
 .cafe-modifier-emoji { width: 72px !important; height: 84px !important; flex: none; margin: 0 !important; border-radius: 8px !important; background: #F3F2F0 !important; display: grid; place-items: center; overflow: hidden; }
 .cafe-modifier-emoji.has-img img { width: 100% !important; height: 100% !important; object-fit: contain; padding: 4px; }
@@ -1584,7 +1584,7 @@ a.home-hero-greet:focus-visible { outline: 1px solid rgba(255,255,255,.6); outli
 
 /* ── v2.1.0 Figma: Đặt nước — Xác nhận đơn (cùng hệ với Thanh toán mỹ phẩm) ── */
 .device:has(#reviewList) .screen-content { padding: 0 0 24px !important; background: #F3F2F0 !important; display: flex !important; flex-direction: column; gap: 8px !important; }
-.device:has(#reviewList) .co-section { margin: 0 !important; padding: 20px 20px 24px !important; border: 0 !important; border-radius: 0 !important; background: #fff !important; box-shadow: none !important; }
+.device:has(#reviewList) .co-section { margin: 0 !important; padding: 20px var(--page-px) 24px !important; border: 0 !important; border-radius: 0 !important; background: #fff !important; box-shadow: none !important; }
 .device:has(#reviewList) .co-section[hidden] { display: none !important; }
 .device:has(#reviewList) .co-head { margin: 0 0 12px !important; padding: 0 !important; display: flex; align-items: center; justify-content: space-between; }
 .device:has(#reviewList) .co-title { color: #111 !important; font: 700 15px/normal 'Montserrat', sans-serif !important; letter-spacing: 0 !important; text-transform: none !important; }
@@ -1642,7 +1642,7 @@ a.home-hero-greet:focus-visible { outline: 1px solid rgba(255,255,255,.6); outli
 .co-bill-row[hidden], .co-opt[hidden], .co-section[hidden] { display: none !important; }
 
 /* ── v2.1.0 Figma: Đặt nước — Theo dõi đơn ── */
-.device:has(#statusTimeline) .cafe-flow-content { display: flex !important; flex-direction: column; gap: 12px; padding: 16px 20px 40px !important; }
+.device:has(#statusTimeline) .cafe-flow-content { display: flex !important; flex-direction: column; gap: 12px; padding: 16px var(--page-px) 40px !important; }
 .device:has(#statusTimeline) .cafe-status-card { display: flex !important; flex-direction: column; align-items: center; gap: 6px; margin: 0 !important; padding: 18px 16px 20px !important; border: 0 !important; border-radius: 8px !important; background: #F3F2F0 !important; box-shadow: none !important; text-align: center; }
 .device:has(#statusTimeline) #statusIcon, .device:has(#statusTimeline) #pickupCodeLabel { display: none !important; }
 .device:has(#statusTimeline) .cafe-status-card > div:has(#statusBadge) { order: -1; }
@@ -1681,9 +1681,9 @@ a.home-hero-greet:focus-visible { outline: 1px solid rgba(255,255,255,.6); outli
 .promotion-sticky-region:has(#soLocBar) { background: var(--c8-hdr) !important; background-size: 100% var(--c8-hdr-total, 168px) !important; background-position: 0 calc(-1 * var(--c8-sb-h, 54px)) !important; }
 .promotion-sticky-region:has(#soLocBar) .promotion-sticky-header { padding-bottom: 6px !important; min-height: 52px !important; }
 .device:has(#soLocBar) #soNotice { background: #fff; }
-.c8-promo-line { display: flex; align-items: center; gap: 8px; padding: 12px 20px 2px; color: #444; font: 500 11px/normal 'Montserrat', sans-serif; }
+.c8-promo-line { display: flex; align-items: center; gap: 8px; padding: 12px var(--page-px) 2px; color: #444; font: 500 11px/normal 'Montserrat', sans-serif; }
 .c8-promo-line svg { width: 16px; height: 16px; flex: none; fill: none; stroke: #111; stroke-width: 1.5; }
-.promotion-sticky-region:has(#soLocBar) .cafe-chips { padding: 10px 20px 6px !important; background: #fff !important; }
+.promotion-sticky-region:has(#soLocBar) .cafe-chips { padding: 10px var(--page-px) 6px !important; background: #fff !important; }
 .device:has(#soLocBar) .c8-menu-list .cafe-item-desc { display: none !important; }
 .device:has(#soLocBar) .c8-menu-list .cafe-menu-section { display: none !important; }
 .so-cart-action { left: 0 !important; right: 0 !important; bottom: 0 !important; display: flex !important; flex-direction: row-reverse; align-items: center; gap: 10px; padding: 12px 16px 30px !important; background: #FAFAF9 !important; border-top: 1px solid #E6E4E1 !important; }
@@ -1711,7 +1711,7 @@ a.home-hero-greet:focus-visible { outline: 1px solid rgba(255,255,255,.6); outli
 .device:has(#soLocBar) .c8-menu-list { margin-top: 0 !important; padding-top: 0 !important; }
 
 /* ── v2.1.0 Figma: Đơn tại quán — trạng thái ── */
-#soStatus { display: flex !important; flex-direction: column; gap: 12px; padding: 16px 20px 40px !important; }
+#soStatus { display: flex !important; flex-direction: column; gap: 12px; padding: 16px var(--page-px) 40px !important; }
 .c8-so-hero { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 18px 16px 20px; border-radius: 8px; background: #F3F2F0; text-align: center; }
 .c8-so-badge { height: 22px; padding: 0 10px; display: inline-flex; align-items: center; border-radius: 999px; background: #111; color: #fff; font: 600 11px/1 'Montserrat', sans-serif; }
 .c8-so-big { color: #111; font: 800 38px/1.1 'Montserrat', sans-serif; }
@@ -1745,7 +1745,7 @@ a.home-hero-greet:focus-visible { outline: 1px solid rgba(255,255,255,.6); outli
 
 /* ── v2.1.0 Figma: Đặt món tại quán — Xác nhận đơn ── */
 #soCheckout { padding: 0 0 120px !important; display: flex !important; flex-direction: column; gap: 0; background: #F3F2F0; }
-#soCheckout .c8-so-sec { margin: 0 0 8px !important; padding: 20px 20px !important; border: 0 !important; border-radius: 0 !important; background: #fff !important; box-shadow: none !important; }
+#soCheckout .c8-so-sec { margin: 0 0 8px !important; padding: 20px var(--page-px) !important; border: 0 !important; border-radius: 0 !important; background: #fff !important; box-shadow: none !important; }
 #soCheckout .c8-so-sec:last-child { margin-bottom: 0 !important; }
 #soCheckout .co-title { margin: 0 0 14px !important; color: #111 !important; font: 700 15px/normal 'Montserrat', sans-serif !important; letter-spacing: 0 !important; text-transform: none !important; }
 #soCheckout .co-head { display: flex; align-items: baseline; justify-content: space-between; margin: 0 !important; }
@@ -1798,7 +1798,7 @@ a.home-hero-greet:focus-visible { outline: 1px solid rgba(255,255,255,.6); outli
 #soCheckout .co-bill-row.is-total { margin-top: 4px !important; padding-top: 14px !important; }
 
 /* ── v2.1.0 Figma: Chi tiết đơn hàng (mỹ phẩm) ── */
-#soDetail { display: flex !important; flex-direction: column; gap: 12px; padding: 16px 20px 40px !important; }
+#soDetail { display: flex !important; flex-direction: column; gap: 12px; padding: 16px var(--page-px) 40px !important; }
 #soDetail > .co-section, #soDetail .shop-status-head, #soDetail .c8-od-tl { margin: 0 !important; padding: 16px !important; border: 0 !important; border-radius: 8px !important; background: #F3F2F0 !important; box-shadow: none !important; }
 #soDetail .co-section[hidden], #soDetail #soTimeline[hidden], #soDetail .c8-od-foot[hidden] { display: none !important; }
 #soDetail .shop-status-head { display: flex !important; align-items: flex-start; justify-content: space-between; gap: 12px; color: #111 !important; }
@@ -1860,7 +1860,7 @@ a.home-hero-greet:focus-visible { outline: 1px solid rgba(255,255,255,.6); outli
 #rtView > .co-section { margin: 0 0 8px !important; padding: 20px !important; border: 0 !important; border-radius: 0 !important; background: #fff !important; box-shadow: none !important; }
 #rtView .co-head { margin: 0 0 14px !important; }
 #rtView .co-title { display: flex; align-items: center; gap: 8px; color: #111 !important; font: 700 15px/normal 'Montserrat', sans-serif !important; letter-spacing: 0 !important; text-transform: none !important; }
-#rtView .rt-deadline { display: flex; gap: 10px; align-items: flex-start; margin: 0 !important; padding: 16px 20px 20px !important; background: #fff !important; border: 0 !important; border-radius: 0 !important; color: #444; font: 400 12px/17px 'Montserrat', sans-serif; position: relative; }
+#rtView .rt-deadline { display: flex; gap: 10px; align-items: flex-start; margin: 0 !important; padding: 16px var(--page-px) 20px !important; background: #fff !important; border: 0 !important; border-radius: 0 !important; color: #444; font: 400 12px/17px 'Montserrat', sans-serif; position: relative; }
 #rtView .rt-deadline::after { content: ''; position: absolute; inset: 8px 20px 12px; border-radius: 8px; background: #F3F2F0; z-index: 0; }
 #rtView .rt-deadline > * { position: relative; z-index: 1; }
 #rtView .rt-deadline { padding: 20px 36px 24px 36px !important; margin-bottom: 8px !important; }
@@ -1918,10 +1918,10 @@ a.home-hero-greet:focus-visible { outline: 1px solid rgba(255,255,255,.6); outli
 #rtView #rtSummary .co-bill-row { display: flex !important; justify-content: space-between; gap: 12px; padding: 4px 0 !important; border: 0 !important; color: #444 !important; font: 400 13px/normal 'Montserrat', sans-serif !important; }
 #rtView #rtSummary .co-bill-row strong { color: #111 !important; font-weight: 600 !important; text-align: right; }
 #rtView #rtSummary .co-bill-row.is-total strong, #rtView #rtSummary .co-bill-row.is-total { color: #111 !important; font-weight: 700 !important; font-size: 15px !important; }
-#rtView .rt-submit { margin: 0 !important; padding: 8px 20px 0 !important; background: #fff !important; }
+#rtView .rt-submit { margin: 0 !important; padding: 8px var(--page-px) 0 !important; background: #fff !important; }
 #rtView .rt-submit .btn { width: 100%; height: 52px !important; }
 #rtView .rt-submit .btn[aria-disabled="true"] { background: #E6E4E1 !important; color: #A8A6A3 !important; border-color: #E6E4E1 !important; }
-#rtView > .rt-hint { margin: 0 !important; padding: 10px 20px 0 !important; background: #fff; }
+#rtView > .rt-hint { margin: 0 !important; padding: 10px var(--page-px) 0 !important; background: #fff; }
 #rtView > .rt-hint:last-child { padding-bottom: 32px !important; }
 #rtView > .rt-hint a { color: #111; font-weight: 600; text-decoration: underline; }
 #rtView .rt-missing { color: #C4531E !important; }
@@ -1930,7 +1930,7 @@ a.home-hero-greet:focus-visible { outline: 1px solid rgba(255,255,255,.6); outli
 :root[data-theme="dark"] #rtView .co-title, :root[data-theme="dark"] #rtView .rt-opt-copy strong, :root[data-theme="dark"] #rtView .rt-pick .shop-co-item-main strong { color: #F3F2F0 !important; }
 :root[data-theme="dark"] #rtView .rt-opt, :root[data-theme="dark"] #rtView .rt-pick { background: #1E1E1D !important; border-color: #333 !important; }
 /* ── v2.1.0 Figma: Hồ sơ đổi/trả ── */
-#rtView:has(.c8-rt-head) { display: flex !important; flex-direction: column; gap: 12px; padding: 16px 20px 40px !important; background: #fff !important; }
+#rtView:has(.c8-rt-head) { display: flex !important; flex-direction: column; gap: 12px; padding: 16px var(--page-px) 40px !important; background: #fff !important; }
 #rtView:has(.c8-rt-head) > .co-section, #rtView .c8-rt-head { margin: 0 !important; padding: 16px !important; border: 0 !important; border-radius: 8px !important; background: #F3F2F0 !important; box-shadow: none !important; }
 #rtView .c8-rt-head { display: flex !important; align-items: flex-start; justify-content: space-between; gap: 12px; }
 #rtView .c8-rt-head .c8-od-head-copy span { font-size: 12px; line-height: 17px; }
@@ -1975,7 +1975,7 @@ a.home-hero-greet:focus-visible { outline: 1px solid rgba(255,255,255,.6); outli
 :root[data-theme="dark"] #rtView:has(.c8-rt-head) > .co-section, :root[data-theme="dark"] #rtView .c8-rt-head { background: #1E1E1D !important; }
 :root[data-theme="dark"] #rtView:has(.c8-rt-head) .co-bill-row strong, :root[data-theme="dark"] #rtView .c8-rt-tl .is-done .cafe-timeline-label, :root[data-theme="dark"] #rtView .c8-rt-tl .is-current .cafe-timeline-label { color: #F3F2F0 !important; }
 /* ── v2.1.0 Figma: sheet xác nhận (dùng chung) ── */
-.cafe-confirm-sheet { padding: 12px 20px 34px !important; text-align: center; border-radius: 16px 16px 0 0 !important; }
+.cafe-confirm-sheet { padding: 12px var(--page-px) 34px !important; text-align: center; border-radius: 16px 16px 0 0 !important; }
 .cafe-confirm-sheet .confirm-icon { width: 56px !important; height: 56px !important; margin: 12px auto 14px !important; display: grid !important; place-items: center; border-radius: 50% !important; background: #F3F2F0 !important; color: #111 !important; box-shadow: none !important; }
 .cafe-confirm-sheet .confirm-icon svg { width: 24px !important; height: 24px !important; fill: none !important; stroke: #111 !important; stroke-width: 1.5 !important; }
 .cafe-confirm-sheet .confirm-title { margin: 0 0 8px !important; color: #111 !important; font: 700 20px/26px 'Montserrat', sans-serif !important; letter-spacing: 0 !important; text-transform: none !important; }
@@ -1987,7 +1987,7 @@ a.home-hero-greet:focus-visible { outline: 1px solid rgba(255,255,255,.6); outli
 :root[data-theme="dark"] .cafe-confirm-sheet .confirm-title { color: #F3F2F0 !important; }
 :root[data-theme="dark"] .cafe-confirm-sheet .confirm-icon { background: #2A2A29 !important; }
 :root[data-theme="dark"] .cafe-confirm-sheet .confirm-icon svg { stroke: #F3F2F0 !important; }
-.c8-ev-sheet { padding: 8px 20px 34px !important; border-radius: 16px 16px 0 0 !important; }
+.c8-ev-sheet { padding: 8px var(--page-px) 34px !important; border-radius: 16px 16px 0 0 !important; }
 .c8-ev-sheet .sheet-handle { width: 36px; height: 4px; margin: 0 auto 16px; border-radius: 2px; background: #E6E4E1; }
 .c8-ev-title { margin: 0 0 4px; color: #111; font: 700 20px/26px 'Montserrat', sans-serif; }
 .c8-ev-sub { margin: 0 0 12px; color: #444; font: 400 12px/normal 'Montserrat', sans-serif; }
@@ -2002,7 +2002,7 @@ a.home-hero-greet:focus-visible { outline: 1px solid rgba(255,255,255,.6); outli
 .c8-ev-cancel { display: block; margin: 16px auto 0; padding: 8px 16px; border: 0; background: none; color: #111; font: 600 15px/normal 'Montserrat', sans-serif; letter-spacing: .08em; text-transform: uppercase; text-decoration: underline; cursor: pointer; }
 :root[data-theme="dark"] .c8-ev-title, :root[data-theme="dark"] .c8-ev-opt strong, :root[data-theme="dark"] .c8-ev-cancel { color: #F3F2F0; }
 .c8-ev-sheet .sheet-handle { width: 36px !important; height: 4px !important; margin: 0 auto 16px !important; padding: 0 !important; border-radius: 2px !important; background: #E6E4E1 !important; }
-.c8-ev-sheet { padding-left: 20px !important; padding-right: 20px !important; }
+.c8-ev-sheet { padding-left: var(--page-px) !important; padding-right: var(--page-px) !important; }
 .cafe-confirm-sheet .confirm-text { max-width: none !important; }
 #rtView #rtSummary .co-bill-row > span { flex: none; }
 
@@ -2034,7 +2034,7 @@ a.home-hero-greet:focus-visible { outline: 1px solid rgba(255,255,255,.6); outli
 .c8-scan-denied strong { font: 700 17px/normal 'Montserrat', sans-serif; }
 .c8-scan-denied > span:not(.c8-scan-cam) { margin: 8px 0 22px; color: rgba(255,255,255,.9); font: 400 13px/19px 'Montserrat', sans-serif; }
 .c8-scan-settings { height: 40px !important; padding: 0 20px !important; border-radius: 999px !important; background: #fff !important; color: #111 !important; border: 0 !important; }
-.c8-info-sheet { padding: 8px 20px 34px !important; text-align: center; border-radius: 16px 16px 0 0 !important; }
+.c8-info-sheet { padding: 8px var(--page-px) 34px !important; text-align: center; border-radius: 16px 16px 0 0 !important; }
 .c8-info-sheet .sheet-handle { width: 36px !important; height: 4px !important; margin: 0 auto 16px !important; border-radius: 2px !important; background: #E6E4E1 !important; }
 .c8-info-ic { width: 56px; height: 56px; margin: 0 auto 14px; display: grid; place-items: center; border-radius: 50%; background: #F3F2F0; }
 .c8-info-ic svg { width: 24px; height: 24px; fill: none; stroke: #111; stroke-width: 1.5; }
@@ -2048,7 +2048,7 @@ a.home-hero-greet:focus-visible { outline: 1px solid rgba(255,255,255,.6); outli
 .c8-scan { height: 470px !important; min-height: 470px !important; max-height: none !important; aspect-ratio: auto !important; }
 .c8-scan-box { width: 220px !important; height: 220px !important; min-height: 220px !important; flex: none; margin: 70px 0 32px !important; }
 .c8-scan-flash { margin-top: 36px !important; }
-.c8-info-sheet { padding-left: 20px !important; padding-right: 20px !important; }
+.c8-info-sheet { padding-left: var(--page-px) !important; padding-right: var(--page-px) !important; }
 .c8-info-sheet .sheet-handle, .c8-ev-sheet .sheet-handle { background-clip: content-box !important; padding: 8px 40px !important; margin: -4px auto 8px !important; }
 .c8-info-sheet, .c8-ev-sheet, .cafe-confirm-sheet { height: auto !important; min-height: 0 !important; top: auto !important; bottom: 0 !important; }
 /* ── v2.1.0 Figma: tab phân đoạn (Ưu đãi/Đổi điểm, Đang có/Đã dùng, Mỹ phẩm/Café) — nút co theo chữ ── */
@@ -2062,8 +2062,8 @@ a.home-hero-greet:focus-visible { outline: 1px solid rgba(255,255,255,.6); outli
 :root[data-theme="dark"] .pv-tabs, :root[data-theme="dark"] .segmented.qr-kind { background: #1C1C1C !important; }
 
 /* ── v2.1.0 Figma: Tôi ── */
-.pf-member-card { margin: 16px 20px 0 !important; }
-.c8-me-prog { margin: 14px 20px 6px; }
+.pf-member-card { margin: 16px var(--page-px) 0 !important; }
+.c8-me-prog { margin: 14px var(--page-px) 6px; }
 .c8-me-prog-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 8px; }
 .c8-me-prog-top strong { color: #111; font: 600 13px/normal 'Montserrat', sans-serif; }
 .c8-me-prog-top span { color: #8A8A8A; font: 400 12px/normal 'Montserrat', sans-serif; }
@@ -2071,7 +2071,7 @@ a.home-hero-greet:focus-visible { outline: 1px solid rgba(255,255,255,.6); outli
 .c8-me-bar i { display: block; height: 100%; border-radius: inherit; background: var(--c8-acc); }
 .c8-me-prog-ends { display: flex; justify-content: space-between; margin-top: 8px; color: #111; font: 600 10px/normal 'Montserrat', sans-serif; letter-spacing: .06em; text-transform: uppercase; }
 .c8-me-prog-ends span:last-child { color: #8A8A8A; }
-.c8-me-label { margin: 20px 20px 2px !important; }
+.c8-me-label { margin: 20px var(--page-px) 2px !important; }
 .screen:has(#meProg) .acct-list { padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; }
 .screen:has(#meProg) .acct-row { display: flex !important; align-items: center; gap: 14px !important; min-height: 53px; padding: 0 !important; border: 0 !important; border-bottom: 1px solid #E6E4E1 !important; border-radius: 0 !important; background: none !important; color: #111 !important; text-decoration: none; }
 .screen:has(#meProg) .acct-list .acct-row:last-child { border-bottom: 0 !important; }
@@ -2082,7 +2082,7 @@ a.home-hero-greet:focus-visible { outline: 1px solid rgba(255,255,255,.6); outli
 .screen:has(#meProg) .acct-row-chevron { width: 20px; height: 20px; display: grid; place-items: center; color: #8A8A8A; }
 .screen:has(#meProg) .acct-row-chevron svg { width: 18px; height: 18px; fill: none; stroke: #8A8A8A; stroke-width: 1.5; }
 .screen:has(#meProg) #langRow .segmented[hidden] { display: none !important; }
-.screen:has(#meProg) .c8-logout { margin: 20px 20px 0 !important; }
+.screen:has(#meProg) .c8-logout { margin: 20px var(--page-px) 0 !important; }
 .screen:has(#meProg) .c8-logout .btn { height: 52px !important; gap: 10px; display: flex; align-items: center; justify-content: center; }
 .screen:has(#meProg) .c8-logout svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; }
 .screen:has(#meProg) .pf-footer { display: flex !important; justify-content: center; gap: 0; margin: 16px 0 0 !important; color: #8A8A8A !important; font: 400 11px/normal 'Montserrat', sans-serif !important; }
@@ -2187,7 +2187,7 @@ a.home-hero-greet:focus-visible { outline: 1px solid rgba(255,255,255,.6); outli
 :root[data-accent]:not([data-accent="night"]):not([data-theme="dark"]) .products-sticky-header .shop-head-actions svg, :root[data-accent]:not([data-accent="night"]):not([data-theme="dark"]) .products-sticky-header .shop-head-actions svg * { stroke: #111 !important; color: #111 !important; }
 
 /* ── v2.1.1 Figma: Thành phần ── */
-.ing-page { padding: 16px 20px 40px !important; }
+.ing-page { padding: 16px var(--page-px) 40px !important; }
 .c8-ing-headrow { display: grid !important; grid-template-columns: 56px 1fr; column-gap: 12px; row-gap: 2px; align-items: center; margin: 0 0 16px !important; padding: 0 !important; border: 0 !important; background: none !important; }
 .c8-ing-thumb { grid-row: 1 / span 2; width: 56px; height: 56px; display: grid; place-items: center; border-radius: 6px; background: #F3F2F0; overflow: hidden; }
 .c8-ing-thumb img { max-width: 90%; max-height: 90%; object-fit: contain; }
@@ -2206,7 +2206,7 @@ a.home-hero-greet:focus-visible { outline: 1px solid rgba(255,255,255,.6); outli
 :root[data-theme="dark"] .ing-name, :root[data-theme="dark"] .ing-pct, :root[data-theme="dark"] .c8-ing-headrow .ing-head-name { color: #F3F2F0 !important; }
 
 /* ── v2.1.1 Figma: Tình trạng tại cửa hàng ── */
-.sa-page { padding: 16px 20px 40px !important; }
+.sa-page { padding: 16px var(--page-px) 40px !important; }
 .c8-sa-head { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
 .c8-sa-thumb { width: 56px; height: 56px; flex: none; display: grid; place-items: center; border-radius: 6px; background: #F3F2F0; overflow: hidden; }
 .c8-sa-thumb img { max-width: 90%; max-height: 90%; object-fit: contain; }
@@ -2247,7 +2247,7 @@ a.home-hero-greet:focus-visible { outline: 1px solid rgba(255,255,255,.6); outli
 :root[data-theme="dark"] .c8-qty-step button { background: #2A2A29; border-color: #3A3A39; color: #F3F2F0; }
 :root[data-theme="dark"] .c8-qty-step b { color: #F3F2F0; }
 /* v2.1.3 — Tôi: tiêu đề không có nút quay lại → căn lề 20 như các khối bên dưới */
-.screen:has(#meProg) > .top-bar { padding-left: 20px !important; padding-right: 20px !important; }
+.screen:has(#meProg) > .top-bar { padding-left: var(--page-px) !important; padding-right: var(--page-px) !important; }
 /* v2.2.0 — Đánh giá đơn trong 72 giờ · thẻ ưu đãi chỉ hiển thị thông tin · đặt nước trong giờ mở cửa hôm nay */
 .order-rate-expired { color: #A8A6A3; font: 600 11px/16px 'Montserrat', sans-serif; letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; }
 .order-rate-expired.is-block { display: block; margin: 4px 0 0; text-align: center; white-space: normal; }
@@ -2258,7 +2258,7 @@ a.home-hero-greet:focus-visible { outline: 1px solid rgba(255,255,255,.6); outli
 .pd86 .pd-promo.is-static { cursor: default; }
 .pd86 .pd-promo.is-static .pd-promo-copy strong { text-decoration: none !important; }
 .co-date-row[hidden] { display: none !important; }
-.c8-menu-hours { margin: 0 20px 12px !important; }
+.c8-menu-hours { margin: 0 var(--page-px) 12px !important; }
 :root[data-theme="dark"] .rate-window-note { background: #1A1A1A; color: #F3F2F0; }
 :root[data-theme="dark"] .rate-window-note.is-locked, :root[data-theme="dark"] .rate-window-hint { color: #8A8A8A; }
 :root[data-theme="dark"] .order-rate-expired { color: #6B6B6B; }
@@ -2269,3 +2269,531 @@ a.home-hero-greet:focus-visible { outline: 1px solid rgba(255,255,255,.6); outli
 .co-redeem-steps { margin: 10px 0 0 !important; color: #8A8A8A; font: 400 12px/16px 'Montserrat', sans-serif; }
 :root[data-theme="dark"] .co-voucher.is-new { border-color: #F3F2F0 !important; box-shadow: 0 0 0 1px #F3F2F0 inset; }
 :root[data-theme="dark"] .co-best.co-new { background: #F3F2F0 !important; color: #111 !important; }
+
+/* ===================================================================
+   v2.4.0 — Áp Figma (15/12/2026): lề trang 16px cho mọi màn (Figma dùng px 16 thống nhất)
+   =================================================================== */
+:root { --page-px: 16px; }
+
+/* v2.4.0 — Trang chủ theo Figma 53:29346
+   Header tối: gradient 170.27° #2B2926 7.4% → #3A3733 81.5%; hàng trên pl16 pr8 py6; lời chào pt22 pb20 px16, gap 8.
+   Lối tắt: 4 ô #F3F2F0 cao 64, bo 14, cách 8, lề trên 16 — nằm trên nền trắng dưới header.
+   Thẻ hạng: lề trên 20, nền #F3F2F0 bo 8, pt18 pb20 px20, cách 14; 5 mốc cách đều. Mục: tiêu đề Bold 20 +0.6, cách nội dung 16, giữa các mục 32/36. */
+:root { --c8-hdr: linear-gradient(170.27deg, #2B2926 7.4%, #3A3733 81.48%); }
+.home-erewhon .home-hero-top { padding: 6px 8px 6px 16px !important; min-height: 52px; }
+.home-erewhon .home-hero-greet { padding: 22px 16px 20px !important; gap: 8px !important; }
+.home-erewhon .greeting-name { font: 600 18px/normal 'Montserrat', sans-serif !important; letter-spacing: .06em !important; }
+.home-erewhon .greeting-sub { font: 500 11px/normal 'Montserrat', sans-serif !important; letter-spacing: .07em !important; color: rgba(255,255,255,.62) !important; }
+.home-erewhon .home-hero-line { display: none !important; }
+.home-erewhon .screen-content { padding-top: 0 !important; }
+.c8-quick.quick-grid { display: flex !important; gap: 8px !important; margin: 0 !important; padding: 16px 0 0 !important; background: none !important; border: 0 !important; }
+.c8-quick .quick-item { flex: 1 1 0; min-width: 0; height: 64px; display: flex !important; flex-direction: column; align-items: center; justify-content: center; gap: 8px !important; padding: 0 !important; border-radius: 14px !important; background: #F3F2F0 !important; box-shadow: none !important; text-decoration: none; }
+.c8-quick .quick-icon { width: 26px !important; height: 26px !important; padding: 0 !important; margin: 0 !important; background: none !important; border-radius: 0 !important; box-shadow: none !important; color: #111 !important; }
+.c8-quick .quick-icon svg { width: 26px !important; height: 26px !important; stroke: #111 !important; stroke-width: 1.5; fill: none !important; }
+.c8-quick .quick-icon svg * { fill: none !important; }
+.c8-quick .quick-label { color: #111 !important; font: 600 10px/normal 'Montserrat', sans-serif !important; letter-spacing: .08em !important; text-transform: uppercase; white-space: nowrap; }
+:root[data-theme="dark"] .c8-quick .quick-item { background: #1F1F1F !important; }
+:root[data-theme="dark"] .c8-quick .quick-icon, :root[data-theme="dark"] .c8-quick .quick-label { color: #F5F5F5 !important; }
+:root[data-theme="dark"] .c8-quick .quick-icon svg { stroke: #F5F5F5 !important; }
+.home-erewhon .tier-band.c8-tier { margin: 20px 0 0 !important; padding: 18px 20px 20px !important; gap: 14px !important; border-radius: 8px !important; }
+.c8-tier .tier-band-name { font: 800 30px/36px 'Montserrat', sans-serif !important; letter-spacing: .03em !important; text-transform: uppercase; }
+.c8-tier .tier-band-points strong { font: 800 30px/36px 'Montserrat', sans-serif !important; }
+.c8-tier .tier-band-points svg { width: 20px !important; height: 20px !important; }
+.c8-tier .tier-band-head .c8-kicker { font: 600 10px/normal 'Montserrat', sans-serif !important; letter-spacing: .12em !important; color: rgba(17,17,17,.6) !important; margin-bottom: 4px !important; }
+.c8-tier .tier-rail-track { height: 2px !important; background: rgba(17,17,17,.18) !important; }
+.c8-tier .tier-rail-steps { position: relative; display: block !important; height: 27px; }
+.c8-tier .tier-step { position: absolute !important; top: 0; transform: translateX(-50%); align-items: center !important; gap: 2px !important; }
+.c8-tier .tier-step:nth-child(1) { left: 0; transform: none; align-items: flex-start !important; }
+.c8-tier .tier-step:nth-child(2) { left: 25%; }
+.c8-tier .tier-step:nth-child(3) { left: 50%; }
+.c8-tier .tier-step:nth-child(4) { left: 75%; }
+.c8-tier .tier-step:nth-child(5) { left: auto; right: 0; transform: none; align-items: flex-end !important; }
+.c8-tier .tier-step-name { font: 600 10px/normal 'Montserrat', sans-serif !important; letter-spacing: .1em !important; text-transform: uppercase; color: rgba(17,17,17,.7) !important; }
+.c8-tier .tier-step.is-current .tier-step-name { font-weight: 700 !important; color: #111 !important; }
+.c8-tier .tier-step-goal { font: 500 11px/normal 'Montserrat', sans-serif !important; color: rgba(17,17,17,.6) !important; }
+.c8-tier-foot .tier-band-cta { font: 500 13px/18px 'Montserrat', sans-serif !important; color: #111 !important; }
+.c8-tier-foot .tier-band-cta b { font-weight: 700; }
+.home-erewhon .home-sheet { margin-top: 0 !important; padding-top: 32px !important; }
+.home-erewhon .home-sheet > .section { margin: 0 !important; padding: 0 !important; }
+.home-erewhon .home-sheet > .section + .section { margin-top: 36px !important; }
+.home-erewhon .section-header { margin: 0 0 16px !important; padding: 0 !important; }
+.home-erewhon .section-title { font: 700 20px/normal 'Montserrat', sans-serif !important; letter-spacing: .03em !important; text-transform: uppercase; }
+
+/* v2.4.0 — app/TabBar theo Figma (Nghỉ): thanh trắng đặc + gò nhô sau nút QR, viền mảnh + bóng mềm phía trên.
+   Nút QR 56 tròn (màu chủ đạo), bóng 0 4 10 rgba(0,0,0,.18). Icon chưa chọn #6B6864 nét; đang chọn icon đặc + chữ Bold màu mực.
+   Màu chủ đạo: thanh dùng màu nền nhạt riêng của từng theme (lấy từ Figma), không còn gradient. */
+:root { --c8-tb: #FFFFFF; --c8-tb-fg: #111111; --c8-tb-muted: #6B6864; --c8-qr: #111111; --c8-qr-fg: #FFFFFF; }
+.tb-bg path, :root[data-accent] .tb-bg path, :root[data-accent="pink"] .tb-bg path { fill: var(--c8-tb) !important; }
+.tb-bg { filter: drop-shadow(0 -0.5px 0 rgba(17,17,17,.10)) drop-shadow(0 -4px 10px rgba(17,17,17,.06)); }
+.tb-bubble, :root[data-accent] .tb-bubble { top: -20px !important; width: 56px !important; height: 56px !important; background: var(--c8-qr) !important; color: var(--c8-qr-fg) !important; box-shadow: 0 4px 10px rgba(0,0,0,.18) !important; }
+:root[data-theme="dark"] .tb-bubble { box-shadow: 0 4px 10px rgba(0,0,0,.4) !important; }
+.tab-bar.tb-qr-active .tb-bubble { box-shadow: 0 4px 10px rgba(0,0,0,.18) !important; }
+.tb-bubble svg { fill: var(--c8-qr-fg) !important; stroke: var(--c8-qr-fg) !important; }
+.tb-bubble svg .d, :root[data-accent] .tb-bubble svg .d { stroke: var(--c8-qr) !important; }
+.tab-bar.tb-erewhon .tab-item.tb-active:not(.tb-under) svg .d { stroke: var(--c8-tb) !important; }
+.tb-home { background: #111 !important; }
+:root[data-theme="dark"] { --c8-tb: #161616; --c8-tb-fg: #F5F5F5; --c8-tb-muted: #9A9893; }
+:root[data-theme="dark"] .tb-home { background: #F5F5F5 !important; }
+
+/* v2.4.0 — Màu chủ đạo theo Figma (Trang chủ — màu …): gradient đầu trang 146.58°, màu mực chữ/icon, màu nhấn, nền thanh điều hướng */
+:root[data-accent="dawn"]     { --c8-hdr: linear-gradient(146.58deg, #EE9A72 0%, #F4BB93 35.714%, #F8D9BC 71.429%); --c8-hdr-fg: #3B2116; --c8-hdr-rgb: 59,33,22; --c8-acc: #B4542C; --c8-qr: #B4542C; --c8-tb: #FDF5F0; --c8-tb-fg: #3B2116; --c8-tb-muted: rgba(59,33,22,.64); }
+:root[data-accent="aurora"]   { --c8-hdr: linear-gradient(146.58deg, #CBBCEA 0%, #A3D8D6 35.714%, #ADBFEF 71.429%); --c8-hdr-fg: #1E2343; --c8-hdr-rgb: 30,35,67; --c8-acc: #3D5C9E; --c8-qr: #3D5C9E; --c8-tb: #F2FAF9; --c8-tb-fg: #1E2343; --c8-tb-muted: rgba(30,35,67,.64); }
+:root[data-accent="sunset"]   { --c8-hdr: linear-gradient(146.58deg, #F0A07E 0%, #EAB3AE 35.714%, #C7B6E2 71.429%); --c8-hdr-fg: #3A1D26; --c8-hdr-rgb: 58,29,38; --c8-acc: #A4453F; --c8-qr: #A4453F; --c8-tb: #FCF4F4; --c8-tb-fg: #3A1D26; --c8-tb-muted: rgba(58,29,38,.64); }
+:root[data-accent="tropic"]   { --c8-hdr: linear-gradient(146.58deg, #7FCACF 0%, #A7DBCB 35.714%, #D4ECC3 71.429%); --c8-hdr-fg: #0F2E2C; --c8-hdr-rgb: 15,46,44; --c8-acc: #1F6F66; --c8-qr: #1F6F66; --c8-tb: #F3FAF8; --c8-tb-fg: #0F2E2C; --c8-tb-muted: rgba(15,46,44,.64); }
+:root[data-accent="lavender"] { --c8-hdr: linear-gradient(146.58deg, #D3C4EC 0%, #BCBDEF 35.714%, #A3B4EC 71.429%); --c8-hdr-fg: #24203F; --c8-hdr-rgb: 36,32,63; --c8-acc: #6A4FA3; --c8-qr: #6A4FA3; --c8-tb: #F6F6FD; --c8-tb-fg: #24203F; --c8-tb-muted: rgba(36,32,63,.64); }
+:root[data-accent="night"]    { --c8-hdr: linear-gradient(146.58deg, #27345F 0%, #21495F 35.714%, #1D5450 71.429%); --c8-hdr-fg: #FFFFFF; --c8-hdr-rgb: 255,255,255; --c8-acc: #2F5BA6; --c8-qr: #7CD3C1; --c8-qr-fg: #0E2230; --c8-tb: #1E2C48; --c8-tb-fg: #FFFFFF; --c8-tb-muted: rgba(255,255,255,.64); }
+:root[data-accent="pink"]     { --c8-hdr: linear-gradient(146.58deg, #F7DCDF 0%, #F4CFD2 35.714%, #EFC1C6 71.429%); --c8-hdr-fg: #3A1822; --c8-hdr-rgb: 58,24,34; --c8-acc: #CC3F6F; --c8-qr: #CC3F6F; --c8-tb: #FDF8F9; --c8-tb-fg: #3A1822; --c8-tb-muted: rgba(58,24,34,.64); }
+:root[data-accent="night"] .home-hero .notif-badge, :root[data-accent="night"] .notif-badge { background: #7CD3C1 !important; color: #0E2230 !important; }
+:root[data-accent]:not([data-accent="night"]) .tb-home { background: var(--c8-tb-fg) !important; }
+:root[data-accent="night"] .tb-home { background: #FFFFFF !important; }
+/* v2.4.0 — Nổi bật: banner 358×200 bo 8, lề 16, cách nhau 8 (tấm trước/sau ló 8px như Figma) */
+.c8-banner-rail { gap: 8px !important; padding: 0 var(--page-px) !important; scroll-padding: 0 var(--page-px) !important; }
+.c8-banner-rail .c8-banner { flex: 0 0 100% !important; height: 200px !important; aspect-ratio: auto !important; border: 0 !important; border-radius: 8px !important; box-shadow: none !important; scroll-snap-align: center; }
+.c8-banner-rail .c8-banner img { width: 100%; height: 100%; object-fit: cover; border-radius: 8px; }
+.c8-tier .tr-dot.is-ahead { background: #F3F2F0 !important; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--c8-acc) 45%, #F3F2F0) !important; }
+:root[data-accent] .c8-tier .tr-dot.is-ahead { box-shadow: inset 0 0 0 1.5px var(--c8-acc) !important; }
+/* v2.4.0 — home/ProductCard: nút thêm nhanh tròn đen 40 (icon + trắng 24), cách góc phải dưới 8 */
+.c8-pcard-add { right: 8px !important; bottom: 8px !important; width: 40px !important; height: 40px !important; border-radius: 999px !important; background: var(--c8-acc) !important; }
+.c8-pcard-add svg { width: 24px !important; height: 24px !important; stroke: #fff !important; }
+/* v2.4.0 — app/Button Disabled (Figma): nền #E6E4E1, chữ #A8A6A3, không giảm opacity */
+.btn-primary:disabled, .btn-primary[disabled], .btn-primary.is-disabled { background: #E6E4E1 !important; border-color: #E6E4E1 !important; color: #A8A6A3 !important; opacity: 1 !important; cursor: not-allowed; }
+:root[data-theme="dark"] .btn-primary:disabled { background: #2A2A2A !important; border-color: #2A2A2A !important; color: #6E6C69 !important; }
+/* Đăng nhập / Đăng ký: thân cách 12, điều khoản Regular 11 #444 một dòng, checkbox 18 viền 1.5 #8A8A8A bo 4 */
+.login-screen .login-body.active, .login-screen .login-form { gap: 12px !important; }
+.login-screen .terms-row { align-items: center !important; gap: 8px !important; font: 400 11px/normal 'Montserrat', sans-serif !important; color: #444 !important; }
+.login-screen .terms-row a { font-weight: 400 !important; color: inherit !important; text-decoration: none !important; }
+.login-screen .pw-reqs li { font: 400 11px/normal 'Montserrat', sans-serif !important; color: #8A8A8A; gap: 6px !important; }
+.login-screen .pw-reqs li.is-met { color: #111 !important; font-weight: 600 !important; }
+.login-screen .pw-reqs svg { width: 12px !important; height: 12px !important; }
+.login-screen .pw-reqs li .pw-req-dot { display: block !important; fill: none; stroke: #8A8A8A !important; stroke-width: 1.5; }
+.login-screen .pw-reqs li .pw-req-check { display: none !important; }
+.login-screen .pw-reqs li.is-met .pw-req-dot { fill: #111 !important; stroke: #111 !important; }
+/* v2.4.0 — Mọi bottom sheet: lề trái/phải 16 như Figma (trước 20) */
+.sheet { padding-left: var(--page-px) !important; padding-right: var(--page-px) !important; }
+
+/* v2.4.0 — Sản phẩm · Bộ lọc (Figma 53:29574): tiêu đề "Bộ lọc" Bold 20 thường, nút đóng 40 không nền; nhóm = hàng 52 + đường kẻ dưới #E6E4E1;
+   lựa chọn = hàng 44 chia 2 cột (radio / checkbox 20), đang chọn chữ SemiBold; cuối sheet 2 nút L52 (Xóa tất cả viền · Xem N kết quả đen). */
+.catalog-filter-sheet { padding-left: 0 !important; padding-right: 0 !important; }
+.catalog-filter-sheet .sheet-header { display: flex !important; align-items: center; padding: 16px 8px 8px 16px !important; margin: 0 !important; border-bottom: 0 !important; }
+.catalog-filter-sheet .sheet-title { font: 700 20px/normal 'Montserrat', sans-serif !important; letter-spacing: 0 !important; text-transform: none !important; color: #111 !important; }
+.catalog-filter-sheet .sheet-close { width: 40px !important; height: 40px !important; background: none !important; border: 0 !important; box-shadow: none !important; }
+.catalog-filter-sheet .sheet-close svg { width: 24px !important; height: 24px !important; stroke: #111; stroke-width: 1.5; }
+.catalog-filter-sheet .catalog-sheet-body { margin: 0 16px !important; padding: 0 !important; border-top: 1px solid #E6E4E1; }
+.catalog-filter-accordion { display: block !important; gap: 0 !important; padding: 0 !important; }
+.pf-wrap { display: block !important; gap: 0 !important; margin: 0 !important; padding: 0 !important; }
+.fg { border-bottom: 1px solid #E6E4E1; padding: 0 !important; margin: 0 !important; }
+.fg.is-open { padding-bottom: 8px !important; }
+.fg-head { display: flex; align-items: center; gap: 8px; width: 100%; height: 52px; padding: 0; border: 0; background: none; text-align: left; color: #111; cursor: pointer; }
+.fg-title { font: 700 15px/normal 'Montserrat', sans-serif; white-space: nowrap; }
+.fg-badge { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: var(--c8-acc); color: #fff; font: 600 11px/1 'Montserrat', sans-serif; }
+.fg-badge[hidden] { display: none; }
+.fg-sum { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: right; color: #8A8A8A; font: 500 13px/normal 'Montserrat', sans-serif; }
+.fg.is-open .fg-sum { visibility: hidden; }
+.fg-chev { flex: none; width: 20px; height: 20px; fill: none; stroke: #111; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s; }
+.fg.is-open .fg-chev { transform: rotate(180deg); }
+.fg-panel { display: none; }
+.fg.is-open .fg-panel { display: block; }
+.fg-rows { display: flex; flex-wrap: wrap; }
+.fg-row { flex: 0 0 50%; min-width: 0; display: flex; align-items: center; gap: 12px; height: 44px; padding: 0; border: 0; background: none; text-align: left; color: #111; font: 500 14px/normal 'Montserrat', sans-serif; cursor: pointer; }
+.fg-label { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fg-box { flex: none; display: grid; place-items: center; width: 20px; height: 20px; border: 1.5px solid #111; border-radius: 4px; background: #fff; box-sizing: border-box; }
+.fg-box svg { width: 14px; height: 14px; fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; opacity: 0; }
+.fg-row.is-radio .fg-box { border-radius: 10px; }
+.fg-row.active { font-weight: 600; }
+.fg-row.active .fg-box { background: var(--c8-acc); border-color: var(--c8-acc); }
+.fg-row.active .fg-box svg { opacity: 1; }
+.fg-row.is-radio.active .fg-box { background: #fff; border: 6px solid var(--c8-acc); }
+.fg .pf-range { margin: 4px 0 6px !important; }
+.fg .pf-range-scale { display: flex; justify-content: space-between; color: #8A8A8A; font: 500 11px/normal 'Montserrat', sans-serif; margin-bottom: 4px; }
+.fg .pf-range-scale #pfRangeLabel { color: #111; font-weight: 600; }
+.fg .pf-store { display: flex; flex-direction: column; gap: 6px; margin: 6px 0 4px; }
+.fg .pf-store label { color: #8A8A8A; font: 600 11px/normal 'Montserrat', sans-serif; letter-spacing: .1em; text-transform: uppercase; }
+/* Thương hiệu (nhóm do products.js dựng) cùng kiểu */
+.catalog-filter-sheet .catalog-filter-group[data-filter-group="brand"] { border-bottom: 1px solid #E6E4E1; padding: 0 !important; margin: 0 !important; border-top: 0 !important; }
+.catalog-filter-sheet .catalog-filter-group-head { display: flex !important; align-items: center; gap: 8px; height: 52px; padding: 0 !important; }
+.catalog-filter-sheet .catalog-filter-group-title { flex: none !important; padding: 0 !important; font: 700 15px/normal 'Montserrat', sans-serif !important; color: #111 !important; text-transform: none !important; letter-spacing: 0 !important; }
+.catalog-filter-sheet .catalog-filter-group-head .fg-sum { order: 2; }
+.catalog-filter-sheet .catalog-filter-group-tools { order: 3; display: flex; align-items: center; gap: 8px; }
+.catalog-filter-sheet .catalog-filter-count-pill { order: -1; min-width: 20px; height: 20px; padding: 0 5px !important; border-radius: 10px !important; background: var(--c8-acc) !important; color: #fff !important; font: 600 11px/1 'Montserrat', sans-serif !important; border: 0 !important; }
+.catalog-filter-sheet .catalog-filter-group-toggle { width: 20px !important; height: 20px !important; padding: 0 !important; border: 0 !important; background: none !important; }
+.catalog-filter-sheet .catalog-filter-group-toggle svg { width: 20px; height: 20px; stroke: #111; stroke-width: 1.5; fill: none; }
+.catalog-filter-sheet .catalog-filter-chip-row { display: none !important; }
+.catalog-filter-sheet .catalog-option-grid-brand { display: flex !important; flex-wrap: wrap; gap: 0 !important; }
+.catalog-filter-sheet .catalog-filter-option { flex: 0 0 50% !important; min-width: 0; height: 44px !important; display: flex !important; align-items: center; justify-content: flex-start !important; gap: 12px; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; color: #111 !important; font: 500 14px/normal 'Montserrat', sans-serif !important; text-align: left; }
+.catalog-filter-sheet .catalog-filter-option::before { content: ''; flex: none; width: 20px; height: 20px; border: 1.5px solid #111; border-radius: 4px; box-sizing: border-box; background: #fff center/14px no-repeat; }
+.catalog-filter-sheet .catalog-filter-option[aria-pressed="true"] { font-weight: 600 !important; }
+.catalog-filter-sheet .catalog-filter-option[aria-pressed="true"]::before { border-color: var(--c8-acc); background-color: var(--c8-acc); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E"); }
+.catalog-filter-sheet .catalog-filter-option svg { display: none !important; }
+.catalog-filter-sheet .catalog-group-search { margin: 0 0 8px !important; }
+.catalog-filter-sheet .catalog-sheet-actions { display: flex !important; gap: 12px !important; padding: 12px 16px 34px !important; border-top: 1px solid #E6E4E1 !important; background: #fff !important; }
+.catalog-filter-sheet .catalog-sheet-actions[hidden] { display: flex !important; }
+.catalog-filter-sheet .catalog-sheet-clear, .catalog-filter-sheet .catalog-sheet-apply { flex: 1 1 0; min-width: 0; height: 52px !important; padding: 0 12px !important; border-radius: 999px !important; font: 600 15px/normal 'Montserrat', sans-serif !important; letter-spacing: .08em !important; text-transform: uppercase !important; white-space: nowrap; }
+.catalog-filter-sheet .catalog-sheet-clear { background: #fff !important; border: 1.5px solid #111 !important; color: #111 !important; }
+.catalog-filter-sheet .catalog-sheet-clear:disabled { border-color: #E6E4E1 !important; color: #A8A6A3 !important; }
+.catalog-filter-sheet .catalog-sheet-apply { background: var(--c8-acc) !important; border: 1.5px solid var(--c8-acc) !important; color: #fff !important; }
+:root[data-theme="dark"] .fg-head, :root[data-theme="dark"] .fg-row, :root[data-theme="dark"] .catalog-filter-sheet .catalog-filter-option, :root[data-theme="dark"] .catalog-filter-sheet .catalog-filter-group-title, :root[data-theme="dark"] .catalog-filter-sheet .sheet-title { color: #F5F5F5 !important; }
+:root[data-theme="dark"] .fg, :root[data-theme="dark"] .catalog-filter-sheet .catalog-filter-group, :root[data-theme="dark"] .catalog-filter-sheet .catalog-sheet-body { border-color: #2A2A2A !important; }
+:root[data-theme="dark"] .fg-box, :root[data-theme="dark"] .catalog-filter-sheet .catalog-filter-option::before { background-color: transparent; border-color: #F5F5F5; }
+:root[data-theme="dark"] .fg-chev, :root[data-theme="dark"] .catalog-filter-sheet .catalog-filter-group-toggle svg, :root[data-theme="dark"] .catalog-filter-sheet .sheet-close svg { stroke: #F5F5F5; }
+:root[data-theme="dark"] .catalog-filter-sheet .catalog-sheet-actions { background: #111 !important; border-color: #2A2A2A !important; }
+:root[data-theme="dark"] .catalog-filter-sheet .catalog-sheet-clear { background: transparent !important; border-color: #F5F5F5 !important; color: #F5F5F5 !important; }
+.fg-row.is-radio .fg-box svg { display: none; }
+.catalog-filter-sheet.open, .catalog-filter-sheet { height: calc(100% - 80px) !important; max-height: calc(100% - 80px) !important; display: flex !important; flex-direction: column; }
+.catalog-filter-sheet .catalog-sheet-body { flex: 1 1 auto; min-height: 0; overflow-y: auto !important; }
+.catalog-filter-sheet .catalog-filter-group { background: none !important; border-radius: 0 !important; box-shadow: none !important; border-left: 0 !important; border-right: 0 !important; }
+.catalog-filter-sheet .catalog-option-check { display: none !important; }
+.catalog-filter-sheet .catalog-filter-option span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.catalog-filter-sheet .catalog-filter-group-panel { padding: 0 0 8px !important; }
+/* v2.4.0 — Sản phẩm (Figma 53:29524): nút Lọc là ô vuông 56×40 bo 8 nền trắng 10% (chỉ icon), ô tìm kiếm bo 8, cách nhau 12 */
+.products-sticky-header .catalog-search-row { gap: 12px !important; }
+.products-sticky-header .catalog-filter-toggle { width: 56px !important; min-width: 56px; height: 40px !important; padding: 0 !important; justify-content: center; border: 0 !important; border-radius: 8px !important; background: rgba(var(--c8-hdr-rgb, 255,255,255), .1) !important; }
+.products-sticky-header .catalog-filter-toggle::after { content: none !important; display: none !important; }
+.products-sticky-header .catalog-filter-toggle svg { width: 24px !important; height: 24px !important; stroke: var(--c8-hdr-fg, #fff) !important; stroke-width: 1.5; }
+.products-sticky-header .catalog-search { border-radius: 8px !important; border: 0 !important; background: rgba(var(--c8-hdr-rgb, 255,255,255), .1) !important; }
+/* v2.4.0 — thẻ sản phẩm (danh sách): nút thêm nhanh tròn đen 40, icon + trắng 24, cách góc 8 (như home/ProductCard) */
+.catalog-product-visual .catalog-add, .catalog-add { right: 8px !important; bottom: 8px !important; width: 40px !important; height: 40px !important; border-radius: 999px !important; background: var(--c8-acc) !important; color: #fff !important; }
+.catalog-product-visual .catalog-add svg, .catalog-add svg { width: 24px !important; height: 24px !important; stroke: #fff !important; }
+
+/* v2.4.0 — Sheet "Thêm vào giỏ nhanh" (Figma 53:39548): pt10 pb30 px16, các khối cách 16; ảnh 72 bo 8 nền #F3F2F0; tên Medium 13/17, giá Bold 18,
+   tình trạng SemiBold 12 #1F8C4D, link SemiBold 12 gạch chân; đóng 40 góc phải; PHÂN LOẠI SemiBold 11 #8A8A8A; chip 32; Số lượng Medium 14 + 2 nút tròn 40 viền 1.5 #E6E4E1, số Bold 16. */
+.c8-qa-sheet { display: flex !important; flex-direction: column; gap: 16px; padding: 10px var(--page-px) 30px !important; border-radius: 16px 16px 0 0 !important; }
+.c8-qa-sheet .sheet-handle { width: 36px !important; height: 4px !important; margin: 0 auto !important; border-radius: 2px; background: #E6E4E1 !important; }
+.c8-qa-head { position: relative; display: flex; gap: 12px; align-items: flex-start; min-height: 98px; padding-right: 36px; }
+.c8-qa-img { flex: none; width: 72px; height: 72px; border-radius: 8px; background: #F3F2F0; overflow: hidden; }
+.c8-qa-img img { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; }
+.c8-qa-info { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.c8-qa-name { color: #111; font: 500 13px/17px 'Montserrat', sans-serif; }
+.c8-qa-price { color: #111; font: 700 18px/normal 'Montserrat', sans-serif; }
+.c8-qa-stock { color: #1F8C4D; font: 600 12px/normal 'Montserrat', sans-serif; }
+.c8-qa-stock.is-out { color: #C0392B; }
+.c8-qa-link { color: #111; font: 600 12px/normal 'Montserrat', sans-serif; text-decoration: underline; }
+.c8-qa-close { position: absolute; top: 0; right: -10px; width: 40px; height: 40px; display: grid; place-items: center; border: 0; border-radius: 999px; background: none; }
+.c8-qa-close svg { width: 24px; height: 24px; fill: none; stroke: #111; stroke-width: 1.5; stroke-linecap: round; }
+.c8-qa-div { height: 1px; background: #E6E4E1; }
+.c8-qa-label { color: #8A8A8A; font: 600 11px/normal 'Montserrat', sans-serif; letter-spacing: .06em; }
+.c8-qa-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.c8-qa-chip { height: 32px; padding: 0 16px; border: 0; border-radius: 999px; background: #F3F2F0; color: #444; font: 500 13px/normal 'Montserrat', sans-serif; }
+.c8-qa-chip.is-on { background: var(--c8-acc); color: #fff; }
+.c8-qa-chip:disabled { color: #A8A6A3; text-decoration: line-through; }
+.c8-qa-qty { display: flex; align-items: center; gap: 12px; }
+.c8-qa-qty > span { flex: 1 1 0; color: #111; font: 500 14px/normal 'Montserrat', sans-serif; }
+.c8-qa-qty > b { min-width: 12px; text-align: center; color: #111; font: 700 16px/normal 'Montserrat', sans-serif; }
+.c8-qa-qbtn { width: 40px; height: 40px; display: grid; place-items: center; border: 1.5px solid #E6E4E1; border-radius: 999px; background: #fff; color: #111; }
+.c8-qa-qbtn svg { width: 24px; height: 24px; }
+.c8-qa-qbtn:disabled { color: #A8A6A3; }
+.c8-qa-add { height: 52px !important; margin: 0 !important; font: 600 15px/normal 'Montserrat', sans-serif !important; letter-spacing: .08em !important; text-transform: uppercase; }
+:root[data-theme="dark"] .c8-qa-name, :root[data-theme="dark"] .c8-qa-price, :root[data-theme="dark"] .c8-qa-link, :root[data-theme="dark"] .c8-qa-qty > span, :root[data-theme="dark"] .c8-qa-qty > b { color: #F5F5F5; }
+:root[data-theme="dark"] .c8-qa-qbtn { background: transparent; border-color: #3A3A3A; color: #F5F5F5; }
+:root[data-theme="dark"] .c8-qa-div { background: #2A2A2A; }
+:root[data-theme="dark"] .c8-qa-close svg { stroke: #F5F5F5; }
+/* Thẻ đã có trong giỏ (Figma 53:39570): thanh đen bo tròn cao 40 ở đáy ảnh, cách mép 8: [thùng rác | −] · số · [+] màu trắng */
+.c8-qty-step { position: absolute !important; z-index: 3; left: 8px !important; right: 8px !important; bottom: 8px !important; top: auto !important; width: auto !important; height: 40px !important; display: flex !important; align-items: center; justify-content: space-between; gap: 0 !important; padding: 0 !important; border-radius: 999px !important; background: var(--c8-acc) !important; box-shadow: none !important; }
+.c8-qty-step button { width: 40px !important; height: 40px !important; display: grid; place-items: center; border: 0 !important; border-radius: 999px !important; background: none !important; color: #fff !important; box-shadow: none !important; }
+.c8-qty-step button svg { width: 20px !important; height: 20px !important; stroke: #fff !important; }
+.c8-qty-step b { color: #fff !important; font: 700 14px/normal 'Montserrat', sans-serif !important; }
+.c8-qa-sheet .sheet-handle { flex: none !important; width: 36px !important; height: 4px !important; min-height: 4px !important; max-height: 4px; padding: 0 !important; border: 0 !important; }
+.c8-qa-sheet .sheet-handle::before, .c8-qa-sheet .sheet-handle::after { display: none !important; }
+
+/* v2.4.0 — Chi tiết sản phẩm (Figma 53:29831) */
+.pd86 .pd-brand, .pd-brand { font: 500 15px/normal 'Montserrat', sans-serif !important; letter-spacing: .1em !important; color: #8A8A8A !important; text-transform: uppercase; }
+.pd86 .pd-name, .pd-name { font: 500 24px/31px 'Montserrat', sans-serif !important; color: #111 !important; letter-spacing: 0 !important; text-transform: none !important; }
+.pd86 .pd-price .px-sale, .pd-price .px-sale { font: 600 26px/normal 'Montserrat', sans-serif !important; }
+.pd86 .pd-earn, .pd-earn { gap: 8px !important; margin: 12px 0 0 !important; font: 600 14px/normal 'Montserrat', sans-serif !important; color: #111 !important; }
+.pd86 .pd-earn-c8, .pd-earn-c8 { width: 22px !important; height: 22px !important; border-radius: 4px !important; font: 800 8px/1 'Montserrat', sans-serif !important; }
+.pd-earn u { font-weight: 600 !important; text-underline-offset: 3px; }
+.c8-pd-pick { display: flex; flex-direction: column; gap: 20px; padding-top: 24px; }
+.c8-pd-pick[hidden] { display: none; }
+.c8-pick { display: flex; flex-direction: column; gap: 12px; }
+.c8-pick-label { display: flex; gap: 8px; align-items: center; font: 500 13px/normal 'Montserrat', sans-serif; color: #8A8A8A; }
+.c8-pick-label b { font-weight: 600; color: #111; letter-spacing: .06em; }
+.c8-swatches { display: flex; gap: 6px; flex-wrap: wrap; }
+.c8-swatch { position: relative; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: none; display: grid; place-items: center; cursor: pointer; }
+.c8-swatch i { display: block; width: 32px; height: 32px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(17,17,17,.08); }
+.c8-swatch.is-on { box-shadow: inset 0 0 0 2px #111; }
+.c8-swatch.is-out i { opacity: .45; }
+.c8-swatch.is-out::after { content: ''; position: absolute; left: 50%; top: 6px; width: 1.5px; height: 28px; margin-left: -.75px; background: #8A8A8A; transform: rotate(-45deg); }
+.c8-qa-sub { color: #444; font: 500 13px/normal 'Montserrat', sans-serif; }
+.c8-buy-sheet .c8-pick-label b { font-size: 11px; color: #8A8A8A; letter-spacing: .06em; }
+.c8-buy-sheet .c8-pick-label span { color: #111; font-weight: 600; }
+.c8-buy-sheet .c8-pd-pick, .c8-buy-sheet .c8-pick { gap: 12px; }
+.c8-qa-pair { display: flex; gap: 12px; }
+.c8-qa-pair .btn { flex: 1 1 0; height: 52px !important; margin: 0 !important; font: 600 15px/normal 'Montserrat', sans-serif !important; letter-spacing: .08em !important; text-transform: uppercase; }
+:root[data-theme="dark"] .c8-pick-label b, :root[data-theme="dark"] .c8-qa-sub { color: #F5F5F5; }
+:root[data-theme="dark"] .c8-swatch.is-on { box-shadow: inset 0 0 0 2px #F5F5F5; }
+/* PDP — dải Mô tả/Thành phần (Figma 53:29948): lề trên 32, nền #F3F2F0 pt26 pb28, tab rộng 140 SemiBold 15 +1.2, gạch 3; mô tả Regular 15/24 #4D4D4D thu gọn 3 dòng + mờ 40 */
+.pd86 .pd-tabs { margin-top: 32px !important; padding: 26px var(--page-px) 28px !important; background: #F3F2F0 !important; display: flex; flex-direction: column; gap: 22px; margin-left: calc(-1 * var(--page-px)) !important; margin-right: calc(-1 * var(--page-px)) !important; }
+.pd86 .pd-tabs-head { gap: 8px !important; padding: 0 !important; }
+.pd86 .pd-tabs-head button { width: 140px !important; flex: none !important; padding: 0 0 10px !important; border: 0 !important; border-bottom: 3px solid transparent !important; background: none !important; color: #9E9E9E !important; font: 600 15px/normal 'Montserrat', sans-serif !important; letter-spacing: .08em !important; text-transform: uppercase; }
+.pd86 .pd-tabs-head button.is-active { color: #111 !important; border-bottom-color: #111 !important; }
+.pd86 .pd-tab { padding: 0 !important; color: #4D4D4D; font: 400 15px/24px 'Montserrat', sans-serif; }
+.pd-desc-clamp { position: relative; max-height: 72px; overflow: hidden; }
+.pd-desc-clamp::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 40px; background: linear-gradient(to bottom, rgba(243,242,240,0), #F3F2F0); pointer-events: none; }
+.pd-desc-clamp.is-open { max-height: none; }
+.pd-desc-clamp.is-open::after { display: none; }
+.pd-desc-clamp * { font: inherit !important; color: inherit !important; margin-top: 0 !important; }
+.pd-more { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; height: 32px; margin-top: -10px; padding: 0 16px; border: 0; background: none; color: #111; font: 600 11px/normal 'Montserrat', sans-serif; letter-spacing: .08em; text-transform: uppercase; text-decoration: underline; text-underline-offset: 3px; }
+.pd-more svg { width: 16px; height: 16px; fill: none; stroke: #111; stroke-width: 1.5; stroke-linecap: round; transition: transform .2s; }
+.pd-more.is-open svg { transform: rotate(180deg); }
+/* Thường mua cùng — thẻ nhỏ 112 (Figma 53:29965): khối #F3F2F0 bo 12, p 8 8 10, ảnh 96, nút + đen 32 ở góc ảnh, brand 10/12 · tên 12/16 2 dòng · giá SemiBold 13 */
+.pd86 .pd-related, .pd-also .pd-related { display: flex !important; gap: 8px !important; padding: 0 var(--page-px) 4px !important; overflow-x: auto; scrollbar-width: none; }
+.pd-also .pd-related-card { flex: 0 0 112px !important; width: 112px !important; display: flex !important; flex-direction: column; gap: 8px !important; padding: 8px 8px 10px !important; border: 0 !important; border-radius: 12px !important; background: #F3F2F0 !important; box-shadow: none !important; text-decoration: none; }
+.pd-also .pd-related-visual { position: relative; height: 96px !important; width: 100% !important; aspect-ratio: auto !important; margin: 0 !important; padding: 0 !important; border-radius: 0 !important; background: none !important; overflow: visible !important; }
+.pd-also .pd-related-visual img { width: 100%; height: 96px; object-fit: contain; mix-blend-mode: multiply; }
+.pd-also .pd-related-add { position: absolute !important; right: 0 !important; bottom: 0 !important; width: 32px !important; height: 32px !important; display: grid !important; place-items: center; border: 0 !important; border-radius: 999px !important; background: var(--c8-acc) !important; color: #fff !important; }
+.pd-also .pd-related-add svg { width: 20px !important; height: 20px !important; stroke: #fff !important; }
+.pd-also .pd-related-brand { margin: 0 !important; color: #8A8A8A !important; font: 500 10px/12px 'Montserrat', sans-serif !important; letter-spacing: .04em !important; text-transform: uppercase; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pd-also .pd-related-name { margin: -4px 0 0 !important; height: 32px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; color: #111 !important; font: 500 12px/16px 'Montserrat', sans-serif !important; }
+.pd-also .pd-related-price { margin: -4px 0 0 !important; color: #111 !important; font: 600 13px/16px 'Montserrat', sans-serif !important; }
+.pd-also .pd-related-price * { font: inherit !important; }
+:root[data-theme="dark"] .pd86 .pd-tabs, :root[data-theme="dark"] .pd-also .pd-related-card { background: #1C1C1C !important; }
+:root[data-theme="dark"] .pd-desc-clamp::after { background: linear-gradient(to bottom, rgba(28,28,28,0), #1C1C1C); }
+:root[data-theme="dark"] .pd86 .pd-tabs-head button.is-active, :root[data-theme="dark"] .pd-more, :root[data-theme="dark"] .pd-also .pd-related-name, :root[data-theme="dark"] .pd-also .pd-related-price { color: #F5F5F5 !important; }
+.pd86 .pd-price, .pd-price { margin-top: 22px !important; }
+.pd86 .pd-tab > *, .pd86 .pd-tab .pd-fold-body, .pd86 .pd-tab .pd-fold-body > * { padding-left: 0 !important; padding-right: 0 !important; padding-top: 0 !important; margin-left: 0 !important; }
+.pd-also .pd-also-head { padding: 0 var(--page-px) !important; margin: 0 0 16px !important; }
+.pd86 .pd-promo-copy strong { text-decoration: underline; text-underline-offset: 3px; }
+/* PDP thanh dưới (Figma): THÊM VÀO GIỎ 190 · MUA NGAY 150, cách 12 */
+.shop-buybar .shop-buybar-cart { flex: 190 1 0 !important; }
+.shop-buybar .shop-buybar-buy { flex: 150 1 0 !important; }
+.device:has(.pd86) .shop-buybar .shop-buybar-cart { flex: 190 1 0 !important; }
+.device:has(.pd86) .shop-buybar .shop-buybar-buy { flex: 150 1 0 !important; }
+/* PDP · Thành phần (Figma 53:39620 / 53:40811) */
+.pd86 #productKeyIngredients { display: block !important; border: 0 !important; background: none !important; padding: 0 !important; }
+.pd86 #productKeyIngredients .pd-active { padding: 12px 0 !important; margin: 0 !important; border: 0 !important; border-bottom: 1px solid #E6E4E1 !important; border-radius: 0 !important; background: none !important; }
+.pd86 #productKeyIngredients .pd-active-name { color: #111 !important; font: 600 13px/normal 'Montserrat', sans-serif !important; }
+.pd86 #productKeyIngredients .pd-active-fn { margin-top: 2px !important; color: #444 !important; font: 400 11px/normal 'Montserrat', sans-serif !important; }
+.pd86 #productIngredientsLink { display: none !important; }
+.pd-ing-full { padding: 20px 0 4px; }
+.pd-ing-full b { display: block; margin-bottom: 8px; color: #111; font: 600 13px/normal 'Montserrat', sans-serif; letter-spacing: .08em; }
+.pd-ing-full p { margin: 0; color: #4D4D4D; font: 400 13px/20px 'Montserrat', sans-serif; }
+.pd-ing-toggle { margin-top: 12px !important; }
+.pd-ing-toggle.is-open svg { transform: rotate(180deg); }
+/* Tình trạng tại cửa hàng (Figma 53:30141): ảnh 52 nền #F3F2F0 không viền */
+.c8-sa-thumb { width: 52px !important; height: 52px !important; border: 0 !important; border-radius: 8px !important; background: #F3F2F0 !important; }
+.c8-sa-thumb img { mix-blend-mode: multiply; }
+/* Giỏ hàng (Figma 53:30188): hàng "Sản phẩm (n)" Bold 15 + SỬA SemiBold 11 gạch chân; rail Gợi ý cho bạn */
+.c8-cart-head { display: flex; align-items: center; justify-content: space-between; padding: 20px 0 8px; }
+.c8-cart-head[hidden] { display: none; }
+.c8-cart-head strong { color: #111; font: 700 15px/normal 'Montserrat', sans-serif; }
+.c8-cart-head .co-link { padding: 0; border: 0; background: none; color: #111; font: 600 11px/normal 'Montserrat', sans-serif; letter-spacing: .08em; text-transform: uppercase; text-decoration: underline; text-underline-offset: 3px; }
+.c8-cart-suggest { margin: 24px calc(-1 * var(--page-px)) 0 !important; padding: 0 !important; border: 0 !important; }
+.c8-cart-suggest .pd-also-head { display: block; padding: 0 var(--page-px) !important; margin: 0 0 12px !important; }
+.c8-cart-suggest .pd-also-head h2 { margin: 0; color: #111; font: 700 15px/normal 'Montserrat', sans-serif !important; text-transform: none !important; letter-spacing: 0 !important; }
+:root[data-theme="dark"] .c8-cart-head strong, :root[data-theme="dark"] .c8-cart-head .co-link, :root[data-theme="dark"] .c8-cart-suggest .pd-also-head h2 { color: #F5F5F5; }
+#cartList .shop-line { align-items: flex-start !important; }
+#cartList .shop-line .shop-check { align-self: flex-start !important; margin-top: 27px !important; }
+#cartList .shop-line:first-child { padding-top: 14px !important; }
+
+/* v2.4.0 — Thanh toán mỹ phẩm (Figma 53:30328): mục pt/pb 20, tiêu đề Bold 15, kẻ mảnh #E6E4E1 giữa các mục (lề 16) */
+.device:has(#coItems) .co-section { padding: 20px var(--page-px) !important; border-bottom: 1px solid #E6E4E1 !important; margin: 0 !important; }
+.device:has(#coItems) .co-title { font: 700 15px/normal 'Montserrat', sans-serif !important; text-transform: none !important; letter-spacing: 0 !important; color: #111 !important; }
+.device:has(#coItems) .co-head { margin: 0 0 12px !important; }
+.device:has(#coItems) #coEditItems { font: 600 11px/normal 'Montserrat', sans-serif !important; letter-spacing: .08em; text-transform: uppercase; text-decoration: underline; text-underline-offset: 3px; color: #111 !important; }
+.c8-co-item { display: flex !important; align-items: center !important; gap: 12px !important; padding: 0 !important; margin: 0 0 12px !important; border: 0 !important; }
+.c8-co-item:last-child { margin-bottom: 0 !important; }
+.c8-co-item .shop-thumb { width: 52px !important; height: 52px !important; border-radius: 8px !important; background: #F3F2F0 !important; border: 0 !important; }
+.c8-co-item .shop-thumb img { mix-blend-mode: multiply; object-fit: contain; }
+.c8-co-item .shop-co-item-main { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.c8-co-item .shop-co-item-main strong { font: 500 12px/normal 'Montserrat', sans-serif !important; color: #111 !important; }
+.c8-co-item .shop-co-item-main span { font: 400 11px/normal 'Montserrat', sans-serif !important; color: #8A8A8A !important; }
+.c8-co-item .shop-co-item-price strong { font: 700 13px/normal 'Montserrat', sans-serif !important; color: #111 !important; white-space: nowrap; }
+#coAddress, #coShipRow, .c8-pay-row { display: flex !important; align-items: center !important; gap: 12px !important; width: 100%; min-height: 0 !important; margin: 0 !important; padding: 14px !important; border: 0 !important; border-radius: 8px !important; background: #F3F2F0 !important; box-shadow: none !important; text-align: left; }
+#coAddress .shop-addr-pin svg, .c8-co-ic svg { width: 20px !important; height: 20px !important; fill: none; stroke: #111; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.c8-co-ic { flex: none; display: grid; place-items: center; width: 20px; height: 20px; }
+#coAddress .co-row-copy, #coShipRow .co-row-copy, .c8-pay-row .co-row-copy { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+#coAddress .co-row-copy strong, #coShipRow .co-row-copy strong, .c8-pay-row .co-row-copy strong { font: 600 13px/normal 'Montserrat', sans-serif !important; color: #111 !important; }
+#coAddress .co-row-copy strong .shop-muted { color: #111 !important; font-weight: 600 !important; }
+#coAddress .co-row-copy > span, #coShipRow .co-row-copy > span, .c8-pay-row .co-row-copy > span { font: 400 12px/normal 'Montserrat', sans-serif !important; color: #444 !important; }
+#coShipRow .co-amount { font: 600 13px/normal 'Montserrat', sans-serif !important; color: #111 !important; white-space: nowrap; }
+.device:has(#coItems) .co-row-chevron { width: 18px !important; height: 18px !important; flex: none; stroke: #111; stroke-width: 1.5; fill: none; }
+#coCarrierLabel { margin: 12px 0 !important; font: 600 13px/normal 'Montserrat', sans-serif !important; color: #444 !important; text-transform: none !important; letter-spacing: 0 !important; }
+#coShipRow { margin-top: 0 !important; }
+.device:has(#coItems) #coAddress + #coCarrierLabel { margin-top: 12px !important; }
+.c8-off-box { display: block !important; padding: 16px 16px 0 !important; border-radius: 12px !important; background: #F3F2F0 !important; }
+.c8-off-list { display: flex; flex-direction: column; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid #E6E4E1; }
+.c8-off-row { display: flex; align-items: center; gap: 10px; color: #111; font: 500 13px/normal 'Montserrat', sans-serif; }
+.c8-off-row > span:not(.promo-auto-badge):not(.c8-off-ic) { flex: 1 1 0; min-width: 0; }
+.c8-off-row strong { font: 600 13px/normal 'Montserrat', sans-serif; white-space: nowrap; }
+.c8-off-row.is-warn { color: #B24B1A; font-size: 12px; }
+.c8-off-row .promo-auto-badge { flex: none; padding: 3px 8px !important; border-radius: 999px !important; background: var(--c8-acc) !important; color: #fff !important; font: 700 10px/normal 'Montserrat', sans-serif !important; }
+.c8-off-ic, .c8-off-pic { flex: none; display: grid; place-items: center; }
+.c8-off-ic svg { width: 20px; height: 20px; fill: none; stroke: #111; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.c8-off-open { display: flex; align-items: center; gap: 14px; width: 100%; height: 56px; padding: 16px 0; border: 0; background: none; color: #111; font: 500 15px/normal 'Montserrat', sans-serif; text-align: left; }
+.c8-off-open > span:nth-child(2) { flex: 1 1 0; }
+.c8-off-pic svg { width: 24px; height: 24px; fill: none; stroke: #111; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.c8-off-open .co-row-chevron { width: 20px !important; height: 20px !important; stroke: #8A8A8A !important; }
+.device:has(#coItems) #coNote { height: 120px !important; padding: 14px 16px !important; border: 0 !important; border-radius: 8px !important; background: #F3F2F0 !important; font: 400 15px/normal 'Montserrat', sans-serif !important; color: #111 !important; resize: none; }
+.device:has(#coItems) .c8-field-label { display: block; margin: 0 0 6px; color: #8A8A8A; font: 600 11px/normal 'Montserrat', sans-serif; letter-spacing: .1em; text-transform: uppercase; }
+.device:has(#coItems) .co-bill { display: flex !important; flex-direction: column; gap: 12px; }
+.device:has(#coItems) .co-bill-row { display: flex !important; margin: 0 !important; padding: 0 !important; font: 400 13px/normal 'Montserrat', sans-serif !important; color: #444 !important; }
+.device:has(#coItems) .co-bill-row span { flex: 1 1 0; }
+.device:has(#coItems) .co-bill-row strong { font: 600 13px/normal 'Montserrat', sans-serif !important; color: #111 !important; }
+.device:has(#coItems) .co-bill-row.is-total { padding-top: 12px !important; border-top: 1px solid #E6E4E1 !important; color: #111 !important; }
+.device:has(#coItems) .co-bill-row.is-total span { font: 700 14px/normal 'Montserrat', sans-serif !important; color: #111 !important; }
+.device:has(#coItems) .co-bill-row.is-total strong { font: 700 16px/normal 'Montserrat', sans-serif !important; }
+.device:has(#coItems) .co-bill-row.is-saved span { color: #8A8A8A !important; }
+.device:has(#coItems) #coPointsEarn { margin-top: 12px !important; font: 400 11px/normal 'Montserrat', sans-serif !important; color: #8A8A8A !important; }
+/* Thanh dưới: chỉ nút ĐẶT HÀNG L52 full (Figma), kẻ mảnh phía trên */
+.device:has(#coItems) .shop-bottombar { padding: 12px var(--page-px) 30px !important; background: #fff !important; border-top: 0 !important; box-shadow: inset 0 1px 0 #E6E4E1 !important; }
+.device:has(#coItems) .shop-bottombar-total { display: none !important; }
+.device:has(#coItems) .shop-bottombar #coPlace { flex: 1 1 auto !important; width: 100% !important; height: 52px !important; min-height: 52px !important; font: 600 15px/normal 'Montserrat', sans-serif !important; letter-spacing: .08em !important; }
+:root[data-theme="dark"] #coAddress, :root[data-theme="dark"] #coShipRow, :root[data-theme="dark"] .c8-pay-row, :root[data-theme="dark"] .c8-off-box, :root[data-theme="dark"] .device:has(#coItems) #coNote { background: #1C1C1C !important; }
+:root[data-theme="dark"] .c8-off-row, :root[data-theme="dark"] .c8-off-open, :root[data-theme="dark"] .device:has(#coItems) .co-title, :root[data-theme="dark"] .c8-co-item .shop-co-item-main strong, :root[data-theme="dark"] .c8-co-item .shop-co-item-price strong, :root[data-theme="dark"] #coAddress .co-row-copy strong, :root[data-theme="dark"] #coShipRow .co-row-copy strong, :root[data-theme="dark"] .c8-pay-row .co-row-copy strong { color: #F5F5F5 !important; }
+:root[data-theme="dark"] .c8-off-ic svg, :root[data-theme="dark"] .c8-off-pic svg, :root[data-theme="dark"] .c8-co-ic svg, :root[data-theme="dark"] #coAddress .shop-addr-pin svg { stroke: #F5F5F5; }
+:root[data-theme="dark"] .device:has(#coItems) .shop-bottombar { background: #111 !important; }
+#coCarriers, #coShopVoucher[hidden] { display: none !important; }
+.device:has(#coItems) .cafe-flow-content { gap: 0 !important; background: #fff !important; padding-left: 0 !important; padding-right: 0 !important; }
+.device:has(#coItems) .co-section { position: relative; border-bottom: 0 !important; background: #fff !important; }
+.device:has(#coItems) .co-section::after { content: ''; position: absolute; left: var(--page-px); right: var(--page-px); bottom: 0; height: 1px; background: #E6E4E1; }
+.device:has(#coItems) #coAddress .shop-addr-pin { flex: none; width: 20px; height: 20px; display: grid; place-items: center; }
+:root[data-theme="dark"] .device:has(#coItems) .cafe-flow-content, :root[data-theme="dark"] .device:has(#coItems) .co-section { background: #111 !important; }
+:root[data-theme="dark"] .device:has(#coItems) .co-section::after { background: #2A2A2A; }
+#coShopVoucher { display: none !important; }
+
+/* v2.4.0 — Bottom sheet chung (Figma): tay nắm 36×4 #E6E4E1, tiêu đề Bold 20 chữ thường, nút đóng X 40 không nền, kẻ mảnh dưới đầu sheet */
+.sheet .sheet-title { font: 700 20px/normal 'Montserrat', sans-serif !important; letter-spacing: 0 !important; text-transform: none !important; color: #111 !important; }
+.sheet .sheet-close { width: 40px !important; height: 40px !important; border: 0 !important; border-radius: 999px !important; background: none !important; box-shadow: none !important; }
+.sheet .sheet-close svg { width: 24px !important; height: 24px !important; stroke: #111 !important; stroke-width: 1.5 !important; }
+.co-sheet .sheet-header { padding: 8px 0 12px !important; margin-bottom: 16px !important; border-bottom: 1px solid #E6E4E1 !important; }
+:root[data-theme="dark"] .sheet .sheet-title { color: #F5F5F5 !important; }
+:root[data-theme="dark"] .sheet .sheet-close svg { stroke: #F5F5F5 !important; }
+/* Thẻ lựa chọn trong sheet (vận chuyển, phương thức thanh toán) */
+.c8-opt-list { display: flex; flex-direction: column; gap: 12px; }
+.c8-opt.co-opt { display: flex !important; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 12px 16px !important; border: 1px solid #E6E4E1 !important; border-radius: 8px !important; background: #fff !important; text-align: left; box-shadow: none !important; }
+.c8-opt.co-opt.is-on { border: 1.5px solid #111 !important; }
+.c8-opt.co-opt:disabled { opacity: .5; }
+.c8-opt .co-radio { flex: none; width: 20px; height: 20px; border: 1.5px solid #111; border-radius: 50%; box-sizing: border-box; background: #fff; }
+.c8-opt.is-on .co-radio { border: 6px solid var(--c8-acc); }
+.c8-opt .co-opt-ic { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 6px; background: #F3F2F0; }
+.c8-opt .co-opt-ic svg { width: 18px; height: 18px; fill: none; stroke: #111; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.c8-opt .co-opt-copy { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.c8-opt .co-opt-copy strong { color: #111; font: 600 14px/normal 'Montserrat', sans-serif; }
+.c8-opt .co-opt-copy span { color: #8A8A8A; font: 400 12px/normal 'Montserrat', sans-serif; }
+.c8-opt .co-opt-price { color: #111; font: 600 14px/normal 'Montserrat', sans-serif; white-space: nowrap; }
+:root[data-theme="dark"] .c8-opt.co-opt { background: #161616 !important; border-color: #2A2A2A !important; }
+:root[data-theme="dark"] .c8-opt.co-opt.is-on { border-color: #F5F5F5 !important; }
+:root[data-theme="dark"] .c8-opt .co-opt-copy strong, :root[data-theme="dark"] .c8-opt .co-opt-price { color: #F5F5F5; }
+:root[data-theme="dark"] .c8-opt .co-opt-ic { background: #222; }
+:root[data-theme="dark"] .c8-opt .co-opt-ic svg { stroke: #F5F5F5; }
+/* Form địa chỉ */
+.c8-addr-form { display: flex; flex-direction: column; gap: 14px; }
+.c8-addr-form .field { margin: 0 !important; display: flex; flex-direction: column; gap: 6px; }
+.c8-addr-2 { display: flex; gap: 10px; }
+.c8-addr-2 .field { flex: 1 1 0; min-width: 0; }
+.c8-addr-form .field-label { color: #8A8A8A !important; font: 600 11px/normal 'Montserrat', sans-serif !important; letter-spacing: .1em !important; text-transform: uppercase; }
+.c8-addr-form .field-input { height: 52px !important; padding: 0 16px !important; border: 0 !important; border-radius: 8px !important; background: #F3F2F0 !important; color: #111 !important; font: 400 15px/normal 'Montserrat', sans-serif !important; -webkit-appearance: none; appearance: none; }
+.c8-addr-form .field-input:focus { outline: 0; box-shadow: inset 0 0 0 1.5px #111 !important; }
+.c8-sel { position: relative; }
+.c8-sel .c8-sel-chev { position: absolute; right: 16px; bottom: 16px; width: 20px; height: 20px; fill: none; stroke: #111; stroke-width: 1.5; stroke-linecap: round; pointer-events: none; }
+.c8-addr-default { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: #111; font: 500 13px/normal 'Montserrat', sans-serif; }
+
+/* v2.4.0 — promo/CouponCard (Figma 53:34319) */
+.c8-cp { position: relative; display: flex; align-items: stretch; width: 100%; min-height: 83px; border-radius: 8px; background: #F3F2F0; overflow: hidden; text-align: left; }
+.c8-cp-stub { flex: none; width: 96px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: var(--c8-acc); color: #fff; white-space: nowrap; }
+.c8-cp-stub b { font: 800 26px/normal 'Montserrat', sans-serif; }
+.c8-cp-stub small { font: 600 10px/normal 'Montserrat', sans-serif; letter-spacing: .12em; text-transform: uppercase; opacity: .72; }
+.c8-cp-body { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 4px; padding: 12px 14px 12px 18px; }
+.c8-cp-body > strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #111; font: 600 14px/normal 'Montserrat', sans-serif; }
+.c8-cp-desc { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; color: #444; font: 400 12px/16px 'Montserrat', sans-serif; }
+.c8-cp-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 6px; color: #444; font: 600 10px/normal 'Montserrat', sans-serif; letter-spacing: .08em; text-transform: uppercase; }
+.c8-cp-act { flex: none; height: 32px; padding: 0 16px; border: 1.5px solid #111; border-radius: 999px; background: #fff; color: #111; font: 600 11px/normal 'Montserrat', sans-serif; letter-spacing: .08em; text-transform: uppercase; }
+.c8-cp-act:disabled { border-color: #E6E4E1; color: #A8A6A3; }
+.c8-cp-badge { align-self: flex-start; margin-bottom: 2px; padding: 3px 8px; border-radius: 999px; background: var(--c8-acc); color: #fff; font: 600 10px/normal 'Montserrat', sans-serif; font-style: normal; }
+.c8-cp-notch { position: absolute; left: 89px; width: 14px; height: 14px; border-radius: 50%; background: var(--c8-page-bg, #fff); }
+.c8-cp-notch.is-top { top: -7px; } .c8-cp-notch.is-bot { bottom: -7px; }
+.c8-cp.is-muted .c8-cp-stub { background: #E6E4E1; color: #A8A6A3; }
+.c8-cp.is-muted .c8-cp-stub small { opacity: 1; }
+.c8-cp.is-muted .c8-cp-body > strong { color: #444; }
+.c8-cp.is-muted .c8-cp-desc, .c8-cp.is-muted .c8-cp-meta { color: #8A8A8A; }
+:root[data-theme="dark"] .c8-cp { background: #1C1C1C; }
+:root[data-theme="dark"] .c8-cp-body > strong { color: #F5F5F5; }
+:root[data-theme="dark"] .c8-cp-desc, :root[data-theme="dark"] .c8-cp-meta { color: #B5B3AF; }
+:root[data-theme="dark"] .c8-cp-notch { background: #111; }
+:root[data-theme="dark"] .c8-cp-stub { background: linear-gradient(135deg, #D9D9D9, #8C8C8C); color: #111; }
+/* Sheet Ưu đãi (Figma 53:35383) */
+.c8-sheet-sub { margin: 4px 0 0; color: #444; font: 400 13px/17px 'Montserrat', sans-serif; }
+.c8-sheet-sub[hidden] { display: none; }
+.c8-vs { display: flex; flex-direction: column; }
+.c8-vs-sec { display: flex; flex-direction: column; gap: 10px; padding: 16px 0; border-bottom: 1px solid #E6E4E1; }
+.c8-vs-sec:first-child { padding-top: 0; border-bottom: 0; }
+.c8-vs-sec:last-child { border-bottom: 0; }
+.c8-vs-label { color: #8A8A8A; font: 600 11px/normal 'Montserrat', sans-serif; letter-spacing: .06em; text-transform: uppercase; }
+.c8-vs-code { display: flex; align-items: center; height: 52px; padding: 0 16px; border-radius: 8px; background: #F3F2F0; }
+.c8-vs-code .field-input { flex: 1 1 0; min-width: 0; height: 52px !important; padding: 0 !important; border: 0 !important; background: none !important; font: 400 15px/normal 'Montserrat', sans-serif !important; color: #111 !important; text-transform: uppercase; }
+.c8-vs-code .field-input::placeholder { text-transform: none; color: #8A8A8A; }
+.c8-vs-code button { flex: none; padding: 0; border: 0; background: none; color: #111; font: 600 11px/normal 'Montserrat', sans-serif; letter-spacing: .08em; text-transform: uppercase; }
+.c8-vs-auto { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 8px; background: #F3F2F0; color: #111; font: 500 12px/normal 'Montserrat', sans-serif; }
+.c8-vs-auto > span:nth-child(2) { flex: 1 1 0; min-width: 0; }
+.c8-vs-auto strong { font: 600 12px/normal 'Montserrat', sans-serif; white-space: nowrap; }
+.c8-vs-auto .promo-auto-badge { padding: 3px 8px !important; border-radius: 999px !important; background: var(--c8-acc) !important; color: #fff !important; font: 700 10px/normal 'Montserrat', sans-serif !important; }
+.c8-vs-pick { display: flex; align-items: center; gap: 12px; width: 100%; padding: 0; border: 0; background: none; text-align: left; }
+.c8-vs-pick:disabled { cursor: default; }
+.c8-vs-radio { flex: none; width: 20px; height: 20px; border: 1.5px solid #111; border-radius: 50%; box-sizing: border-box; background: #fff; }
+.c8-vs-pick.is-on .c8-vs-radio { border: 6px solid var(--c8-acc); }
+.c8-vs-pick:disabled .c8-vs-radio { border-color: #E6E4E1; }
+.c8-vs-pick .c8-cp { flex: 1 1 0; min-width: 0; }
+.c8-vs-pts { display: flex; align-items: center; gap: 8px; padding: 14px 16px; border-radius: 12px; background: #F3F2F0; }
+.c8-vs-pts > span { flex: 1 1 0; display: flex; flex-direction: column; gap: 2px; color: #8A8A8A; font: 400 11px/normal 'Montserrat', sans-serif; }
+.c8-vs-pts b { font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+.c8-vs-pts strong { color: #111; font: 800 24px/normal 'Montserrat', sans-serif; }
+.c8-vs-note { margin: 0; color: #8A8A8A; font: 400 11px/16px 'Montserrat', sans-serif; }
+.c8-vs-note.is-warn { color: #B24B1A; }
+.c8-vs-foot { display: flex; align-items: center; gap: 12px; width: 100%; }
+.c8-vs-foot > span { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; }
+.c8-vs-foot small { color: #8A8A8A; font: 400 11px/normal 'Montserrat', sans-serif; }
+.c8-vs-foot b { color: #111; font: 700 17px/21px 'Montserrat', sans-serif; }
+.c8-vs-foot em { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #8A8A8A; font: 400 11px/normal 'Montserrat', sans-serif; font-style: normal; }
+.c8-vs-foot .btn { flex: none; width: 138px; height: 52px !important; margin: 0 !important; }
+:root[data-theme="dark"] .c8-vs-code, :root[data-theme="dark"] .c8-vs-auto, :root[data-theme="dark"] .c8-vs-pts { background: #1C1C1C; }
+:root[data-theme="dark"] .c8-vs-pts strong, :root[data-theme="dark"] .c8-vs-foot b, :root[data-theme="dark"] .c8-vs-auto { color: #F5F5F5; }
+.sheet-header:has(.c8-sheet-sub:not([hidden])) { flex-wrap: wrap; align-items: flex-start; row-gap: 0; }
+.sheet-header:has(.c8-sheet-sub:not([hidden])) .sheet-title { flex: 1 1 0; min-width: 0; }
+.sheet-header .c8-sheet-sub { order: 3; flex: 0 0 100%; padding-right: 48px; }
+.device:has(#coItems) #coShopVoucher.co-row-btn, .device #coShopVoucher { display: none !important; }
+
+/* v2.4.0 — Đặt nước · Xác nhận đơn (Figma 53:31016): dùng chung bố cục với Thanh toán mỹ phẩm */
+.device:has(#reviewList) .co-section { padding: 20px var(--page-px) !important; border-bottom: 1px solid #E6E4E1 !important; margin: 0 !important; }
+.device:has(#reviewList) .co-title { font: 700 15px/normal 'Montserrat', sans-serif !important; text-transform: none !important; letter-spacing: 0 !important; color: #111 !important; }
+.device:has(#reviewList) .co-head { margin: 0 0 12px !important; }
+.device:has(#reviewList) .co-row-chevron { width: 18px !important; height: 18px !important; flex: none; stroke: #111; stroke-width: 1.5; fill: none; }
+.device:has(#reviewList) .c8-field-label { display: block; margin: 0 0 6px; color: #8A8A8A; font: 600 11px/normal 'Montserrat', sans-serif; letter-spacing: .1em; text-transform: uppercase; }
+.device:has(#reviewList) .co-bill { display: flex !important; flex-direction: column; gap: 12px; }
+.device:has(#reviewList) .co-bill-row { display: flex !important; margin: 0 !important; padding: 0 !important; font: 400 13px/normal 'Montserrat', sans-serif !important; color: #444 !important; }
+.device:has(#reviewList) .co-bill-row span { flex: 1 1 0; }
+.device:has(#reviewList) .co-bill-row strong { font: 600 13px/normal 'Montserrat', sans-serif !important; color: #111 !important; }
+.device:has(#reviewList) .co-bill-row.is-total { padding-top: 12px !important; border-top: 1px solid #E6E4E1 !important; color: #111 !important; }
+.device:has(#reviewList) .co-bill-row.is-total span { font: 700 14px/normal 'Montserrat', sans-serif !important; color: #111 !important; }
+.device:has(#reviewList) .co-bill-row.is-total strong { font: 700 16px/normal 'Montserrat', sans-serif !important; }
+.device:has(#reviewList) .co-bill-row.is-saved span { color: #8A8A8A !important; }
+.device:has(#reviewList) #billPoints { margin-top: 12px !important; font: 400 11px/normal 'Montserrat', sans-serif !important; color: #8A8A8A !important; }
+.device:has(#reviewList) .shop-bottombar { padding: 12px var(--page-px) 30px !important; background: #fff !important; border-top: 0 !important; box-shadow: inset 0 1px 0 #E6E4E1 !important; }
+.device:has(#reviewList) .shop-bottombar-total { display: none !important; }
+.device:has(#reviewList) .shop-bottombar #placeOrderButton { flex: 1 1 auto !important; width: 100% !important; height: 52px !important; min-height: 52px !important; font: 600 15px/normal 'Montserrat', sans-serif !important; letter-spacing: .08em !important; }
+:root[data-theme="dark"] .device:has(#reviewList) .shop-bottombar { background: #111 !important; }
+.device:has(#reviewList) .cafe-flow-content { gap: 0 !important; background: #fff !important; padding-left: 0 !important; padding-right: 0 !important; }
+.device:has(#reviewList) .co-section { position: relative; border-bottom: 0 !important; background: #fff !important; }
+.device:has(#reviewList) .co-section::after { content: ''; position: absolute; left: var(--page-px); right: var(--page-px); bottom: 0; height: 1px; background: #E6E4E1; }
+:root[data-theme="dark"] .device:has(#reviewList) .cafe-flow-content, :root[data-theme="dark"] .device:has(#reviewList) .co-section { background: #111 !important; }
+:root[data-theme="dark"] .device:has(#reviewList) .co-section::after { background: #2A2A2A; }
+.device:has(#reviewList) .c8-field-label.c8-call-label { display: block; margin: 16px 0 8px !important; color: #8A8A8A; font: 600 11px/normal 'Montserrat', sans-serif; letter-spacing: .1em; text-transform: uppercase; }
+.device:has(#reviewList) .c8-call-input { height: 52px !important; padding: 0 16px !important; border: 0 !important; border-radius: 8px !important; background: #F3F2F0 !important; font: 400 15px/normal 'Montserrat', sans-serif !important; color: #111 !important; }
+.c8-call-hint { margin: 8px 0 0; color: #8A8A8A; font: 400 11px/normal 'Montserrat', sans-serif; }
+.device:has(#reviewList) #pickupNote:empty { display: none !important; }
+.device:has(#reviewList) #voucherBtn, .device:has(#reviewList) .cafe-remove-line { display: none !important; }
+.device:has(#reviewList) #reviewMenuLink2 { font: 600 13px/normal 'Montserrat', sans-serif !important; color: #111 !important; text-decoration: none !important; text-transform: none !important; letter-spacing: 0 !important; }
+.c8-ring-step { display: flex !important; align-items: center; gap: 8px; padding: 0 !important; border: 0 !important; background: none !important; }
+.c8-ring-step button { width: 32px !important; height: 32px !important; display: grid; place-items: center; padding: 0 !important; border: 1.5px solid #111 !important; border-radius: 999px !important; background: #fff !important; }
+.c8-ring-step button svg { width: 16px !important; height: 16px !important; stroke: #111 !important; stroke-width: 1.5 !important; fill: none; }
+.c8-ring-step output { min-width: 14px; text-align: center; font: 600 14px/normal 'Montserrat', sans-serif; color: #111; }
+.c8-off-row.is-hint { color: #444; font-size: 12px; }
+.c8-pay-opts { display: flex; flex-direction: column; gap: 12px; }
+#paySheet .co-demo-toggle { display: none !important; }
+.c8-vs-list { display: flex; flex-direction: column; gap: 10px; }
+.c8-vs-sec[hidden] { display: none !important; }
+:root[data-theme="dark"] .device:has(#reviewList) .c8-call-input { background: #1C1C1C !important; color: #F5F5F5 !important; }
+:root[data-theme="dark"] .c8-ring-step button { background: #111 !important; border-color: #F5F5F5 !important; }
+:root[data-theme="dark"] .c8-ring-step button svg { stroke: #F5F5F5 !important; }
+:root[data-theme="dark"] .c8-ring-step output { color: #F5F5F5; }
+.co-bill-row[hidden], .device .co-bill-row[hidden] { display: none !important; }
+.c8-vs .co-code-msg:empty, .c8-vs .co-code-msg[hidden] { display: none !important; }
+.c8-vs .co-code-msg { margin: 0 !important; font: 400 12px/normal "Montserrat", sans-serif !important; }
