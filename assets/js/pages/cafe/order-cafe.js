@@ -62,12 +62,10 @@
     var controls;
     if (!item.available) {
       controls = '<span class="cafe-item-soldout">Tạm hết</span>';
-    } else if (qty > 0 && document.querySelector('.c8-menu-list')) {
-      /* v2.1.0 — Figma: món đã có trong giỏ hiện nhãn "x1" cạnh nút + (bớt món trong giỏ). */
-      controls = '<span class="c8-qty-pill" aria-label="Đã có ' + qty + ' trong giỏ">x' + qty + '</span><button type="button" class="cafe-item-add" data-plus aria-label="Thêm ' + esc(item.name) + '">' + ICON_PLUS + '</button>';
     } else if (qty > 0) {
-      controls = '<div class="cafe-stepper cafe-item-stepper" role="group" aria-label="Số lượng ' + esc(item.name) + '">' +
-        '<button type="button" data-minus aria-label="' + (qty === 1 ? 'Xóa ' : 'Bớt một ') + esc(item.name) + '">' + (qty === 1 ? ICON_TRASH : ICON_MINUS) + '</button>' +
+      /* v2.4.3 — Figma 53:30709: món đã có trong giỏ hiện bộ đếm "− n +" (2 nút tròn viền), bớt về 0 thì bỏ khỏi giỏ. Thay nhãn "x1" cũ (mất nút bớt). */
+      controls = '<div class="cafe-stepper cafe-item-stepper c8-ring-step" role="group" aria-label="Số lượng ' + esc(item.name) + '">' +
+        '<button type="button" data-minus aria-label="' + (qty === 1 ? 'Xóa ' : 'Bớt một ') + esc(item.name) + '">' + ICON_MINUS + '</button>' +
         '<output aria-live="polite">' + qty + '</output>' +
         '<button type="button" data-plus aria-label="Thêm một ' + esc(item.name) + '">' + ICON_PLUS + '</button></div>';
     } else {

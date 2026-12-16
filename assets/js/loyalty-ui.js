@@ -153,58 +153,96 @@
     return out;
   }
 
+  /* v2.4.3 — Lịch sử điểm theo Figma 53:32544: tổng kết (Đã tích · Đã đổi · Giao dịch), chip lọc, nhóm theo tháng,
+     hàng: icon tròn 40 nền #F3F2F0 (Lucide 1.5) · tên Medium 14 · "dd/mm · hh:mm · nơi" 11 xám · điểm Bold 15 + số tiền 11.
+     Dòng "Lên hạng …" (0 điểm) suy ra từ điểm tích luỹ vượt mốc hạng. */
+  var PH_IC = {
+    bag: '<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18M16 10a4 4 0 0 1-8 0"/>',
+    cafe: '<path d="M10 2v2M14 2v2M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1M6 2v2"/>',
+    ticket: '<path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2M13 17v2M13 11v2"/>',
+    award: '<path d="m15.48 12.89 1.52 8.55a.5.5 0 0 1-.81.47l-3.59-2.69a1 1 0 0 0-1.19 0l-3.6 2.69a.5.5 0 0 1-.8-.47l1.51-8.55"/><circle cx="12" cy="8" r="6"/>',
+    clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+    undo: '<path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/>'
+  };
+  function ico(k) { return '<span class="ph-ic2"><svg viewBox="0 0 24 24" aria-hidden="true">' + PH_IC[k] + '</svg></span>'; }
   function when(iso) {
-    var d = new Date(iso), now = new Date();
-    var hm = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
-    var day = Math.floor((new Date(now.toDateString()) - new Date(d.toDateString())) / 864e5);
-    if (day === 0) return 'Hôm nay, ' + hm;
-    if (day === 1) return 'Hôm qua, ' + hm;
-    return String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') + ', ' + hm;
+    var d = new Date(iso);
+    return String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') + ' · ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
   }
-
+  function place(t) {
+    if (t.pending) return t.where || '';
+    if (t.type === 'REDEEM_VOUCHER' || t.type === 'SPEND') return 'Ví ưu đãi';
+    if (t.channel === 'cafe') return 'Tầng 2 Café';
+    if (t.channel === 'retail') return /giao/i.test(t.where || '') ? 'Giao tận nơi' : 'Tầng 1 Beauty';
+    return t.where || '';
+  }
   function row(t) {
-    var kind, ic, cls, title = t.title, sub = t.where || '';
-    if (t.offset) sub = (sub ? sub + ' · ' : '') + 'đã cấn trừ ' + fmt(t.offset) + ' điểm âm';
-    if (t.pending) { kind = 'pending'; ic = '⏳'; cls = 'adjust'; }
-    else if (t.type === 'EARN') { kind = 'earn ' + (t.channel || ''); ic = t.channel === 'cafe' ? '☕' : '🛍️'; cls = t.channel === 'cafe' ? 'cafe' : 'retail'; title = title || (t.ref && /refund/.test(t.ref) ? 'Hoàn điểm' : 'Tích điểm'); }
-    else if (t.type === 'REDEEM_VOUCHER' || t.type === 'SPEND') { kind = 'spend'; ic = '🎁'; cls = 'redeem'; title = title || 'Đổi điểm'; }
-    else if (t.type === 'RETURN_VOUCHER') { kind = 'adjust'; ic = '↩︎'; cls = 'adjust'; }
-    else if (t.type === 'ADJUST') { kind = 'spend'; ic = '↩︎'; cls = 'adjust'; title = title || 'Trừ điểm do trả hàng'; if (t.owed) sub = (sub ? sub + ' · ' : '') + fmt(t.owed) + ' điểm cấn trừ vào lần tích sau'; }
-    else if (t.type === 'USE_VOUCHER') { kind = 'adjust'; ic = '🏷️'; cls = 'adjust'; title = title || 'Dùng voucher điểm'; }
-    else { kind = 'adjust'; ic = '⚖️'; cls = 'adjust'; title = title || 'Điều chỉnh điểm'; }
-    var pts = t.points ? (t.points > 0 ? '+' : '−') + fmt(Math.abs(t.points)) : '';
-    var valCls = t.pending ? 'pending' : (t.points > 0 ? 'earn' : 'spend');
-    return '<div class="ph-row" data-type="' + kind + '"><span class="ph-ic ' + cls + '">' + ic + '</span>' +
-      '<div class="ph-body"><div class="ph-title">' + title + '</div><div class="ph-sub">' + when(t.createdAt) + (sub ? ' · ' + sub : '') + '</div></div>' +
-      '<div class="ph-pts">' + (pts ? '<div class="ph-val ' + valCls + '">' + pts + (t.pending ? ' <small>chờ</small>' : '') + '</div>' : '') +
-      (t.amount ? '<div class="ph-amt">' + fmt(t.amount) + 'đ</div>' : '') + '</div></div>';
+    var k, title = t.title, sub, filt = 'other';
+    if (t.tierUp) { k = 'award'; sub = String(new Date(t.createdAt).getDate()).padStart(2, '0') + '/' + String(new Date(t.createdAt).getMonth() + 1).padStart(2, '0') + ' · Đạt ' + fmt(t.min) + ' điểm tích luỹ'; }
+    else {
+      if (t.pending) { k = 'clock'; filt = 'earn'; }
+      else if (t.type === 'EARN') { k = t.channel === 'cafe' ? 'cafe' : 'bag'; filt = 'earn'; title = title || (t.ref && /refund/.test(t.ref) ? 'Hoàn điểm' : 'Tích điểm'); }
+      else if (t.type === 'REDEEM_VOUCHER' || t.type === 'SPEND') { k = 'ticket'; filt = 'redeem'; title = title || 'Đổi điểm'; }
+      else if (t.type === 'USE_VOUCHER') { k = 'ticket'; title = title || 'Dùng voucher điểm'; }
+      else { k = 'undo'; title = title || (t.type === 'ADJUST' ? 'Trừ điểm do trả hàng' : 'Điều chỉnh điểm'); }
+      sub = [when(t.createdAt), place(t)].filter(Boolean).join(' · ');
+      if (t.offset) sub += ' · đã cấn trừ ' + fmt(t.offset) + ' điểm âm';
+      if (t.owed) sub += ' · ' + fmt(t.owed) + ' điểm cấn trừ lần tích sau';
+    }
+    var p = t.points || 0;
+    var pts = p > 0 ? '+' + fmt(p) : p < 0 ? '−' + fmt(-p) : '0';
+    var muted = p < 0 || t.pending;
+    return '<div class="ph-row2" data-f="' + filt + '">' + ico(k) +
+      '<div class="ph-body2"><div class="ph-title2">' + title + '</div><div class="ph-sub2">' + sub + '</div></div>' +
+      '<div class="ph-pts2"><b' + (muted ? ' class="is-muted"' : '') + '>' + pts + (t.pending ? ' <small>chờ</small>' : '') + '</b>' + (t.amount ? '<span>' + fmt(t.amount) + 'đ</span>' : '') + '</div></div>';
   }
 
+  var phFilter = 'all';
   function paintHistory(st) {
     var host = document.querySelector('[data-point-history]');
     if (!host) return;
+    var sub = document.getElementById('phSub'); if (sub) sub.textContent = fmt(st.balance) + ' điểm khả dụng';
     var tx = st.transactions.slice();
     var earned = 0, redeemed = 0;
-    tx.forEach(function (t) { if (t.points > 0) earned += t.points; else if (t.points < 0) redeemed -= t.points; });
-    var list = pendingOrders().concat(tx).sort(function (a, b) { return Date.parse(b.createdAt) - Date.parse(a.createdAt); });
-    var groups = {};
-    var order = [];
+    tx.forEach(function (t) { if (t.type === 'EARN' && t.points > 0) earned += t.points; else if ((t.type === 'REDEEM_VOUCHER' || t.type === 'SPEND') && t.points < 0) redeemed -= t.points; });
+    /* mốc lên hạng: cộng dồn điểm tích theo thời gian */
+    var L = window.COSMO8_LOYALTY, tiers = L && L.tiers ? L.tiers() : [];
+    var asc = tx.filter(function (t) { return t.type === 'EARN' && t.points > 0; }).sort(function (a, b) { return Date.parse(a.createdAt) - Date.parse(b.createdAt); });
+    var run = 0, ups = [];
+    asc.forEach(function (t) { var before = run; run += t.points; tiers.forEach(function (tr) { if (tr.min > 0 && before < tr.min && run >= tr.min) ups.push({ tierUp: true, title: 'Lên hạng ' + tr.name, min: tr.min, points: 0, createdAt: new Date(Date.parse(t.createdAt) + 1000).toISOString() }); }); });
+    var list = pendingOrders().concat(tx, ups).sort(function (a, b) { return Date.parse(b.createdAt) - Date.parse(a.createdAt); });
+    var groups = {}, order = [];
     list.forEach(function (t) {
       var d = new Date(t.createdAt), k = 'Tháng ' + (d.getMonth() + 1) + '/' + d.getFullYear();
       if (!groups[k]) { groups[k] = []; order.push(k); }
       groups[k].push(t);
     });
     host.innerHTML =
-      '<div class="ph-stats">' +
-        '<div class="ph-stat"><div class="ph-stat-value">' + fmt(st.balance) + '</div><div class="ph-stat-label">Khả dụng</div></div>' +
-        '<div class="ph-stat"><div class="ph-stat-value earn">+' + fmt(earned) + '</div><div class="ph-stat-label">Đã tích</div></div>' +
-        '<div class="ph-stat"><div class="ph-stat-value spend">−' + fmt(redeemed) + '</div><div class="ph-stat-label">Đã đổi</div></div>' +
-      '</div>' +
-      (st.debt > 0 ? '<div class="ph-debt">Đang có ' + fmt(st.debt) + ' điểm âm do đơn được hoàn tiền sau khi bạn đã dùng điểm. Số dư khả dụng là 0 cho tới khi điểm tích mới bù đủ phần này.</div>' : '') +
+      '<div class="ph-sum"><div><span>Đã tích</span><b>+' + fmt(earned) + '</b></div><div><span>Đã đổi</span><b>' + (redeemed ? '−' + fmt(redeemed) : '0') + '</b></div><div><span>Giao dịch</span><b>' + fmt(tx.length) + '</b></div></div>' +
+      (st.debt > 0 ? '<div class="ph-debt">Đang có ' + fmt(st.debt) + ' điểm âm do đơn được hoàn tiền sau khi bạn đã dùng điểm. Số dư khả dụng là 0 cho tới khi điểm tích mới bù đủ.</div>' : '') +
+      '<div class="ph-chips" role="tablist">' + [['all', 'Tất cả'], ['earn', 'Tích điểm'], ['redeem', 'Đổi điểm']].map(function (c) { return '<button type="button" role="tab" class="ph-chip' + (phFilter === c[0] ? ' is-on' : '') + '" data-ph-filter="' + c[0] + '" aria-selected="' + (phFilter === c[0]) + '">' + c[1] + '</button>'; }).join('') + '</div>' +
       (order.length ? order.map(function (k) {
-        return '<div class="ph-group"><div class="month-divider">' + k + '</div><div class="ph-card">' + groups[k].map(row).join('') + '</div></div>';
-      }).join('') : '<div class="ph-empty">Chưa có giao dịch điểm</div>');
+        return '<section class="ph-month"><p class="ph-month-label">' + k + '</p><div class="ph-list">' + groups[k].map(row).join('') + '</div></section>';
+      }).join('') : '<div class="ph-empty">Chưa có giao dịch điểm</div>') + '<p class="ph-empty ph-empty-f" hidden>Không có giao dịch phù hợp</p>';
+    applyPhFilter(host);
   }
+  function applyPhFilter(host) {
+    host.setAttribute('data-filter', phFilter);
+    var any = false;
+    Array.prototype.forEach.call(host.querySelectorAll('.ph-month'), function (m) {
+      var vis = 0;
+      Array.prototype.forEach.call(m.querySelectorAll('.ph-row2'), function (r) { var on = phFilter === 'all' || r.getAttribute('data-f') === phFilter; r.hidden = !on; if (on) vis++; });
+      m.hidden = !vis; if (vis) any = true;
+      var rows = [].filter.call(m.querySelectorAll('.ph-row2'), function (r) { return !r.hidden; });
+      rows.forEach(function (r, i) { r.classList.toggle('is-last', i === rows.length - 1); });
+    });
+    var e = host.querySelector('.ph-empty-f'); if (e) e.hidden = any || !host.querySelector('.ph-month');
+    Array.prototype.forEach.call(host.querySelectorAll('[data-ph-filter]'), function (b) { var on = b.getAttribute('data-ph-filter') === phFilter; b.classList.toggle('is-on', on); b.setAttribute('aria-selected', String(on)); });
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-ph-filter]'); if (!b) return;
+    phFilter = b.getAttribute('data-ph-filter'); var host = document.querySelector('[data-point-history]'); if (host) applyPhFilter(host);
+  });
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', paint); else paint();
   window.addEventListener('pageshow', paint);

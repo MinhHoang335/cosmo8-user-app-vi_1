@@ -116,4 +116,7 @@
   });
   document.getElementById('variantClose').addEventListener('click', function () { ui.closeSheet(vSheet); });
   render();
+  /* v2.4.3 — thêm sản phẩm từ "Gợi ý cho bạn" (sheet Thêm nhanh) → vẽ lại giỏ ngay */
+  document.addEventListener('c8:cart-changed', function () { render(); });
+  window.addEventListener('pageshow', function (e) { if (e.persisted) render(); });
 })();

@@ -1,5 +1,16 @@
 # COSMO8 User App — Changelog
 ## Vercel connect
+## 2.4.3 (16/12/2026)
+**Lịch sử điểm theo Figma + sửa lỗi giỏ hàng, danh mục, sheet Thêm nhanh**
+- Lịch sử điểm làm lại theo Figma: số điểm khả dụng ngay dưới tiêu đề, khối Đã tích · Đã đổi · Giao dịch, chip lọc Tất cả / Tích điểm / Đổi điểm, nhóm theo tháng, mỗi dòng có icon tròn (túi mua sắm, ly café, vé voucher, huy chương lên hạng), "ngày · giờ · Tầng 1 Beauty / Tầng 2 Café / Ví ưu đãi", điểm + số tiền bên phải. Tự thêm dòng "Lên hạng …" khi điểm tích luỹ vượt mốc hạng.
+- Sheet Thêm nhanh: hết khoảng trắng thừa dưới nút THÊM VÀO GIỎ (sheet cao theo nội dung); sản phẩm có màu (3CE) chọn được MÀU SẮC ngay trong sheet.
+- Sản phẩm nhiều phân loại/màu: bấm + trên thẻ lúc đã có trong giỏ giờ mở lại sheet để chọn phân loại khác (trước chỉ lần thêm đầu được chọn, các lần sau cộng dồn vào phân loại cũ); bấm − bớt ở phân loại thêm gần nhất.
+- Giỏ hàng: thêm sản phẩm từ "Gợi ý cho bạn" giờ hiện ngay trong danh sách giỏ.
+- Trang Sản phẩm: danh mục bên trái lọc đúng (trước thẻ bị ẩn vẫn hiện do CSS).
+- Icon "Đơn hàng" (lối tắt Trang chủ) và "Lịch sử đơn hàng" (trang Tôi) đổi sang icon hoá đơn mới theo Figma.
+- Đặt nước · Thực đơn: món đã có trong giỏ hiện lại bộ đếm "− n +" theo Figma (bản trước chỉ có nhãn "x1" + nút +, không bớt được); danh mục dạng tab gạch chân; giá và nút +/bộ đếm cùng một hàng; mô tả món trải hết chiều ngang; icon Đơn của tôi trên header đổi sang icon hoá đơn mới.
+- Màn QR: bấm Quét mã, sheet "Mô phỏng camera" và sheet xin quyền camera bị bung ra ngoài khung điện thoại (thừa 1 thẻ đóng trong HTML từ 2.4.1) — đã sửa, sheet nằm gọn trong khung.
+
 ## 2.4.2 (16/12/2026)
 **Sửa lỗi giao diện vỡ sau khi cập nhật (trình duyệt dùng lại file CSS cũ)**
 - Nguyên nhân: trang HTML đã là bản mới nhưng trình duyệt còn giữ premium.css của bản trước, nên các khối mới (Hạng thành viên, Các hạng thành viên…) hiện icon đen khổng lồ, mất bố cục.
