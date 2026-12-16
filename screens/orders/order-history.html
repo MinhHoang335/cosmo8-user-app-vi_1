@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>COSMO8 · Order history</title><script>try{var a=localStorage.getItem('cosmo8-accent');if(a)document.documentElement.setAttribute('data-accent',a);var t=localStorage.getItem('cosmo8-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script><script>/* v1.8.2 chuyển trang iOS */(function(){var h=document.documentElement;function tr(){var n=window.navigation&&navigation.activation;if(n&&n.navigationType==='traverse'&&n.from&&n.entry){h.classList.remove('c8-tabnav');if(n.entry.index<n.from.index)h.setAttribute('data-nav','back');else h.removeAttribute('data-nav');}}try{var s=sessionStorage,d=s.getItem('cosmo8-page-transition'),k=s.getItem('cosmo8-tab-nav');s.removeItem('cosmo8-page-transition');s.removeItem('cosmo8-tab-nav');if(/[?&]back(=|&|$)/.test(location.search))d='back';if(d==='back')h.setAttribute('data-nav','back');if(k)h.classList.add('c8-tabnav');if(window.PageRevealEvent)h.classList.add('c8-vt');tr();addEventListener('pagereveal',tr);}catch(e){}})();</script><link rel="expect" href="#c8-parsed" blocking="render">
-  <link rel="stylesheet" href="../../assets/css/user-app.css?v=2.4.3">
-  <link rel="stylesheet" href="../../assets/css/screens/orders/order-history.css?v=2.4.3">
-<link rel="stylesheet" href="../../assets/css/premium.css?v=2.4.3"></head>
+  <title>COSMO8 · Lịch sử đơn hàng</title><script>try{var a=localStorage.getItem('cosmo8-accent');if(a)document.documentElement.setAttribute('data-accent',a);var t=localStorage.getItem('cosmo8-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script><script>/* v1.8.2 chuyển trang iOS */(function(){var h=document.documentElement;function tr(){var n=window.navigation&&navigation.activation;if(n&&n.navigationType==='traverse'&&n.from&&n.entry){h.classList.remove('c8-tabnav');if(n.entry.index<n.from.index)h.setAttribute('data-nav','back');else h.removeAttribute('data-nav');}}try{var s=sessionStorage,d=s.getItem('cosmo8-page-transition'),k=s.getItem('cosmo8-tab-nav');s.removeItem('cosmo8-page-transition');s.removeItem('cosmo8-tab-nav');if(/[?&]back(=|&|$)/.test(location.search))d='back';if(d==='back')h.setAttribute('data-nav','back');if(k)h.classList.add('c8-tabnav');if(window.PageRevealEvent)h.classList.add('c8-vt');tr();addEventListener('pagereveal',tr);}catch(e){}})();</script><link rel="expect" href="#c8-parsed" blocking="render">
+  <link rel="stylesheet" href="../../assets/css/user-app.css?v=2.4.4">
+  <link rel="stylesheet" href="../../assets/css/screens/orders/order-history.css?v=2.4.4">
+<link rel="stylesheet" href="../../assets/css/premium.css?v=2.4.4"></head>
 <body>
 
 <div class="device c8-dark-top" style="background: var(--canvas);">
@@ -34,11 +34,12 @@
       </div>
 
       <div class="promotion-mode-tabs" role="tablist" aria-label="Order status">
-        <button class="promotion-mode-tab is-active" type="button" data-order-mode="active" role="tab" aria-selected="true">In progress</button>
-        <button class="promotion-mode-tab" type="button" data-order-mode="completed" role="tab" aria-selected="false">Completed</button>
-        <button class="promotion-mode-tab" type="button" data-order-mode="cancelled" role="tab" aria-selected="false">Đã hủy</button>
+        <button class="promotion-mode-tab is-active" type="button" data-order-mode="active" role="tab" aria-selected="true">Đang xử lý</button>
+        <button class="promotion-mode-tab" type="button" data-order-mode="completed" role="tab" aria-selected="false">Hoàn tất</button>
+        <button class="promotion-mode-tab" type="button" data-order-mode="returns" role="tab" aria-selected="false">Đổi/trả</button>
       </div>
-      <div class="order-filter" role="group" aria-label="Lọc theo loại đơn">
+      <!-- v2.4.4 — Figma 53:32277: 3 tab Đang xử lý · Hoàn tất · Đổi/trả, không có hàng chip Cafe/Mỹ phẩm -->
+      <div class="order-filter" role="group" aria-label="Lọc theo loại đơn" hidden>
         <button class="chip active" type="button" data-order-filter="all">Tất cả</button>
         <button class="chip" type="button" data-order-filter="cafe">Cafe</button>
         <button class="chip" type="button" data-order-filter="retail">Mỹ phẩm</button>
@@ -50,7 +51,7 @@
       <!-- v1.2: danh sách đơn được dựng từ COSMO8_ORDERS (order-history.js) -->
       <section class="order-panel is-active" data-order-panel="active"><div class="order-list"></div></section>
       <section class="order-panel" data-order-panel="completed"><div class="order-list"></div></section>
-      <section class="order-panel" data-order-panel="cancelled">
+      <section class="order-panel" data-order-panel="returns">
         <div class="order-list"></div>
       </section>
 
@@ -135,12 +136,12 @@
   </section>
 </div>
 
-<script src="../../assets/js/data/stores.js?v=2.4.3"></script>
-<script src="../../assets/js/data/cafe.js?v=2.4.3"></script>
-<script src="../../assets/js/pages/cafe/cafe-order-state.js?v=2.4.3"></script>
-<script src="../../assets/js/data/products.js?v=2.4.3"></script><script src="../../assets/js/data/stock.js?v=2.4.3"></script><script src="../../assets/js/data/shop.js?v=2.4.3"></script><script src="../../assets/js/data/loyalty-store.js?v=2.4.3"></script><script src="../../assets/js/pages/shop/shop-state.js?v=2.4.3"></script><script src="../../assets/js/data/orders.js?v=2.4.3"></script>
-<script src="../../assets/js/pages/orders/order-history.js?v=2.4.3"></script>
-<script src="../../assets/js/i18n-vi.js?v=2.4.3"></script><script src="../../assets/js/user-app.js?v=2.4.3"></script>
+<script src="../../assets/js/data/stores.js?v=2.4.4"></script>
+<script src="../../assets/js/data/cafe.js?v=2.4.4"></script>
+<script src="../../assets/js/pages/cafe/cafe-order-state.js?v=2.4.4"></script>
+<script src="../../assets/js/data/products.js?v=2.4.4"></script><script src="../../assets/js/data/stock.js?v=2.4.4"></script><script src="../../assets/js/data/shop.js?v=2.4.4"></script><script src="../../assets/js/data/loyalty-store.js?v=2.4.4"></script><script src="../../assets/js/pages/shop/shop-state.js?v=2.4.4"></script><script src="../../assets/js/data/orders.js?v=2.4.4"></script>
+<script src="../../assets/js/pages/orders/order-history.js?v=2.4.4"></script>
+<script src="../../assets/js/i18n-vi.js?v=2.4.4"></script><script src="../../assets/js/user-app.js?v=2.4.4"></script>
 
 </body>
 </html>

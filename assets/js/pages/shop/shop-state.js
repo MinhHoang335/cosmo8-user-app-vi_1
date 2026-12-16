@@ -470,16 +470,20 @@
     if (RT_EVIDENCE.videoRequiredReasons.indexOf(reasonId) !== -1 && !vids.length) e.push('Lý do này cần 1 video quay lúc mở hộp.');
     return e;
   }
+  /* v2.4.4 — Danh sách lý do đổi/trả theo Figma (9 lý do cố định, KHÔNG có "Lý do khác"); id cũ giữ nguyên để hồ sơ đã tạo vẫn đọc được. */
   var RT_REASONS = [
-    { id: 'wrong_item', label: 'Giao sai sản phẩm / phân loại', fault: true },
     { id: 'missing', label: 'Thiếu hàng', fault: true },
-    { id: 'damaged', label: 'Sản phẩm lỗi / hỏng, móp khi nhận', fault: true },
-    { id: 'not_as_described', label: 'Không đúng thông tin đã công bố', fault: true },
-    { id: 'expiry', label: 'Hết hạn tại thời điểm bán', fault: true },
-    { id: 'irritation', label: 'Kích ứng / phản ứng không mong muốn khi dùng', fault: true },
-    { id: 'change_mind', label: 'Đổi ý / đặt nhầm', fault: false },
-    { id: 'other', label: 'Lý do khác', fault: false }
+    { id: 'wrong_item', label: 'Người bán gửi sai hàng', fault: true },
+    { id: 'damaged', label: 'Hàng bể vỡ', fault: true },
+    { id: 'expiry', label: 'Hết hạn sử dụng / Hạn sử dụng gần', fault: true },
+    { id: 'not_as_described', label: 'Khác với mô tả', fault: true },
+    { id: 'used', label: 'Hàng đã qua sử dụng', fault: true },
+    { id: 'irritation', label: 'Sản phẩm gây kích ứng', fault: true },
+    { id: 'defect', label: 'Lỗi nhà sản xuất', fault: true },
+    { id: 'change_mind', label: 'Đổi ý (sản phẩm còn nguyên tem, nhãn mác, bao bì)', fault: false }
   ];
+  /* hồ sơ cũ chọn "Lý do khác" vẫn hiện nhãn */
+  var RT_REASON_LEGACY = { other: 'Lý do khác' };
   var RT_LABEL = {
     submitted: 'Đã gửi yêu cầu', reviewing: 'Chờ cửa hàng duyệt',
     approved_ship: 'Đã duyệt — chờ gửi hàng', in_transit: 'Đang vận chuyển hoàn', received: 'Cửa hàng đã nhận', inspecting: 'Đang kiểm tra',
@@ -508,6 +512,13 @@
       return g('hour') + ':' + g('minute') + ' ngày ' + g('day') + '/' + g('month') + '/' + g('year');
     } catch (e) { var d = new Date(iso); return hm(d) + ' ngày ' + dm(d) + '/' + d.getFullYear(); }
   }
+  /* v2.4.4 — Hạn đổi/trả (Hoàng chốt): hết 23:59:59 ngày thứ 15 kể từ ngày nhận hàng, theo giờ Việt Nam (UTC+7);
+     ngày nhận hàng tính là ngày thứ 1 → nhận 01/12 thì hạn 23:59 ngày 15/12. Trước đây tính tròn 15 × 24 giờ từ giờ nhận. */
+  function returnDeadline(receivedIso) {
+    var VN = 7 * HOUR, DAY = 24 * HOUR;
+    var dayStartVN = Math.floor((Date.parse(receivedIso) + VN) / DAY) * DAY;
+    return dayStartVN + RT_POLICY.windowDays * DAY - 1000 - VN;
+  }
   function lastAt(o, st) { for (var i = o.history.length - 1; i >= 0; i--) if (o.history[i].status === st) return o.history[i].at; return null; }
   /* Trạng thái nhận hàng của đơn giao: chờ xác nhận (Đã giao) hoặc đã nhận + hạn đổi/trả. */
   function receiveState(o) {
@@ -519,7 +530,7 @@
     }
     if (o.status === 'done') {
       var r = o.receivedAt || lastAt(o, 'done') || o.createdAt;
-      var dl = new Date(Date.parse(r) + RT_POLICY.windowHours * HOUR);
+      var dl = new Date(returnDeadline(r));
       return { received: true, receivedAt: r, by: o.receivedBy || 'customer', deadline: dl.toISOString(), open: Date.now() < dl.getTime() };
     }
     return null;

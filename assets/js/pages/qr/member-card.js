@@ -85,10 +85,23 @@
       kind.hidden = on; open.hidden = on; close.hidden = !on;
       if (tt) tt.textContent = on ? 'Quét mã' : 'Mã QR tích điểm';
       if (ts) { if (on) { whoText = ts.textContent; ts.textContent = 'Mã tại bàn, quầy gọi món hoặc trên sản phẩm'; } else if (whoText) ts.textContent = whoText; }
-      if (on) { paintCam(); if (!perm()) setTimeout(function () { if (window.c8QrInfo) window.c8QrInfo('perm'); }, 0); }
+      if (on) { paintCam(); if (!perm()) setTimeout(function () { if (window.c8QrInfo) window.c8QrInfo('perm'); }, 0); autoDetect(); }
+      else clearTimeout(autoT);
     }
-    document.getElementById('scanOpenSettings').addEventListener('click', function () { setPerm('granted'); paintCam(); if (window.appToast) window.appToast.flash('Đã bật quyền camera (mô phỏng)', 'success'); });
-    window.c8QrGrant = function (v) { setPerm(v); paintCam(); };
+    /* v2.4.4 — Bản demo không có camera thật: camera "tự nhận ra mã" sau 1,5 giây → mở sheet Mô phỏng camera
+       (chọn QR sản phẩm / QR bàn → Đặt món tại quán / QR quầy…). Chạm vào khung quét cũng mở ngay. */
+    var autoT = 0;
+    function autoDetect() {
+      clearTimeout(autoT);
+      autoT = setTimeout(function () {
+        var sh = document.getElementById('scanResultSheet'), btn = document.getElementById('scanShutter');
+        if (perm() !== 'granted' || scan.style.display === 'none' || !btn || !sh || sh.classList.contains('is-open')) return;
+        if (document.querySelector('#qrInfoSheet.is-open')) return;
+        btn.click();
+      }, 1500);
+    }
+    document.getElementById('scanOpenSettings').addEventListener('click', function () { setPerm('granted'); paintCam(); autoDetect(); if (window.appToast) window.appToast.flash('Đã bật quyền camera (mô phỏng)', 'success'); });
+    window.c8QrGrant = function (v) { setPerm(v); paintCam(); if (v === 'granted') autoDetect(); };
     if (open) open.addEventListener('click', function () { setScan(true); });
     if (close) close.addEventListener('click', function () { setScan(false); });
     if (/[?&]mode=scan/.test(location.search)) setScan(true);

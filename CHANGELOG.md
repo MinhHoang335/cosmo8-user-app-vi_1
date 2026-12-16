@@ -1,5 +1,13 @@
 # COSMO8 User App — Changelog
 ## Vercel connect
+## 2.4.4 (16/12/2026)
+**Đổi/trả theo Figma + quét mã mô phỏng Đặt món tại quán**
+- Lịch sử đơn hàng: 3 tab đều nhau Đang xử lý (n) · Hoàn tất · Đổi/trả theo Figma. Tab Đổi/trả liệt kê mọi hồ sơ đổi/trả (mã RT, loại, trạng thái, sản phẩm, đơn gốc, lý do) + nút CHI TIẾT mở hồ sơ. Đơn đã hủy chuyển vào tab Hoàn tất (nhãn Đã hủy). Bỏ hàng chip Cafe/Mỹ phẩm (Figma không có). Tên sản phẩm dài không tràn khỏi thẻ.
+- Lý do đổi/trả đúng 9 lý do theo Figma, không còn "Lý do khác": Thiếu hàng · Người bán gửi sai hàng · Hàng bể vỡ · Hết hạn sử dụng / Hạn sử dụng gần · Khác với mô tả · Hàng đã qua sử dụng · Sản phẩm gây kích ứng · Lỗi nhà sản xuất · Đổi ý (sản phẩm còn nguyên tem, nhãn mác, bao bì). Hiển thị dạng danh sách radio.
+- Hạn đổi/trả: hết 23:59 ngày thứ 15 kể từ ngày nhận hàng (giờ Việt Nam), ngày nhận hàng là ngày thứ 1. Trước đây tính tròn 15 × 24 giờ từ giờ nhận.
+- Quét mã: camera mô phỏng tự "nhận ra mã" sau 1,5 giây và mở sheet Mô phỏng camera (QR sản phẩm, QR bàn → Đặt món tại quán, QR quầy…); chạm vào khung vẫn mở ngay.
+- Đặt món tại quán: danh mục dạng tab gạch chân cách đều như Thực đơn.
+
 ## 2.4.3 (16/12/2026)
 **Lịch sử điểm theo Figma + sửa lỗi giỏ hàng, danh mục, sheet Thêm nhanh**
 - Lịch sử điểm làm lại theo Figma: số điểm khả dụng ngay dưới tiêu đề, khối Đã tích · Đã đổi · Giao dịch, chip lọc Tất cả / Tích điểm / Đổi điểm, nhóm theo tháng, mỗi dòng có icon tròn (túi mua sắm, ly café, vé voucher, huy chương lên hạng), "ngày · giờ · Tầng 1 Beauty / Tầng 2 Café / Ví ưu đãi", điểm + số tiền bên phải. Tự thêm dòng "Lên hạng …" khi điểm tích luỹ vượt mốc hạng.

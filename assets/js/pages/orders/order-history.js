@@ -5,7 +5,7 @@
     var panels = Array.prototype.slice.call(document.querySelectorAll('.order-panel'));
     var filterButtons = Array.prototype.slice.call(document.querySelectorAll('[data-order-filter]'));
     var params = new URLSearchParams(window.location.search);
-    var activeMode = ['active', 'completed', 'cancelled'].indexOf(params.get('mode')) !== -1 ? params.get('mode') : 'active';
+    var activeMode = ['active', 'completed', 'returns'].indexOf(params.get('mode')) !== -1 ? params.get('mode') : params.get('mode') === 'cancelled' ? 'completed' : 'active';
     var activeFilter = ['cafe', 'retail'].indexOf(params.get('type')) !== -1 ? params.get('type') : 'all';
     function escapeHtml(value) {
       return String(value == null ? '' : value).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; });
@@ -32,7 +32,8 @@
       var label = st ? st[1] : 'Đã đặt';
       return { label: label, badge: o.status === 'completed' ? 'badge-neutral' : o.status === 'ready' ? 'badge-success' : 'badge-warning' };
     }
-    function tabOf(o) { return o.status === 'cancelled' ? 'cancelled' : (o.status === 'completed' || o.status === 'purchased') ? 'completed' : 'active'; }
+    /* v2.4.4 — Figma: đơn đã hủy nằm chung tab Hoàn tất (nhãn Đã hủy); tab thứ 3 là Đổi/trả. */
+    function tabOf(o) { return (o.status === 'cancelled' || o.status === 'completed' || o.status === 'purchased') ? 'completed' : 'active'; }
     function modeIcon(o) {
       return '<span class="order-mode-chip mode-' + o.mode + '">' + escapeHtml(o.modeLabel) + '</span>';
     }
@@ -75,17 +76,41 @@
         '<div class="order-card-items">' + lines + '</div>' +
         '<div class="order-card-foot"><div class="order-total-value">' + o.itemCount + ' ' + o.unit + ' · ' + fmt(o.total) + '</div>' + actionHtml(o) + '</div></article>';
     }
+    /* v2.4.4 — Tab Đổi/trả: mọi hồ sơ đổi/trả của đơn mỹ phẩm, mới nhất trước; bấm CHI TIẾT mở hồ sơ trong trang đơn. */
+    function returnsList() {
+      var S = window.shopState; if (!S || !S.orders || !S.returnsFor) return [];
+      var out = [];
+      S.orders().forEach(function (o) { S.returnsFor(o.id).forEach(function (r) { out.push(r); }); });
+      return out.sort(function (a, b) { return Date.parse(b.createdAt || 0) - Date.parse(a.createdAt || 0); });
+    }
+    function rtCard(r) {
+      var S = window.shopState, done = S.RT_FINAL && S.RT_FINAL.indexOf(r.status) !== -1;
+      var d = r.createdAt ? new Date(r.createdAt) : null;
+      var when = d ? String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') : '';
+      var lines = r.items.slice(0, 2).map(function (it) { return '<div class="order-line"><span>' + escapeHtml(it.name + (it.variantName && String(it.name).indexOf(it.variantName) === -1 ? ' · ' + it.variantName : '')) + ' × ' + it.qty + '</span></div>'; }).join('');
+      if (r.items.length > 2) lines += '<div class="order-line-more">+' + (r.items.length - 2) + ' sản phẩm khác</div>';
+      var n = r.items.reduce(function (a, it) { return a + it.qty; }, 0);
+      var typeTxt = r.type === 'exchange' ? 'Đổi hàng' : 'Trả hàng · hoàn tiền';
+      return '<article class="order-card is-return" data-rt="' + escapeHtml(r.id) + '">' +
+        '<div class="order-card-head"><span class="order-icon retail"><svg viewBox="0 0 24 24"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg></span>' +
+        '<div class="order-headings"><div class="order-code">#' + escapeHtml(r.id) + '</div><div class="order-sub">' + escapeHtml(['Mỹ phẩm', typeTxt, when].filter(Boolean).join(' · ')) + '</div></div>' +
+        '<span class="badge ' + (done ? 'badge-neutral' : 'badge-warning') + '">' + escapeHtml(S.rtLabel ? S.rtLabel(r) : r.status) + '</span></div>' +
+        '<div class="order-card-items">' + lines + '<div class="order-line-more">Đơn gốc #' + escapeHtml(r.orderId) + ' · ' + escapeHtml(r.reasonLabel || '') + '</div></div>' +
+        '<div class="order-card-foot"><div class="order-total-value">' + n + ' sản phẩm</div><a class="btn btn-sm btn-secondary order-action" href="../shop/shop-order.html?order=' + encodeURIComponent(r.orderId) + '&rt=' + encodeURIComponent(r.id) + '">Chi tiết</a></div></article>';
+    }
     function render() {
-      ['active', 'completed', 'cancelled'].forEach(function (tab) {
+      ['active', 'completed'].forEach(function (tab) {
         var list = document.querySelector('[data-order-panel="' + tab + '"] .order-list');
         var shown = LIST.filter(function (o) { return tabOf(o) === tab && (activeFilter === 'all' || o.channel === activeFilter); });
-        var empty = { active: 'Không có đơn đang xử lý', completed: 'Chưa có đơn hoàn thành', cancelled: 'Không có đơn bị hủy' }[tab];
-        list.innerHTML = shown.length ? shown.map(cardHtml).join('') : '<div class="order-empty">' + empty + (activeFilter === 'all' ? '' : activeFilter === 'cafe' ? ' (cafe)' : ' (mỹ phẩm)') + '.</div>';
+        var empty = { active: 'Không có đơn đang xử lý', completed: 'Chưa có đơn hoàn tất' }[tab];
+        list.innerHTML = shown.length ? shown.map(cardHtml).join('') : '<div class="order-empty">' + empty + '.</div>';
       });
+      var rts = returnsList(), rl = document.querySelector('[data-order-panel="returns"] .order-list');
+      if (rl) rl.innerHTML = rts.length ? rts.map(rtCard).join('') : '<div class="order-empty">Chưa có yêu cầu đổi/trả. Mở một đơn mỹ phẩm đã nhận và bấm Đổi/trả để tạo yêu cầu.</div>';
       modeButtons.forEach(function (b) {
-        var n = LIST.filter(function (o) { return tabOf(o) === b.dataset.orderMode && (activeFilter === 'all' || o.channel === activeFilter); }).length;
-        var base = { active: 'Đang xử lý', completed: 'Hoàn thành', cancelled: 'Đã hủy' }[b.dataset.orderMode];
-        b.textContent = base + (n ? ' (' + n + ')' : '');
+        var m = b.dataset.orderMode;
+        var n = m === 'active' ? LIST.filter(function (o) { return tabOf(o) === 'active'; }).length : 0;
+        b.textContent = { active: 'Đang xử lý', completed: 'Hoàn tất', returns: 'Đổi/trả' }[m] + (n ? ' (' + n + ')' : '');
       });
       filterButtons.forEach(function (b) { var on = b.dataset.orderFilter === activeFilter; b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on)); });
       wireCards();

@@ -2968,3 +2968,19 @@ a.home-hero-greet:focus-visible { outline: 1px solid rgba(255,255,255,.6); outli
 .c8-menu-list .cafe-item .cafe-item-main { flex: 1 1 auto; width: 100%; }
 .c8-menu-list .cafe-item .cafe-item-desc { padding-right: 0 !important; }
 .c8-menu-list .cafe-item > .cafe-item-controls { position: absolute !important; right: 0 !important; bottom: 16px !important; top: auto !important; margin: 0 !important; transform: none !important; display: flex; align-items: center; }
+/* v2.4.4 — Đặt món tại quán: danh mục cũng dạng tab gạch chân như Thực đơn, cách đều 24 (trước còn đệm 16 của chip cũ → khoảng cách lệch) */
+.promotion-sticky-region:has(#soLocBar) .cafe-chips .chip { height: 44px !important; min-height: 0 !important; padding: 0 !important; font: 500 15px/44px 'Montserrat', sans-serif !important; background: none !important; border-radius: 0 !important; }
+.promotion-sticky-region:has(#soLocBar) .cafe-chips .chip.active { font-weight: 600 !important; color: #111 !important; background: none !important; }
+:root[data-theme="dark"] .promotion-sticky-region:has(#soLocBar) .cafe-chips .chip.active { color: #F5F5F5 !important; }
+/* v2.4.4 — Đổi/trả · 3. Lý do (Figma): danh sách radio dọc, mỗi dòng 14px, vòng tròn 20 viền #111 (chọn: chấm đen) */
+.rt-reasons { display: flex; flex-direction: column; gap: 4px; }
+.rt-radio { display: flex; align-items: flex-start; gap: 12px; width: 100%; padding: 8px 0; border: 0; background: none; color: #111; font: 400 14px/20px 'Montserrat', sans-serif; text-align: left; }
+.rt-radio-dot { flex: none; width: 20px; height: 20px; border: 1.5px solid #111; border-radius: 50%; box-sizing: border-box; position: relative; }
+.rt-radio.is-on .rt-radio-dot::after { content: ''; position: absolute; inset: 3.5px; border-radius: 50%; background: #111; }
+.rt-radio.is-on { font-weight: 600; }
+:root[data-theme="dark"] .rt-radio { color: #F5F5F5; }
+:root[data-theme="dark"] .rt-radio-dot { border-color: #F5F5F5; } :root[data-theme="dark"] .rt-radio.is-on .rt-radio-dot::after { background: #F5F5F5; }
+/* v2.4.4 — Lịch sử đơn hàng: tên món dài không tràn khỏi thẻ */
+.order-card .order-card-items { min-width: 0; }
+.order-card .order-line { min-width: 0; overflow: hidden; }
+.order-card .order-line span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
