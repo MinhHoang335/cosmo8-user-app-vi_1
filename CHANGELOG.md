@@ -1,5 +1,12 @@
 # COSMO8 User App — Changelog
 ## Vercel connect
+## 2.5.1 (16/12/2026)
+**Sửa lỗi giao diện khi đổi màu chủ đạo + nút Đọc tất cả**
+- Cài đặt · Màu chủ đạo: ô màu bị bóp 8 ô/hàng, tên màu đè lên dòng gợi ý (do kiểu ô màu sắc của trang sản phẩm 2.4.0 ghi đè). Trả về đúng Figma 53:32693: 4 ô/hàng, mỗi ô 80px, chữ gợi ý nằm dưới.
+- Trang Tôi: vùng thanh trạng thái bị trắng khi đổi màu chủ đạo — nay cùng dải màu đầu trang.
+- Thực đơn đặt nước / tại quán: tab đang chọn bị tô khối màu khi đổi màu chủ đạo — nay là gạch chân như Figma.
+- Thông báo: bấm "Đọc tất cả" bị thoát về Trang chủ (vùng chạm nút quay lại phủ cả thanh đầu trang). Sửa cho mọi trang có nút ở góc phải đầu trang.
+- Hồi quy: thêm 5 kiểm tra cố định (R13–R16), tổng 33.
 ## 2.5.0 (16/12/2026)
 **Rà soát Figma – App – SRS: đợt 1 (Đặt món tại quán + thanh toán) và đợt 2 (Đặt nước)**
 - Quy trình mới: bảng đối chiếu `docs/doi-chieu.md` (125 màn Figma, 7 đợt, trạng thái từng màn, mục Cần chốt) và bộ hồi quy cố định `test/regressions.py` (28 kiểm tra).
