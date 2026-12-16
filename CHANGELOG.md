@@ -1,5 +1,13 @@
 # COSMO8 User App — Changelog
 ## Vercel connect
+## 2.4.1 (15/12/2026)
+**Thẻ thành viên 5 hạng theo Figma + các màn Thành viên**
+- Thẻ thành viên (trang Tôi, Hạng thành viên) dùng đúng ảnh nền Figma cho từng hạng: STAR (ánh sao), MOON (trăng), VENUS (sao Kim), SUN (mặt trời), GALAXY (thiên hà); chữ, nhãn hạng, cỡ chữ và lề theo Figma. Ảnh lưu ở assets/img/tiers.
+- Màn Hạng thành viên làm lại theo Figma: điểm xét hạng 12 tháng + thanh tiến độ tới hạng kế, Tích điểm · Quy đổi · Hạn điểm, quyền lợi hạng hiện tại, cách xét hạng, 3 liên kết. Khối "Xem thử hạng (demo)" chuyển xuống cuối, 6 nút chia lưới 3 cột đều.
+- Màn Các hạng thành viên (thay 3 tab Bạc/Vàng/Kim cương): 5 thẻ Star → Galaxy với mốc điểm và quyền lợi theo SRS BR-LOY-13, thẻ hạng hiện tại có viền đen + nhãn HẠNG HIỆN TẠI.
+- Chính sách thành viên và sheet Chính sách điểm ở màn QR viết lại theo Figma/SRS (5 hạng, xét 12 tháng, đổi điểm không tụt hạng), sheet có nút XEM CHÍNH SÁCH THÀNH VIÊN.
+- Thông báo lên hạng nêu quyền lợi của hạng mới (bỏ câu thưởng thêm % điểm); số điểm ở trang Tôi có dấu chấm nghìn (1.000).
+
 ## 2.4.0 (15/12/2026)
 **Làm lại giao diện theo Figma (đợt 1) + đối chiếu SRS v0.6**
 - Lề trang thống nhất 16px trên mọi màn (biến --page-px), sheet dưới cũng theo lề 16. Các tab/segment chọn được căn đều 2 bên, không lệch như bản Figma.

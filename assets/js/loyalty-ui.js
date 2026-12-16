@@ -69,7 +69,7 @@
     var DEMO_PTS = { star: 60, moon: 180, venus: 550, sun: 1240, galaxy: 2350 };
     var ct = demoTier || t, cardPts = demoTier ? DEMO_PTS[demoTier.key] : st.balance;
     var ctIdx = tiers.map(function (x) { return x.key; }).indexOf(ct.key), ctNext = tiers[ctIdx + 1];
-    var caption = ct.name.toUpperCase() + ' · ' + (ctNext ? fmt(ct.min) + ' – ' + fmt(ctNext.min - 1) + ' điểm' : 'từ ' + fmt(ct.min) + ' điểm') + ' · tích điểm ×' + ct.multiplier;
+    var caption = ct.name.toUpperCase() + ' · ' + (ctNext ? fmt(ct.min) + ' – ' + fmt(ctNext.min - 1) + ' điểm' : 'từ ' + fmt(ct.min) + ' điểm') + ' · 10.000đ = 1 điểm'; /* v2.4.1 — mọi hạng cùng mức tích điểm (SRS) */
     $$('.mcard:not(.tier-card)').forEach(function (el) {
       swapTier(el, 'mcard-', ct.key);
       var tier = el.querySelector('.mcard-tier'); if (tier) tier.textContent = ct.name.toUpperCase();

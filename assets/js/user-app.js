@@ -1348,7 +1348,8 @@
         id: 'tier-' + after.key,
         type: 'tier',
         title: 'Chúc mừng! Bạn đã lên hạng ' + after.name,
-        text: pct > 0 ? 'Từ nay mỗi giao dịch được thưởng thêm ' + pct + '% điểm.' : 'Chào mừng bạn đến với hạng ' + after.name + '.',
+        /* v2.4.1 — SRS BR-LOY-13: báo quyền lợi của hạng mới (không còn thưởng % điểm theo hạng) */
+        text: (function () { var tt = window.COSMO8_LOYALTY && window.COSMO8_LOYALTY.tiers ? window.COSMO8_LOYALTY.tiers().filter(function (x) { return x.key === after.key; })[0] : null; return 'Chào mừng bạn đến với hạng ' + after.name + '.' + (tt && tt.benefits && tt.benefits.length ? ' Quyền lợi mới: ' + tt.benefits.join(', ').toLowerCase() + '.' : ''); })(),
         href: '../loyalty/membership-benefits.html'
       });
     }

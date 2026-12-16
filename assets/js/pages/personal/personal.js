@@ -73,7 +73,8 @@
     var L = window.COSMO8_LOYALTY, box = document.getElementById('meProg'); if (!L || !box) return;
     var st = L.getState(), t = L.tier(), life = st.lifetime || 0, nx = t.next;
     var pct = nx ? Math.min(100, Math.round((life - t.min) / (nx.min - t.min) * 100)) : 100;
-    box.innerHTML = '<div class="c8-me-prog-top"><strong>' + (nx ? 'Còn ' + Math.max(0, nx.min - life) + ' điểm để lên ' + nx.name : 'Bạn đang ở hạng cao nhất') + '</strong><span>' + life + (nx ? ' / ' + nx.min : '') + '</span></div><div class="c8-me-bar"><i style="width:' + pct + '%"></i></div><div class="c8-me-prog-ends"><span>' + t.name + ' · ' + t.min + '</span>' + (nx ? '<span>' + nx.name + ' · ' + nx.min + '</span>' : '') + '</div>';
+    var f = function (n) { return Number(n || 0).toLocaleString('vi-VN'); }; /* v2.4.1 — số có dấu chấm nghìn (1.000) theo Figma */
+    box.innerHTML = '<div class="c8-me-prog-top"><strong>' + (nx ? 'Còn ' + f(Math.max(0, nx.min - life)) + ' điểm để lên ' + nx.name : 'Bạn đang ở hạng cao nhất') + '</strong><span>' + f(life) + (nx ? ' / ' + f(nx.min) : '') + '</span></div><div class="c8-me-bar"><i style="width:' + pct + '%"></i></div><div class="c8-me-prog-ends"><span>' + t.name + ' · ' + f(t.min) + '</span>' + (nx ? '<span>' + nx.name + ' · ' + f(nx.min) + '</span>' : '') + '</div>';
   }
   if (document.readyState === 'complete') prog(); else window.addEventListener('load', function () { setTimeout(prog, 0); });
   try {

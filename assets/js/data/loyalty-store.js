@@ -55,11 +55,12 @@
      STAR 0 · MOON 100 · VENUS 300 · SUN 1.000 · GALAXY 2.000. Mỗi 10.000 ₫ = 1 điểm cho mọi hạng (không còn hệ số nhân theo hạng).
      Đổi điểm không làm tụt hạng. Thay hệ Bạc / Vàng / Kim cương cũ. */
   var TIERS = [
-    { key: 'star', name: 'Star', min: 0, multiplier: 1 },
-    { key: 'moon', name: 'Moon', min: 100, multiplier: 1 },
-    { key: 'venus', name: 'Venus', min: 300, multiplier: 1 },
-    { key: 'sun', name: 'Sun', min: 1000, multiplier: 1 },
-    { key: 'galaxy', name: 'Galaxy', min: 2000, multiplier: 1 }
+    /* v2.4.1 — quyền lợi theo SRS BR-LOY-13 / Figma "Các hạng thành viên" (53:32455) */
+    { key: 'star', name: 'Star', min: 0, multiplier: 1, note: 'khi đăng ký thành viên', benefits: ['Tích điểm, đổi voucher và dùng AI Curator miễn phí'] },
+    { key: 'moon', name: 'Moon', min: 100, multiplier: 1, benefits: ['Voucher sinh nhật 30K', 'Nhận thông tin khuyến mãi sớm'] },
+    { key: 'venus', name: 'Venus', min: 300, multiplier: 1, benefits: ['Voucher sinh nhật 50K', 'Tặng 1 đồ uống khi lên hạng', 'Ưu tiên nhận sample và trải nghiệm sản phẩm mới'] },
+    { key: 'sun', name: 'Sun', min: 1000, multiplier: 1, benefits: ['Voucher sinh nhật 100K', 'Voucher lên hạng 100K', 'Ưu tiên tham gia workshop và sự kiện thương hiệu'] },
+    { key: 'galaxy', name: 'Galaxy', min: 2000, multiplier: 1, benefits: ['Voucher sinh nhật 200K', 'Voucher lên hạng 200K', 'Quà tri ân VIP và sự kiện độc quyền', 'Trải nghiệm sản phẩm trước khi ra mắt'] }
   ];
   var EARN_VND_PER_POINT = 10000;   /* 1 điểm gốc / 10.000đ chi tiêu, nhân hệ số hạng */
   var VOUCHER_DAYS = 30;            /* HSD voucher đổi điểm */

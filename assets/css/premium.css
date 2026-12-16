@@ -2797,3 +2797,99 @@ a.home-hero-greet:focus-visible { outline: 1px solid rgba(255,255,255,.6); outli
 .co-bill-row[hidden], .device .co-bill-row[hidden] { display: none !important; }
 .c8-vs .co-code-msg:empty, .c8-vs .co-code-msg[hidden] { display: none !important; }
 .c8-vs .co-code-msg { margin: 0 !important; font: 400 12px/normal "Montserrat", sans-serif !important; }
+
+/* v2.4.1 — Thẻ thành viên 5 hạng theo Figma (V3 / STAR · MOON · VENUS · SUN · GALAXY, 53:41366–41406):
+   ảnh nền riêng từng hạng (assets/img/tiers), bo 16, tỉ lệ 350×222, lề trong 24; trên: COSMO8 + nhãn hạng (nền trắng 35%, Bold 9 cách chữ 2.5);
+   dưới: THÀNH VIÊN (9, 80%) + tên (14, cách chữ 2.35, IN HOA) · ĐIỂM KHẢ DỤNG (9, 80%) + số điểm Bold 35. Không vệt sheen / watermark. */
+.mcard:is(.mcard-star, .mcard-moon, .mcard-venus, .mcard-sun, .mcard-galaxy):not(.tier-card) { --tc-ink: #28231e; display: flex !important; flex-direction: column; justify-content: space-between; aspect-ratio: 350 / 222 !important; min-height: 0 !important; height: auto !important; padding: 24px !important; border: 0 !important; border-radius: 16px !important; box-shadow: none !important; overflow: hidden; background-color: #F3EDEA !important; background-size: cover !important; background-position: center !important; background-repeat: no-repeat !important; color: var(--tc-ink) !important; text-decoration: none; }
+.mcard.mcard-star:not(.tier-card) { --tc-ink: #28231e; background-image: linear-gradient(rgba(245,237,229,.04), rgba(245,237,229,.04)), url('../img/tiers/star.jpg') !important; }
+.mcard.mcard-moon:not(.tier-card) { --tc-ink: #132434; background-image: url('../img/tiers/moon.jpg') !important; background-color: #C9DBF0 !important; }
+.mcard.mcard-venus:not(.tier-card) { --tc-ink: #3a2118; background-image: linear-gradient(rgba(252,222,211,.24), rgba(252,222,211,.24)), url('../img/tiers/venus.jpg') !important; background-color: #F4CFC4 !important; }
+.mcard.mcard-sun:not(.tier-card) { --tc-ink: #392109; background-image: url('../img/tiers/sun.jpg') !important; background-color: #F8DFA6 !important; }
+.mcard.mcard-galaxy:not(.tier-card) { --tc-ink: #ffffff; background-image: url('../img/tiers/galaxy.jpg') !important; background-color: #141B45 !important; }
+.mcard:is(.mcard-star, .mcard-moon, .mcard-venus, .mcard-sun, .mcard-galaxy):not(.tier-card)::before,
+.mcard:is(.mcard-star, .mcard-moon, .mcard-venus, .mcard-sun, .mcard-galaxy):not(.tier-card)::after { content: none !important; display: none !important; }
+.mcard:is(.mcard-star, .mcard-moon, .mcard-venus, .mcard-sun, .mcard-galaxy):not(.tier-card) .mcard-sheen { display: none !important; }
+.mcard:is(.mcard-star, .mcard-moon, .mcard-venus, .mcard-sun, .mcard-galaxy):not(.tier-card) .mcard-head { display: flex !important; align-items: center; justify-content: space-between; margin: 0 !important; padding: 0 !important; }
+.mcard:is(.mcard-star, .mcard-moon, .mcard-venus, .mcard-sun, .mcard-galaxy):not(.tier-card) .mcard-brand { width: 92px !important; height: 14.4px !important; opacity: 1 !important; filter: brightness(0) !important; }
+.mcard.mcard-galaxy:not(.tier-card) .mcard-brand { filter: brightness(0) invert(1) !important; }
+.mcard:is(.mcard-star, .mcard-moon, .mcard-venus, .mcard-sun, .mcard-galaxy):not(.tier-card) .mcard-tier { display: inline-flex !important; align-items: center; height: 21px; padding: 0 12px !important; border: 0 !important; border-radius: 11px !important; background: rgba(255,255,255,.35) !important; color: var(--tc-ink) !important; font: 700 9px/1 'Montserrat', sans-serif !important; letter-spacing: 2.5px !important; text-transform: uppercase; }
+.mcard.mcard-galaxy:not(.tier-card) .mcard-tier { background: rgba(255,255,255,.14) !important; }
+.mcard:is(.mcard-star, .mcard-moon, .mcard-venus, .mcard-sun, .mcard-galaxy):not(.tier-card) .mcard-panel { padding: 0 !important; margin: 0 !important; background: none !important; border: 0 !important; color: var(--tc-ink) !important; }
+.mcard:is(.mcard-star, .mcard-moon, .mcard-venus, .mcard-sun, .mcard-galaxy):not(.tier-card) .mcard-row { display: flex !important; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.mcard:is(.mcard-star, .mcard-moon, .mcard-venus, .mcard-sun, .mcard-galaxy):not(.tier-card) .mcard-owner { order: -1; flex: 1 1 0; min-width: 0; display: flex !important; flex-direction: column; gap: 10px; overflow: hidden; color: var(--tc-ink) !important; font: 400 14px/1.1 'Montserrat', sans-serif !important; letter-spacing: 2.35px !important; text-transform: uppercase; white-space: nowrap; text-overflow: ellipsis; }
+.mcard:is(.mcard-star, .mcard-moon, .mcard-venus, .mcard-sun, .mcard-galaxy):not(.tier-card) .mcard-owner::before { content: 'Thành viên' !important; opacity: .8 !important; font: 400 9px/1 'Montserrat', sans-serif !important; letter-spacing: 2.45px !important; }
+.mcard:is(.mcard-star, .mcard-moon, .mcard-venus, .mcard-sun, .mcard-galaxy):not(.tier-card) .mcard-points { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; text-align: right; }
+.mcard:is(.mcard-star, .mcard-moon, .mcard-venus, .mcard-sun, .mcard-galaxy):not(.tier-card) .mcard-label { margin: 0 !important; color: var(--tc-ink) !important; opacity: .8 !important; font: 400 9px/1 'Montserrat', sans-serif !important; letter-spacing: 2.35px !important; text-transform: uppercase; }
+.mcard:is(.mcard-star, .mcard-moon, .mcard-venus, .mcard-sun, .mcard-galaxy):not(.tier-card) .mcard-value { margin: 0 !important; line-height: 1 !important; }
+.mcard:is(.mcard-star, .mcard-moon, .mcard-venus, .mcard-sun, .mcard-galaxy):not(.tier-card) .mcard-value strong { color: var(--tc-ink) !important; font: 700 35px/0.86 'Montserrat', sans-serif !important; letter-spacing: 0 !important; }
+.mcard:is(.mcard-star, .mcard-moon, .mcard-venus, .mcard-sun, .mcard-galaxy):not(.tier-card) :is(.mcard-value span, .mcard-track, .mcard-next) { display: none !important; }
+
+/* v2.4.1 — Màn Hạng thành viên (Figma 53:32384): thân pt20 lề 16, khoảng cách 18 */
+.screen:has(#c8Mem) .rw-card { margin: 20px var(--page-px) 0 !important; }
+.screen:has(#c8Mem) .mcard-caption { display: none !important; }
+.c8-mem { display: flex; flex-direction: column; gap: 18px; padding: 18px var(--page-px) 32px; }
+.c8-mem-label { margin: 0; color: #8A8A8A; font: 600 11px/normal 'Montserrat', sans-serif; letter-spacing: 1.1px; text-transform: uppercase; }
+.c8-mem-prog { display: flex; flex-direction: column; gap: 8px; }
+.c8-mem-prog-top, .c8-mem-prog-ends { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; white-space: nowrap; }
+.c8-mem-prog-top strong { color: #111; font: 600 13px/normal 'Montserrat', sans-serif; }
+.c8-mem-prog-top span { color: #8A8A8A; font: 400 12px/normal 'Montserrat', sans-serif; }
+.c8-mem-bar { height: 14px; overflow: hidden; border-radius: 999px; background: #F3F2F0; }
+.c8-mem-bar i { display: block; height: 100%; border-radius: 999px; background: #111; }
+.c8-mem-prog-ends span { font: 600 10px/normal 'Montserrat', sans-serif; letter-spacing: .8px; text-transform: uppercase; color: #8A8A8A; }
+.c8-mem-prog-ends span:first-child { color: #111; }
+.c8-mem-stats { display: flex; justify-content: space-between; gap: 8px; padding: 4px 0 16px; border-bottom: 1px solid #E6E4E1; white-space: nowrap; }
+.c8-mem-stats > div { display: flex; flex-direction: column; gap: 4px; }
+.c8-mem-stats > div:nth-child(2) { align-items: center; }
+.c8-mem-stats > div:nth-child(3) { align-items: flex-end; }
+.c8-mem-stats span { color: #8A8A8A; font: 600 10px/normal 'Montserrat', sans-serif; letter-spacing: .8px; text-transform: uppercase; }
+.c8-mem-stats strong { color: #111; font: 600 14px/normal 'Montserrat', sans-serif; }
+.c8-mem-list { display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.c8-mem-list li { display: flex; gap: 12px; color: #111; font: 400 14px/normal 'Montserrat', sans-serif; }
+.c8-mem-list li::before { content: ''; flex: none; width: 20px; height: 20px; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / 20px no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / 20px no-repeat; }
+.c8-mem-links { display: flex; flex-direction: column; padding-top: 6px; }
+.c8-mem-links a { display: flex; align-items: center; gap: 14px; height: 56px; border-bottom: 1px solid #E6E4E1; color: #111; font: 500 15px/normal 'Montserrat', sans-serif; text-decoration: none; }
+.c8-mem-links a:last-child { border-bottom: 0; }
+.c8-mem-links a span { flex: 1 1 0; }
+.c8-mem-links svg { flex: none; width: 24px; height: 24px; fill: none; stroke: #111; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.c8-mem-links svg:last-child { width: 20px; height: 20px; stroke: #8A8A8A; }
+.c8-mem .tier-demo { margin: 0 !important; }
+:root[data-theme="dark"] .c8-mem-prog-top strong, :root[data-theme="dark"] .c8-mem-stats strong, :root[data-theme="dark"] .c8-mem-list li, :root[data-theme="dark"] .c8-mem-links a, :root[data-theme="dark"] .c8-mem-prog-ends span:first-child { color: #F5F5F5; }
+:root[data-theme="dark"] .c8-mem-bar { background: #2A2A2A; }
+:root[data-theme="dark"] .c8-mem-bar i { background: #F5F5F5; }
+:root[data-theme="dark"] .c8-mem-links svg { stroke: #F5F5F5; }
+:root[data-theme="dark"] .c8-mem-stats, :root[data-theme="dark"] .c8-mem-links a { border-color: #2A2A2A; }
+/* v2.4.1 — Xem thử hạng (demo): 6 nút chia lưới 3 cột đều nhau, không lệch hàng */
+.tier-demo-seg { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 4px !important; padding: 4px !important; border-radius: 22px !important; }
+.tier-demo-seg button { width: 100% !important; min-width: 0 !important; height: 36px !important; margin: 0 !important; padding: 0 !important; justify-content: center !important; text-align: center !important; }
+
+/* v2.4.1 — Các hạng thành viên (Figma 53:32455): thẻ #F3F2F0 bo 8, p 16 18, tên Bold 20, phụ 11 #8A8A8A, danh sách ✓ 14; hạng hiện tại viền 1.5 #111 + nhãn đen IN HOA */
+.c8-tiers { display: flex !important; flex-direction: column; gap: 16px; padding: 20px var(--page-px) 32px !important; }
+.c8-tiers-intro, .c8-tiers-foot { margin: 0; color: #444; font: 400 13px/18px 'Montserrat', sans-serif; }
+.c8-tiers-list { display: flex; flex-direction: column; gap: 16px; }
+.c8-tier-item { display: flex; flex-direction: column; gap: 14px; padding: 16px 18px 18px; border: 1.5px solid transparent; border-radius: 8px; background: #F3F2F0; }
+.c8-tier-item.is-current { border-color: #111; }
+.c8-tier-item-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.c8-tier-item h2 { margin: 0 0 4px; color: #111; font: 700 20px/normal 'Montserrat', sans-serif; letter-spacing: 0; text-transform: none; }
+.c8-tier-item p { margin: 0; color: #8A8A8A; font: 400 11px/normal 'Montserrat', sans-serif; }
+.c8-tier-now { flex: none; padding: 5px 10px; border-radius: 999px; background: #111; color: #fff; font: 700 10px/normal 'Montserrat', sans-serif; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
+.c8-tier-item ul { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.c8-tier-item li { display: flex; gap: 10px; color: #111; font: 400 14px/normal 'Montserrat', sans-serif; }
+.c8-tier-item li::before { content: ''; flex: none; width: 18px; height: 18px; margin-top: 1px; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / 18px no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / 18px no-repeat; }
+:root[data-theme="dark"] .c8-tier-item { background: #1C1C1C; }
+:root[data-theme="dark"] .c8-tier-item.is-current { border-color: #F5F5F5; }
+:root[data-theme="dark"] .c8-tier-item h2, :root[data-theme="dark"] .c8-tier-item li { color: #F5F5F5; }
+:root[data-theme="dark"] .c8-tiers-intro, :root[data-theme="dark"] .c8-tiers-foot { color: #B5B3AF; }
+:root[data-theme="dark"] .c8-tier-now { background: #F5F5F5; color: #111; }
+/* v2.4.1 — Chính sách thành viên (Figma 53:32645): tiêu đề mục Bold 15, danh sách chấm 14/20 #444 */
+.doc-list { margin: 8px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; color: #444; font: 400 14px/20px 'Montserrat', sans-serif; }
+.doc-body .doc-h { font: 700 15px/normal 'Montserrat', sans-serif !important; letter-spacing: 0 !important; text-transform: none !important; color: #111 !important; }
+.doc-meta-note { margin: 16px 0 0; color: #8A8A8A; font: 400 11px/normal 'Montserrat', sans-serif; }
+.c8-sheet-cta { margin-top: 20px !important; }
+:root[data-theme="dark"] .doc-list { color: #B5B3AF; } :root[data-theme="dark"] .doc-body .doc-h { color: #F5F5F5 !important; }
+/* v2.4.1 — Sheet Chính sách điểm (Figma 53:35957): danh sách chấm 13/19 #444 cách nhau 14, nút XEM CHÍNH SÁCH THÀNH VIÊN cuối sheet, sheet cuộn được */
+#pointsSheet { height: auto !important; max-height: calc(100% - 96px) !important; display: flex !important; flex-direction: column; }
+#pointsSheet .sheet-body { overflow-y: auto; min-height: 0; padding-bottom: 28px !important; }
+#pointsSheet .sheet-body ul { display: flex; flex-direction: column; gap: 14px; margin: 0 !important; padding-left: 16px !important; }
+#pointsSheet .sheet-body li { margin: 0 !important; color: #444 !important; font: 400 13px/19px 'Montserrat', sans-serif !important; }
+:root[data-theme="dark"] #pointsSheet .sheet-body li { color: #B5B3AF !important; }
