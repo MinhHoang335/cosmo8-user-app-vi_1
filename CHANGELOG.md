@@ -1,5 +1,10 @@
 # COSMO8 User App — Changelog
 ## Vercel connect
+## 2.4.2 (16/12/2026)
+**Sửa lỗi giao diện vỡ sau khi cập nhật (trình duyệt dùng lại file CSS cũ)**
+- Nguyên nhân: trang HTML đã là bản mới nhưng trình duyệt còn giữ premium.css của bản trước, nên các khối mới (Hạng thành viên, Các hạng thành viên…) hiện icon đen khổng lồ, mất bố cục.
+- Cách sửa: mọi link CSS/JS trong 49 trang và các @import trong user-app.css gắn mã phiên bản (?v=2.4.2), nên mỗi lần lên bản trình duyệt bắt buộc tải file mới. Từ nay mỗi lần tăng phiên bản sẽ đổi mã này theo.
+
 ## 2.4.1 (15/12/2026)
 **Thẻ thành viên 5 hạng theo Figma + các màn Thành viên**
 - Thẻ thành viên (trang Tôi, Hạng thành viên) dùng đúng ảnh nền Figma cho từng hạng: STAR (ánh sao), MOON (trăng), VENUS (sao Kim), SUN (mặt trời), GALAXY (thiên hà); chữ, nhãn hạng, cỡ chữ và lề theo Figma. Ảnh lưu ở assets/img/tiers.

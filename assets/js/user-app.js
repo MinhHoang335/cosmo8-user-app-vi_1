@@ -1432,7 +1432,7 @@
   var me = document.querySelector('script[src*="user-app.js"]');
   var base = me ? me.getAttribute('src').replace(/user-app\.js.*$/, '') : '../../assets/js/';
   ['data/silence.js', 'pages/silence/silence-state.js', 'pages/silence/silence-ui.js'].forEach(function (f) {
-    var el = document.createElement('script'); el.src = base + f; el.async = false; document.body.appendChild(el);
+    var el = document.createElement('script'); el.src = base + f + '?v=2.4.2'; el.async = false; /* v2.4.2 — mã phiên bản chống cache */ document.body.appendChild(el);
   });
 })();
 
