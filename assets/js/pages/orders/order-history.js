@@ -26,13 +26,13 @@
     }
     function statusInfo(o) {
       if (o.status === 'purchased') return { label: o.channel === 'cafe' ? 'Đã mua tại quầy' : 'Đã mua tại cửa hàng', badge: 'badge-neutral' };
-      if (o.status === 'cancelled') return { label: 'Đã hủy', badge: 'badge-danger' };
+      if (o.status === 'cancelled') return { label: 'Đã huỷ', badge: 'badge-danger' };
       if (o.status === 'awaiting') return { label: 'Chờ thanh toán', badge: 'badge-danger' };
       var st = steps(o).filter(function (x) { return x[0] === o.status; })[0];
       var label = st ? st[1] : 'Đã đặt';
       return { label: label, badge: o.status === 'completed' ? 'badge-neutral' : o.status === 'ready' ? 'badge-success' : 'badge-warning' };
     }
-    /* v2.4.4 — Figma: đơn đã hủy nằm chung tab Hoàn tất (nhãn Đã hủy); tab thứ 3 là Đổi/trả. */
+    /* v2.4.4 — Figma: đơn đã huỷ nằm chung tab Hoàn tất (nhãn Đã huỷ); tab thứ 3 là Đổi/trả. */
     function tabOf(o) { return (o.status === 'cancelled' || o.status === 'completed' || o.status === 'purchased') ? 'completed' : 'active'; }
     function modeIcon(o) {
       return '<span class="order-mode-chip mode-' + o.mode + '">' + escapeHtml(o.modeLabel) + '</span>';
@@ -224,7 +224,7 @@
       var list = steps(order);
       var idx = list.map(function (x) { return x[0]; }).indexOf(order.status);
       var rows = order.status === 'cancelled'
-        ? [{ label: 'Đã đặt', state: 'is-done' }, { label: 'Đã hủy', state: 'is-current is-cancelled' }]
+        ? [{ label: 'Đã đặt', state: 'is-done' }, { label: 'Đã huỷ', state: 'is-current is-cancelled' }]
         : list.map(function (x, i) { return { label: x[1], state: i < idx ? 'is-done' : i === idx ? 'is-current' : '' }; });
       detailTimeline.innerHTML = rows.map(function (step) {
         return '<div class="order-timeline-step ' + step.state + '"><span class="order-timeline-dot" aria-hidden="true"></span><span class="order-timeline-label">' + step.label + '</span></div>';

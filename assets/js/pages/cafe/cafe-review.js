@@ -41,17 +41,17 @@
     var detail = state.modifierSummary(line);
     if (line.note) detail += (detail ? ' · ' : '') + 'Ghi chú: ' + line.note;
     return '<article class="cafe-review-line" data-line-id="' + esc(line.lineId) + '"><div class="cafe-review-line-head"><span class="cafe-item-img ' + esc(item.tint) + (item.image ? ' has-img' : '') + '" aria-hidden="true">' + (item.image ? '<img src="' + esc(item.image) + '" alt="" loading="lazy">' : esc(item.emoji)) + '</span><span class="cafe-review-line-copy"><strong>' + esc(item.name) + '</strong><span>' + esc(detail || 'Tiêu chuẩn') + '</span><span>' + fmt(state.lineUnitPrice(line)) + '</span></span><span class="cafe-review-line-price">' + fmt(state.lineUnitPrice(line) * line.qty) + '</span></div>' +
-      '<div class="cafe-review-line-controls"><button class="btn btn-sm btn-danger-soft cafe-remove-line" type="button" data-remove-line>Xóa</button>' +
-      '<div class="cafe-stepper c8-ring-step" role="group" aria-label="Số lượng ' + esc(item.name) + '"><button type="button" data-qty-change="-1" aria-label="' + (line.qty <= 1 ? 'Xóa ' : 'Bớt một ') + esc(item.name) + '">' + ICON_MINUS + '</button><output aria-live="polite">' + line.qty + '</output><button type="button" data-qty-change="1" aria-label="Thêm một ' + esc(item.name) + '">' + ICON_PLUS + '</button></div></div></article>';
+      '<div class="cafe-review-line-controls"><button class="btn btn-sm btn-danger-soft cafe-remove-line" type="button" data-remove-line>Xoá</button>' +
+      '<div class="cafe-stepper c8-ring-step" role="group" aria-label="Số lượng ' + esc(item.name) + '"><button type="button" data-qty-change="-1" aria-label="' + (line.qty <= 1 ? 'Xoá ' : 'Bớt một ') + esc(item.name) + '">' + ICON_MINUS + '</button><output aria-live="polite">' + line.qty + '</output><button type="button" data-qty-change="1" aria-label="Thêm một ' + esc(item.name) + '">' + ICON_PLUS + '</button></div></div></article>';
   }
   function askRemove(line) {
     var item = state.itemById(line.productId);
     var detail = state.modifierSummary(line);
     return ui.confirm({
-      title: 'Xóa món khỏi giỏ hàng?',
-      text: 'Bạn có chắc muốn xóa "' + item.name + (detail ? ' (' + detail + ')' : '') + '" khỏi giỏ hàng không?',
-      confirmLabel: 'Xóa món', cancelLabel: 'Giữ lại'
-    }).then(function (yes) { if (yes) { state.removeLine(line.lineId); if (window.appToast) window.appToast.info('Đã xóa ' + item.name); } render(); });
+      title: 'Xoá món khỏi giỏ hàng?',
+      text: 'Bạn có chắc muốn xoá "' + item.name + (detail ? ' (' + detail + ')' : '') + '" khỏi giỏ hàng không?',
+      confirmLabel: 'Xoá món', cancelLabel: 'Giữ lại'
+    }).then(function (yes) { if (yes) { state.removeLine(line.lineId); if (window.appToast) window.appToast.info('Đã xoá ' + item.name); } render(); });
   }
   list.addEventListener('click', function (event) {
     var card = event.target.closest('[data-line-id]');
@@ -82,6 +82,7 @@
     if (totals.autoPromotion) rows.push('<div class="c8-off-row"><span class="promo-auto-badge">Tự động</span><span>' + esc(totals.autoPromotion.title) + '</span><strong>−' + fmt(totals.autoPromotion.amount) + '</strong></div>');
     else if (totals.autoHint) rows.push('<div class="c8-off-row is-hint"><span>' + esc(totals.autoHint) + '</span></div>');
     if (totals.voucher) rows.push('<div class="c8-off-row"><span class="c8-off-ic">' + IC_T + '</span><span>' + esc(totals.voucher.source === 'code' ? 'Mã ' + totals.voucher.code : totals.voucher.title) + '</span><strong>−' + fmt(totals.voucher.amount) + '</strong></div>');
+    else rows.push('<div class="c8-off-row"><span class="c8-off-ic">' + IC_T + '</span><span>Chưa chọn voucher</span></div>'); /* v2.5.0 — Figma 53:39653 */
     if (totals.pointVoucher) rows.push('<div class="c8-off-row"><span class="c8-off-ic">' + IC_W + '</span><span>' + esc(totals.pointVoucher.title) + '</span><strong>−' + fmt(totals.pointVoucher.amount) + '</strong></div>');
     else { var bal0 = loyalty ? (loyalty.getState().balance || 0) : 0; rows.push('<div class="c8-off-row"><span class="c8-off-ic">' + IC_W + '</span><span>' + bal0.toLocaleString('vi-VN') + ' điểm · đổi lấy voucher</span></div>'); }
     if (removedNote) rows.push('<div class="c8-off-row is-warn"><span>' + esc(removedNote) + '</span></div>');
@@ -126,7 +127,7 @@
     var parts = [totals.voucher, totals.pointVoucher].filter(Boolean);
     var sum = (totals.autoPromotion ? totals.autoPromotion.amount : 0) + parts.reduce(function (a, v) { return a + v.amount; }, 0);
     document.getElementById('vsSumAmt').textContent = fmt(sum);
-    document.getElementById('vsSumLabel').textContent = parts.map(function (v) { return v.title; }).concat(totals.autoPromotion ? ['KM tự động'] : []).join(' + ') || 'Chưa chọn ưu đãi';
+    document.getElementById('vsSumLabel').textContent = parts.length ? parts.map(function (v) { return v.title; }).concat(totals.autoPromotion ? ['KM tự động'] : []).join(' + ') : (totals.autoPromotion ? 'Chỉ KM tự động · chưa chọn voucher' : 'Chưa chọn voucher'); /* Figma 53:39814 */
     if (checkout.voucherSelection && checkout.voucherSelection.kind === 'code') document.getElementById('promoCodeInput').value = checkout.voucherSelection.code;
   }
   /* v1.3.2: chọn trong sheet là nháp — chỉ giữ khi bấm "Áp dụng"; đóng sheet cách khác thì trả lại như cũ. */
@@ -174,13 +175,19 @@
     if (!b || b.disabled || !loyalty) return;
     var points = Number(b.getAttribute('data-redeem'));
     var remNow = currentTotals().total, loss = loyalty.lossText(loyalty.vndForPoints(points), remNow);
-    ui.confirm({ title: 'Đổi ' + points + ' điểm?', text: 'Nhận voucher ' + fmt(loyalty.vndForPoints(points)) + ' vào ví (dùng cho Café và Mỹ phẩm). Sau khi đổi, chọn voucher trong mục "Voucher của bạn" rồi bấm Áp dụng. ' + (loss ? loss + ' ' : '') + loyalty.confirmNote, confirmLabel: 'Đổi điểm', cancelLabel: 'Để sau', danger: false, icon: '<svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.3 6.8 19.1l1-5.8L3.5 9.2l5.9-.8z"/></svg>' }).then(function (yes) {
+    /* v2.5.0 — Figma 53:39653 "Xác nhận đổi điểm": điểm hiện có → sau khi đổi, tỉ lệ, hạn voucher 30 ngày (SRS BR-LOY-07/08). */
+    var bal = (loyalty.getState().balance || 0), val = loyalty.vndForPoints(points), exp = new Date(Date.now() + 30 * 864e5);
+    var expTxt = String(exp.getDate()).padStart(2, '0') + '/' + String(exp.getMonth() + 1).padStart(2, '0') + '/' + exp.getFullYear();
+    var rhtml = '<div class="c8-rd-box"><div><small>Điểm hiện có</small><b class="is-old">' + bal.toLocaleString('vi-VN') + '</b></div><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg><div><small>Sau khi đổi</small><b>' + (bal - points).toLocaleString('vi-VN') + '</b></div></div>' +
+      '<div class="c8-rd-kv"><div><span>Tỉ lệ quy đổi</span><strong>100 điểm = ' + fmt(loyalty.vndForPoints(100)) + '</strong></div><div><span>Điểm sử dụng</span><strong>−' + points.toLocaleString('vi-VN') + ' điểm</strong></div><div><span>Hạn dùng voucher</span><strong>' + expTxt + '</strong></div><div><span>Giá trị voucher</span><strong class="is-big">' + fmt(val) + '</strong></div></div>' +
+      '<p class="c8-rd-note">' + (loss ? esc(loss) + ' ' : '') + 'Điểm đã đổi không hoàn lại. Voucher dùng cho 1 hoá đơn, áp dụng cả mỹ phẩm và café.</p>';
+    ui.confirm({ title: 'Đổi ' + points.toLocaleString('vi-VN') + ' điểm lấy voucher ' + fmt(val) + '?', text: 'Voucher vào Ví ưu đãi ngay, rồi hiện trong mục “Voucher của bạn” để chọn.', html: rhtml, confirmLabel: 'Xác nhận đổi', cancelLabel: 'Huỷ', danger: false }).then(function (yes) {
       if (!yes) return;
       var result = loyalty.redeemCustom(points);
       if (!result.ok) { if (window.appToast) window.appToast.error('Không đủ điểm để đổi.'); return; }
       /* v2.2.1: voucher vào ví, KHÔNG tự chọn — khách chọn rồi bấm Áp dụng. */
       newPointId = 'wallet:' + result.voucher.id;
-      if (window.appToast) window.appToast.success('Voucher ' + fmt(loyalty.vndForPoints(points)) + ' đã vào ví · chọn voucher để áp dụng');
+      if (window.appToast) window.appToast.success('Đã thêm voucher ' + fmt(loyalty.vndForPoints(points)) + ' vào ví'); /* Figma 53:39814 */
       renderVoucherSheet(); render();
       var nv = document.querySelector('#voucherList [data-voucher-id="' + newPointId + '"]'); if (nv && nv.scrollIntoView) nv.scrollIntoView({ block: 'center', behavior: 'smooth' });
     });
@@ -426,7 +433,7 @@
     var CLK = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>', CAL = '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>';
     var w0 = st.window || { start: 570, end: 1290 };
     document.getElementById('pickupAsap').innerHTML = '<span class="co-radio" aria-hidden="true"></span><span class="co-opt-ic is-plain">' + CLK + '</span><span class="co-opt-copy"><strong>' + (st.ok ? 'Lấy sớm nhất · khoảng ' + state.fromMin(st.earliest) : 'Lấy sớm nhất') + '</strong><span>Sẵn sàng sau ' + esc(store.eta) + ' kể từ khi quầy xác nhận</span></span>';
-    document.getElementById('pickupLater').innerHTML = '<span class="co-radio" aria-hidden="true"></span><span class="co-opt-ic is-plain">' + CAL + '</span><span class="co-opt-copy"><strong>' + (sched ? 'Hẹn lấy ' + checkout.pickup.time + ' · ' + state.dayLabel(checkout.pickup.date) : 'Hẹn giờ lấy') + '</strong><span>Trong hôm nay, ' + state.fromMin(w0.start) + ' – ' + state.fromMin(w0.end) + '</span></span>';
+    document.getElementById('pickupLater').innerHTML = '<span class="co-radio" aria-hidden="true"></span><span class="co-opt-ic is-plain">' + CAL + '</span><span class="co-opt-copy"><strong>' + (sched ? 'Hẹn lấy ' + checkout.pickup.time + ' · ' + state.dayLabel(checkout.pickup.date) : 'Hẹn giờ lấy') + '</strong><span>Chọn giờ lấy hôm nay, ' + state.fromMin(w0.start) + ' – ' + state.fromMin(w0.end) + '</span></span>';
     ['pickupAsap', 'pickupLater'].forEach(function (id) { var b = document.getElementById(id); b.classList.add('co-opt'); b.classList.toggle('is-on', b.classList.contains('active')); });
     /* v2.4.0 — Figma không hiện dòng ghi chú giờ mở cửa dưới 2 lựa chọn (giờ mở cửa đã ghi trong thẻ "Hẹn giờ lấy"). */
     document.getElementById('pickupNote').textContent = '';
@@ -436,7 +443,8 @@
   function renderTimeSheet() {
     var st = state.orderingStatus(store);
     var w = st.window || { start: 450, end: 1290 };
-    document.getElementById('timeRule').textContent = 'Hôm nay · trong giờ mở cửa ' + state.fromMin(w.start) + '–' + state.fromMin(w.end);
+    document.getElementById('timeRule').textContent = 'Mở cửa ' + state.fromMin(w.start) + ' – ' + state.fromMin(w.end) + ' · hẹn trong hôm nay, bước 15 phút';
+    var td = new Date(); document.getElementById('timeDay').textContent = 'Hôm nay · ' + String(td.getDate()).padStart(2, '0') + '/' + String(td.getMonth() + 1).padStart(2, '0');
     renderDays();
     document.getElementById('timeConfirm').disabled = !pendingTime;
     setHM('demoH', 'demoM', state.getDemoNow());
@@ -447,7 +455,7 @@
     pendingTime = v.ok ? v.time : null;
     setTimeMsg(v.ok ? '' : v.reason, v.ok); /* chỉ báo khi vượt giới hạn */
     document.getElementById('timeConfirm').disabled = !pendingTime;
-    document.getElementById('timeConfirm').textContent = pendingTime ? 'Hẹn ' + pendingTime + ' · ' + state.dayLabel(pickDate) : 'Chọn giờ này';
+    document.getElementById('timeConfirm').textContent = pendingTime ? 'Xác nhận · ' + pendingTime + ' ' + state.dayLabel(pickDate).toLowerCase() : 'Chọn giờ này';
   }
   document.getElementById('pickupAsap').addEventListener('click', function () { checkout.pickup = { mode: 'asap' }; writeCheckout(checkout); render(); });
   document.getElementById('pickupLater').addEventListener('click', function () {
@@ -464,7 +472,7 @@
     if (window.appToast) window.appToast.success('Đã hẹn ' + pendingTime + ' · ' + state.dayLabel(pickDate));
   });
   document.getElementById('timeAsap').addEventListener('click', function () { checkout.pickup = { mode: 'asap' }; writeCheckout(checkout); ui.closeSheet(timeSheet); render(); });
-  /* Giờ mô phỏng: áp dụng khi bấm "Áp dụng", hoặc ngay khi xóa trống ô; luôn có nút "Về giờ thật" ngoài sheet. */
+  /* Giờ mô phỏng: áp dụng khi bấm "Áp dụng", hoặc ngay khi xoá trống ô; luôn có nút "Về giờ thật" ngoài sheet. */
   function applyDemoNow(value) {
     var prev = state.getDemoNow();
     state.setDemoNow(value || '');
@@ -549,7 +557,7 @@
     } catch (e) { return ''; }
   }
   var acctName = accountName();
-  /* v2.4.0 — Figma: điền sẵn tên tài khoản (vẫn sửa/xóa được; để trống thì quầy gọi theo tên tài khoản — SRS BR-CAF-10). */
+  /* v2.4.0 — Figma: điền sẵn tên tài khoản (vẫn sửa/xoá được; để trống thì quầy gọi theo tên tài khoản — SRS BR-CAF-10). */
   callInput.value = checkout.callName != null ? checkout.callName : acctName;
   callInput.placeholder = acctName || 'Ví dụ: Hoa';
   callInput.addEventListener('input', function () { checkout.callName = callInput.value; writeCheckout(checkout); });

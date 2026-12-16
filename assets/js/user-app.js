@@ -403,7 +403,7 @@
     'Order rating': 'Đánh giá đơn hàng',
     'In progress': 'Đang xử lý',
     'Completed': 'Hoàn thành',
-    'Cancelled': 'Đã hủy',
+    'Cancelled': 'Đã huỷ',
     'Membership': 'Thành viên',
     'tier points': 'điểm tính hạng',
     'Gold Level': 'Hạng Vàng',
@@ -445,7 +445,7 @@
     'Send feedback': 'Gửi góp ý',
     'Logout': 'Đăng xuất',
     'Save': 'Lưu',
-    'Cancel': 'Hủy',
+    'Cancel': 'Huỷ',
     'Confirm': 'Xác nhận',
     'Apply': 'Áp dụng',
     'Search': 'Tìm kiếm',
@@ -494,7 +494,7 @@
     ,'Coffee': 'Cà phê'
     ,'Tea': 'Trà'
     ,'Pastry': 'Bánh ngọt'
-    ,'Customize': 'Tùy chỉnh'
+    ,'Customize': 'Tuỳ chỉnh'
     ,'Size': 'Kích cỡ'
     ,'Temperature': 'Nhiệt độ'
     ,'Sweetness': 'Độ ngọt'
@@ -561,7 +561,7 @@
     ,'Location': 'Địa điểm'
     ,'Brand': 'Thương hiệu'
     ,'Show results': 'Xem kết quả'
-    ,'Clear all': 'Xóa tất cả'
+    ,'Clear all': 'Xoá tất cả'
     ,'My vouchers': 'Voucher của tôi'
     ,'Active': 'Đang dùng'
     ,'Used': 'Đã dùng'
@@ -588,14 +588,14 @@
     ,'View menu': 'Xem thực đơn'
     ,'Open': 'Đang mở'
     ,'Closed': 'Đã đóng'
-    ,'Changing cafe will clear your current order.': 'Đổi cửa hàng sẽ xóa đơn hiện tại.'
+    ,'Changing cafe will clear your current order.': 'Đổi cửa hàng sẽ xoá đơn hiện tại.'
     ,'Cafe menu': 'Thực đơn cafe'
     ,'Pickup at the selected cafe counter': 'Nhận món tại quầy cafe đã chọn'
     ,'Change': 'Đổi'
     ,'Filter menu by category': 'Lọc thực đơn theo danh mục'
     ,'No items available': 'Hiện không có món'
     ,'Please choose another cafe.': 'Vui lòng chọn cửa hàng cafe khác.'
-    ,'Customize item': 'Tùy chỉnh món'
+    ,'Customize item': 'Tuỳ chỉnh món'
     ,'Required': 'Bắt buộc'
     ,'Milk': 'Sữa'
     ,'Fresh milk': 'Sữa tươi'
@@ -618,7 +618,7 @@
     ,'Estimated total': 'Tổng dự kiến'
     ,'Your order will be sent directly to this cafe. Pickup at the counter when it is ready.': 'Đơn sẽ được gửi trực tiếp tới cửa hàng này. Nhận món tại quầy khi sẵn sàng.'
     ,'Items are prepared by the selected cafe.': 'Cửa hàng đã chọn sẽ chuẩn bị món.'
-    ,'Remove': 'Xóa'
+    ,'Remove': 'Xoá'
     ,'Standard preparation': 'Chuẩn bị tiêu chuẩn'
     ,'Order summary': 'Tóm tắt đơn hàng'
     ,'Order progress': 'Tiến độ đơn hàng'
@@ -633,11 +633,11 @@
     ,'Collected': 'Hoàn thành'
     ,'Order completed': 'Đơn đã hoàn tất'
     ,'Ready now': 'Sẵn sàng ngay'
-    ,'This order was cancelled.': 'Đơn này đã bị hủy.'
+    ,'This order was cancelled.': 'Đơn này đã bị huỷ.'
     ,'Please contact the cafe if you need help': 'Liên hệ cửa hàng cafe nếu bạn cần hỗ trợ'
   };
 
-  /* Bản Việt hóa: từ điển bổ sung + mẫu regex nạp từ assets/js/i18n-vi.js. */
+  /* Bản Việt hoá: từ điển bổ sung + mẫu regex nạp từ assets/js/i18n-vi.js. */
   var EXTRA = window.COSMO8_VI || {};
   Object.keys(EXTRA).forEach(function (k) { VI[k] = EXTRA[k]; });
   var PATTERNS = window.COSMO8_VI_PATTERNS || [];
@@ -1289,7 +1289,7 @@
     making:    ['Cửa hàng đang thực hiện món', function (o) { return 'Đơn #' + o.id + ' đã được xác nhận và đang được thực hiện.'; }],
     ready:     ['Đơn đã sẵn sàng', function (o, w) { return 'Mời bạn nhận đơn #' + o.id + ' tại quầy' + w + '.'; }],
     done:      ['Đơn đã hoàn thành', function (o) { return 'Đơn #' + o.id + ' đã hoàn tất. Cảm ơn bạn!'; }],
-    cancelled: ['Đơn đã bị hủy', function (o) { return 'Đơn #' + o.id + (o.cancelReason ? ': ' + o.cancelReason : '') + '.'; }]
+    cancelled: ['Đơn đã bị huỷ', function (o) { return 'Đơn #' + o.id + (o.cancelReason ? ': ' + o.cancelReason : '') + '.'; }]
   };
   var SHOP = {
     placed:    ['Đặt hàng thành công', function (o) { return 'Đơn #' + o.id + ' đã được ghi nhận, đang chờ cửa hàng xác nhận.'; }],
@@ -1299,7 +1299,7 @@
     preparing: ['Cửa hàng đang chuẩn bị đơn', function (o) { return 'Đơn #' + o.id + ' đang được chuẩn bị.'; }],
     ready:     ['Đơn đã sẵn sàng', function (o, w) { return 'Mời bạn nhận đơn #' + o.id + (w ? ' tại' + w : ' tại cửa hàng') + '.'; }],
     done:      ['Đã nhận hàng', function (o) { return o.receivedBy === 'auto' ? 'Đơn #' + o.id + ' tự chuyển "Đã nhận hàng" sau 72 giờ. Bạn có 72 giờ để gửi yêu cầu đổi/trả nếu cần.' : 'Đơn #' + o.id + ' đã nhận hàng. Bạn có 72 giờ để gửi yêu cầu đổi/trả nếu cần.'; }],
-    cancelled: ['Đơn đã bị hủy', function (o) { return 'Đơn #' + o.id + (o.cancelReason ? ': ' + o.cancelReason : '') + '.'; }]
+    cancelled: ['Đơn đã bị huỷ', function (o) { return 'Đơn #' + o.id + (o.cancelReason ? ': ' + o.cancelReason : '') + '.'; }]
   };
   /* channel: 'cafe' | 'shop'. prev = trạng thái trước đó (null nếu là đơn mới). */
   function orderStatus(order, channel, prev, where) {
@@ -1338,7 +1338,7 @@
       type: 'points',
       title: refund ? 'Bạn được hoàn ' + fmt(pts) + ' điểm' : 'Bạn vừa nhận ' + fmt(pts) + ' điểm',
       text: refund
-        ? 'Điểm đã dùng cho đơn bị hủy đã được hoàn về tài khoản. Số dư hiện tại: ' + fmt(balance) + ' điểm.'
+        ? 'Điểm đã dùng cho đơn bị huỷ đã được hoàn về tài khoản. Số dư hiện tại: ' + fmt(balance) + ' điểm.'
         : 'Cảm ơn bạn đã mua hàng' + (meta && meta.title ? ' · ' + meta.title : '') + '. Số dư hiện tại: ' + fmt(balance) + ' điểm.',
       href: '../loyalty/points.html'
     });
@@ -1432,7 +1432,7 @@
   var me = document.querySelector('script[src*="user-app.js"]');
   var base = me ? me.getAttribute('src').replace(/user-app\.js.*$/, '') : '../../assets/js/';
   ['data/silence.js', 'pages/silence/silence-state.js', 'pages/silence/silence-ui.js'].forEach(function (f) {
-    var el = document.createElement('script'); el.src = base + f + '?v=2.4.4'; el.async = false; /* v2.4.2 — mã phiên bản chống cache */ document.body.appendChild(el);
+    var el = document.createElement('script'); el.src = base + f + '?v=2.5.0'; el.async = false; /* v2.4.2 — mã phiên bản chống cache */ document.body.appendChild(el);
   });
 })();
 
@@ -1459,7 +1459,7 @@
   document.addEventListener('visibilitychange', function () { if (!document.hidden) mark(); });
 })();
 
-/* v2.4.0 — promo/CouponCard (Figma 53:34319): thẻ voucher dạng vé — cuống trái 96 (đen = dùng được, #E6E4E1 = khóa/đã dùng) ghi giá trị ExtraBold 26 + đơn vị,
+/* v2.4.0 — promo/CouponCard (Figma 53:34319): thẻ voucher dạng vé — cuống trái 96 (đen = dùng được, #E6E4E1 = khoá/đã dùng) ghi giá trị ExtraBold 26 + đơn vị,
    thân #F3F2F0 (tiêu đề SemiBold 14 · mô tả 12/16 #444 · dòng meta SemiBold 10 IN HOA + nút Secondary S), 2 khuyết tròn 14 ở mép cuống. Dùng chung: Ưu đãi, Đổi điểm, Ví, sheet voucher. */
 window.c8Coupon = function (o) {
   function e(x) { return String(x == null ? '' : x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }

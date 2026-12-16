@@ -1,5 +1,5 @@
 /* v2.0.5 — "Dành cho bạn" ở đầu trang Sản phẩm: top 4 sản phẩm khách mua gần đây và nhiều nhất.
-   Nguồn: lịch sử đơn mỹ phẩm của khách (đơn online + mua tại cửa hàng), bỏ đơn đã hủy / chưa thanh toán, chỉ xét 12 tháng gần nhất.
+   Nguồn: lịch sử đơn mỹ phẩm của khách (đơn online + mua tại cửa hàng), bỏ đơn đã huỷ / chưa thanh toán, chỉ xét 12 tháng gần nhất.
    Điểm mỗi sản phẩm = Σ (số lượng × hệ số độ mới): mua trong 30 ngày ×3, trong 90 ngày ×2, cũ hơn ×1.
    Bằng điểm → sản phẩm mua gần đây hơn lên trước. Không có lịch sử mua → ẩn nhóm.
    Thẻ trong nhóm là bản sao của thẻ ở danh sách: chạm thẻ / nút giỏ hàng chuyển tiếp cho thẻ gốc. */

@@ -1,5 +1,5 @@
-/* v1.9.0 — Menu nước tại quán: dùng lại thực đơn/bảng tùy chọn của luồng đặt nước (order-cafe.js),
-   chi nhánh khóa theo QR, đầu trang là thanh vị trí. Chỉ mở khi đang trong phiên vừa quét QR (cùng tab). */
+/* v1.9.0 — Menu nước tại quán: dùng lại thực đơn/bảng tuỳ chọn của luồng đặt nước (order-cafe.js),
+   chi nhánh khoá theo QR, đầu trang là thanh vị trí. Chỉ mở khi đang trong phiên vừa quét QR (cùng tab). */
 (function () {
   var svc = window.silenceService, ui = window.silenceUi;
   if (!svc.flowActive()) {
@@ -12,7 +12,7 @@
   function render() {
     /* v2.1.0 — Figma "Đặt món tại quán — Thực đơn": nhãn bàn trắng + chi nhánh/tầng, dòng ưu đãi tại quán. */
     var loc = svc.currentLocation(), stn = loc ? (svc.station(loc.stationId) || {}) : {};
-    bar.innerHTML = loc ? '<div class="c8-table-bar"><span class="c8-table-pill">' + ui.esc(stn.tableLabel || (stn.floor ? 'Tầng ' + stn.floor : 'Quầy')) + '</span><span class="c8-table-copy"><strong>' + ui.esc(svc.data.branch.short + (stn.floor ? ' · Tầng ' + stn.floor : '')) + '</strong><span>' + (loc.type === 'TABLE' ? 'Nhân viên mang món ra bàn' : 'Nhận món tại quầy · ' + ui.esc(stn.zone || '')) + '</span></span></div>' : ui.locationHtml(loc);
+    bar.innerHTML = loc ? '<div class="c8-table-bar"><span class="c8-table-pill">' + ui.esc(stn.tableLabel || (stn.floor ? 'Quầy T' + stn.floor : 'Quầy')) + '</span><span class="c8-table-copy"><strong>' + ui.esc(svc.data.branch.short + (stn.floor ? ' · Tầng ' + stn.floor : '')) + '</strong><span>' + (loc.type === 'TABLE' ? 'Nhân viên mang món ra bàn' : 'Nhận món tại quầy tầng ' + (stn.floor || 1) + ' khi được gọi tên') + '</span></span></div>' : ui.locationHtml(loc);
     var html = '';
     var op = ((window.COSMO8_CAFE_DATA || {}).autoPromotions || []).filter(function (x) { return x.channels && x.channels.length === 1 && x.channels[0] === 'onsite'; })[0];
     if (op) html += '<div class="c8-promo-line"><svg viewBox="0 0 24 24"><path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"/><path d="m15 9-6 6M9 9h.01M15 15h.01"/></svg><span>Ưu đãi tại quán: giảm ' + op.percent + '% đơn từ ' + (op.minSubtotal || 0).toLocaleString('vi-VN') + 'đ (tối đa ' + (op.maxDiscount || 0).toLocaleString('vi-VN') + 'đ)</span></div>';

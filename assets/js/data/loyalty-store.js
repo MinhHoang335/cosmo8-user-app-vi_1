@@ -49,7 +49,7 @@
   function lossText(vnd, remaining) {
     return vnd > remaining ? 'Voucher ' + vnd.toLocaleString('vi-VN') + 'đ lớn hơn số tiền còn lại ' + Math.max(0, remaining).toLocaleString('vi-VN') + 'đ — phần dư ' + (vnd - Math.max(0, remaining)).toLocaleString('vi-VN') + 'đ sẽ không được hoàn.' : '';
   }
-  var CONFIRM_NOTE = 'Điểm đã đổi không hoàn lại. Nếu đơn bị hủy, voucher được trả về ví với hạn cũ.';
+  var CONFIRM_NOTE = 'Điểm đã đổi không hoàn lại. Nếu đơn bị huỷ, voucher được trả về ví với hạn cũ.';
 
   /* v2.4.0 — SRS v0.6 BR-LOY-01/02: 5 hạng STAR → MOON → VENUS → SUN → GALAXY, xét theo điểm tích lũy hợp lệ 12 tháng gần nhất.
      STAR 0 · MOON 100 · VENUS 300 · SUN 1.000 · GALAXY 2.000. Mỗi 10.000 ₫ = 1 điểm cho mọi hạng (không còn hệ số nhân theo hạng).
@@ -64,7 +64,7 @@
   ];
   var EARN_VND_PER_POINT = 10000;   /* 1 điểm gốc / 10.000đ chi tiêu, nhân hệ số hạng */
   var VOUCHER_DAYS = 30;            /* HSD voucher đổi điểm */
-  var RETURN_EXTEND_DAYS = 7;       /* BR-VOU-07: chỉ khi chi nhánh hủy và hạn cũ còn dưới 7 ngày → hạn = lúc hủy + 7 ngày */
+  var RETURN_EXTEND_DAYS = 7;       /* BR-VOU-07: chỉ khi chi nhánh huỷ và hạn cũ còn dưới 7 ngày → hạn = lúc huỷ + 7 ngày */
   var EXPIRY_WARN_DAYS = 3;
   function tierOf(lifetime) {
     var cur = TIERS[0];
@@ -175,10 +175,10 @@
     return { ok: true, state: write(state) };
   }
 
-  /* Bổ sung cho đặt nước: trả voucher khi đơn bị hủy, tích điểm khi đơn hoàn thành.
+  /* Bổ sung cho đặt nước: trả voucher khi đơn bị huỷ, tích điểm khi đơn hoàn thành.
      v2.4.0 — SRS BR-VOU-07: voucher quay về ví với ĐÚNG HẠN CŨ (đã quá hạn thì thành Hết hạn).
-     Riêng đơn do CHI NHÁNH hủy (by = 'store' / 'shop'): hạn cũ còn dưới 7 ngày thì nâng thành lúc hủy + 7 ngày, mỗi voucher chỉ nâng 1 lần.
-     Khách tự hủy hoặc hết thời gian thanh toán: không cộng ngày. Lưu bên hủy, hạn trước và sau khi gia hạn. */
+     Riêng đơn do CHI NHÁNH huỷ (by = 'store' / 'shop'): hạn cũ còn dưới 7 ngày thì nâng thành lúc huỷ + 7 ngày, mỗi voucher chỉ nâng 1 lần.
+     Khách tự huỷ hoặc hết thời gian thanh toán: không cộng ngày. Lưu bên huỷ, hạn trước và sau khi gia hạn. */
   function restoreVoucher(id, by) {
     var state = read();
     var voucher = state.vouchers.filter(function (item) { return item.id === id; })[0];
@@ -193,7 +193,7 @@
     }
     voucher.returnedAt = new Date().toISOString();
     voucher.returnLog = { by: by || 'customer', expiresBefore: before, expiresAfter: voucher.expiresAt || null };
-    state.transactions.unshift({ id: voucherId('tx'), type: 'RETURN_VOUCHER', points: 0, voucherId: id, title: extended ? 'Voucher được trả về ví (cửa hàng hủy đơn, gia hạn tới ' + new Date(voucher.expiresAt).toLocaleDateString('vi-VN') + ')' : 'Voucher được trả về ví (giữ hạn cũ)', createdAt: new Date().toISOString() });
+    state.transactions.unshift({ id: voucherId('tx'), type: 'RETURN_VOUCHER', points: 0, voucherId: id, title: extended ? 'Voucher được trả về ví (cửa hàng huỷ đơn, gia hạn tới ' + new Date(voucher.expiresAt).toLocaleDateString('vi-VN') + ')' : 'Voucher được trả về ví (giữ hạn cũ)', createdAt: new Date().toISOString() });
     write(state);
     return true;
   }

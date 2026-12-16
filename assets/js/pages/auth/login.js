@@ -623,10 +623,10 @@
     });
   })();
 
-/* v1.8.8 — Về từ "Xóa tài khoản" (?deleted=1): báo đã nhận yêu cầu. */
+/* v1.8.8 — Về từ "Xoá tài khoản" (?deleted=1): báo đã nhận yêu cầu. */
 (function () {
   if (!/[?&]deleted=1/.test(location.search)) return;
-  setTimeout(function () { if (window.appToast) window.appToast.success('Đã gửi yêu cầu xóa tài khoản. Đăng nhập lại trong 30 ngày nếu muốn hủy yêu cầu.'); }, 400);
+  setTimeout(function () { if (window.appToast) window.appToast.success('Đã gửi yêu cầu xoá tài khoản. Đăng nhập lại trong 30 ngày nếu muốn huỷ yêu cầu.'); }, 400);
 })();
 /* v2.1.0 — Figma: nút XÁC NHẬN OTP ở trạng thái Disabled tới khi đủ 6 số. */
 (function () {

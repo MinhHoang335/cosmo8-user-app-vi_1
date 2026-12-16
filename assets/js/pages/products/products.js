@@ -187,7 +187,7 @@
         filterCount.hidden = !hasActiveFilters;
         filterCount.textContent = String(activeCount);
       }
-      /* v1.1.0: "Xóa tất cả" chỉ sáng khi đang có bộ lọc (đã áp dụng hoặc đang chọn trong sheet). */
+      /* v1.1.0: "Xoá tất cả" chỉ sáng khi đang có bộ lọc (đã áp dụng hoặc đang chọn trong sheet). */
       var extraDraft = window.productExtraDraftCount ? window.productExtraDraftCount() : 0;
       var canClear = hasActiveFilters || draftCount > 0 || extraDraft > 0;
       if (clearFilters) {
@@ -380,7 +380,7 @@
         if (window.productExtraReset) window.productExtraReset();
         if (window.productExtraCommit) window.productExtraCommit();
         applyFilter();
-        if (window.appToast) window.appToast.info('Đã xóa tất cả bộ lọc');
+        if (window.appToast) window.appToast.info('Đã xoá tất cả bộ lọc');
       });
     }
 

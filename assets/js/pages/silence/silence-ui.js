@@ -14,7 +14,7 @@
   function mmss(ms) { var s = Math.ceil(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
   function device() { return document.querySelector('.device') || document.body; }
   var ICON_PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
-  var ICON_BELL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17h16M6 17v-5a6 6 0 0 1 12 0v5M10 20h4M12 4V3"/></svg>';
+  var ICON_BELL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.27 21a2 2 0 0 0 3.46 0M3.26 15.33A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.67C19.41 13.96 18 12.5 18 8A6 6 0 0 0 6 8c0 4.5-1.41 5.96-2.74 7.33"/></svg>';
 
   function locationHtml(loc, opts) {
     opts = opts || {};

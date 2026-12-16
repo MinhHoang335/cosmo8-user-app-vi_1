@@ -4,8 +4,8 @@
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>COSMO8 · Xác nhận đơn tại quán</title><script>try{var a=localStorage.getItem('cosmo8-accent');if(a)document.documentElement.setAttribute('data-accent',a);var t=localStorage.getItem('cosmo8-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script><script>/* v1.8.2 chuyển trang iOS */(function(){var h=document.documentElement;function tr(){var n=window.navigation&&navigation.activation;if(n&&n.navigationType==='traverse'&&n.from&&n.entry){h.classList.remove('c8-tabnav');if(n.entry.index<n.from.index)h.setAttribute('data-nav','back');else h.removeAttribute('data-nav');}}try{var s=sessionStorage,d=s.getItem('cosmo8-page-transition'),k=s.getItem('cosmo8-tab-nav');s.removeItem('cosmo8-page-transition');s.removeItem('cosmo8-tab-nav');if(/[?&]back(=|&|$)/.test(location.search))d='back';if(d==='back')h.setAttribute('data-nav','back');if(k)h.classList.add('c8-tabnav');if(window.PageRevealEvent)h.classList.add('c8-vt');tr();addEventListener('pagereveal',tr);}catch(e){}})();</script><script>/* v1.9.0 Đặt món tại quán: giỏ riêng theo tài khoản, kênh ưu đãi 'onsite' */window.COSMO8_SILENCE_PAGE=true;window.COSMO8_CAFE_CHANNEL='onsite';try{window.COSMO8_CAFE_DRAFT_KEY='cosmo8-silence-draft-'+(localStorage.getItem('cosmo8-silence-account')||'C8-1024')}catch(e){window.COSMO8_CAFE_DRAFT_KEY='cosmo8-silence-draft-C8-1024'}</script>
 <link rel="expect" href="#c8-parsed" blocking="render">
-    <link rel="stylesheet" href="../../assets/css/user-app.css?v=2.4.4"><link rel="stylesheet" href="../../assets/css/screens/cafe/order-cafe.css?v=2.4.4"><link rel="stylesheet" href="../../assets/css/screens/cafe/cafe-checkout.css?v=2.4.4">
-<link rel="stylesheet" href="../../assets/css/premium.css?v=2.4.4"><link rel="stylesheet" href="../../assets/css/screens/silence/silence.css?v=2.4.4"></head>
+    <link rel="stylesheet" href="../../assets/css/user-app.css?v=2.5.0"><link rel="stylesheet" href="../../assets/css/screens/cafe/order-cafe.css?v=2.5.0"><link rel="stylesheet" href="../../assets/css/screens/cafe/cafe-checkout.css?v=2.5.0">
+<link rel="stylesheet" href="../../assets/css/premium.css?v=2.5.0"><link rel="stylesheet" href="../../assets/css/screens/silence/silence.css?v=2.5.0"></head>
 <body>
 <div class="device pv-no-tabbar">
   <div class="dynamic-island"></div>
@@ -26,6 +26,12 @@
     <div class="sheet-body" id="soVoucherBody"></div>
     <div class="sheet-footer"><button class="btn btn-lg btn-neutral" type="button" id="soVoucherClear">Bỏ chọn</button><button class="btn btn-lg btn-primary" type="button" id="soVoucherApply">Áp dụng</button></div>
   </section>
+  <!-- v2.5.0 — Figma 53:40659 "Đặt nước / Tại quán — Phương thức thanh toán (sheet)" -->
+  <section class="sheet co-sheet" id="soPaySheet" data-cafe-sheet role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="soPayTitle" inert>
+    <div class="sheet-handle"></div>
+    <div class="sheet-header"><div class="sheet-title" id="soPayTitle">Phương thức thanh toán</div><button class="sheet-close" type="button" data-close-sheet aria-label="Đóng"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+    <div class="sheet-body" id="soPayList"></div>
+  </section>
   <nav class="tab-bar" aria-label="Primary navigation">
     <a href="../home/home.html" class="tab-item" aria-label="Home" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>Home</span></a><a href="../products/products.html" class="tab-item" aria-label="Products">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10.4 2.8h3.2v2.5h-3.2z"/><path d="M8.4 8.8a3.6 3.6 0 0 1 2-3.2v-.3h3.2v.3a3.6 3.6 0 0 1 2 3.2V19a2 2 0 0 1-2 2h-3.2a2 2 0 0 1-2-2z"/><path d="M8.4 12.6h7.2"/></svg>
@@ -34,6 +40,6 @@
   </nav>
   <div class="home-indicator"></div>
 </div>
-<script src="../../assets/js/data/stores.js?v=2.4.4"></script><script src="../../assets/js/data/cafe.js?v=2.4.4"></script><script src="../../assets/js/data/loyalty-store.js?v=2.4.4"></script><script src="../../assets/js/pages/cafe/cafe-order-state.js?v=2.4.4"></script><script src="../../assets/js/pages/cafe/cafe-ui.js?v=2.4.4"></script><script src="../../assets/js/data/silence.js?v=2.4.4"></script><script src="../../assets/js/pages/silence/silence-state.js?v=2.4.4"></script><script src="../../assets/js/pages/silence/silence-ui.js?v=2.4.4"></script><script src="../../assets/js/pages/silence/silence-checkout.js?v=2.4.4"></script><script src="../../assets/js/i18n-vi.js?v=2.4.4"></script><script src="../../assets/js/user-app.js?v=2.4.4"></script>
+<script src="../../assets/js/data/stores.js?v=2.5.0"></script><script src="../../assets/js/data/cafe.js?v=2.5.0"></script><script src="../../assets/js/data/loyalty-store.js?v=2.5.0"></script><script src="../../assets/js/pages/cafe/cafe-order-state.js?v=2.5.0"></script><script src="../../assets/js/pages/cafe/cafe-ui.js?v=2.5.0"></script><script src="../../assets/js/data/silence.js?v=2.5.0"></script><script src="../../assets/js/pages/silence/silence-state.js?v=2.5.0"></script><script src="../../assets/js/pages/silence/silence-ui.js?v=2.5.0"></script><script src="../../assets/js/pages/silence/silence-checkout.js?v=2.5.0"></script><script src="../../assets/js/i18n-vi.js?v=2.5.0"></script><script src="../../assets/js/user-app.js?v=2.5.0"></script>
 </body>
 </html>

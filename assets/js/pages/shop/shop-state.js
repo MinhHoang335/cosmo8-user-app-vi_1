@@ -1,7 +1,7 @@
 /* Đặt mỹ phẩm online — giỏ hàng, tính tiền, vận chuyển, đơn hàng (localStorage, giả lập backend).
    Trạng thái đơn giao hàng: placed (Đã đặt) → confirmed (Chờ lấy hàng) → shipping (Đang giao) → delivered (Đã giao) → done (Đã nhận hàng).
    v1.6: khách bấm "Đã nhận được hàng" hoặc app tự xác nhận sau 72 giờ kể từ Đã giao → mở đổi/trả 72 giờ (hồ sơ riêng, key cosmo8-shop-returns-v1).
-   Nhận tại cửa hàng:        placed (Đã đặt) → preparing (Đang chuẩn bị) → ready (Sẵn sàng) → done (Hoàn thành). Hủy: cancelled. */
+   Nhận tại cửa hàng:        placed (Đã đặt) → preparing (Đang chuẩn bị) → ready (Sẵn sàng) → done (Hoàn thành). Huỷ: cancelled. */
 (function () {
   var D = window.COSMO8_SHOP_DATA;
   var P = window.COSMO8_PRODUCTS;
@@ -284,7 +284,7 @@
   }
 
   /* ── Đơn hàng ── */
-  /* v1.4: đơn thanh toán online chưa trả tiền = "Chờ thanh toán", chưa gửi cửa hàng; quá hạn thì tự hủy và trả voucher. */
+  /* v1.4: đơn thanh toán online chưa trả tiền = "Chờ thanh toán", chưa gửi cửa hàng; quá hạn thì tự huỷ và trả voucher. */
   var sweeping = false;
   function sweepExpired() {
     if (sweeping) return; sweeping = true;
@@ -302,14 +302,14 @@
     var all = orders(); var i = all.findIndex(function (x) { return x.id === o.id; });
     var prevStatus = i === -1 ? null : all[i].status;
     if (i === -1) all.unshift(o); else all[i] = o; write(ORDERS_KEY, all);
-    /* Thông báo khi trạng thái đơn đổi (đặt thành công, xác nhận, đang giao, đã giao, sẵn sàng, hoàn thành, hủy). */
+    /* Thông báo khi trạng thái đơn đổi (đặt thành công, xác nhận, đang giao, đã giao, sẵn sàng, hoàn thành, huỷ). */
     /* v2.2.0: module thông báo chưa nạp (đang tải trang) → báo sau DOMContentLoaded. */
     var fire = function () { if (window.COSMO8_NOTIFY) { try { window.COSMO8_NOTIFY.orderStatus(o, 'shop', prevStatus, o.shipping && o.shipping.storeName); } catch (e) {} } };
     if (window.COSMO8_NOTIFY || document.readyState !== 'loading') fire(); else document.addEventListener('DOMContentLoaded', fire);
     return clone(o);
   }
   var FLOW = { delivery: ['placed', 'confirmed', 'shipping', 'delivered', 'done'], pickup: ['placed', 'preparing', 'ready', 'done'] };
-  var LABEL = { awaiting_payment: 'Chờ thanh toán', placed: 'Đã đặt', confirmed: 'Chờ lấy hàng', shipping: 'Đang giao', delivered: 'Đã giao', preparing: 'Đang chuẩn bị', ready: 'Sẵn sàng', done: 'Đã nhận hàng', cancelled: 'Đã hủy' };
+  var LABEL = { awaiting_payment: 'Chờ thanh toán', placed: 'Đã đặt', confirmed: 'Chờ lấy hàng', shipping: 'Đang giao', delivered: 'Đã giao', preparing: 'Đang chuẩn bị', ready: 'Sẵn sàng', done: 'Đã nhận hàng', cancelled: 'Đã huỷ' };
   var nextOrderCode = function (prefix) {
     /* v2.4.0 — SRS BR-ORD-03: mã đơn = tiền tố (C8C đặt nước · C8S Silence Order · C8M mỹ phẩm) + YYMMDD + số thứ tự 4 chữ số trong ngày của loại đơn, bắt đầu 0001. */
     var d = new Date(), ymd = String(d.getFullYear()).slice(2) + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
@@ -380,9 +380,9 @@
     },
     cancelOrder: function (id, reason, by) {
       var o = getOrder(id); if (!o) return null;
-      if (by === 'customer' && o.status !== 'placed' && o.status !== 'awaiting_payment') throw new Error('Đơn đã được xác nhận, không thể tự hủy. Vui lòng liên hệ CSKH.');
+      if (by === 'customer' && o.status !== 'placed' && o.status !== 'awaiting_payment') throw new Error('Đơn đã được xác nhận, không thể tự huỷ. Vui lòng liên hệ CSKH.');
       if (o.status === 'cancelled' || o.status === 'done') return o;
-      o.status = 'cancelled'; o.cancelReason = reason || 'Đơn đã bị hủy'; o.cancelledBy = by || 'shop'; o.cancelledAt = new Date().toISOString();
+      o.status = 'cancelled'; o.cancelReason = reason || 'Đơn đã bị huỷ'; o.cancelledBy = by || 'shop'; o.cancelledAt = new Date().toISOString();
       o.history.push({ status: 'cancelled', at: o.cancelledAt });
       var t = o.totals;
       if (t.shopVoucher) { if (t.shopVoucher.source === 'wallet' && window.COSMO8_LOYALTY.restoreVoucher) window.COSMO8_LOYALTY.restoreVoucher(t.shopVoucher.walletId, o.cancelledBy); else setUsed(t.shopVoucher.id, false); }
@@ -392,7 +392,7 @@
       var wasPaid = o.payment.status === 'paid' && !o.payment.zeroTotal;
       if (wasPaid) o.payment.status = 'refunding';
       else if (o.payment.status === 'pending') o.payment.status = 'failed';
-      o.refundNote = (t.shopVoucher || t.shipVoucher || t.pointVoucher ? 'Voucher đã được trả về ví' + (o.cancelledBy === 'shop' || o.cancelledBy === 'store' ? ' (giữ hạn cũ; hạn còn dưới 7 ngày thì được nâng thành 7 ngày kể từ lúc hủy)' : ' với hạn cũ') + '. ' : '') + (t.pointsUsed ? t.pointsUsed + ' điểm đã được hoàn. ' : '');
+      o.refundNote = (t.shopVoucher || t.shipVoucher || t.pointVoucher ? 'Voucher đã được trả về ví' + (o.cancelledBy === 'shop' || o.cancelledBy === 'store' ? ' (giữ hạn cũ; hạn còn dưới 7 ngày thì được nâng thành 7 ngày kể từ lúc huỷ)' : ' với hạn cũ') + '. ' : '') + (t.pointsUsed ? t.pointsUsed + ' điểm đã được hoàn. ' : '');
       return saveOrder(o);
     },
     changePaymentMethod: function (id, methodId) {
@@ -489,7 +489,7 @@
     approved_ship: 'Đã duyệt — chờ gửi hàng', in_transit: 'Đang vận chuyển hoàn', received: 'Cửa hàng đã nhận', inspecting: 'Đang kiểm tra',
     refunding: 'Đang hoàn tiền', refunded: 'Đã hoàn tiền', refund_failed: 'Hoàn tiền lỗi — CSKH đang xử lý',
     approved_visit: 'Đã duyệt — chờ khách đến cửa hàng', exchanging: 'Đang đổi hàng', exchanged: 'Đã đổi hàng',
-    rejected: 'Bị từ chối', cancelled: 'Khách đã hủy yêu cầu'
+    rejected: 'Bị từ chối', cancelled: 'Khách đã huỷ yêu cầu'
   };
   var RT_VOID = ['cancelled', 'rejected'];
   var RT_FINAL = ['refunded', 'exchanged', 'rejected', 'cancelled'];
@@ -551,7 +551,7 @@
     refund_failed: ['Hoàn tiền chưa thành công', function (r) { return 'CSKH đang xử lý hồ sơ ' + r.id + ' và sẽ liên hệ bạn.'; }],
     exchanged: ['Đổi hàng thành công', function (r) { return 'Hồ sơ ' + r.id + ' đã hoàn tất tại ' + r.store.name + '.'; }],
     rejected: ['Yêu cầu đổi/trả bị từ chối', function (r) { return 'Hồ sơ ' + r.id + ': ' + (r.rejectReason || '') + '.'; }],
-    cancelled: ['Đã hủy yêu cầu đổi/trả', function (r) { return 'Hồ sơ ' + r.id + ' đã được hủy theo yêu cầu của bạn.'; }]
+    cancelled: ['Đã huỷ yêu cầu đổi/trả', function (r) { return 'Hồ sơ ' + r.id + ' đã được huỷ theo yêu cầu của bạn.'; }]
   };
   function notifyReturn(r, key, custom) {
     if (!window.COSMO8_NOTIFY) return;
@@ -568,7 +568,7 @@
   }
   function pushRt(r, st, note, extra) { r.status = st; r.history.push(Object.assign({ status: st, at: new Date().toISOString(), note: note || '' }, extra || {})); }
   function needStatus(r, list, msg) { if (!r) throw new Error('Không tìm thấy hồ sơ đổi/trả.'); if (list.indexOf(r.status) === -1) throw new Error(msg || 'Hồ sơ không ở bước phù hợp.'); }
-  /* Số lượng còn được đổi/trả của từng dòng (trừ các hồ sơ chưa hủy / chưa bị từ chối). */
+  /* Số lượng còn được đổi/trả của từng dòng (trừ các hồ sơ chưa huỷ / chưa bị từ chối). */
   function returnedQty(orderId, idx, exceptId) {
     return returnsFor(orderId).filter(function (r) { return r.id !== exceptId && RT_VOID.indexOf(r.status) === -1; })
       .reduce(function (s, r) { return s + r.items.filter(function (it) { return it.idx === idx; }).reduce(function (a, it) { return a + it.qty; }, 0); }, 0);
@@ -579,17 +579,17 @@
     if (!rs) return { ok: false, reason: 'Đổi/trả chỉ áp dụng cho đơn giao tận nơi.' };
     if (rs.pending) return { ok: false, reason: 'Xác nhận "Đã nhận được hàng" để mở đổi/trả.' };
     if (!returnableLines(o).some(function (x) { return x.max > 0; })) return { ok: false, reason: 'Tất cả sản phẩm trong đơn đã có yêu cầu đổi/trả.' };
-    /* v2.3.0: quá 15 ngày vẫn tiếp nhận khiếu nại chất lượng/an toàn (lỗi, sai/thiếu, hết hạn khi bán, kích ứng); chỉ khóa lý do đổi ý/khác. */
+    /* v2.3.0: quá 15 ngày vẫn tiếp nhận khiếu nại chất lượng/an toàn (lỗi, sai/thiếu, hết hạn khi bán, kích ứng); chỉ khoá lý do đổi ý/khác. */
     if (!rs.open) return { ok: true, qualityOnly: true, expired: true, deadline: rs.deadline, reason: 'Đã quá ' + RT_POLICY.windowDays + ' ngày (' + vnTime(rs.deadline) + '): chỉ tiếp nhận khiếu nại chất lượng/an toàn.' };
     return { ok: true, deadline: rs.deadline };
   }
-  /* v2.0.4 — Còn hủy được không + lý do (dùng chung cho nút hủy ở app và kiểm tra phía xử lý). */
+  /* v2.0.4 — Còn huỷ được không + lý do (dùng chung cho nút huỷ ở app và kiểm tra phía xử lý). */
   function canCancelReturn(r) {
     if (!r) return { ok: false, reason: 'Không tìm thấy hồ sơ đổi/trả.' };
-    if (r.pickedUpAt || r.status === 'in_transit') return { ok: false, reason: 'Hàng đã giao cho bên vận chuyển nên không thể hủy yêu cầu. Vui lòng liên hệ CSKH nếu cần hỗ trợ.' };
+    if (r.pickedUpAt || r.status === 'in_transit') return { ok: false, reason: 'Hàng đã giao cho bên vận chuyển nên không thể huỷ yêu cầu. Vui lòng liên hệ CSKH nếu cần hỗ trợ.' };
     if (['submitted', 'reviewing', 'approved_ship', 'approved_visit'].indexOf(r.status) === -1) {
       if (RT_FINAL.indexOf(r.status) !== -1) return { ok: false, reason: 'Hồ sơ đã kết thúc.' };
-      return { ok: false, reason: 'Cửa hàng đã tiếp nhận hàng hoặc đang xử lý nên không thể hủy. Vui lòng liên hệ CSKH nếu cần hỗ trợ.' };
+      return { ok: false, reason: 'Cửa hàng đã tiếp nhận hàng hoặc đang xử lý nên không thể huỷ. Vui lòng liên hệ CSKH nếu cần hỗ trợ.' };
     }
     var until = r.type === 'exchange' ? 'trước khi cửa hàng bắt đầu đổi hàng cho bạn' : r.method === 'courier' ? 'trước khi giao hàng cho shipper' : 'trước khi cửa hàng nhận hàng hoàn';
     return { ok: true, until: until };
@@ -670,8 +670,8 @@
     out.push({ kind: 'credit', label: 'Ví COSMO8 (số dư mua hàng)', note: 'Tự nguyện. Có ngay sau khi hoàn, dùng cho đơn sau.' });
     return out;
   }
-  /* v2.3.0: chính sách — COSMO8 gửi lệnh hoàn trong 3 ngày làm việc sau khi hoàn tất kiểm tra và chấp thuận; tiền về tùy đơn vị thanh toán. */
-  function refundEta(kind) { return kind === 'credit' ? 'Ngay khi hoàn tất' : 'Lệnh hoàn trong ' + RT_POLICY.refundWorkDays + ' ngày làm việc sau khi duyệt; tiền về tùy ' + (kind === 'bank' ? 'ngân hàng' : 'đơn vị thanh toán'); }
+  /* v2.3.0: chính sách — COSMO8 gửi lệnh hoàn trong 3 ngày làm việc sau khi hoàn tất kiểm tra và chấp thuận; tiền về tuỳ đơn vị thanh toán. */
+  function refundEta(kind) { return kind === 'credit' ? 'Ngay khi hoàn tất' : 'Lệnh hoàn trong ' + RT_POLICY.refundWorkDays + ' ngày làm việc sau khi duyệt; tiền về tuỳ ' + (kind === 'bank' ? 'ngân hàng' : 'đơn vị thanh toán'); }
   /* Chi nhánh đổi hàng: còn hàng của phân loại muốn đổi. */
   function exchangeStores(productId, variantId) {
     var p = product(productId); if (!p) return [];
@@ -783,9 +783,9 @@
       pushRt(r, 'reviewing');
       return saveReturn(r);
     },
-    /* v2.0.4 — Khách hủy được khi hàng CHƯA vào quy trình tiếp nhận về cửa hàng: chưa giao cho shipper (gửi hoàn qua shipper),
-       chưa mang tới / cửa hàng chưa nhận (gửi tại cửa hàng), chưa bắt đầu đổi tại quầy (đổi hàng). Hủy thì: trả lại hàng đang giữ để đổi,
-       hủy lịch shipper lấy hàng, ghi thời điểm + người hủy. */
+    /* v2.0.4 — Khách huỷ được khi hàng CHƯA vào quy trình tiếp nhận về cửa hàng: chưa giao cho shipper (gửi hoàn qua shipper),
+       chưa mang tới / cửa hàng chưa nhận (gửi tại cửa hàng), chưa bắt đầu đổi tại quầy (đổi hàng). Huỷ thì: trả lại hàng đang giữ để đổi,
+       huỷ lịch shipper lấy hàng, ghi thời điểm + người huỷ. */
     cancelReturn: function (rid) {
       var r = getReturn(rid), cc = canCancelReturn(r);
       if (!cc.ok) throw new Error(cc.reason);
@@ -793,7 +793,7 @@
       if (r.exchange && r.exchange.reservedAt && !r.exchange.releasedAt) r.exchange.releasedAt = now;
       if (r.pickup && !r.pickedUpAt) r.pickup.cancelledAt = now;
       r.cancelledAt = now; r.cancelledBy = 'customer';
-      pushRt(r, 'cancelled', 'Khách hủy yêu cầu' + (r.exchange && r.exchange.releasedAt ? ' · đã trả lại hàng giữ để đổi' : '') + (r.pickup && r.pickup.cancelledAt ? ' · đã hủy lịch shipper' : ''));
+      pushRt(r, 'cancelled', 'Khách huỷ yêu cầu' + (r.exchange && r.exchange.releasedAt ? ' · đã trả lại hàng giữ để đổi' : '') + (r.pickup && r.pickup.cancelledAt ? ' · đã huỷ lịch shipper' : ''));
       return saveReturn(r);
     },
     /* Sau khi kiểm tra không đạt: khách chọn nhận lại hàng hoặc khiếu nại. */
@@ -910,7 +910,7 @@
     readCheckout: function () { return read(CHECKOUT_KEY, {}); }, writeCheckout: function (c) { return write(CHECKOUT_KEY, c); },
     defaultAddress: function () { return clone(D.defaultAddress); },
     /* v1.6 — nhận hàng & đổi/trả */
-    receiveState: receiveState, vnTime: vnTime, RT_POLICY: RT_POLICY, RT_REASONS: RT_REASONS, RT_EVIDENCE: RT_EVIDENCE, evidenceErrors: evidenceErrors, evKind: evKind, rtLabel: rtLabel, RT_FINAL: RT_FINAL,
+    receiveState: receiveState, returnDeadline: returnDeadline, vnTime: vnTime, RT_POLICY: RT_POLICY, RT_REASONS: RT_REASONS, RT_EVIDENCE: RT_EVIDENCE, evidenceErrors: evidenceErrors, evKind: evKind, rtLabel: rtLabel, RT_FINAL: RT_FINAL,
     returnsFor: returnsFor, getReturn: getReturn, canCancelReturn: canCancelReturn, returnableLines: returnableLines, canReturn: canReturn, returnBadge: returnBadge, settle: settle,
     refundOptions: refundOptions, refundEta: refundEta, exchangeStores: exchangeStores, visitDays: visitDays, VISIT_SLOTS: VISIT_SLOTS, PICKUP_SLOTS: PICKUP_SLOTS
   };

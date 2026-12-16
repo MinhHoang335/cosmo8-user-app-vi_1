@@ -17,6 +17,9 @@
       window.location.href = './silence-checkout.html';
     },
     merchant: 'COSMO8 Cafe · Tại quán',
+    /* v2.5.0 — Figma 53:31596 */
+    headLabel: function (o) { var l = o.serviceLocation || o.location || {}; var st = window.silenceService && window.silenceService.station ? (window.silenceService.station(l.stationId) || {}) : {}; return (st.tableLabel || (st.floor ? 'Quầy T' + st.floor : 'Tại quán')) + ' · #' + o.id; },
+    qrNote: function (o) { var l = o.serviceLocation || o.location || {}; var st = window.silenceService && window.silenceService.station ? (window.silenceService.station(l.stationId) || {}) : {}; return 'Thanh toán xong, đơn mới được gửi tới quầy tầng ' + (st.floor || 2) + '. Quá 10 phút chưa thanh toán, đơn tự huỷ.'; },
     listUrl: '../orders/order-history.html'
   };
 })();

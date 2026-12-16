@@ -114,7 +114,7 @@
     var tagsNeg = document.getElementById('tagsNegative');
     var submit = document.getElementById('rateSubmit');
     var rating = 0;
-    /* v2.2.0 — Hạn đánh giá 72 giờ kể từ khi nhận đơn. Quá hạn (hoặc đơn chưa hoàn thành) → khóa form, chỉ xem. */
+    /* v2.2.0 — Hạn đánh giá 72 giờ kể từ khi nhận đơn. Quá hạn (hoặc đơn chưa hoàn thành) → khoá form, chỉ xem. */
     var win = order.rate || { open: false };
     var locked = !win.open;
     var formView = document.getElementById('rateFormView');

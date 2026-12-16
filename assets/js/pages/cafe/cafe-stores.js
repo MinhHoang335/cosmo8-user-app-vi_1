@@ -94,7 +94,7 @@
   function askPermission() {
     ui.confirm({
       title: 'Cho phép COSMO8 dùng vị trí?',
-      text: 'App dùng vị trí của bạn để tự chọn quầy cafe gần nhất và hiển thị khoảng cách. Vị trí chỉ dùng trên thiết bị này.',
+      text: 'App dùng vị trí để hiện khoảng cách và chỉ đường tới cửa hàng. Vị trí chỉ dùng khi bạn mở app.',
       confirmLabel: 'Cho phép', cancelLabel: 'Không', danger: false, icon: PIN
     }).then(function (yes) {
       if (yes) locate();
@@ -111,8 +111,8 @@
     if (document.getElementById('cafeModeChips')) {
       return '<button class="cafe-store-card c8-store-card' + (checked ? ' is-selected' : '') + '" type="button" role="radio" aria-checked="' + checked + '" data-store-id="' + esc(store.id) + '"' + (store.isOpen ? '' : ' disabled') + '>' +
         '<span class="c8-store-ic" aria-hidden="true">' + STORE_IC + '</span>' +
-        '<span class="c8-store-copy"><span class="c8-store-name"><strong>' + esc(store.name.replace('COSMO8 ', '')) + '</strong>' + (near ? '<em>Gần nhất</em>' : '') + '</span><span class="c8-store-addr">' + esc(store.address) + '</span><span class="c8-store-meta">' + (store.isOpen ? esc(store.hours) + ' · Lấy sau ' + esc(store.eta) : 'Quầy cafe tạm đóng') + '</span></span>' +
-        '<span class="c8-store-km">' + esc(distLabel(store) || '') + '</span></button>';
+        '<span class="c8-store-copy"><span class="c8-store-name"><strong>' + esc(store.name) + '</strong>' + (near ? '<em>Gần nhất</em>' : '') + '</span><span class="c8-store-addr">' + esc(store.address) + '</span><span class="c8-store-meta">' + (store.isOpen ? esc(store.hours) + ' · Lấy sau ' + esc(store.eta) : 'Quầy cafe tạm đóng') + '</span></span>' +
+        '<span class="c8-store-km">' + esc(distLabel(store) || '') + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span></button>';
     }
     return '<button class="cafe-store-card' + (checked ? ' is-selected' : '') + '" type="button" role="radio" aria-checked="' + checked + '" data-store-id="' + esc(store.id) + '"' + (store.isOpen ? '' : ' disabled') + '>' +
       '<span class="cafe-store-icon ' + esc(store.tint) + (window.cosmoStoreAvatar && window.cosmoStoreAvatar(store.id || store.name) ? ' has-avatar' : '') + '" aria-hidden="true">' + ((window.cosmoStoreAvatarHtml && window.cosmoStoreAvatarHtml(store.id || store.name)) || '<svg viewBox="0 0 24 24"><path d="M3 9l1.5-5h15L21 9M4 9v10a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V9M3 9h18M9 20v-5h6v5"/></svg>') + '</span>' +
@@ -139,6 +139,8 @@
     var query = normalize(search.value);
     var shown = stores.filter(function (store) { return !query || normalize(store.name + ' ' + store.address).indexOf(query) !== -1; });
     list.innerHTML = shown.map(storeMarkup).join('');
+    /* v2.5.0 — Figma 53:30671: "COSMO8 hiện có N cửa hàng. Nhấn để xem thực đơn." */
+    var ln = document.querySelector('.c8-list-note'); if (ln) ln.textContent = 'COSMO8 hiện có ' + stores.length + ' cửa hàng. Nhấn để xem thực đơn.';
     empty.hidden = shown.length !== 0;
     syncSelection();
   }

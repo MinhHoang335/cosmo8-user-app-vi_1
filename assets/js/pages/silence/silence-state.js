@@ -11,7 +11,7 @@
   var ACC_KEY = 'cosmo8-silence-account';
   var FLOW_KEY = 'cosmo8-silence-flow';
   var ACT_KEY = 'cosmo8-silence-activity';
-  var SECRET = 'cosmo8-demo-qr-signing-key'; /* demo — production ký ở backend, app không giữ khóa */
+  var SECRET = 'cosmo8-demo-qr-signing-key'; /* demo — production ký ở backend, app không giữ khoá */
   var OPEN_CALL = ['called', 'accepted', 'serving'];
 
   function clone(v) { return JSON.parse(JSON.stringify(v)); }
@@ -133,7 +133,7 @@
   function flowActive() {
     var ses = session(); var v = null;
     try { v = sessionStorage.getItem(FLOW_KEY); } catch (e) {}
-    /* v1.9.5: phiên còn hiệu lực khi (1) chưa quá 2 giờ kể từ lần quét gần nhất VÀ (2) có thao tác trong app trong 30 phút gần nhất.
+    /* v1.9.5: phiên còn hiệu lực khi (1) chưa quá 1 giờ 30 phút kể từ lần quét gần nhất VÀ (2) có thao tác trong app trong 15 phút gần nhất.
        Thao tác được user-app.js ghi vào localStorage 'cosmo8-silence-activity' trên mọi màn. */
     if (!(ses && v === ses.sessionId + '|' + ses.customerId)) return false;
     var t = now(), act = 0;
@@ -212,7 +212,7 @@
       case 'refunding': return { label: 'Đang hoàn tiền về ' + p.label, tone: 'muted' };
       case 'refund_cash_pending': return { label: 'Chờ hoàn tiền mặt ' + collectPoint(order), tone: 'warn' };
       case 'refunded_cash': return { label: 'Đã hoàn tiền mặt', tone: 'muted' };
-      case 'not_collected': return { label: 'Chưa thu tiền · đơn đã hủy', tone: 'muted' };
+      case 'not_collected': return { label: 'Chưa thu tiền · đơn đã huỷ', tone: 'muted' };
       default: return { label: p.label || '', tone: 'muted' };
     }
   }
@@ -253,7 +253,7 @@
     var o1 = mk('0001', 'C8-2048', 'Quốc Bảo', [line('collagen-inner-b', { ice: ['regular'], sweetness: ['seventy'] }, 1), line('calamansi-tea', { temperature: ['iced'], ice: ['less'], sweetness: ['regular'] }, 1)],
       { method: 'momo', label: 'Ví MoMo', online: true, status: 'paid', paidAt: new Date(t - 6 * 60000).toISOString(), expiresAt: null }, 'making', 6);
     var o2 = mk('0002', 'C8-3072', 'Thu Hà', [line('spirulina-inner-b', { ice: ['less'], sweetness: ['less'] }, 2)],
-      { method: 'cash', label: 'Tiền mặt', online: false, status: 'pending_collection', expiresAt: null }, 'placed', 2);
+      { method: 'vietqr', label: 'VietQR', online: true, status: 'paid', paidAt: new Date(t - 2 * 60000).toISOString(), expiresAt: null }, 'placed', 2); /* v2.5.0 — SRS BR-SIL-12: tại quán không có tiền mặt */
     cs.saveOrder(o2); cs.saveOrder(o1);
     mutate(function (st) {
       st.seeded = true;

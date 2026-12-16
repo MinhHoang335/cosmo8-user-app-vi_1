@@ -1,6 +1,6 @@
 /* Thanh toán online (giả lập cổng): VietQR, ví MoMo/ZaloPay/ShopeePay, Apple Pay, thẻ quốc tế, thẻ ATM nội địa.
    Đơn tạo ra ở trạng thái "Chờ thanh toán" (chưa gửi quầy). Thành công → "Đã đặt" → màn theo dõi đơn.
-   Thất bại / hết hạn / khách hủy → đơn chuyển "Đã hủy" với lý do, voucher được trả lại. */
+   Thất bại / hết hạn / khách huỷ → đơn chuyển "Đã huỷ" với lý do, voucher được trả lại. */
 (function () {
   var state = window.cafeOrderState;
   var service = window.cafeOrderService;
@@ -33,20 +33,23 @@
   var finished = false;
   var timer = null;
   var otpTries = 0;
-  /* v1.8.6 — Khách đổi ý / không còn nhu cầu: nút "Ngừng thanh toán & hủy đơn" luôn có ngay dưới khu vực thanh toán
+  /* v1.8.6 — Khách đổi ý / không còn nhu cầu: nút "Ngừng thanh toán & huỷ đơn" luôn có ngay dưới khu vực thanh toán
      (QR, thông tin thẻ, ví…). Ẩn khi đang xử lý / đã có kết quả (các màn đó có nút riêng). */
   var abortBox = document.createElement('div');
   abortBox.className = 'pay-abort';
   /* v2.1.0 — Figma: ĐỔI PHƯƠNG THỨC (Secondary L) + HUỶ ĐƠN (Text) dưới khu vực thanh toán. */
   abortBox.innerHTML = '<p class="c8-pay-note" id="payNote"></p><button class="btn btn-lg btn-secondary btn-block" type="button" id="payChange">Đổi phương thức</button><button class="btn btn-md btn-ghost btn-block" type="button" id="payAbort">Huỷ đơn</button>';
   panel.parentNode.insertBefore(abortBox, panel.nextSibling);
+  function clearExtras() { var pa = document.getElementById('payAgain'); if (pa) pa.remove(); var cs = document.getElementById('cardSubmit'); if (cs) cs.remove(); abortBox.classList.remove('is-card'); var dm = document.querySelector('#payRoot > .c8-demo-pay'); if (dm) dm.remove(); }
   abortBox.querySelector('#payChange').addEventListener('click', function () { showChange(); });
   abortBox.querySelector('#payAbort').addEventListener('click', function () {
-    ui.confirm({ title: 'Ngừng thanh toán và hủy đơn?', text: 'Đơn #' + order.id + ' sẽ bị hủy, voucher và điểm đã dùng (nếu có) được hoàn lại.', confirmLabel: 'Hủy đơn', cancelLabel: 'Tiếp tục', danger: true })
-      .then(function (yes) { if (yes) hardFail('Khách ngừng thanh toán và hủy đơn'); });
+    ui.confirm({ title: 'Ngừng thanh toán và huỷ đơn?', text: 'Đơn #' + order.id + ' sẽ bị huỷ, voucher và điểm đã dùng (nếu có) được hoàn lại.', confirmLabel: 'Huỷ đơn', cancelLabel: 'Tiếp tục', danger: true })
+      .then(function (yes) { if (yes) hardFail('Khách ngừng thanh toán và huỷ đơn'); });
   });
 
-  document.getElementById('payOrderLabel').textContent = 'Đơn #' + order.id;
+  /* v2.5.0 — Figma 53:35150/31596: "Đơn #mã · n món" (đặt nước) hoặc "Bàn 12 · #mã" (tại quán, adapter.headLabel). */
+  var nItems = (order.lines || order.items || []).reduce(function (n, l) { return n + (l.qty || 1); }, 0);
+  document.getElementById('payOrderLabel').textContent = A.headLabel ? A.headLabel(order) : 'Đơn #' + order.id + (nItems ? ' · ' + nItems + ' món' : '');
   document.getElementById('payAmount').textContent = fmt(order.total);
   document.getElementById('payMethodLabel').textContent = method.name;
 
@@ -58,7 +61,7 @@
     function tick() {
       var left = Math.max(0, new Date(order.payment.expiresAt).getTime() - Date.now());
       var m = Math.floor(left / 60000), s = Math.floor(left % 60000 / 1000);
-      text.textContent = 'Đơn được giữ trong ' + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+      if (!el.classList.contains('is-held')) text.textContent = 'Đơn được giữ trong ' + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
       if (left <= 0) hardFail('Quá hạn thanh toán');
     }
     tick();
@@ -67,11 +70,11 @@
 
   /* ── Kết quả ── */
   function busy(message) {
-    abortBox.hidden = true;
+    abortBox.hidden = true; clearExtras();
     panel.innerHTML = '<div class="pay-wallet"><div class="pay-spinner" aria-hidden="true"></div><p>' + esc(message) + '</p></div>';
   }
   function succeed(detail) {
-    abortBox.hidden = true;
+    abortBox.hidden = true; clearExtras();
     if (finished) return;
     finished = true;
     window.clearInterval(timer);
@@ -81,30 +84,35 @@
     window.setTimeout(function () { window.location.replace(A.successUrl(order.id)); }, 1400);
   }
   function hardFail(reason) {
-    abortBox.hidden = true;
+    abortBox.hidden = true; clearExtras();
     if (finished) return;
     finished = true;
     window.clearInterval(timer);
     var failed = A.fail(order.id, reason) || {};
     order.voucherReturned = failed.voucherReturned;
     document.getElementById('payTimer').hidden = true;
-    panel.innerHTML = '<div class="pay-result"><div class="cafe-status-icon is-cancelled"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/><circle cx="12" cy="12" r="9"/></svg></div><h2>' + (/^Khách/.test(reason) ? 'Đã hủy đơn' : 'Thanh toán không thành công') + '</h2><p>Lý do: <strong>' + esc(reason) + '</strong></p><p>Đơn #' + esc(order.id) + ' đã chuyển sang trạng thái <strong>Đã hủy</strong>. Bạn chưa bị trừ tiền' + (order.voucherReturned ? ', voucher đã được trả lại vào ví' : '') + '.</p></div>' +
-      '<div class="pay-actions"><button class="btn btn-lg btn-primary btn-block" type="button" id="payRetry">Đặt lại đơn này</button><a class="btn btn-lg btn-secondary btn-block" href="' + A.viewUrl(order.id) + '">Xem đơn đã hủy</a></div>';
+    panel.innerHTML = '<div class="pay-result"><div class="cafe-status-icon is-cancelled"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/><circle cx="12" cy="12" r="9"/></svg></div><h2>' + (/^Khách/.test(reason) ? 'Đã huỷ đơn' : 'Thanh toán không thành công') + '</h2><p>Lý do: <strong>' + esc(reason) + '</strong></p><p>Đơn #' + esc(order.id) + ' đã chuyển sang trạng thái <strong>Đã huỷ</strong>. Bạn chưa bị trừ tiền' + (order.voucherReturned ? ', voucher đã được trả lại vào ví' : '') + '.</p></div>' +
+      '<div class="pay-actions"><button class="btn btn-lg btn-primary btn-block" type="button" id="payRetry">Đặt lại đơn này</button><a class="btn btn-lg btn-secondary btn-block" href="' + A.viewUrl(order.id) + '">Xem đơn đã huỷ</a></div>';
     document.getElementById('payRetry').addEventListener('click', function () {
       try { A.retry(order.id); } catch (error) { if (window.appToast) window.appToast.error(error.message); }
     });
   }
 
-  /* Giao dịch lỗi / khách hủy giao dịch: KHÔNG hủy đơn. Đơn vẫn "Chờ thanh toán" tới hết hạn (10 phút) để thử lại hoặc đổi phương thức. */
+  /* Giao dịch lỗi / khách huỷ giao dịch: KHÔNG huỷ đơn. Đơn vẫn "Chờ thanh toán" tới hết hạn (10 phút) để thử lại hoặc đổi phương thức. */
   function fail(reason) {
-    abortBox.hidden = true;
+    abortBox.hidden = true; clearExtras();
     if (finished) return;
     var until = new Date(order.payment.expiresAt).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
     var others = ((window.COSMO8_CAFE_DATA && window.COSMO8_CAFE_DATA.paymentMethods) || []).filter(function (m) { return m.online && m.id !== method.id; });
-    panel.innerHTML = '<div class="pay-result"><div class="cafe-status-icon is-cancelled"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/><circle cx="12" cy="12" r="9"/></svg></div><h2>Chưa thanh toán được</h2><p>Lý do: <strong>' + esc(reason) + '</strong></p><p>Đơn #' + esc(order.id) + ' vẫn được giữ đến <strong>' + until + '</strong>. Bạn có thể thử lại hoặc đổi phương thức khác.</p></div>' +
-      '<div class="pay-actions"><button class="btn btn-lg btn-primary btn-block" type="button" id="payAgain">Thử lại</button>' +
-      (others.length ? '<button class="btn btn-lg btn-secondary btn-block" type="button" id="payChange">Đổi phương thức</button><div id="payMethodList" hidden style="display:grid;gap:8px">' + others.map(function (m) { return '<button class="btn btn-md btn-secondary btn-block" type="button" data-method="' + esc(m.id) + '">' + esc(m.name) + '</button>'; }).join('') + '</div>' : '') +
-      '<button class="btn btn-lg btn-danger-soft btn-block" type="button" id="payCancel">Hủy đơn</button></div>';
+    /* v2.5.0 — Figma 53:35199 "Chưa thanh toán được, giữ đơn 10 phút": thẻ lý do + THỬ LẠI · ĐỔI PHƯƠNG THỨC · HUỶ ĐƠN; đầu thẻ đổi sang "Chưa thanh toán" + "Đơn vẫn được giữ tới hh:mm". */
+    panel.innerHTML = '<div class="c8-wait-card is-fail"><span class="c8-wait-ic"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></span><h2>Chưa thanh toán được</h2><p>Lý do: ' + esc(reason) + '. Đơn vẫn được giữ, bạn có thể thử lại hoặc đổi phương thức khác. Bạn chưa bị trừ tiền.</p></div>';
+    abortBox.hidden = false;
+    var nf = document.getElementById('payNote'); if (nf) nf.textContent = 'Hết thời gian giữ đơn mà chưa thanh toán, đơn tự huỷ và trả lại voucher.';
+    abortBox.querySelector('#payChange').insertAdjacentHTML('beforebegin', '<button class="btn btn-lg btn-primary btn-block" type="button" id="payAgain">Thử lại</button>');
+    var pill = document.querySelector('.c8-pay-pill'); if (pill) pill.textContent = 'Chưa thanh toán';
+    var tl = document.getElementById('payTimer'); if (tl) { tl.classList.add('is-held'); tl.querySelector('#payTimerText').textContent = 'Đơn vẫn được giữ tới ' + until; }
+    document.getElementById('payAgain').addEventListener('click', function () { var pa = document.getElementById('payAgain'); if (pa) pa.remove(); if (pill) pill.textContent = 'Chờ thanh toán'; if (tl) tl.classList.remove('is-held'); otpTries = 0; startRenderer(); });
+    return;
     document.getElementById('payAgain').addEventListener('click', function () { otpTries = 0; startRenderer(); });
     var ch = document.getElementById('payChange');
     if (ch) {
@@ -116,7 +124,7 @@
       });
     }
     document.getElementById('payCancel').addEventListener('click', function () {
-      ui.confirm({ title: 'Hủy đơn này?', text: 'Đơn #' + order.id + ' sẽ bị hủy, voucher (nếu có) được trả lại.', confirmLabel: 'Hủy đơn', cancelLabel: 'Giữ đơn', danger: true }).then(function (yes) { if (yes) hardFail('Khách hủy đơn'); });
+      ui.confirm({ title: 'Huỷ đơn này?', text: 'Đơn #' + order.id + ' sẽ bị huỷ, voucher (nếu có) được trả lại.', confirmLabel: 'Huỷ đơn', cancelLabel: 'Giữ đơn', danger: true }).then(function (yes) { if (yes) hardFail('Khách huỷ đơn'); });
     });
   }
 
@@ -161,9 +169,11 @@
   function renderVietQr() {
     /* v2.1.0 — Figma "Thanh toán VietQR — chờ thanh toán": thẻ QR (số tiền + TẢI MÃ QR), thẻ xám thông tin chuyển khoản; app tự xác nhận khi nhận được tiền. */
     panel.innerHTML = '<div class="c8-qr-card"><p>Quét bằng app ngân hàng bất kỳ</p><div class="pay-qr">' + qrSvg(order.id + order.total) + '</div><strong class="c8-qr-amount">' + fmt(order.total) + '</strong>' + qrDownloadBtn('qrDownload') + '</div>' +
-      '<div class="pay-kv c8-kv"><div><span>Ngân hàng</span><strong>Vietcombank</strong></div><div><span>Số tài khoản</span><strong data-copy="0071000888888">0071 0008 8888</strong></div><div><span>Nội dung</span><strong data-copy="' + esc(order.id) + '">' + esc(order.id.replace(/-/g, '')) + '</strong></div></div>' +
+      '<div class="pay-kv c8-kv"><div><span>Ngân hàng</span><strong>Vietcombank (mẫu)</strong></div><div><span>Số tài khoản</span><strong data-copy="0071000123456">0071 000 123 456</strong></div><div><span>Nội dung</span><strong data-copy="' + esc(order.id) + '">' + esc(order.id.replace(/-/g, '')) + '</strong></div></div>' +
       '<div class="pay-actions c8-demo-pay"><button class="btn btn-sm btn-ghost" type="button" id="qrPaid">Mô phỏng: ngân hàng báo đã nhận tiền</button><button class="btn btn-sm btn-ghost" type="button" id="qrFail">Mô phỏng: giao dịch bị từ chối</button></div>';
-    var note = document.getElementById('payNote'); if (note) note.textContent = 'App tự xác nhận khi nhận được tiền. Quá 10 phút chưa thanh toán, đơn tự huỷ và trả lại voucher.';
+    var note = document.getElementById('payNote'); if (note) note.textContent = A.qrNote ? A.qrNote(order) : 'App tự xác nhận khi nhận được tiền. Quá 10 phút chưa thanh toán, đơn tự huỷ và trả lại voucher.';
+    /* Nút mô phỏng (chỉ có ở bản demo) để cuối màn, không chen giữa bố cục Figma. */
+    var demoBox = panel.querySelector('.c8-demo-pay'); if (demoBox) document.getElementById('payRoot').appendChild(demoBox);
     panel.addEventListener('click', function (e) {
       var c = e.target.closest('[data-copy]');
       if (c) { try { navigator.clipboard.writeText(c.getAttribute('data-copy')); } catch (err) {} if (window.appToast) window.appToast.info('Đã sao chép'); }
@@ -187,25 +197,27 @@
     var poll = null, polls = 0, qrOpen = false;
     function icon() { return '<span class="pm-icon pm-' + method.icon + '">' + short + '</span>'; }
     function stopPoll() { if (poll) { clearInterval(poll); poll = null; } }
+    /* v2.5.0 — Figma 53:35150 "Thanh toán ví — Đang chờ MoMo xác nhận": thẻ chờ (icon ví, số tiền, MỞ LẠI ỨNG DỤNG MOMO) + bảng Phương thức · Số tiền · Nhận tại. */
+    function pickupLabel() {
+      if (A.pickupLabel) return A.pickupLabel(order);
+      var st = window.COSMO8_STORES && window.COSMO8_STORES.byId ? window.COSMO8_STORES.byId(order.storeId) : null;
+      return ((st && (st.shortName || st.name)) || 'Quầy Café') + ' · Tầng 2';
+    }
+    var WALLET_IC = '<svg viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>';
     function waiting(note) {
+      var wname = method.id === 'momo' ? 'MoMo' : method.name;
       panel.innerHTML =
-        '<div class="pay-waiting"><div class="pay-wait-ring">' + icon() + '</div>' +
-        '<h2>Đang chờ ' + esc(method.name) + ' xác nhận</h2>' +
-        '<p>Hoàn tất thanh toán <strong>' + fmt(order.total) + '</strong> trong ' + esc(method.name) + '.</p>' +
-        '<div class="pay-poll"><span class="pay-spinner" aria-hidden="true"></span><span id="pollText">' + esc(note || 'Đang kiểm tra trạng thái giao dịch…') + '</span></div></div>' +
-        '<div class="pay-actions"><button class="btn btn-lg btn-primary btn-block" type="button" id="wReopen">Mở lại ' + esc(method.name) + '</button>' +
-        '<button class="btn btn-md btn-secondary btn-block" type="button" id="wQrToggle">' + (qrOpen ? 'Ẩn mã QR' : 'Thanh toán bằng mã QR') + '</button></div>' +
-        '<div id="wQrBox"' + (qrOpen ? '' : ' hidden') + '><div class="pay-or"><span>thanh toán thủ công</span></div><div class="pay-qr">' + qrSvg(method.id + order.id + order.total) +
-          '' + qrDownloadBtn('wQrDownload') + '</div></div>' +
-        '<details class="st-demo pay-demo"><summary>Mô phỏng phản hồi từ ví (demo)</summary><div class="pay-actions">' +
+        '<div class="c8-wait-card"><span class="c8-wait-ic">' + WALLET_IC + '</span><h2>Đang chờ ' + esc(wname) + ' xác nhận</h2>' +
+        '<p>Mở ứng dụng ' + esc(wname) + ' và xác nhận thanh toán. Xong, bạn sẽ tự quay lại COSMO8.</p><strong class="c8-wait-amount">' + fmt(order.total) + '</strong>' +
+        '<button class="btn btn-md btn-primary c8-wait-btn" type="button" id="wReopen">Mở lại ứng dụng ' + esc(wname) + '</button><p class="c8-wait-poll" id="pollText">' + esc(note || '') + '</p></div>' +
+        '<div class="pay-kv c8-kv"><div><span>Phương thức</span><strong>' + esc(method.id === 'momo' ? 'Ví MoMo' : method.name) + '</strong></div><div><span>Số tiền</span><strong>' + fmt(order.total) + '</strong></div><div><span>Nhận tại</span><strong>' + esc(pickupLabel()) + '</strong></div></div>' +
+        '<details class="st-demo pay-demo c8-demo-pay"><summary>Mô phỏng phản hồi từ ví (demo)</summary><div class="pay-actions">' +
           '<button class="btn btn-md btn-primary btn-block" type="button" id="wApiOk">API ví: thanh toán thành công</button>' +
-          '<button class="btn btn-md btn-neutral btn-block" type="button" id="wApiCancel">API ví: khách hủy giao dịch</button>' +
+          '<button class="btn btn-md btn-neutral btn-block" type="button" id="wApiCancel">API ví: khách huỷ giao dịch</button>' +
           '<button class="btn btn-md btn-neutral btn-block" type="button" id="wApiLow">API ví: số dư không đủ</button></div></details>';
+      var note0 = document.getElementById('payNote'); if (note0) note0.textContent = 'Quá 10 phút chưa thanh toán, đơn tự huỷ và trả lại voucher.';
+      var dp = panel.querySelector('.c8-demo-pay'); if (dp) { var old = document.querySelector('#payRoot > .c8-demo-pay'); if (old) old.remove(); document.getElementById('payRoot').appendChild(dp); }
       document.getElementById('wReopen').addEventListener('click', walletApp);
-      document.getElementById('wQrToggle').addEventListener('click', function () { qrOpen = !qrOpen; document.getElementById('wQrBox').hidden = !qrOpen; this.textContent = qrOpen ? 'Ẩn mã QR' : 'Thanh toán bằng mã QR'; });
-      document.getElementById('wQrDownload').addEventListener('click', function () {
-        downloadQr(qrSvg(method.id + order.id + order.total), 'Thanh toán qua ' + method.name, [['Ví', method.name], ['Người nhận', A.merchant || 'COSMO8'], ['Số tiền', fmt(order.total)], ['Mã đơn', order.id]], 'COSMO8-' + method.id + '-' + order.id + '.png');
-      });
       document.getElementById('wApiOk').addEventListener('click', function () { apiResult('ok'); });
       document.getElementById('wApiCancel').addEventListener('click', function () { apiResult('cancel'); });
       document.getElementById('wApiLow').addEventListener('click', function () { apiResult('low'); });
@@ -213,13 +225,13 @@
       poll = setInterval(function () {
         polls += 1;
         var t = document.getElementById('pollText');
-        if (t) t.textContent = 'Chưa nhận được kết quả từ ' + method.name + ' · kiểm tra lại lần ' + polls + '…';
+        if (t) t.textContent = 'Đang kiểm tra trạng thái giao dịch · lần ' + polls + '…';
       }, 3000);
     }
     function apiResult(kind) {
       stopPoll();
       if (kind === 'ok') { busy(method.name + ' đã xác nhận thanh toán thành công. Đang tạo xác nhận đơn…'); setTimeout(function () { succeed({ wallet: method.name, ref: method.id.toUpperCase() + Date.now().toString().slice(-8) }); }, 1000); return; }
-      if (kind === 'cancel') { fail('Khách hủy thanh toán trên ' + method.name); return; }
+      if (kind === 'cancel') { fail('bạn đã huỷ giao dịch trên ' + (method.id === 'momo' ? 'Ví MoMo' : method.name)); return; }
       fail('Thanh toán bị từ chối — số dư ' + method.name + ' không đủ');
     }
     /* Màn mô phỏng app ví (như khi điện thoại mở MoMo/ZaloPay). Khách xác nhận trong ví → ví gửi kết quả về. */
@@ -227,7 +239,7 @@
       stopPoll();
       panel.innerHTML = '<div class="pay-walletapp"><div class="pay-walletapp-bar">' + icon() + '<strong>' + esc(method.name) + '</strong><small>Ứng dụng ví (mô phỏng)</small></div>' +
         '<div class="pay-wallet"><p>Thanh toán cho <strong>' + esc(A.merchant) + '</strong><br>Số tiền: <strong>' + fmt(order.total) + '</strong><br>Mã đơn: ' + esc(order.id) + '</p></div>' +
-        '<div class="pay-actions"><button class="btn btn-lg btn-primary btn-block" type="button" id="wOk">Xác nhận thanh toán</button><button class="btn btn-md btn-neutral btn-block" type="button" id="wNo">Hủy giao dịch</button><button class="btn btn-md btn-neutral btn-block" type="button" id="wBack">Quay lại COSMO8 (chưa thanh toán)</button></div></div>';
+        '<div class="pay-actions"><button class="btn btn-lg btn-primary btn-block" type="button" id="wOk">Xác nhận thanh toán</button><button class="btn btn-md btn-neutral btn-block" type="button" id="wNo">Huỷ giao dịch</button><button class="btn btn-md btn-neutral btn-block" type="button" id="wBack">Quay lại COSMO8 (chưa thanh toán)</button></div></div>';
       document.getElementById('wOk').addEventListener('click', function () {
         busy('Đã thanh toán trên ' + method.name + '. Đang quay lại COSMO8…');
         setTimeout(function () { waiting('Đã nhận yêu cầu, đang chờ ' + method.name + ' gửi kết quả…'); setTimeout(function () { apiResult('ok'); }, 2200); }, 1100);
@@ -235,8 +247,7 @@
       document.getElementById('wNo').addEventListener('click', function () { busy('Đang quay lại COSMO8…'); setTimeout(function () { apiResult('cancel'); }, 900); });
       document.getElementById('wBack').addEventListener('click', function () { waiting(); });
     }
-    busy('Đang chuyển sang ứng dụng ' + method.name + '…');
-    setTimeout(walletApp, 1200);
+    waiting();
   }
 
   /* ── Apple Pay ── */
@@ -244,9 +255,9 @@
     panel.innerHTML = '<h2>Apple Pay</h2><div class="pay-wallet"><span class="pm-icon pm-applepay">Pay</span><p>Thanh toán nhanh bằng thẻ đã lưu trong Wallet trên iPhone.</p></div><div class="pay-actions"><button class="btn btn-lg btn-block" style="background:#111;color:#fff" type="button" id="apBtn">Thanh toán với Apple Pay</button></div>';
     document.getElementById('apBtn').addEventListener('click', function () {
       panel.innerHTML = '<div class="pay-applesheet"><strong>' + esc(A.merchant) + '</strong><div style="color:var(--muted);font-size:12px;margin-top:4px">Thẻ Visa •••• 4242</div><div class="pay-face"><svg viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M9 9v1.5M15 9v1.5M12 9v4h-1M9.5 16a4 4 0 0 0 5 0"/></svg></div><div style="font-weight:700">Xác nhận bằng Face ID</div><div style="color:var(--muted);font-size:12px">' + fmt(order.total) + '</div></div>' +
-        '<div class="pay-actions"><button class="btn btn-lg btn-primary btn-block" type="button" id="apOk">Mô phỏng: Face ID thành công</button><button class="btn btn-md btn-neutral btn-block" type="button" id="apNo">Hủy</button></div>';
+        '<div class="pay-actions"><button class="btn btn-lg btn-primary btn-block" type="button" id="apOk">Mô phỏng: Face ID thành công</button><button class="btn btn-md btn-neutral btn-block" type="button" id="apNo">Huỷ</button></div>';
       document.getElementById('apOk').addEventListener('click', function () { busy('Đang xử lý…'); window.setTimeout(function () { succeed({ wallet: 'Apple Pay' }); }, 1100); });
-      document.getElementById('apNo').addEventListener('click', function () { fail('Khách hủy thanh toán Apple Pay'); });
+      document.getElementById('apNo').addEventListener('click', function () { fail('Khách huỷ thanh toán Apple Pay'); });
     });
   }
 
@@ -265,13 +276,21 @@
   }
   function renderCard() {
     var isAtm = method.id === 'atm';
-    panel.innerHTML = '<h2>' + (isAtm ? 'Thông tin thẻ ATM nội địa' : 'Thông tin thẻ quốc tế') + '</h2><form class="pay-form" id="cardForm" novalidate>' +
-      '<div class="field"><label class="field-label" for="cNum">Số thẻ <span class="pay-card-brand" id="cBrand"></span></label><input class="field-input" id="cNum" inputmode="numeric" autocomplete="cc-number" placeholder="' + (isAtm ? '9704 xxxx xxxx xxxx' : '4111 1111 1111 1111') + '" maxlength="23"><p class="pay-error" id="eNum" hidden></p></div>' +
-      '<div class="field"><label class="field-label" for="cName">Tên in trên thẻ</label><input class="field-input" id="cName" autocomplete="cc-name" placeholder="NGUYEN VAN A" style="text-transform:uppercase"><p class="pay-error" id="eName" hidden></p></div>' +
-      '<div class="pay-form-row"><div class="field"><label class="field-label" for="cExp">' + (isAtm ? 'Ngày phát hành' : 'Ngày hết hạn') + '</label><input class="field-input" id="cExp" inputmode="numeric" placeholder="MM/YY" maxlength="5"><p class="pay-error" id="eExp" hidden></p></div>' +
-      (isAtm ? '<div></div>' : '<div class="field"><label class="field-label" for="cCvv">CVV/CVC</label><input class="field-input" id="cCvv" inputmode="numeric" type="password" placeholder="•••" maxlength="4"><p class="pay-error" id="eCvv" hidden></p></div>') + '</div>' +
-      '<p class="pay-hint">' + (isAtm ? 'Thẻ demo: <strong>9704 0000 0000 0018</strong> · Ngày phát hành bất kỳ trong quá khứ.' : 'Thẻ demo thành công: <strong>4111 1111 1111 1111</strong><br>Thẻ demo bị từ chối: <strong>4000 0000 0000 0002</strong> · Hạn & CVV bất kỳ hợp lệ.') + '</p>' +
-      '<div class="pay-actions"><button class="btn btn-lg btn-primary btn-block" type="submit">Thanh toán ' + fmt(order.total) + '</button></div></form>';
+    /* v2.5.0 — Figma 53:35237 "Thanh toán thẻ — Nhập thông tin thẻ": form trong thẻ viền, nhãn IN HOA có *, ghi chú khoá; nút THANH TOÁN đặt dưới ghi chú OTP. */
+    var CARD_IC = '<svg viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="5" rx="2"/><path d="M2 10h20"/></svg>';
+    var LOCK_IC = '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+    panel.innerHTML = '<form class="pay-form c8-card-form" id="cardForm" novalidate><div class="c8-card-head">' + CARD_IC + '<strong>' + (isAtm ? 'Thẻ ATM nội địa (NAPAS)' : 'Thẻ quốc tế Visa / Mastercard / JCB') + '</strong></div>' +
+      '<div class="field"><label class="field-label" for="cNum">Số thẻ * <span class="pay-card-brand" id="cBrand"></span></label><input class="field-input" id="cNum" inputmode="numeric" autocomplete="cc-number" placeholder="' + (isAtm ? '9704 xxxx xxxx xxxx' : '1234 5678 9012 3456') + '" maxlength="23"><p class="pay-error" id="eNum" hidden></p></div>' +
+      '<div class="field"><label class="field-label" for="cName">Tên in trên thẻ *</label><input class="field-input" id="cName" autocomplete="cc-name" placeholder="NGUYEN VAN A" style="text-transform:uppercase"><p class="pay-error" id="eName" hidden></p></div>' +
+      '<div class="pay-form-row"><div class="field"><label class="field-label" for="cExp">' + (isAtm ? 'Ngày phát hành *' : 'Ngày hết hạn *') + '</label><input class="field-input" id="cExp" inputmode="numeric" placeholder="MM/YY" maxlength="5"><p class="pay-error" id="eExp" hidden></p></div>' +
+      (isAtm ? '<div></div>' : '<div class="field"><label class="field-label" for="cCvv">CVV/CVC *</label><input class="field-input" id="cCvv" inputmode="numeric" type="password" placeholder="•••" maxlength="4"><p class="pay-error" id="eCvv" hidden></p></div>') + '</div>' +
+      '<p class="c8-card-lock">' + LOCK_IC + 'Thông tin thẻ được mã hoá, COSMO8 không lưu số thẻ.</p></form>' +
+      '<p class="pay-hint c8-demo-pay">' + (isAtm ? 'Thẻ demo: <strong>9704 0000 0000 0018</strong> · Ngày phát hành bất kỳ trong quá khứ.' : 'Thẻ demo thành công: <strong>4111 1111 1111 1111</strong><br>Thẻ demo bị từ chối: <strong>4000 0000 0000 0002</strong> · Hạn & CVV bất kỳ hợp lệ.') + '</p>';
+    var noteC = document.getElementById('payNote'); if (noteC) noteC.textContent = 'Ngân hàng có thể gửi mã OTP để xác nhận giao dịch.';
+    var oldSub = document.getElementById('cardSubmit'); if (oldSub) oldSub.remove();
+    abortBox.querySelector('#payChange').insertAdjacentHTML('beforebegin', '<button class="btn btn-lg btn-primary btn-block" type="submit" form="cardForm" id="cardSubmit">Thanh toán ' + fmt(order.total) + '</button>');
+    abortBox.classList.add('is-card');
+    var dpc = panel.querySelector('.c8-demo-pay'); if (dpc) { var oldd = document.querySelector('#payRoot > .c8-demo-pay'); if (oldd) oldd.remove(); document.getElementById('payRoot').appendChild(dpc); }
     var num = document.getElementById('cNum'), exp = document.getElementById('cExp');
     num.addEventListener('input', function () {
       var d = num.value.replace(/\D/g, '').slice(0, 19);
@@ -311,22 +330,40 @@
     });
   }
   function renderOtp(brand, last4) {
-    panel.innerHTML = '<h2>Xác thực ' + (brand === 'NAPAS' ? 'OTP ngân hàng' : '3-D Secure') + '</h2><p style="margin:0 0 12px;color:var(--muted);font-size:12px;line-height:18px">Ngân hàng đã gửi mã OTP tới số điện thoại 0912 *** 678 để xác nhận thanh toán ' + fmt(order.total) + ' bằng thẻ ' + esc(brand) + ' •••• ' + esc(last4) + '.</p>' +
-      '<form class="pay-form" id="otpForm" novalidate><input class="field-input pay-otp" id="otp" inputmode="numeric" maxlength="6" placeholder="––––––" autocomplete="one-time-code"><p class="pay-error" id="eOtp" hidden></p><p class="pay-hint">Mã OTP demo: <strong>123456</strong> · nhập sai 3 lần giao dịch sẽ bị hủy.</p><div class="pay-actions"><button class="btn btn-lg btn-primary btn-block" type="submit">Xác nhận</button><button class="btn btn-md btn-neutral btn-block" type="button" id="otpCancel">Hủy giao dịch</button></div></form>';
+    var cs = document.getElementById('cardSubmit'); if (cs) cs.remove(); abortBox.classList.remove('is-card');
+    /* v2.5.0 — Figma 53:35281 "Xác thực OTP 3-D Secure": thẻ (icon khiên, 6 ô mã, Gửi lại sau 45 giây); ghi chú + XÁC NHẬN + HUỶ GIAO DỊCH dưới thẻ. SRS BR-PAY-08: sai 3 lần huỷ giao dịch. */
+    abortBox.hidden = true;
+    panel.innerHTML = '<form class="pay-form" id="otpForm" novalidate><div class="c8-wait-card c8-otp-card"><span class="c8-wait-ic"><svg viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg></span>' +
+      '<h2>Xác thực OTP ngân hàng</h2><p>Ngân hàng đã gửi mã OTP tới số 0912 *** 678 để xác nhận thanh toán ' + fmt(order.total) + ' cho COSMO8.</p>' +
+      '<div class="c8-otp-boxes" id="otpBoxes">' + [0, 1, 2, 3, 4, 5].map(function (i) { return '<input class="c8-otp-box" inputmode="numeric" maxlength="1" aria-label="Số thứ ' + (i + 1) + '" data-otp="' + i + '"' + (i === 0 ? ' autocomplete="one-time-code"' : '') + '>'; }).join('') + '</div>' +
+      '<input type="hidden" id="otp"><p class="pay-error" id="eOtp" hidden></p><p class="c8-otp-resend">Chưa nhận được mã? <button type="button" id="otpResend" disabled>Gửi lại (00:45)</button></p></div>' +
+      '<p class="c8-pay-note">Nhập sai 3 lần, giao dịch sẽ bị huỷ. Bạn có thể thử lại hoặc đổi phương thức.</p>' +
+      '<div class="pay-actions"><button class="btn btn-lg btn-primary btn-block" type="submit" id="otpSubmit">Xác nhận</button><button class="btn btn-md btn-ghost btn-block c8-link-btn" type="button" id="otpCancel">Huỷ giao dịch</button></div>' +
+      '<p class="pay-hint c8-demo-pay">Mã OTP demo: <strong>123456</strong></p></form>';
+    var boxes = Array.prototype.slice.call(panel.querySelectorAll('.c8-otp-box'));
+    function syncOtp() { document.getElementById('otp').value = boxes.map(function (x) { return x.value; }).join(''); }
+    boxes.forEach(function (bx, i) {
+      bx.addEventListener('input', function () { bx.value = bx.value.replace(/\D/g, '').slice(-1); syncOtp(); if (bx.value && boxes[i + 1]) boxes[i + 1].focus(); });
+      bx.addEventListener('keydown', function (e) { if (e.key === 'Backspace' && !bx.value && boxes[i - 1]) boxes[i - 1].focus(); });
+      bx.addEventListener('paste', function (e) { var t = (e.clipboardData || window.clipboardData).getData('text').replace(/\D/g, '').slice(0, 6); if (!t) return; e.preventDefault(); boxes.forEach(function (b2, j) { b2.value = t[j] || ''; }); syncOtp(); });
+    });
+    var rs = 45, rsBtn = document.getElementById('otpResend');
+    var rsT = setInterval(function () { rs -= 1; if (!document.body.contains(rsBtn)) { clearInterval(rsT); return; } if (rs <= 0) { clearInterval(rsT); rsBtn.disabled = false; rsBtn.textContent = 'Gửi lại'; return; } rsBtn.textContent = 'Gửi lại (00:' + String(rs).padStart(2, '0') + ')'; }, 1000);
+    rsBtn.addEventListener('click', function () { if (window.appToast) window.appToast.info('Đã gửi lại mã OTP'); });
     var input = document.getElementById('otp');
-    input.focus();
+    if (boxes[0]) boxes[0].focus();
     document.getElementById('otpForm').addEventListener('submit', function (e) {
       e.preventDefault();
       if (input.value === '123456') { busy('Đang xác nhận với ngân hàng…'); window.setTimeout(function () { succeed({ card: brand + ' •••• ' + last4 }); }, 1200); return; }
       otpTries += 1;
       if (otpTries >= 3) { fail('Xác thực OTP thất bại'); return; }
       var err = document.getElementById('eOtp'); err.hidden = false; err.textContent = 'Mã OTP không đúng. Còn ' + (3 - otpTries) + ' lần thử.';
-      input.value = '';
+      input.value = ''; boxes.forEach(function (x) { x.value = ''; }); if (boxes[0]) boxes[0].focus();
     });
-    document.getElementById('otpCancel').addEventListener('click', function () { fail('Khách hủy giao dịch'); });
+    document.getElementById('otpCancel').addEventListener('click', function () { fail('Khách huỷ giao dịch'); });
   }
 
-  /* Bấm quay lại khi chưa thanh toán → hỏi "Đổi phương thức thanh toán?"; chọn phương thức khác (cùng đơn, cùng hạn) hoặc tiếp tục. Đơn vẫn "Chờ thanh toán", quá hạn tự hủy. */
+  /* Bấm quay lại khi chưa thanh toán → hỏi "Đổi phương thức thanh toán?"; chọn phương thức khác (cùng đơn, cùng hạn) hoặc tiếp tục. Đơn vẫn "Chờ thanh toán", quá hạn tự huỷ. */
   document.getElementById('payBack').addEventListener('click', function (e) {
     if (finished) return;
     e.preventDefault();
@@ -353,7 +390,7 @@
     document.getElementById('payKeep').addEventListener('click', function () { otpTries = 0; startRenderer(); });
   }
 
-  function startRenderer() { abortBox.hidden = false; ({ vietqr: renderVietQr, momo: renderWallet, zalopay: renderWallet, shopeepay: renderWallet, applepay: renderApplePay, card: renderCard, atm: renderCard })[method.id](); }
+  function startRenderer() { abortBox.hidden = false; clearExtras(); ({ vietqr: renderVietQr, momo: renderWallet, zalopay: renderWallet, shopeepay: renderWallet, applepay: renderApplePay, card: renderCard, atm: renderCard })[method.id](); }
   startTimer();
   startRenderer();
 })();

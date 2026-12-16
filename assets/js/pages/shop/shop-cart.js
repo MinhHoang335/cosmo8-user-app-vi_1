@@ -1,4 +1,4 @@
-/* Giỏ hàng mỹ phẩm: chọn từng món / chọn tất cả, đổi số lượng (giảm về 0 → hỏi xóa), xóa, khuyến mãi tự động, mua hàng. */
+/* Giỏ hàng mỹ phẩm: chọn từng món / chọn tất cả, đổi số lượng (giảm về 0 → hỏi xoá), xoá, khuyến mãi tự động, mua hàng. */
 (function () {
   var S = window.shopState, ui = window.cafeUi, esc = ui.escapeHtml, fmt = S.fmt;
   var list = document.getElementById('cartList');
@@ -23,7 +23,7 @@
         (l.variantName ? '<button class="shop-variant-chip" type="button" data-variant>Phân loại: ' + esc(l.variantName) + '<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>' : '') +
         (l.available ? '' : '<span class="shop-line-stock">Hết hàng — không thể đặt</span>') +
         '<div class="shop-line-foot"><span class="shop-price-wrap"><strong class="shop-price">' + fmt(l.unit) + '</strong>' + (l.salePercent ? ' <s class="px-list">' + fmt(l.listUnit) + '</s> <em class="px-off">−' + l.salePercent + '%</em>' : '') + '</span>' +
-        (editing ? '<button class="btn btn-sm btn-danger-soft" type="button" data-remove>Xóa</button>' :
+        (editing ? '<button class="btn btn-sm btn-danger-soft" type="button" data-remove>Xoá</button>' :
           '<div class="cafe-stepper shop-stepper"><button type="button" data-dec aria-label="Giảm">' + ICON_MINUS + '</button><output>' + l.qty + '</output><button type="button" data-inc aria-label="Tăng"' + (l.available ? '' : ' disabled') + '>' + ICON_PLUS + '</button></div>') +
         '</div></div></article>';
   }
@@ -74,8 +74,8 @@
   function update(key, fn) { var c = S.cart(); var l = c.find(function (x) { return x.key === key; }); if (!l) return; fn(l, c); S.saveCart(c); render(); }
   function askRemove(key) {
     var l = S.lineView(S.cart().find(function (x) { return x.key === key; }));
-    ui.confirm({ title: 'Xóa sản phẩm khỏi giỏ?', text: 'Bạn có chắc muốn xóa "' + l.product.name + (l.variantName ? ' (' + l.variantName + ')' : '') + '" khỏi giỏ hàng?', confirmLabel: 'Xóa', cancelLabel: 'Giữ lại' })
-      .then(function (yes) { if (yes) { S.saveCart(S.cart().filter(function (x) { return x.key !== key; })); if (window.appToast) window.appToast.info('Đã xóa khỏi giỏ hàng'); render(); } });
+    ui.confirm({ title: 'Xoá sản phẩm khỏi giỏ?', text: 'Bạn có chắc muốn xoá "' + l.product.name + (l.variantName ? ' (' + l.variantName + ')' : '') + '" khỏi giỏ hàng?', confirmLabel: 'Xoá', cancelLabel: 'Giữ lại' })
+      .then(function (yes) { if (yes) { S.saveCart(S.cart().filter(function (x) { return x.key !== key; })); if (window.appToast) window.appToast.info('Đã xoá khỏi giỏ hàng'); render(); } });
   }
   list.addEventListener('click', function (e) {
     var row = e.target.closest('[data-key]'); if (!row) return;

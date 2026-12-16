@@ -19,10 +19,10 @@
     ],
     tokenTtlMs: 3 * 60 * 1000,
     bubbleTtlMs: 3 * 60 * 1000,
-    /* v1.9.2: phiên đặt món tại quán (giỏ, quay lại từ Trang chủ) giữ tối đa 2 giờ kể từ lần quét gần nhất — GIẢ ĐỊNH. */
-    flowTtlMs: 2 * 60 * 60 * 1000,
-    /* v1.9.5: không có thao tác nào trong app 30 phút → đóng phiên (giỏ vẫn giữ, quét lại QR là tiếp tục). */
-    idleTtlMs: 30 * 60 * 1000,
+    /* v2.5.0 — SRS BR-SIL-08 (chốt 14/12/2026): phiên kết thúc khi đủ 1 giờ 30 phút kể từ lần quét gần nhất (dù vẫn thao tác)… */
+    flowTtlMs: 90 * 60 * 1000,
+    /* …hoặc 15 phút không thao tác trong app. Giỏ vẫn giữ, quét QR mới là tiếp tục. */
+    idleTtlMs: 15 * 60 * 1000,
     /* Món tạm hết tại quầy tầng 2 (demo) — nhân viên bật/tắt trong panel demo. */
     defaultSoldOut: ['green-muse', 'cherry-rooibos'],
     unserveReasons: ['Khách không còn ở bàn', 'Yêu cầu trùng', 'Ngoài phạm vi phục vụ', 'Lý do khác'],

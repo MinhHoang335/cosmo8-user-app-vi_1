@@ -2984,3 +2984,302 @@ a.home-hero-greet:focus-visible { outline: 1px solid rgba(255,255,255,.6); outli
 .order-card .order-card-items { min-width: 0; }
 .order-card .order-line { min-width: 0; overflow: hidden; }
 .order-card .order-line span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* v2.5.0 — Đặt món tại quán · Xác nhận đơn (Figma 53:31487): cùng bố cục với Đặt nước · Xác nhận đơn (31016). Chỉ áp cho màn có #soCheckout. */
+.device:has(#soCheckout) .screen-content { padding: 0 0 24px !important; background: #F3F2F0 !important; display: flex !important; flex-direction: column; gap: 8px !important; }
+.device:has(#soCheckout) .co-section { margin: 0 !important; padding: 20px var(--page-px) 24px !important; border: 0 !important; border-radius: 0 !important; background: #fff !important; box-shadow: none !important; }
+.device:has(#soCheckout) .co-section[hidden] { display: none !important; }
+.device:has(#soCheckout) .co-head { margin: 0 0 12px !important; padding: 0 !important; display: flex; align-items: center; justify-content: space-between; }
+.device:has(#soCheckout) .co-title { color: #111 !important; font: 700 15px/normal 'Montserrat', sans-serif !important; letter-spacing: 0 !important; text-transform: none !important; }
+.device:has(#soCheckout) .co-link { color: #111 !important; font: 600 13px/normal 'Montserrat', sans-serif !important; text-decoration: none !important; }
+.device:has(#soCheckout) .vat-field { display: flex !important; flex-direction: column; gap: 6px; margin: 0 !important; }
+.device:has(#soCheckout) .vat-field .field-input { height: 52px !important; padding: 0 16px !important; border: 1.5px solid transparent !important; border-radius: 8px !important; background: #F3F2F0 !important; font: 400 15px/normal 'Montserrat', sans-serif !important; }
+.device:has(#soCheckout) .co-pickup-note:empty { display: none; }
+.device:has(#soCheckout) #pointsBtn { border-bottom: 0 !important; }
+.device:has(#soCheckout) .c8-row-label, .device:has(#soCheckout) #pointsBtn .co-row-copy strong { color: #111 !important; font: 500 15px/normal 'Montserrat', sans-serif !important; }
+.device:has(#soCheckout) .co-row-chevron { width: 20px !important; height: 20px !important; stroke: #111; fill: none; stroke-width: 1.5; flex: none; }
+.device:has(#soCheckout) .cafe-order-note { display: none !important; }
+.device:has(#soCheckout) .co-section { padding: 20px var(--page-px) !important; border-bottom: 1px solid #E6E4E1 !important; margin: 0 !important; }
+.device:has(#soCheckout) .co-title { font: 700 15px/normal 'Montserrat', sans-serif !important; text-transform: none !important; letter-spacing: 0 !important; color: #111 !important; }
+.device:has(#soCheckout) .co-head { margin: 0 0 12px !important; }
+.device:has(#soCheckout) .co-row-chevron { width: 18px !important; height: 18px !important; flex: none; stroke: #111; stroke-width: 1.5; fill: none; }
+.device:has(#soCheckout) .c8-field-label { display: block; margin: 0 0 6px; color: #8A8A8A; font: 600 11px/normal 'Montserrat', sans-serif; letter-spacing: .1em; text-transform: uppercase; }
+.device:has(#soCheckout) .co-bill { display: flex !important; flex-direction: column; gap: 12px; }
+.device:has(#soCheckout) .co-bill-row { display: flex !important; margin: 0 !important; padding: 0 !important; font: 400 13px/normal 'Montserrat', sans-serif !important; color: #444 !important; }
+.device:has(#soCheckout) .co-bill-row span { flex: 1 1 0; }
+.device:has(#soCheckout) .co-bill-row strong { font: 600 13px/normal 'Montserrat', sans-serif !important; color: #111 !important; }
+.device:has(#soCheckout) .co-bill-row.is-total { padding-top: 12px !important; border-top: 1px solid #E6E4E1 !important; color: #111 !important; }
+.device:has(#soCheckout) .co-bill-row.is-total span { font: 700 14px/normal 'Montserrat', sans-serif !important; color: #111 !important; }
+.device:has(#soCheckout) .co-bill-row.is-total strong { font: 700 16px/normal 'Montserrat', sans-serif !important; }
+.device:has(#soCheckout) .co-bill-row.is-saved span { color: #8A8A8A !important; }
+.device:has(#soCheckout) .c8-bill-note { margin-top: 12px !important; font: 400 11px/normal 'Montserrat', sans-serif !important; color: #8A8A8A !important; }
+.device:has(#soCheckout) .shop-bottombar { padding: 12px var(--page-px) 30px !important; background: #fff !important; border-top: 0 !important; box-shadow: inset 0 1px 0 #E6E4E1 !important; }
+.device:has(#soCheckout) .shop-bottombar-total { display: none !important; }
+.device:has(#soCheckout) .shop-bottombar #soPlace { flex: 1 1 auto !important; width: 100% !important; height: 52px !important; min-height: 52px !important; font: 600 15px/normal 'Montserrat', sans-serif !important; letter-spacing: .08em !important; }
+:root[data-theme="dark"] .device:has(#soCheckout) .shop-bottombar { background: #111 !important; }
+.device:has(#soCheckout) .cafe-flow-content { gap: 0 !important; background: #fff !important; padding-left: 0 !important; padding-right: 0 !important; }
+.device:has(#soCheckout) .co-section { position: relative; border-bottom: 0 !important; background: #fff !important; }
+.device:has(#soCheckout) .co-section::after { content: ''; position: absolute; left: var(--page-px); right: var(--page-px); bottom: 0; height: 1px; background: #E6E4E1; }
+:root[data-theme="dark"] .device:has(#soCheckout) .cafe-flow-content, :root[data-theme="dark"] .device:has(#soCheckout) .co-section { background: #111 !important; }
+:root[data-theme="dark"] .device:has(#soCheckout) .co-section::after { background: #2A2A2A; }
+.device:has(#soCheckout) .co-section:last-child::after { display: none; }
+.device:has(#soCheckout) .so-lines { display: flex; flex-direction: column; gap: 16px; }
+.device:has(#soCheckout) .so-line { display: flex; align-items: center; gap: 12px; padding: 0 !important; border: 0 !important; background: none !important; }
+.device:has(#soCheckout) .so-line-img { flex: none; width: 48px !important; height: 60px !important; border-radius: 6px !important; overflow: hidden; background: #F3F2F0 !important; }
+.device:has(#soCheckout) .so-line-img img { width: 100%; height: 100%; object-fit: cover; }
+.device:has(#soCheckout) .so-line-copy { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.device:has(#soCheckout) .so-line-copy strong { font: 700 13px/normal 'Montserrat', sans-serif !important; color: #111 !important; }
+.device:has(#soCheckout) .so-line-copy > span { font: 400 11px/1.35 'Montserrat', sans-serif !important; color: #8A8A8A !important; }
+.device:has(#soCheckout) .so-line-copy b { margin-top: 2px; font: 700 13px/normal 'Montserrat', sans-serif !important; color: #111 !important; }
+.device:has(#soCheckout) .c8-field-label { margin: 20px 0 8px !important; }
+.c8-note-field { display: flex; align-items: center; gap: 8px; height: 52px; padding: 0 16px; border: 1px solid #D6D4D0; border-radius: 8px; background: #fff; }
+.c8-note-input { flex: 1 1 0; min-width: 0; height: 100%; border: 0; outline: 0; background: none; color: #111; font: 400 15px/normal 'Montserrat', sans-serif; }
+.c8-note-input::placeholder { color: #A8A6A3; }
+.c8-note-count { flex: none; color: #8A8A8A; font: 400 11px/normal 'Montserrat', sans-serif; }
+.device:has(#soCheckout) .c8-table-bar.is-light { padding: 12px 14px !important; }
+.device:has(#soCheckout) .c8-bill-note { margin: 12px 0 0 !important; font: 400 11px/normal 'Montserrat', sans-serif !important; color: #8A8A8A !important; }
+.device:has(#soCheckout) .so-notice { margin: 12px var(--page-px) 0; }
+#soPaySheet .sheet-body { padding-bottom: 34px; }
+:root[data-theme="dark"] .c8-note-field { background: #111; border-color: #3A3A3A; }
+:root[data-theme="dark"] .c8-note-input, :root[data-theme="dark"] .device:has(#soCheckout) .so-line-copy strong, :root[data-theme="dark"] .device:has(#soCheckout) .so-line-copy b { color: #F5F5F5 !important; }
+/* Dòng chi tiết thanh toán ẩn (hidden) không được hiện — lỗi "Voucher / ✦ Voucher đổi điểm" trống ở Xác nhận đơn đặt nước. */
+.co-bill-row[hidden] { display: none !important; }
+.device:has(#soCheckout) .co-title { margin: 0 !important; }
+.device:has(#soCheckout) .co-head { align-items: center !important; }
+.device:has(#soCheckout) .co-link { margin: 0 !important; padding: 0 !important; }
+/* v2.5.0 — Sheet Phương thức thanh toán cao theo nội dung (Figma 53:40659/40483), không chiếm cả màn. */
+#paySheet, #soPaySheet { height: auto !important; max-height: calc(100% - 80px) !important; }
+#paySheet .sheet-body, #soPaySheet .sheet-body { flex: 0 1 auto !important; padding-bottom: 34px !important; }
+.c8-pay-opts .co-opt { min-height: 50px !important; padding-top: 12px !important; padding-bottom: 12px !important; }
+.c8-pay-opts .co-opt:not(.is-on) .co-radio { width: 20px !important; height: 20px !important; border: 1.5px solid #111 !important; }
+:root[data-theme="dark"] .c8-pay-opts .co-opt:not(.is-on) .co-radio { border-color: #F5F5F5 !important; }
+
+/* v2.5.0 — Thanh giỏ Thực đơn (Figma 53:30709 đặt nước · 53:31390 tại quán): pill đen, "n món" nhỏ trên tổng tiền, nút XEM GIỎ trắng. */
+.c8-cart-pill2 { height: 48px !important; padding: 0 8px 0 20px !important; gap: 12px !important; justify-content: space-between; background: #111 !important; }
+.c8-cart-sum { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.c8-cart-sum small { color: #A8A6A3; font: 400 11px/normal 'Montserrat', sans-serif; }
+.c8-cart-sum strong { color: #fff; font: 700 15px/normal 'Montserrat', sans-serif; }
+.c8-cart-pill2 .c8-cart-pill-btn { height: 32px !important; padding: 0 16px !important; }
+.so-cart-action { flex-direction: row !important; gap: 10px !important; padding: 12px 16px 30px !important; background: #fff !important; border-top: 1px solid #E6E4E1 !important; box-shadow: none !important; border-radius: 0 !important; }
+.so-cart-action .c8-cart-pill2 { flex: 1 1 0; min-width: 0; height: 52px !important; box-shadow: none !important; }
+.so-cart-action .so-merge-call { flex: 0 0 150px; height: 52px; justify-content: center; gap: 10px; padding: 0 16px; border: 1.5px solid #111; background: #fff !important; }
+.so-cart-action .so-merge-call-icon { width: auto; height: auto; background: none !important; color: #111; }
+.so-cart-action .so-merge-call-icon svg { width: 20px; height: 20px; }
+.so-cart-action .so-merge-call-copy strong { font: 600 15px/normal 'Montserrat', sans-serif !important; letter-spacing: .06em; }
+.so-cart-action .so-merge-call-copy span:empty { display: none; }
+.so-cart-action .so-merge-call.is-called { border-color: #3DBA6F; }
+:root[data-theme="dark"] .so-cart-action { background: #111 !important; border-top-color: #2A2A2A !important; }
+:root[data-theme="dark"] .so-cart-action .so-merge-call { background: #111 !important; border-color: #F5F5F5; }
+:root[data-theme="dark"] .so-cart-action .so-merge-call-icon, :root[data-theme="dark"] .so-cart-action .so-merge-call-copy { color: #F5F5F5; }
+/* Món tạm hết: chữ xám + "Tạm hết" ở vị trí giá, không có nhãn phụ bên phải (Figma 53:31390). */
+.c8-menu-list .cafe-item.is-unavailable .cafe-item-price { color: #A8A6A3 !important; font-weight: 400 !important; }
+.c8-menu-list .cafe-item.is-unavailable .cafe-item-name, .c8-menu-list .cafe-item.is-unavailable strong { color: #A8A6A3 !important; }
+.cafe-fixed-action.so-cart-action:has(.c8-cart-pill) { left: 0 !important; right: 0 !important; bottom: 0 !important; padding: 12px 16px 30px !important; background: #fff !important; border-top: 1px solid #E6E4E1 !important; }
+:root[data-theme="dark"] .cafe-fixed-action.so-cart-action:has(.c8-cart-pill) { background: #111 !important; border-top-color: #2A2A2A !important; }
+/* Bộ đếm − n + trong thực đơn (Figma 53:30709): nút − viền xám nhạt, nút + viền đen, 32px. */
+.c8-menu-list .c8-ring-step button { width: 32px !important; height: 32px !important; border: 1.5px solid #111 !important; background: #fff !important; }
+.c8-menu-list .c8-ring-step button[data-minus] { border-color: #D6D4D0 !important; }
+.c8-menu-list .c8-ring-step button svg { stroke: #111 !important; }
+:root[data-theme="dark"] .c8-menu-list .c8-ring-step button { background: #111 !important; border-color: #F5F5F5 !important; }
+:root[data-theme="dark"] .c8-menu-list .c8-ring-step button[data-minus] { border-color: #555 !important; }
+:root[data-theme="dark"] .c8-menu-list .c8-ring-step button svg { stroke: #F5F5F5 !important; }
+/* v2.5.0 — Đầu thẻ thanh toán (Figma 53:31596/35150): nhãn đơn trái, nhãn trạng thái phải. Tách khỏi .c8-pay-row (dòng phương thức thanh toán). */
+.c8-pay-headrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; }
+.c8-pay-headrow strong { min-width: 0; color: #111; font: 700 13px/normal 'Montserrat', sans-serif; }
+.c8-pay-headrow .c8-pay-pill { flex: none; }
+:root[data-theme="dark"] .c8-pay-headrow strong { color: #F5F5F5; }
+#payRoot > .c8-demo-pay { margin-top: 16px; }
+.device:has(#payRoot) .so-bubble { display: none !important; } /* Figma 53:31596: màn thanh toán không có bong bóng Gọi NV che thông tin chuyển khoản */
+/* v2.5.0 — Figma 53:31596/30437: nút ĐỔI PHƯƠNG THỨC viền đen 1.5px; HUỶ ĐƠN là chữ gạch chân, không viền. */
+#payChange { height: 52px !important; border: 1.5px solid #111 !important; background: #fff !important; color: #111 !important; }
+#payAbort { height: 44px !important; border: 0 !important; background: none !important; box-shadow: none !important; color: #111 !important; font: 700 14px/normal 'Montserrat', sans-serif !important; letter-spacing: .08em !important; text-decoration: underline !important; text-underline-offset: 4px; }
+.c8-qr-card .c8-qr-amount { margin-top: 18px !important; }
+:root[data-theme="dark"] #payChange { background: #111 !important; color: #F5F5F5 !important; border-color: #F5F5F5 !important; }
+:root[data-theme="dark"] #payAbort { color: #F5F5F5 !important; }
+
+/* v2.5.0 — Thanh toán ví: Đang chờ MoMo xác nhận (Figma 53:35150) */
+.c8-wait-card { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 20px 16px 20px; border: 1px solid #E6E4E1; border-radius: 8px; background: #fff; text-align: center; }
+.c8-wait-ic { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: #F3F2F0; }
+.c8-wait-ic svg { width: 24px; height: 24px; fill: none; stroke: #111; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.c8-wait-card h2 { margin: 4px 0 0 !important; color: #111; font: 700 16px/normal 'Montserrat', sans-serif !important; }
+.c8-wait-card > p:not(.c8-wait-poll) { margin: 0 !important; color: #444; font: 400 12px/1.55 'Montserrat', sans-serif !important; }
+.c8-wait-amount { color: #111; font: 700 22px/normal 'Montserrat', sans-serif; }
+.c8-wait-btn { height: 40px !important; padding: 0 20px !important; border-radius: 999px !important; font: 600 13px/normal 'Montserrat', sans-serif !important; letter-spacing: .08em !important; text-transform: uppercase; }
+.c8-wait-poll { margin: 0 !important; color: #8A8A8A; font: 400 11px/normal 'Montserrat', sans-serif; }
+.c8-wait-poll:empty { display: none; }
+.c8-wait-card + .pay-kv { margin-top: 12px !important; }
+/* v2.5.0 — Thanh toán thẻ: Nhập thông tin thẻ (Figma 53:35237) */
+.c8-card-form { display: flex; flex-direction: column; gap: 12px; padding: 16px !important; border: 1px solid #E6E4E1; border-radius: 8px; background: #fff; }
+.c8-card-head { display: flex; align-items: center; gap: 8px; }
+.c8-card-head svg { width: 20px; height: 20px; flex: none; fill: none; stroke: #111; stroke-width: 1.5; }
+.c8-card-head strong { color: #111; font: 700 13px/normal 'Montserrat', sans-serif; }
+.c8-card-form .field { margin: 0 !important; }
+.c8-card-form .field-label { display: block; margin: 0 0 8px !important; color: #8A8A8A !important; font: 600 11px/normal 'Montserrat', sans-serif !important; letter-spacing: .1em !important; text-transform: uppercase !important; }
+.c8-card-form .field-input { height: 52px !important; padding: 0 16px !important; border: 1.5px solid transparent !important; border-radius: 8px !important; background: #F3F2F0 !important; color: #111 !important; font: 400 15px/normal 'Montserrat', sans-serif !important; }
+.c8-card-form .field-input:focus { border-color: #111 !important; outline: 0; }
+.c8-card-form .pay-form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.c8-card-lock { display: flex; align-items: flex-start; gap: 8px; margin: 0 !important; color: #8A8A8A; font: 400 11px/1.4 'Montserrat', sans-serif; }
+.c8-card-lock svg { width: 14px; height: 14px; flex: none; margin-top: 1px; fill: none; stroke: #8A8A8A; stroke-width: 1.5; }
+.pay-abort.is-card #payAbort { display: none !important; }
+#cardSubmit { height: 52px !important; margin-bottom: 8px; }
+.c8-pay-headrow strong { font: 700 13px/normal 'Montserrat', sans-serif !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+:root[data-theme="dark"] .c8-wait-card, :root[data-theme="dark"] .c8-card-form { background: #111; border-color: #2A2A2A; }
+:root[data-theme="dark"] .c8-wait-card h2, :root[data-theme="dark"] .c8-wait-amount, :root[data-theme="dark"] .c8-card-head strong { color: #F5F5F5; }
+:root[data-theme="dark"] .c8-wait-ic { background: #1E1E1D; }
+:root[data-theme="dark"] .c8-wait-ic svg, :root[data-theme="dark"] .c8-card-head svg { stroke: #F5F5F5; }
+:root[data-theme="dark"] .c8-card-form .field-input { background: #1E1E1D !important; color: #F5F5F5 !important; }
+.c8-pay-headrow strong { font-size: 12px !important; }
+#cardSubmit { background: #111 !important; color: #fff !important; border: 0 !important; }
+:root[data-theme="dark"] #cardSubmit { background: #F5F5F5 !important; color: #111 !important; }
+/* v2.5.0 — OTP 3-D Secure (Figma 53:35281) & Chưa thanh toán được (53:35199) */
+.c8-otp-boxes { display: grid; grid-template-columns: repeat(6, 46px); gap: 8px; justify-content: center; margin: 8px 0 4px; }
+.c8-otp-box { width: 46px; height: 52px; border: 1.5px solid transparent; border-radius: 8px; background: #F3F2F0; color: #111; text-align: center; font: 600 22px/normal 'Montserrat', sans-serif; outline: 0; }
+.c8-otp-box:focus { border-color: #111; background: #fff; }
+.c8-otp-resend { margin: 4px 0 0 !important; color: #444; font: 400 12px/normal 'Montserrat', sans-serif !important; }
+.c8-otp-resend button { padding: 0; border: 0; background: none; color: #111; font: 700 12px/normal 'Montserrat', sans-serif; }
+.c8-otp-resend button:disabled { color: #111; opacity: 1; }
+#otpForm > .c8-pay-note { margin: 12px 0 !important; }
+.c8-link-btn, #otpCancel { height: 44px !important; border: 0 !important; background: none !important; box-shadow: none !important; color: #111 !important; font: 700 14px/normal 'Montserrat', sans-serif !important; letter-spacing: .08em !important; text-transform: uppercase; text-decoration: underline !important; text-underline-offset: 4px; }
+#otpSubmit, #payAgain { height: 52px !important; background: #111 !important; color: #fff !important; border: 0 !important; margin-bottom: 8px; }
+.c8-wait-card.is-fail .c8-wait-ic svg { width: 22px; height: 22px; }
+:root[data-theme="dark"] .c8-otp-box { background: #1E1E1D; color: #F5F5F5; }
+:root[data-theme="dark"] .c8-otp-resend button, :root[data-theme="dark"] .c8-link-btn, :root[data-theme="dark"] #otpCancel { color: #F5F5F5 !important; }
+:root[data-theme="dark"] #otpSubmit, :root[data-theme="dark"] #payAgain { background: #F5F5F5 !important; color: #111 !important; }
+#otpForm .pay-actions, .pay-abort { display: flex; flex-direction: column; gap: 8px !important; } #otpForm .pay-actions .btn, .pay-abort .btn { margin: 0 !important; }
+.device:has(#reviewList) .co-bill-row[hidden], .device:has(#soCheckout) .co-bill-row[hidden], .device:has(#coItems) .co-bill-row[hidden] { display: none !important; }
+/* v2.5.0 — Chọn cửa hàng (Figma 53:30671) + sheet xin vị trí (53:35332) */
+.c8-store-km { display: inline-flex; align-items: center; gap: 4px; }
+.c8-store-km svg { width: 16px; height: 16px; fill: none; stroke: #111; stroke-width: 2; }
+.cafe-confirm-sheet { position: absolute; }
+.cafe-confirm-sheet .c8-confirm-x { position: absolute; top: 20px; right: 16px; }
+#cafeConfirmCancel { border: 1.5px solid #111 !important; background: #fff !important; color: #111 !important; box-shadow: none !important; outline: 0 !important; }
+:root[data-theme="dark"] #cafeConfirmCancel { background: #111 !important; color: #F5F5F5 !important; border-color: #F5F5F5 !important; }
+:root[data-theme="dark"] .c8-store-km svg { stroke: #F5F5F5; }
+.cafe-confirm-sheet .confirm-title { font: 700 20px/1.3 'Montserrat', sans-serif !important; color: #111; } :root[data-theme="dark"] .cafe-confirm-sheet .confirm-title { color: #F5F5F5; }
+
+/* v2.5.0 — Tuỳ chọn món (Figma 53:30814): danh sách radio/checkbox theo hàng (giá cộng thêm bên phải), nhóm cách nhau bằng đường kẻ; X trơn cạnh tên món. */
+#modifierSheet .sheet-header { position: absolute; top: 0; right: 0; left: auto; z-index: 3; padding: 0 !important; border: 0 !important; background: none !important; }
+#modifierSheet .sheet-header .sheet-title { display: none !important; }
+#modifierSheet #modifierClose { position: absolute; top: 34px; right: 16px; width: 28px !important; height: 28px !important; border: 0 !important; background: none !important; box-shadow: none !important; }
+#modifierSheet #modifierClose svg { width: 22px; height: 22px; stroke: #111; stroke-width: 1.5; }
+#modifierSheet .cafe-modifier-hero { padding: 0 52px 20px 0 !important; margin: 0 0 20px !important; border-bottom: 1px solid #E6E4E1; }
+#modifierSheet .cafe-modifier-emoji { width: 72px !important; height: 72px !important; border-radius: 8px !important; }
+#modifierSheet .cafe-modifier-groups { gap: 0 !important; }
+#modifierSheet .cafe-modifier-group { padding: 0 0 20px !important; margin: 0 0 20px !important; border-bottom: 1px solid #E6E4E1 !important; }
+#modifierSheet .cafe-modifier-group[hidden] { display: none !important; }
+#modifierSheet .cafe-modifier-group legend { margin: 0 0 8px !important; font: 700 14px/normal 'Montserrat', sans-serif !important; }
+#modifierSheet .cafe-modifier-options { display: flex !important; flex-direction: column !important; flex-wrap: nowrap !important; gap: 0 !important; }
+#modifierSheet .cafe-modifier-option { display: flex !important; width: 100% !important; height: 44px !important; min-height: 44px !important; gap: 12px !important; padding: 0 !important; margin: 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; color: #111 !important; font: 400 14px/normal 'Montserrat', sans-serif !important; cursor: pointer; }
+#modifierSheet .cafe-modifier-option::before { content: ''; flex: none; width: 20px; height: 20px; box-sizing: border-box; border: 1.5px solid #111; border-radius: 50%; background: #fff; }
+#modifierSheet .cafe-modifier-option:has(input[type="checkbox"])::before { border-radius: 4px; }
+#modifierSheet .cafe-modifier-option:has(input:checked) { background: none !important; color: #111 !important; font-weight: 600 !important; }
+#modifierSheet .cafe-modifier-option:has(input[type="radio"]:checked)::before { border: 6px solid #111; }
+#modifierSheet .cafe-modifier-option:has(input[type="checkbox"]:checked)::before { background: #111 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/14px no-repeat; }
+#modifierSheet .cafe-modifier-option-label { flex: 1 1 0; }
+#modifierSheet .cafe-modifier-option-price { opacity: 1 !important; color: #111 !important; font: 400 13px/normal 'Montserrat', sans-serif !important; }
+#modifierSheet .cafe-note-field .field-label { color: #8A8A8A !important; font: 600 11px/normal 'Montserrat', sans-serif !important; letter-spacing: .1em; text-transform: uppercase; }
+#modifierSheet .cafe-sheet-qty button { border-color: #111 !important; }
+#modifierSheet .cafe-sheet-qty button:disabled { border-color: #D6D4D0 !important; }
+#modifierSheet #modifierAdd { height: 52px !important; font: 600 15px/normal 'Montserrat', sans-serif !important; letter-spacing: .08em !important; }
+:root[data-theme="dark"] #modifierSheet .cafe-modifier-option { color: #F5F5F5 !important; }
+:root[data-theme="dark"] #modifierSheet .cafe-modifier-option::before { border-color: #F5F5F5; background: #111; }
+:root[data-theme="dark"] #modifierSheet .cafe-modifier-option:has(input[type="radio"]:checked)::before { border-color: #F5F5F5; }
+:root[data-theme="dark"] #modifierSheet .cafe-modifier-option-price, :root[data-theme="dark"] #modifierSheet .cafe-modifier-group legend { color: #F5F5F5 !important; }
+:root[data-theme="dark"] #modifierSheet #modifierClose svg { stroke: #F5F5F5; }
+:root[data-theme="dark"] #modifierSheet .cafe-modifier-group, :root[data-theme="dark"] #modifierSheet .cafe-modifier-hero { border-color: #2A2A2A !important; }
+/* v2.5.0 — Sheet tự focus nút đóng/nút đầu khi mở → không vẽ vòng focus (Figma không có); bàn phím vẫn thấy nền xám nhạt. */
+.sheet .sheet-close:focus, .sheet button:focus:not(:focus-visible), #cafeConfirmCancel:focus { outline: none !important; box-shadow: none !important; }
+.sheet .sheet-close:focus-visible { background: #F3F2F0 !important; }
+#modifierSheet .sheet-body { padding-top: 6px !important; }
+#modifierSheet #modifierClose { top: 24px !important; }
+#modifierSheet { padding-top: 0 !important; }
+#modifierSheet .sheet-handle { margin: 10px auto 0 !important; }
+#modifierSheet .sheet-body { padding: 14px 16px 0 !important; }
+#modifierSheet #modifierClose { width: 32px !important; height: 32px !important; top: 26px !important; right: 12px !important; display: grid !important; place-items: center; }
+#modifierSheet #modifierClose svg { width: 24px !important; height: 24px !important; }
+#modifierSheet.sheet { padding-left: 0 !important; padding-right: 0 !important; }
+/* v2.5.0 — Hẹn giờ lấy (Figma 53:31142) */
+#timeSheet { height: auto !important; max-height: calc(100% - 60px) !important; }
+#timeSheet .sheet-body { flex: 0 1 auto !important; padding: 12px 16px 0 !important; }
+.c8-time-label { color: #444; font: 500 13px/normal 'Montserrat', sans-serif; }
+.c8-time-day { margin: 12px 0 16px; color: #111; font: 700 15px/normal 'Montserrat', sans-serif; }
+.c8-time-hrow { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.c8-time-hrow .co-time-rule { margin: 0 !important; color: #8A8A8A !important; font: 400 10px/normal 'Montserrat', sans-serif !important; text-align: right; }
+#timeSheet .co-date-row[hidden] { display: none !important; }
+#timeSheet .co-wheel { margin: 20px 0 12px !important; }
+.c8-time-note { margin: 8px 0 0 !important; color: #8A8A8A; font: 400 11px/1.45 'Montserrat', sans-serif; }
+#timeSheet .st-demo { margin-top: 12px; }
+#timeSheet .sheet-footer { padding: 16px 16px 30px !important; }
+#timeSheet #timeAsap[hidden] { display: none !important; }
+#timeSheet #timeConfirm { flex: 1 1 auto; width: 100%; height: 52px !important; font: 600 15px/normal 'Montserrat', sans-serif !important; letter-spacing: .08em !important; text-transform: uppercase; }
+:root[data-theme="dark"] .c8-time-day { color: #F5F5F5; }
+:root[data-theme="dark"] .c8-time-label { color: #C8C6C3; }
+/* v2.5.0 — Theo dõi đơn (Figma 53:34830…35070) */
+.c8-status-sub { margin: 6px 0 0 !important; color: #111; font: 600 13px/normal 'Montserrat', sans-serif; text-align: center; }
+.c8-status-sub:empty { display: none; }
+.c8-btn-outline { height: 52px !important; border: 1.5px solid #111 !important; background: #fff !important; color: #111 !important; }
+.c8-text-link { display: flex; align-items: center; justify-content: center; height: 44px; color: #111; font: 700 14px/normal 'Montserrat', sans-serif; letter-spacing: .08em; text-transform: uppercase; text-decoration: underline; text-underline-offset: 4px; }
+.c8-status-foot { margin: 16px 0 0 !important; color: #8A8A8A; font: 400 11px/1.45 'Montserrat', sans-serif; text-align: left; }
+:root[data-theme="dark"] .c8-status-sub, :root[data-theme="dark"] .c8-text-link { color: #F5F5F5; }
+:root[data-theme="dark"] .c8-btn-outline { background: #111 !important; color: #F5F5F5 !important; border-color: #F5F5F5 !important; }
+.c8-status-meta .c8-status-bill { border-top: 0 !important; margin-top: 0 !important; padding-top: 0 !important; }
+.device:has(#statusTimeline) #statusMessage { font-size: 12px !important; }
+/* v2.5.0 — Xác nhận đổi điểm (Figma 53:39653) */
+.cafe-confirm-sheet.is-rich { text-align: left !important; align-items: stretch !important; }
+.cafe-confirm-sheet.is-rich .confirm-icon { display: none !important; }
+.cafe-confirm-sheet.is-rich .confirm-title { padding-right: 40px; text-align: left !important; font-size: 20px !important; }
+.cafe-confirm-sheet.is-rich .confirm-text { margin: 6px 0 0 !important; padding-bottom: 16px; border-bottom: 1px solid #E6E4E1; text-align: left !important; color: #444; font: 400 12px/1.45 'Montserrat', sans-serif !important; }
+.c8-rd-box { display: grid; grid-template-columns: 1fr 24px 1fr; align-items: center; margin: 16px 0; padding: 16px; border-radius: 8px; background: #F3F2F0; text-align: center; }
+.c8-rd-box small { display: block; color: #8A8A8A; font: 600 11px/normal 'Montserrat', sans-serif; letter-spacing: .1em; text-transform: uppercase; }
+.c8-rd-box b { display: block; margin-top: 4px; color: #111; font: 700 30px/normal 'Montserrat', sans-serif; }
+.c8-rd-box b.is-old { color: #8A8A8A; }
+.c8-rd-box svg { width: 20px; height: 20px; fill: none; stroke: #111; stroke-width: 2; }
+.c8-rd-kv { display: flex; flex-direction: column; gap: 12px; }
+.c8-rd-kv > div { display: flex; justify-content: space-between; gap: 12px; color: #444; font: 400 13px/normal 'Montserrat', sans-serif; }
+.c8-rd-kv strong { color: #111; font-weight: 600; }
+.c8-rd-kv strong.is-big { font-size: 15px; font-weight: 700; }
+.c8-rd-note { margin: 16px 0 4px !important; color: #8A8A8A; font: 400 11px/1.45 'Montserrat', sans-serif; }
+:root[data-theme="dark"] .c8-rd-box { background: #1E1E1D; }
+:root[data-theme="dark"] .c8-rd-box b, :root[data-theme="dark"] .c8-rd-kv strong, :root[data-theme="dark"] .c8-rd-box svg { color: #F5F5F5; stroke: #F5F5F5; }
+/* v2.5.0 — Sheet Xuất hoá đơn VAT (Figma 53:35572) */
+.c8-vat-sheet { height: auto !important; max-height: calc(100% - 60px) !important; }
+.c8-vat-sheet .sheet-header { align-items: flex-start !important; padding-bottom: 14px !important; border-bottom: 1px solid #E6E4E1; margin: 0 16px !important; padding-left: 0 !important; padding-right: 0 !important; }
+.c8-vat-sheet .sheet-title { font: 700 20px/normal 'Montserrat', sans-serif !important; }
+.c8-vat-sub { margin: 4px 0 0 !important; color: #444; font: 400 12px/1.45 'Montserrat', sans-serif; }
+.c8-vat-sheet .sheet-body { flex: 0 1 auto !important; padding: 16px 16px 0 !important; }
+.c8-vat-sheet .vat-form { display: flex; flex-direction: column; gap: 16px; }
+.c8-vat-sheet .vat-type { display: flex; gap: 8px; }
+.c8-vat-sheet .vat-type .chip { height: 34px; padding: 0 16px; }
+.c8-vat-sheet .vat-field > span { display: block; margin: 0 0 8px; color: #8A8A8A; font: 600 11px/normal 'Montserrat', sans-serif; letter-spacing: .1em; text-transform: uppercase; }
+.c8-vat-sheet .vat-field > span b { color: #8A8A8A; font-weight: 600; }
+.c8-vat-sheet .field-input { width: 100%; height: 52px !important; padding: 0 16px !important; border: 1.5px solid transparent !important; border-radius: 8px !important; background: #F3F2F0 !important; color: #111; font: 400 15px/normal 'Montserrat', sans-serif !important; }
+.c8-vat-sheet .field-input:focus { border-color: #111 !important; outline: 0; }
+.c8-vat-sheet .sheet-footer { padding: 16px 16px 30px !important; }
+.c8-vat-sheet #vatSave { height: 52px !important; font: 600 15px/normal 'Montserrat', sans-serif !important; letter-spacing: .08em !important; }
+.vat-toggle .vat-sum { display: block; margin-top: 4px; color: #8A8A8A; font: 400 11px/normal 'Montserrat', sans-serif; }
+.vat-toggle .vat-sum:empty { display: none; }
+.vat-edit { margin-left: auto; margin-right: 12px; padding: 0; border: 0; background: none; color: #111; font: 600 13px/normal 'Montserrat', sans-serif; text-decoration: underline; }
+.vat-edit[hidden] { display: none; }
+:root[data-theme="dark"] .c8-vat-sheet .field-input { background: #1E1E1D !important; color: #F5F5F5; }
+:root[data-theme="dark"] .vat-edit { color: #F5F5F5; }
+.c8-vat-sheet .vat-type .chip { flex: none; white-space: nowrap; border: 0 !important; background: #F3F2F0 !important; color: #111 !important; font: 500 13px/normal 'Montserrat', sans-serif !important; border-radius: 999px !important; }
+.c8-vat-sheet .vat-type .chip.active { background: #111 !important; color: #fff !important; }
+:root[data-theme="dark"] .c8-vat-sheet .vat-type .chip { background: #1E1E1D !important; color: #F5F5F5 !important; }
+:root[data-theme="dark"] .c8-vat-sheet .vat-type .chip.active { background: #F5F5F5 !important; color: #111 !important; }
+.c8-vat-sheet .vat-type { flex-direction: row !important; flex-wrap: nowrap !important; margin: 0 !important; }
+.c8-vat-sheet .sheet-header + .sheet-body { padding-top: 16px !important; }
+.c8-vat-sheet .sheet-body { overflow: auto; }
+.c8-vat-sheet .vat-form { gap: 14px !important; }
+.c8-vat-sheet.sheet { padding-left: 0 !important; padding-right: 0 !important; }
+/* Figma 53:35070: đơn huỷ — nhãn chữ trơn, mã nhận món xám */
+.device:has(#statusTimeline) .st-badge.is-bad:not(:empty) { }
+.device:has(#statusTimeline):has(.cafe-status-icon.is-cancelled) #statusBadge { background: none !important; color: #111 !important; padding: 0 !important; }
+.device:has(#statusTimeline):has(.cafe-status-icon.is-cancelled) #pickupCode { color: #A8A6A3 !important; }
+.c8-status-meta .c8-status-bill { margin-top: 10px !important; }
+.device:has(#statusTimeline):has(.cafe-status-icon.is-cancelled) #statusBadge { border: 0 !important; box-shadow: none !important; }
+/* v2.5.0 — Bộ lọc sản phẩm (Figma 53:29574): 2 nút bằng nhau — XOÁ TẤT CẢ viền đen, XEM N KẾT QUẢ nền đen. */
+#catalogSheetActions { display: flex !important; gap: 12px !important; padding: 16px 16px 30px !important; }
+#catalogSheetActions > * { flex: 1 1 0 !important; min-width: 0 !important; width: auto !important; height: 52px !important; margin: 0 !important; border-radius: 999px !important; font: 600 15px/normal 'Montserrat', sans-serif !important; letter-spacing: .08em !important; }
+#clearCatalogFilters { border: 1.5px solid #111 !important; background: #fff !important; color: #111 !important; }
+#clearCatalogFilters:disabled { border-color: #D6D4D0 !important; color: #A8A6A3 !important; }
+:root[data-theme="dark"] #clearCatalogFilters { background: #111 !important; color: #F5F5F5 !important; border-color: #F5F5F5 !important; }

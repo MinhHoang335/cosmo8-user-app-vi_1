@@ -21,12 +21,12 @@
   function orderCard(o) {
     var pb = svc.paymentBadge(o), pay = o.payment || {}, btns = '';
     if (o.status === 'placed') {
-      if (pay.status === 'pending_collection') btns = '<button class="btn btn-sm btn-primary" data-act="cash" data-id="' + o.id + '">Xác nhận đã thu tiền</button><button class="btn btn-sm btn-secondary" disabled title="Cần thu tiền trước">Xác nhận đơn</button><button class="btn btn-sm so-link-btn" data-act="nocash" data-id="' + o.id + '">Hủy · không thu được</button>';
-      else btns = '<button class="btn btn-sm btn-primary" data-act="confirm" data-id="' + o.id + '">Xác nhận đơn</button><button class="btn btn-sm so-link-btn" data-act="storecancel" data-id="' + o.id + '">Hủy đơn</button>';
+      if (pay.status === 'pending_collection') btns = '<button class="btn btn-sm btn-primary" data-act="cash" data-id="' + o.id + '">Xác nhận đã thu tiền</button><button class="btn btn-sm btn-secondary" disabled title="Cần thu tiền trước">Xác nhận đơn</button><button class="btn btn-sm so-link-btn" data-act="nocash" data-id="' + o.id + '">Huỷ · không thu được</button>';
+      else btns = '<button class="btn btn-sm btn-primary" data-act="confirm" data-id="' + o.id + '">Xác nhận đơn</button><button class="btn btn-sm so-link-btn" data-act="storecancel" data-id="' + o.id + '">Huỷ đơn</button>';
     } else if (o.status === 'making') btns = '<button class="btn btn-sm btn-primary" data-act="ready" data-id="' + o.id + '">Sẵn sàng</button>';
     else if (o.status === 'ready') btns = '<button class="btn btn-sm btn-primary" data-act="done" data-id="' + o.id + '">Hoàn thành</button>';
     else if (pay.status === 'refund_cash_pending') btns = '<button class="btn btn-sm btn-primary" data-act="refund" data-id="' + o.id + '">Xác nhận đã hoàn tiền mặt</button>';
-    var lockHint = o.status === 'placed' && pay.status === 'pending_collection' ? '<p class="so-card-hint">Khóa xác nhận đơn/bắt đầu pha tới khi thu tiền ' + svc.collectPoint(o) + '.</p>' : '';
+    var lockHint = o.status === 'placed' && pay.status === 'pending_collection' ? '<p class="so-card-hint">Khoá xác nhận đơn/bắt đầu pha tới khi thu tiền ' + svc.collectPoint(o) + '.</p>' : '';
     return '<article class="so-card"><div class="so-card-top"><strong>' + esc(o.id) + '</strong><span data-ago="' + Date.parse(o.createdAt) + '"></span></div>' +
       '<div class="so-card-loc">' + esc((o.serviceLocation || {}).label || '') + '</div>' +
       '<div class="so-card-meta">' + esc(acc(o.customerId)) + '</div><div class="so-card-items">' + esc(items(o)) + '</div>' +
@@ -146,8 +146,8 @@
     else if (a === 'done') act(function () { service.setStatus(id, 'done'); svc.logEvent('COMPLETED', id, 'NV-DEMO', 'staff'); }, 'Đơn hoàn thành');
     else if (a === 'refund') act(function () { service.confirmCashRefund(id); svc.logEvent('CASH_REFUNDED', id, 'NV-DEMO', 'staff'); }, 'Đã ghi nhận hoàn tiền mặt');
     else if (a === 'nocash' || a === 'storecancel') {
-      cui.confirm({ title: 'Hủy đơn ' + id + '?', text: a === 'nocash' ? 'Không thu được tiền mặt tại vị trí của khách. Đơn sẽ hủy, voucher (nếu có) được hoàn lại.' : 'Cửa hàng hủy đơn chưa xác nhận. Đơn online đã thanh toán sẽ được hoàn tiền.', confirmLabel: 'Hủy đơn', cancelLabel: 'Quay lại', danger: true })
-        .then(function (y) { if (y) act(function () { service.cancelOrder(id, a === 'nocash' ? 'Cửa hàng không thu được tiền mặt' : 'Cửa hàng hủy đơn', 'store'); svc.logEvent('STORE_CANCELLED', id, 'NV-DEMO', 'staff'); }, 'Đã hủy đơn'); });
+      cui.confirm({ title: 'Huỷ đơn ' + id + '?', text: a === 'nocash' ? 'Không thu được tiền mặt tại vị trí của khách. Đơn sẽ huỷ, voucher (nếu có) được hoàn lại.' : 'Cửa hàng huỷ đơn chưa xác nhận. Đơn online đã thanh toán sẽ được hoàn tiền.', confirmLabel: 'Huỷ đơn', cancelLabel: 'Quay lại', danger: true })
+        .then(function (y) { if (y) act(function () { service.cancelOrder(id, a === 'nocash' ? 'Cửa hàng không thu được tiền mặt' : 'Cửa hàng huỷ đơn', 'store'); svc.logEvent('STORE_CANCELLED', id, 'NV-DEMO', 'staff'); }, 'Đã huỷ đơn'); });
     }
     var c = t.getAttribute('data-call');
     if (c === 'unserve') {
@@ -163,9 +163,9 @@
     if (t.hasAttribute('data-revoke')) act(function () { var s = t.getAttribute('data-revoke'); svc.setRevoked(s, !svc.isRevoked(s)); });
     if (t.hasAttribute('data-clock')) act(function () { if (t.getAttribute('data-clock') === '0') svc.resetClock(); else svc.advanceClock(3 * 60 * 1000); }, t.getAttribute('data-clock') === '0' ? 'Đã về giờ thật' : 'Đã tua +3 phút');
     if (t.hasAttribute('data-bubble-expire')) act(function () { svc.expireBubble(); }, 'Bubble của tài khoản đang chọn đã hết hạn');
-    if (t.hasAttribute('data-expire')) act(function () { service.expirePayment(t.getAttribute('data-expire')); state.getOrders(); }, 'Đơn quá hạn thanh toán đã tự hủy');
+    if (t.hasAttribute('data-expire')) act(function () { service.expirePayment(t.getAttribute('data-expire')); state.getOrders(); }, 'Đơn quá hạn thanh toán đã tự huỷ');
     if (t.hasAttribute('data-soldout')) act(function () { svc.toggleSoldOut(t.getAttribute('data-soldout')); });
-    if (t.hasAttribute('data-reset')) cui.confirm({ title: 'Khôi phục dữ liệu demo?', text: 'Xóa mọi đơn tại quán, yêu cầu gọi nhân viên và cài đặt mô phỏng; tạo lại 2 khách mẫu ở Bàn 08.', confirmLabel: 'Khôi phục', cancelLabel: 'Quay lại' })
+    if (t.hasAttribute('data-reset')) cui.confirm({ title: 'Khôi phục dữ liệu demo?', text: 'Xoá mọi đơn tại quán, yêu cầu gọi nhân viên và cài đặt mô phỏng; tạo lại 2 khách mẫu ở Bàn 08.', confirmLabel: 'Khôi phục', cancelLabel: 'Quay lại' })
       .then(function (y) { if (y) { svc.resetDemo(); window.location.reload(); } });
   });
   sub.addEventListener('click', function (e) {

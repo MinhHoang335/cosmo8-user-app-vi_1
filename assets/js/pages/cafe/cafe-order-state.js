@@ -1,6 +1,6 @@
 /* Trạng thái đặt nước + dịch vụ POS giả lập (localStorage).
    Các màn hình chỉ gọi qua lớp này, nên khi nối POS/cổng thanh toán thật chỉ cần thay phần bên dưới.
-   Trạng thái đơn: placed (Đã đặt) → making (Thực hiện món) → ready (Sẵn sàng) → done (Hoàn thành); cancelled (Đã hủy). */
+   Trạng thái đơn: placed (Đã đặt) → making (Thực hiện món) → ready (Sẵn sàng) → done (Hoàn thành); cancelled (Đã huỷ). */
 (function () {
   var data = window.COSMO8_CAFE_DATA;
   /* v1.9.0: trang Đặt món tại quán khai báo giỏ riêng theo tài khoản (window.COSMO8_CAFE_DRAFT_KEY) và kênh 'onsite'. */
@@ -67,7 +67,7 @@
   function isAvailable(storeId, productId) { return (data.storeAvailability[canonicalStoreId(storeId)] || []).indexOf(productId) !== -1; }
   function formatVnd(value) { return Number(Math.round(value)).toLocaleString('vi-VN') + 'đ'; }
 
-  /* Nhóm tùy chọn có điều kiện hiển thị (vd. "Lượng đá" ẩn khi chọn "Nóng"). */
+  /* Nhóm tuỳ chọn có điều kiện hiển thị (vd. "Lượng đá" ẩn khi chọn "Nóng"). */
   function groupVisible(group, modifiers) {
     if (!group || !group.showWhen) return true;
     var picked = (modifiers || {})[group.showWhen.group] || [];
@@ -405,7 +405,7 @@
       if (!draft.storeId) throw new Error('Hãy chọn cửa hàng trước khi thêm món.');
       if (!product || !isAvailable(draft.storeId, productId)) throw new Error('Món này hiện tạm hết tại cửa hàng đã chọn.');
       modifiers = normalizeModifiers(product, modifiers);
-      if (!validateModifiers(product, modifiers)) throw new Error('Vui lòng chọn đủ các tùy chọn bắt buộc.');
+      if (!validateModifiers(product, modifiers)) throw new Error('Vui lòng chọn đủ các tuỳ chọn bắt buộc.');
       qty = Number(qty || 1);
       if (!Number.isInteger(qty) || qty < 1) throw new Error('Số lượng món phải là số nguyên dương.');
       var key = signature(productId, modifiers, note);
@@ -442,7 +442,7 @@
     productQty: function (productId, draft) {
       return this.linesForProduct(productId, draft).reduce(function (sum, line) { return sum + line.qty; }, 0);
     },
-    /* v1.4: đơn online chưa thanh toán ở trạng thái "Chờ thanh toán" (chưa gửi quầy); quá hạn → tự hủy, trả voucher. */
+    /* v1.4: đơn online chưa thanh toán ở trạng thái "Chờ thanh toán" (chưa gửi quầy); quá hạn → tự huỷ, trả voucher. */
     getOrders: function () {
       cleanupLegacy();
       var list = read(ORDERS_KEY, []), changed = false, nowMs = Date.now();
@@ -499,7 +499,7 @@
       var prevStatus = index === -1 ? null : orders[index].status;
       if (index === -1) orders.unshift(order); else orders[index] = order;
       write(ORDERS_KEY, orders);
-      /* Thông báo khi trạng thái đơn đổi (đã đặt, đang làm, sẵn sàng, hoàn thành, hủy). */
+      /* Thông báo khi trạng thái đơn đổi (đã đặt, đang làm, sẵn sàng, hoàn thành, huỷ). */
       if (window.COSMO8_NOTIFY && isMine(order)) { try { var st = storeById(order.storeId); window.COSMO8_NOTIFY.orderStatus(order, 'cafe', prevStatus, st && (st.shortName || st.name)); } catch (e) {} }
       return clone(order);
     },
@@ -546,7 +546,7 @@
     getDemoNow: function () { try { return localStorage.getItem(DEMO_NOW_KEY) || ''; } catch (e) { return ''; } },
     setDemoNow: function (v) { try { if (v) localStorage.setItem(DEMO_NOW_KEY, v); else localStorage.removeItem(DEMO_NOW_KEY); } catch (e) {} },
     currentCustomerId: currentCustomerId,
-    /* v2.0.5 — "Dành cho bạn": top món chính khách này hay đặt nhất (12 tháng gần nhất; đơn đã hủy / chưa thanh toán không tính).
+    /* v2.0.5 — "Dành cho bạn": top món chính khách này hay đặt nhất (12 tháng gần nhất; đơn đã huỷ / chưa thanh toán không tính).
        Xếp theo tổng số ly đã đặt, bằng nhau thì món đặt gần đây hơn lên trước. Trả về mảng productId. */
     topDrinks: function (n) {
       var since = Date.now() - 365 * 864e5, stat = {};
@@ -563,7 +563,7 @@
     },
     channel: CHANNEL,
     statusLabel: function (status) {
-      return { awaiting_payment: 'Chờ thanh toán', placed: 'Đã đặt', making: 'Thực hiện món', ready: 'Sẵn sàng', done: 'Hoàn thành', cancelled: 'Đã hủy' }[status] || 'Đã đặt';
+      return { awaiting_payment: 'Chờ thanh toán', placed: 'Đã đặt', making: 'Thực hiện món', ready: 'Sẵn sàng', done: 'Hoàn thành', cancelled: 'Đã huỷ' }[status] || 'Đã đặt';
     }
   };
 
@@ -682,16 +682,16 @@
     failPayment: function (orderId, reason) {
       return this.cancelOrder(orderId, reason || 'Thanh toán bị từ chối', 'payment');
     },
-    /* Hủy đơn: trả voucher; đơn đã thanh toán online → ghi nhận hoàn tiền. */
+    /* Huỷ đơn: trả voucher; đơn đã thanh toán online → ghi nhận hoàn tiền. */
     cancelOrder: function (orderId, reason, by) {
       var order = state.getOrder(orderId);
       if (!order) return null;
-      if (order.status !== 'placed' && order.status !== 'awaiting_payment' && by === 'customer') throw new Error('Cửa hàng đã xác nhận đơn, không thể tự hủy. Vui lòng gọi cửa hàng để được hỗ trợ.');
+      if (order.status !== 'placed' && order.status !== 'awaiting_payment' && by === 'customer') throw new Error('Cửa hàng đã xác nhận đơn, không thể tự huỷ. Vui lòng gọi cửa hàng để được hỗ trợ.');
       if (order.status === 'cancelled' || order.status === 'done') return order;
-      /* Quán chỉ được hủy khi chưa xác nhận đơn (Đã đặt / Chờ thanh toán). Sau khi xác nhận, đơn phải được thực hiện. */
-      if (by === 'store' && order.status !== 'placed' && order.status !== 'awaiting_payment') throw new Error('Cửa hàng chỉ có thể hủy đơn khi chưa xác nhận.');
+      /* Quán chỉ được huỷ khi chưa xác nhận đơn (Đã đặt / Chờ thanh toán). Sau khi xác nhận, đơn phải được thực hiện. */
+      if (by === 'store' && order.status !== 'placed' && order.status !== 'awaiting_payment') throw new Error('Cửa hàng chỉ có thể huỷ đơn khi chưa xác nhận.');
       order.status = 'cancelled';
-      order.cancelReason = reason || 'Đơn đã bị hủy';
+      order.cancelReason = reason || 'Đơn đã bị huỷ';
       order.cancelledBy = by || 'store';
       order.cancelledAt = new Date().toISOString();
       order.voucherReturned = returnVoucher(order.voucher, order.cancelledBy);
@@ -742,7 +742,7 @@
     /* ── v1.9.0 Đặt món tại quán (Silence Order) ──────────────────────────
        Đơn kênh SILENCE_QR: gắn tài khoản + vị trí phục vụ hiện tại (có thể bị ghi đè khi cùng tài khoản quét QR mới).
        Online: Chờ thanh toán → Đã đặt khi cổng xác nhận. Tiền mặt: Đã đặt + pending_collection; nhân viên xác nhận thu tiền
-       rồi cửa hàng mới xác nhận đơn (progressOrder bị khóa). Không có hẹn giờ, không có bước giao món. */
+       rồi cửa hàng mới xác nhận đơn (progressOrder bị khoá). Không có hẹn giờ, không có bước giao món. */
     placeOnsiteOrder: function (idempotencyKey, checkout) {
       idempotencyKey = idempotencyKey || ('onsite-' + Date.now());
       checkout = checkout || {};
@@ -816,7 +816,7 @@
       });
       return inFlightOrders[idempotencyKey];
     },
-    /* Nhân viên xác nhận đã thu tiền mặt tại bàn/quầy → mở khóa "Xác nhận đơn". */
+    /* Nhân viên xác nhận đã thu tiền mặt tại bàn/quầy → mở khoá "Xác nhận đơn". */
     confirmCashPayment: function (orderId, staffId) {
       var order = state.getOrder(orderId);
       if (!order || order.status === 'cancelled') throw new Error('Đơn không còn hiệu lực.');
@@ -827,7 +827,7 @@
       order.events = (order.events || []).concat([{ type: 'CASH_COLLECTED', at: now, actor: staffId || 'staff-demo', source: 'staff' }]);
       return state.saveOrder(order);
     },
-    /* Khách hủy sau khi đã đưa tiền mặt (trước khi quán xác nhận) → nhân viên hoàn tiền tại bàn/quầy rồi ghi nhận. */
+    /* Khách huỷ sau khi đã đưa tiền mặt (trước khi quán xác nhận) → nhân viên hoàn tiền tại bàn/quầy rồi ghi nhận. */
     confirmCashRefund: function (orderId, staffId) {
       var order = state.getOrder(orderId);
       if (!order || order.payment.status !== 'refund_cash_pending') return order;

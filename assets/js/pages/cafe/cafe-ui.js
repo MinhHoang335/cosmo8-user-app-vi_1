@@ -49,7 +49,8 @@
     confirmSheet.setAttribute('aria-labelledby', 'cafeConfirmTitle');
     confirmSheet.setAttribute('aria-hidden', 'true');
     confirmSheet.setAttribute('inert', '');
-    confirmSheet.innerHTML =
+    /* v2.5.0 — Figma 53:35332/35717: sheet xác nhận có thanh kéo + nút đóng (X). */
+    confirmSheet.innerHTML = '<div class="sheet-handle"></div><button class="sheet-close c8-confirm-x" type="button" aria-label="Đóng" onclick="document.getElementById(\'cafeConfirmCancel\').click()"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>' +
       '<div class="confirm-icon" id="cafeConfirmIcon"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></div>' +
       '<div class="confirm-title" id="cafeConfirmTitle"></div>' +
       '<p class="confirm-text" id="cafeConfirmText"></p>' +
@@ -63,6 +64,10 @@
     var sheet = ensureConfirm();
     sheet.querySelector('#cafeConfirmTitle').textContent = opts.title || 'Xác nhận';
     sheet.querySelector('#cafeConfirmText').textContent = opts.text || '';
+    /* v2.5.0 — Sheet xác nhận dạng "giàu" (Figma 53:39653): tiêu đề trái, phụ đề, nội dung HTML riêng, không icon. */
+    var rich = sheet.querySelector('#cafeConfirmRich');
+    if (!rich) { rich = document.createElement('div'); rich.id = 'cafeConfirmRich'; sheet.querySelector('#cafeConfirmText').insertAdjacentElement('afterend', rich); }
+    rich.innerHTML = opts.html || ''; sheet.classList.toggle('is-rich', !!opts.html);
     var ok = sheet.querySelector('#cafeConfirmOk');
     var cancel = sheet.querySelector('#cafeConfirmCancel');
     ok.textContent = opts.confirmLabel || 'Đồng ý';

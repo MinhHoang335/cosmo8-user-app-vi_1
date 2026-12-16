@@ -1,14 +1,14 @@
 /* COSMO8 User App — CSS entrypoint.
    Keep imports in this order; it preserves the original cascade from the legacy single file. */
 
-@import url('./base/tokens-theme.css?v=2.4.4');
-@import url('./base/reset-device.css?v=2.4.4');
-@import url('./components/core.css?v=2.4.4');
-@import url('./pages/home.css?v=2.4.4');
-@import url('./pages/products.css?v=2.4.4');
-@import url('./pages/content.css?v=2.4.4');
-@import url('./pages/qr-loyalty.css?v=2.4.4');
-@import url('./pages/promotions.css?v=2.4.4');
-@import url('./components/app-utilities.css?v=2.4.4');
-@import url('./pages/product-detail.css?v=2.4.4');
-@import url('./app-theme.css?v=2.4.4');
+@import url('./base/tokens-theme.css?v=2.5.0');
+@import url('./base/reset-device.css?v=2.5.0');
+@import url('./components/core.css?v=2.5.0');
+@import url('./pages/home.css?v=2.5.0');
+@import url('./pages/products.css?v=2.5.0');
+@import url('./pages/content.css?v=2.5.0');
+@import url('./pages/qr-loyalty.css?v=2.5.0');
+@import url('./pages/promotions.css?v=2.5.0');
+@import url('./components/app-utilities.css?v=2.5.0');
+@import url('./pages/product-detail.css?v=2.5.0');
+@import url('./app-theme.css?v=2.5.0');

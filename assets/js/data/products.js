@@ -188,13 +188,13 @@
       description: 'Sữa rửa mặt tạo bọt cho da thường đến da dầu, làm sạch dầu thừa mà không làm khô da.',
       badges: ['Làm sạch', 'Da thường · dầu'], ingredients: [['Ceramide 1, 3, 6-II', 'Củng cố hàng rào da', '', true], ['Niacinamide', 'Làm dịu', '', true], ['Hyaluronic Acid', 'Giữ ẩm']] },
     'im-from-mugwort-essence-160ml': { brand: 'USOLAB', name: 'Bio Renaturation Repair Ampoule', image: 'c0c95301',
-      description: 'Ampoule phục hồi giúp da khỏe hơn, giảm cảm giác khô căng sau các bước điều trị.',
+      description: 'Ampoule phục hồi giúp da khoẻ hơn, giảm cảm giác khô căng sau các bước điều trị.',
       badges: ['Phục hồi', 'Da nhạy cảm'], ingredients: [['Peptide complex', 'Hỗ trợ phục hồi', '', true], ['Panthenol', 'Làm dịu', '', true]] },
     'paula-s-choice-2-bha-liquid-exfoliant': { brand: 'Anua', name: 'Heartleaf Pore Control Cleansing Oil 200ml', price: '569,000 VND', image: '65292c3a', category: 'cleanser',
       description: 'Dầu tẩy trang diếp cá giúp hòa tan lớp trang điểm, kem chống nắng và bã nhờn trong lỗ chân lông.',
       badges: ['Tẩy trang', 'Mọi loại da'], ingredients: [['Chiết xuất diếp cá', 'Làm dịu', '', true], ['Dầu hạt jojoba', 'Hòa tan bã nhờn', '', true]] },
     'beauty-of-joseon-revive-eye-serum-ginseng-retinal': { brand: 'La Roche-Posay', name: 'Cicaplast B5 Serum 30ml', image: '1b1d185c', category: 'serum',
-      description: 'Serum phục hồi với vitamin B5 và madecassoside, giúp da dịu và khỏe hơn.',
+      description: 'Serum phục hồi với vitamin B5 và madecassoside, giúp da dịu và khoẻ hơn.',
       badges: ['Phục hồi', 'Da nhạy cảm'], ingredients: [['Panthenol 10%', 'Phục hồi', '10%', true], ['Madecassoside', 'Làm dịu', '', true]] },
     /* v2.4.0 — Figma PDP (53:29831): tên không kèm màu; Phân loại Mini 2g (hết hàng) · Fullsize 4g · Bộ đôi 2 × 4g; Màu sắc 5 ô (#07 Brick hết hàng).
        Giá Mini / Bộ đôi chưa có trong Figma → giả định 199.000đ / 649.000đ. */
@@ -226,7 +226,7 @@
     if (!product) return null;
     var copy = clone(product);
     copy.inStock = product.inStock !== false;
-    /* v1.4.1: thành phần dạng [tên, công dụng, %, key]. Một số dòng chỉ có cờ `true` ở vị trí % (thiếu %) nên bị hiện chữ "true" — chuẩn hóa về [tên, công dụng, '', true]. */
+    /* v1.4.1: thành phần dạng [tên, công dụng, %, key]. Một số dòng chỉ có cờ `true` ở vị trí % (thiếu %) nên bị hiện chữ "true" — chuẩn hoá về [tên, công dụng, '', true]. */
     if (copy.ingredients) copy.ingredients = copy.ingredients.map(function (i) { return i[2] === true ? [i[0], i[1], '', true] : i; });
     /* v1.4.1: phân loại dung tích luôn xếp tăng dần (15ml → 30ml → 50ml → 100ml), không phụ thuộc thứ tự khai báo. Tên không có số (VD "Hồng") thì giữ nguyên thứ tự. */
     if (copy.variants && copy.variants.length > 1) {

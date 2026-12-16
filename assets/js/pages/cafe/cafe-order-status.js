@@ -1,5 +1,5 @@
-/* Theo dõi đơn: Đã đặt → Thực hiện món → Sẵn sàng → Hoàn thành / Đã hủy.
-   Khách tự hủy được khi đơn còn "Đã đặt" (cửa hàng chưa xác nhận). Hoàn thành → cộng điểm. */
+/* Theo dõi đơn: Đã đặt → Thực hiện món → Sẵn sàng → Hoàn thành / Đã huỷ.
+   Khách tự huỷ được khi đơn còn "Đã đặt" (cửa hàng chưa xác nhận). Hoàn thành → cộng điểm. */
 (function () {
   var state = window.cafeOrderState;
   var service = window.cafeOrderService;
@@ -13,10 +13,11 @@
   var store = state.storeById(order.storeId);
   var STEPS = [
     { id: 'awaiting_payment', label: 'Chờ thanh toán', detail: 'Đơn chưa gửi tới quầy — hoàn tất thanh toán để đặt' },
-    { id: 'placed', label: 'Đã đặt', detail: 'Cửa hàng đã nhận đơn, chờ xác nhận' },
-    { id: 'making', label: 'Thực hiện món', detail: 'Cửa hàng đã xác nhận và đang pha chế' },
-    { id: 'ready', label: 'Sẵn sàng', detail: 'Món đã xong, mời bạn nhận tại quầy' },
-    { id: 'done', label: 'Hoàn thành', detail: 'Đã giao món cho bạn' }
+    /* v2.5.0 — Figma 53:31310/34830…35070: chữ phụ của bước (chưa tới) và của bước đã qua (giờ · việc đã xảy ra). */
+    { id: 'placed', label: 'Đã đặt', detail: 'Đã gửi tới quầy', doneDetail: 'Đã thanh toán' },
+    { id: 'making', label: 'Thực hiện món', detail: 'Quầy xác nhận và bắt đầu pha', doneDetail: 'Quầy đã xác nhận đơn' },
+    { id: 'ready', label: 'Sẵn sàng', detail: 'Quầy gọi tên khi món xong', doneDetail: 'Món đã xong, mời bạn nhận tại quầy' },
+    { id: 'done', label: 'Hoàn thành', detail: 'Cộng điểm sau khi nhận món', doneDetail: 'Đã nhận món' }
   ];
   var PAY_STATUS = {
     paid: ['Đã thanh toán', 'is-ok'],
@@ -36,14 +37,14 @@
 
   function badgeClass(status) { return status === 'cancelled' || status === 'awaiting_payment' ? 'is-bad' : status === 'ready' || status === 'done' ? 'is-ok' : 'is-wait'; }
   function message(o) {
-    if (o.status === 'awaiting_payment') return 'Đơn chưa được gửi tới quầy. Thanh toán trước ' + new Date(o.payment.expiresAt).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) + ', quá hạn đơn sẽ tự hủy.';
-    if (o.status === 'placed' && o.pickup && o.pickup.mode === 'scheduled') return 'Đã ghi nhận đơn hẹn nhận lúc ' + o.pickup.time + (o.pickup.dateLabel && o.pickup.dateLabel !== 'Hôm nay' ? ' ' + o.pickup.dateLabel.toLowerCase() : '') + '. Cửa hàng sẽ xác nhận đơn khi gần tới giờ hẹn, tới lúc đó bạn vẫn hủy được miễn phí.';
+    if (o.status === 'awaiting_payment') return 'Đơn chưa được gửi tới quầy. Thanh toán trước ' + new Date(o.payment.expiresAt).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) + ', quá hạn đơn sẽ tự huỷ.';
+    if (o.status === 'placed' && o.pickup && o.pickup.mode === 'scheduled') return 'Đã ghi nhận đơn hẹn nhận lúc ' + o.pickup.time + (o.pickup.dateLabel && o.pickup.dateLabel !== 'Hôm nay' ? ' ' + o.pickup.dateLabel.toLowerCase() : '') + '. Cửa hàng sẽ xác nhận đơn khi gần tới giờ hẹn, tới lúc đó bạn vẫn huỷ được miễn phí.';
     if (o.status === 'placed' && o.payment.zeroTotal) return 'Đơn 0đ — không cần thanh toán. Đơn đang chờ cửa hàng xác nhận.';
-    if (o.status === 'placed') return o.payment.status === 'cod' ? 'Đơn đã gửi tới quầy. Bạn thanh toán tiền mặt khi nhận món.' : 'Thanh toán thành công. Đơn đang chờ cửa hàng xác nhận.';
-    if (o.status === 'making') return 'Cửa hàng đã xác nhận và đang thực hiện món của bạn.';
-    if (o.status === 'ready') return 'Món đã sẵn sàng! Đưa mã nhận món này tại quầy cafe' + (o.payment.status === 'cod' ? ' và thanh toán ' + fmt(o.total) + '.' : '.');
+    if (o.status === 'placed') return 'Thanh toán thành công. Đơn đang chờ quầy xác nhận.';
+    if (o.status === 'making') return 'Quầy sẽ gọi tên ' + (o.callName || 'bạn') + ', hoặc bạn đưa mã này tại quầy';
+    if (o.status === 'ready') return 'Món đã xong! Quầy sẽ gọi tên ' + (o.callName || 'bạn') + ', hoặc bạn đưa mã này tại quầy';
     if (o.status === 'done') return 'Đơn đã hoàn thành. Cảm ơn bạn đã chọn COSMO8!';
-    return 'Đơn đã bị hủy.';
+    return 'Đơn đã bị huỷ.';
   }
   function render() {
     order = state.getOrder(orderId); if (!order) return;
@@ -51,9 +52,15 @@
     document.getElementById('pickupCode').textContent = order.pickupCode;
     document.getElementById('statusOrderId').textContent = '#' + order.id;
     var badge = document.getElementById('statusBadge');
-    badge.textContent = state.statusLabel(status);
+    /* v2.5.0 — Figma 53:34830…35070: nhãn trạng thái + dòng đậm dưới lời nhắn. */
+    badge.textContent = ({ placed: 'Đã đặt · chờ xác nhận', making: 'Đang thực hiện món', ready: 'Sẵn sàng', done: 'Hoàn thành', cancelled: 'Đã huỷ' })[status] || state.statusLabel(status);
+    var hm = function (iso) { return iso ? new Date(iso).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) : ''; };
+    var hc = (order.history || []).filter(function (h) { return h.status === 'cancelled'; }).pop();
+    var etaTxt = order.pickup && order.pickup.mode === 'scheduled' ? 'Hẹn lấy ' + order.pickup.time : (order.pickup && order.pickup.time ? 'Dự kiến sẵn sàng ' + order.pickup.time : 'Dự kiến sẵn sàng sau ' + (store ? store.eta : '10–15 phút'));
+    document.getElementById('statusSub').textContent = status === 'placed' || status === 'making' ? etaTxt : status === 'ready' ? 'Mời bạn nhận món tại quầy · Tầng 2' : status === 'done' ? (order.pointsEarned ? '+' + order.pointsEarned + ' điểm đã cộng vào tài khoản' : '') : status === 'cancelled' ? 'Đơn đã huỷ lúc ' + hm(hc && hc.at) : '';
     badge.className = 'st-badge ' + badgeClass(status);
-    document.getElementById('statusStore').textContent = store ? store.name : 'COSMO8 Cafe';
+    var st2 = window.COSMO8_STORES && window.COSMO8_STORES.byId ? window.COSMO8_STORES.byId(order.storeId) : null;
+    document.getElementById('statusStore').textContent = ((st2 && st2.shortName) || (store ? store.name : 'COSMO8 Cafe')) + ' · Tầng 2';
     document.getElementById('statusCallRow').hidden = !order.callName;
     document.getElementById('statusCallName').textContent = order.callName || '';
     var sched = order.pickup && order.pickup.mode === 'scheduled';
@@ -67,22 +74,26 @@
     icon.innerHTML = status === 'cancelled' ? ICONS.x : status === 'ready' || status === 'done' ? ICONS.check : status === 'making' ? ICONS.cup : ICONS.clock;
     document.getElementById('statusMessage').textContent = message(order);
 
-    /* Thông tin thêm: lý do hủy / hoàn tiền / điểm */
+    /* Thông tin thêm: lý do huỷ / hoàn tiền / điểm */
     var extra = '';
     if (status === 'cancelled') {
-      var refund = order.payment.status === 'refunding' ? ' Số tiền ' + fmt(order.total) + ' sẽ được hoàn về ' + order.payment.label + ' trong 1–3 ngày làm việc.' : order.payment.status === 'failed' ? ' Đơn chưa thanh toán nên bạn không bị trừ tiền.' : '';
-      extra += '<div class="st-cancel-note"><strong>Lý do hủy:</strong> ' + esc(order.cancelReason || 'Không rõ') + '.' + refund + (order.voucherReturned ? ' Voucher đã được trả lại vào ví của bạn.' : '') + '</div>';
+      /* SRS BR-PAY-12: app không cam kết ngày tiền về (Figma 53:35070 ghi "1–3 ngày làm việc" — xem Cần chốt). */
+      var refund = order.payment.status === 'refunding' ? ' Số tiền ' + fmt(order.total) + ' sẽ được hoàn về phương thức đã thanh toán.' : order.payment.status === 'failed' ? ' Đơn chưa thanh toán nên bạn không bị trừ tiền.' : '';
+      document.getElementById('statusMessage').textContent = 'Lý do: ' + (order.cancelReason || 'Không rõ') + '.' + refund + (order.voucherReturned ? ' Voucher đã dùng được trả lại ví.' : '');
     }
-    if (status === 'done' && order.pointsEarned) extra += '<div class="st-points">✦ +' + order.pointsEarned + ' điểm đã được cộng vào tài khoản</div>';
-    else if (status !== 'cancelled' && order.pointsEarned) extra += '<div class="co-points" style="justify-content:center">✦ Nhận ' + order.pointsEarned + ' điểm khi đơn hoàn thành</div>';
+
     document.getElementById('statusExtra').innerHTML = extra;
 
     /* Hành động */
     var actions = '';
     if (status === 'awaiting_payment') actions += '<a class="btn btn-md btn-primary btn-block" href="./cafe-payment.html?order=' + encodeURIComponent(order.id) + '">Thanh toán tiếp · ' + fmt(order.total) + '</a>';
-    if (status === 'placed' || status === 'awaiting_payment') actions += '<button class="btn btn-md btn-danger-soft btn-block" type="button" id="cancelOrderBtn">Hủy đơn</button>';
-    if (status === 'making' || status === 'ready') actions += '<a class="btn btn-md btn-secondary btn-block" href="tel:02838270888">Gọi cửa hàng</a>';
-    if (status === 'cancelled' || status === 'done') actions += '<button class="btn btn-md btn-secondary btn-block" type="button" id="reorderBtn">Đặt lại đơn này</button>';
+    if (status === 'placed' || status === 'awaiting_payment') actions += '<button class="btn btn-lg btn-secondary btn-block c8-btn-outline" type="button" id="cancelOrderBtn">Huỷ đơn</button>';
+    /* v2.5.0 — Figma 53:34830: HUỶ ĐƠN (viền) + GỌI CỬA HÀNG (chữ gạch chân) + ghi chú quyền huỷ (SRS BR-CAF-11). */
+    if (status === 'making' || status === 'ready') actions += '<a class="btn btn-lg btn-secondary btn-block c8-btn-outline" href="https://maps.google.com/?q=' + encodeURIComponent(store ? store.address : 'COSMO8') + '" target="_blank" rel="noopener">Chỉ đường tới cửa hàng</a>';
+    if (status === 'placed' || status === 'making' || status === 'ready') actions += '<a class="c8-text-link" href="tel:02838270888">Gọi cửa hàng</a>';
+    if (status === 'placed') actions += '<p class="c8-status-foot">Bạn huỷ được miễn phí cho tới khi quầy xác nhận đơn.</p>';
+    else if (status === 'making' || status === 'ready' || status === 'done') actions += '<p class="c8-status-foot">Quầy đã xác nhận nên đơn không huỷ được trong app.</p>';
+    if (status === 'cancelled' || status === 'done') actions += '<button class="btn btn-lg btn-secondary btn-block c8-btn-outline" type="button" id="reorderBtn">Đặt lại đơn này</button>';
     if (status === 'done') {
       /* v2.2.0: chỉ đánh giá trong 72 giờ kể từ khi nhận đơn (mốc Hoàn thành). */
       var doneH = (order.history || []).filter(function (h) { return h.status === 'done'; }).pop();
@@ -107,7 +118,7 @@
         var paid = /paid/.test(order.payment.status || '');
         bl.innerHTML = order.lines.map(function (line) { return '<div><span>' + esc(state.lineName ? state.lineName(line) : 'Món') + ' x' + line.qty + '</span><strong>' + fmt(state.lineUnitPrice(line) * line.qty) + '</strong></div>'; }).join('') +
           (disc ? '<div><span>Giảm giá</span><strong>−' + fmt(disc) + '</strong></div>' : '') +
-          '<div class="is-total"><span>' + (paid ? 'Đã thanh toán' : 'Tổng thanh toán') + ' (' + esc(String(order.payment.label || '').replace('Chuyển khoản ngân hàng (VietQR)', 'VietQR')) + ')</span><strong>' + fmt(order.total) + '</strong></div>';
+          '<div class="is-total"><span>' + (order.payment.status === 'refunding' ? 'Sẽ hoàn tiền' : paid ? 'Đã thanh toán' : 'Tổng thanh toán') + ' (' + esc(String(order.payment.label || '').replace('Chuyển khoản ngân hàng (VietQR)', 'VietQR')) + ')</span><strong>' + fmt(order.total) + '</strong></div>';
       }
     })();
     var cancelBtn = document.getElementById('cancelOrderBtn');
@@ -118,20 +129,26 @@
     /* Tiến trình */
     /* Ẩn bước "Chờ thanh toán" với đơn tiền mặt / 0đ; chỉ hiện bước "Đã hẹn" với đơn hẹn giờ. */
     var steps = STEPS.filter(function (s) {
-      if (s.id === 'awaiting_payment') return !!(order.payment && order.payment.online && !order.payment.zeroTotal);
+      if (s.id === 'awaiting_payment') return status === 'awaiting_payment'; /* v2.5.0 — Figma: đã thanh toán thì không còn bước Chờ thanh toán */
       return true;
     });
     var currentIndex = steps.findIndex(function (s) { return s.id === status; });
     if (status === 'cancelled') {
       var reached = (order.history || []).filter(function (h) { return h.status !== 'cancelled'; }).length;
-      steps = steps.slice(0, Math.max(1, reached)).concat([{ id: 'cancelled', label: 'Đã hủy', detail: order.cancelReason || 'Đơn đã bị hủy' }]);
+      steps = steps.slice(0, Math.max(1, reached)).concat([{ id: 'cancelled', label: 'Đã huỷ', detail: order.cancelReason || 'Đơn đã bị huỷ' }]);
       currentIndex = steps.length - 1;
+    }
+    function stepDone(s) {
+      if (s.id === 'placed') { var pl = String(order.payment.label || '').replace('Chuyển khoản ngân hàng (VietQR)', 'VietQR'); return order.payment.zeroTotal ? 'Đơn 0đ' : 'Đã thanh toán ' + pl; }
+      if (s.id === 'ready' && status !== 'ready') return 'Món đã xong';
+      if (s.id === 'done') return 'Đã nhận món' + (order.pointsEarned ? ' · +' + order.pointsEarned + ' điểm' : '');
+      return s.doneDetail || s.detail;
     }
     var times = {};
     (order.history || []).forEach(function (h) { times[h.status] = new Date(h.at).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }); });
     document.getElementById('statusTimeline').innerHTML = steps.map(function (s, i) {
       var cls = i < currentIndex ? 'is-done' : i === currentIndex ? 'is-current' : '';
-      return '<div class="cafe-timeline-step ' + cls + '"><span class="cafe-timeline-dot" aria-hidden="true"></span><span class="cafe-timeline-label">' + esc(s.label) + '<small>' + (times[s.id] && i <= currentIndex ? times[s.id] + ' · ' : '') + esc(s.detail) + '</small></span></div>';
+      return '<div class="cafe-timeline-step ' + cls + '"><span class="cafe-timeline-dot" aria-hidden="true"></span><span class="cafe-timeline-label">' + esc(s.label) + '<small>' + (times[s.id] && i <= currentIndex ? times[s.id] + ' · ' + esc(stepDone(s)) : esc(s.detail)) + '</small></span></div>';
     }).join('');
 
     /* Thanh toán */
@@ -157,7 +174,7 @@
     }).join('');
 
     /* v2.0.0: bỏ bảng mô phỏng phía cửa hàng — đơn tự chạy trạng thái (5 giây / bước, xem cafe-order-state.js). */
-    /* Quán chỉ hủy được khi chưa xác nhận: ẩn nút hủy của cửa hàng từ lúc đã xác nhận trở đi. */
+    /* Quán chỉ huỷ được khi chưa xác nhận: ẩn nút huỷ của cửa hàng từ lúc đã xác nhận trở đi. */
     var soldBtn = document.querySelector('[data-demo="soldout"]');
     if (soldBtn) soldBtn.hidden = !(status === 'placed');
     document.getElementById('statusHistoryLink').href = status === 'done' ? '../orders/order-history.html?mode=completed' : status === 'cancelled' ? '../orders/order-history.html?mode=cancelled' : '../orders/order-history.html';
@@ -174,12 +191,12 @@
     var ps0 = order.payment.status;
     var payText = ps0 === 'paid' && !order.payment.zeroTotal ? ' Số tiền ' + fmt(order.total) + ' sẽ được hoàn về ' + order.payment.label + ' trong 1–3 ngày làm việc.' : ps0 === 'pending' ? ' Đơn chưa thanh toán nên bạn không bị trừ tiền.' : '';
     ui.confirm({
-      title: 'Hủy đơn #' + order.id + '?',
-      text: (order.status === 'awaiting_payment' ? 'Đơn chưa gửi tới quầy.' : 'Cửa hàng chưa xác nhận nên bạn có thể hủy miễn phí.') + payText + (order.voucher || order.pointVoucher ? ' Voucher đã dùng sẽ được trả lại ví.' : ''),
-      confirmLabel: 'Hủy đơn', cancelLabel: 'Giữ đơn'
+      title: 'Huỷ đơn #' + order.id + '?',
+      text: (order.status === 'awaiting_payment' ? 'Đơn chưa gửi tới quầy.' : 'Cửa hàng chưa xác nhận nên bạn có thể huỷ miễn phí.') + payText + (order.voucher || order.pointVoucher ? ' Voucher đã dùng sẽ được trả lại ví.' : ''),
+      confirmLabel: 'Huỷ đơn', cancelLabel: 'Giữ đơn'
     }).then(function (yes) {
       if (!yes) return;
-      try { service.cancelOrder(order.id, 'Khách hủy đơn', 'customer'); if (window.appToast) window.appToast.info('Đã hủy đơn #' + order.id); }
+      try { service.cancelOrder(order.id, 'Khách huỷ đơn', 'customer'); if (window.appToast) window.appToast.info('Đã huỷ đơn #' + order.id); }
       catch (error) { if (window.appToast) window.appToast.error(error.message); }
       render();
     });

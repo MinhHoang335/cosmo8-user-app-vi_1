@@ -8,9 +8,9 @@
     { id: 'shipping', label: 'Đang giao', match: ['shipping', 'delivered'] },
     { id: 'done', label: 'Đã nhận hàng', match: ['done'] },
     { id: 'returns', label: 'Đổi/trả', returns: true },
-    { id: 'cancelled', label: 'Đã hủy', match: ['cancelled'] }
+    { id: 'cancelled', label: 'Đã huỷ', match: ['cancelled'] }
   ];
-  /* v1.6: tab "Đổi/trả" là bộ lọc đơn có hồ sơ đổi/trả — đơn vẫn ở trạng thái gốc (không chuyển sang Đã hủy). */
+  /* v1.6: tab "Đổi/trả" là bộ lọc đơn có hồ sơ đổi/trả — đơn vẫn ở trạng thái gốc (không chuyển sang Đã huỷ). */
   function inTab(t, o) { return t.returns ? !!S.returnBadge(o.id) : t.match.indexOf(o.status) !== -1; }
   var active = new URLSearchParams(location.search).get('tab') || 'placed';
   function render() {

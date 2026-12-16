@@ -1,16 +1,16 @@
 /* Thực đơn đặt nước.
    - Món tạm hết vẫn hiển thị (mờ, không bấm được).
    - Món đã có trong giỏ hiển thị bộ đếm − số lượng +.
-   - Mỗi lần bấm + (hoặc chạm vào món) đều mở bảng tùy chọn (size, đá, đường, topping…).
-   - Bấm − khi còn 1 phần → hỏi xác nhận xóa món khỏi giỏ.
-   - Món có nhiều dòng tùy chọn khác nhau → bấm − mở danh sách để chọn dòng cần giảm. */
+   - Mỗi lần bấm + (hoặc chạm vào món) đều mở bảng tuỳ chọn (size, đá, đường, topping…).
+   - Bấm − khi còn 1 phần → hỏi xác nhận xoá món khỏi giỏ.
+   - Món có nhiều dòng tuỳ chọn khác nhau → bấm − mở danh sách để chọn dòng cần giảm. */
 (function () {
   var state = window.cafeOrderState;
   var ui = window.cafeUi;
   var params = new URLSearchParams(window.location.search);
   var requestedStore = params.get('store');
   var draft = state.getDraft();
-  /* v1.9.0: Đặt món tại quán — chi nhánh khóa theo QR, không đổi cửa hàng (silence-menu.js khai báo COSMO8_SILENCE_MENU). */
+  /* v1.9.0: Đặt món tại quán — chi nhánh khoá theo QR, không đổi cửa hàng (silence-menu.js khai báo COSMO8_SILENCE_MENU). */
   var silence = window.COSMO8_SILENCE_MENU;
   if (silence) { if (!silence.storeId) return; draft = state.selectStore(silence.storeId); requestedStore = null; }
   if (requestedStore) {
@@ -61,11 +61,11 @@
     var qty = state.productQty(item.id, draft);
     var controls;
     if (!item.available) {
-      controls = '<span class="cafe-item-soldout">Tạm hết</span>';
+      controls = '';
     } else if (qty > 0) {
       /* v2.4.3 — Figma 53:30709: món đã có trong giỏ hiện bộ đếm "− n +" (2 nút tròn viền), bớt về 0 thì bỏ khỏi giỏ. Thay nhãn "x1" cũ (mất nút bớt). */
       controls = '<div class="cafe-stepper cafe-item-stepper c8-ring-step" role="group" aria-label="Số lượng ' + esc(item.name) + '">' +
-        '<button type="button" data-minus aria-label="' + (qty === 1 ? 'Xóa ' : 'Bớt một ') + esc(item.name) + '">' + ICON_MINUS + '</button>' +
+        '<button type="button" data-minus aria-label="' + (qty === 1 ? 'Xoá ' : 'Bớt một ') + esc(item.name) + '">' + ICON_MINUS + '</button>' +
         '<output aria-live="polite">' + qty + '</output>' +
         '<button type="button" data-plus aria-label="Thêm một ' + esc(item.name) + '">' + ICON_PLUS + '</button></div>';
     } else {
@@ -75,14 +75,18 @@
       '<button type="button" class="cafe-item-main" data-open' + (item.available ? '' : ' disabled aria-disabled="true"') + '>' +
         '<span class="cafe-item-img ' + esc(item.tint) + (item.image ? ' has-img' : '') + '" aria-hidden="true">' + (item.image ? '<img src="' + esc(item.image) + '" alt="" loading="lazy">' : esc(item.emoji)) + (qty > 0 ? '<span class="cafe-item-badge">' + qty + '</span>' : '') + '</span>' +
         '<span class="cafe-item-info"><strong class="cafe-item-name">' + esc(item.name) + '</strong><span class="cafe-item-desc">' + esc(item.description) + '</span>' +
-        '<span class="cafe-item-price">' + (item.available ? '<span class="cafe-item-from">Từ </span>' + fmt(item.price) : 'Tạm hết hôm nay') + '</span></span>' +
+        '<span class="cafe-item-price">' + (item.available ? '<span class="cafe-item-from">Từ </span>' + fmt(item.price) : 'Tạm hết') + '</span></span>' +
       '</button>' +
       '<div class="cafe-item-controls">' + controls + '</div>' +
     '</article>';
   }
   /* v2.0.5 — Menu chia 3 nhóm theo thứ tự cố định: Smoothie → Inner Beauty → Wellness Tea (thứ tự món trong nhóm theo dữ liệu menu).
      Xem "Tất cả": thêm nhóm "Dành cho bạn" ở đầu = top 3 món khách này đặt nhiều nhất (không có lịch sử thì ẩn nhóm). */
-  var SECTIONS = [{ id: 'smoothie', title: 'Smoothie' }, { id: 'inner-beauty', title: 'Inner Beauty' }, { id: 'tea', title: 'Wellness Tea' }];
+  /* v2.5.0 — Figma 53:30709 (đặt nước): nhóm Inner Beauty → Smoothie → Trà; tab "Bán chạy" lọc món có cờ bestSeller.
+     Figma 53:31390 (tại quán): Inner Beauty → Wellness Tea → Smoothie, danh sách liền không tiêu đề nhóm. */
+  var SECTIONS = window.COSMO8_SILENCE_MENU
+    ? [{ id: 'inner-beauty', title: 'Inner Beauty' }, { id: 'tea', title: 'Wellness Tea' }, { id: 'smoothie', title: 'Smoothie' }]
+    : [{ id: 'inner-beauty', title: 'Inner Beauty' }, { id: 'smoothie', title: 'Smoothie' }, { id: 'tea', title: 'Trà' }];
   function byAvailability(list) {
     /* Món còn phục vụ lên trước, món tạm hết xuống cuối nhóm (giữ nguyên thứ tự còn lại). */
     return list.map(function (item, i) { return { item: item, i: i }; }).sort(function (a, b) { return (b.item.available ? 1 : 0) - (a.item.available ? 1 : 0) || a.i - b.i; }).map(function (x) { return x.item; });
@@ -97,6 +101,10 @@
     if (activeCategory === 'all') {
       var top = (state.topDrinks ? state.topDrinks(3) : []).map(function (id) { return menu.find(function (m) { return m.id === id; }); }).filter(Boolean);
       html += sectionMarkup('for-you', 'Dành cho bạn', 'Món bạn đặt nhiều nhất', top);
+    }
+    if (activeCategory === 'best') {
+      var best = byAvailability(menu.filter(function (item) { return item.bestSeller; }));
+      count += best.length; html += best.map(itemMarkup).join('');
     }
     SECTIONS.forEach(function (sec) {
       if (activeCategory !== 'all' && activeCategory !== sec.id) return;
@@ -140,14 +148,14 @@
     var item = state.itemById(line.productId);
     var detail = state.modifierSummary(line);
     return ui.confirm({
-      title: 'Xóa món khỏi giỏ hàng?',
-      text: 'Bạn có chắc muốn xóa "' + item.name + (detail ? ' (' + detail + ')' : '') + '" khỏi giỏ hàng không?',
-      confirmLabel: 'Xóa món',
+      title: 'Xoá món khỏi giỏ hàng?',
+      text: 'Bạn có chắc muốn xoá "' + item.name + (detail ? ' (' + detail + ')' : '') + '" khỏi giỏ hàng không?',
+      confirmLabel: 'Xoá món',
       cancelLabel: 'Giữ lại'
     }).then(function (yes) {
       if (yes) {
         state.removeLine(line.lineId);
-        if (window.appToast) window.appToast.info('Đã xóa ' + item.name + ' khỏi giỏ hàng');
+        if (window.appToast) window.appToast.info('Đã xoá ' + item.name + ' khỏi giỏ hàng');
       }
       refreshAll();
       return yes;
@@ -166,7 +174,7 @@
     openVariants(productId);
   }
 
-  /* ── Sheet danh sách dòng tùy chọn của cùng một món ──────── */
+  /* ── Sheet danh sách dòng tuỳ chọn của cùng một món ──────── */
   function renderVariants() {
     var lines = state.linesForProduct(variantProductId);
     if (!lines.length) { ui.closeSheet(variantSheet); return; }
@@ -199,9 +207,9 @@
     window.setTimeout(function () { openModifier(pid, null); }, 180);
   });
 
-  /* ── Sheet tùy chọn món ──────────────────────────────────── */
+  /* ── Sheet tuỳ chọn món ──────────────────────────────────── */
   function lastSelectionsFor(item) {
-    /* Gợi ý sẵn tùy chọn của lần thêm gần nhất (nếu có), khách vẫn đổi được. */
+    /* Gợi ý sẵn tuỳ chọn của lần thêm gần nhất (nếu có), khách vẫn đổi được. */
     var lines = state.linesForProduct(item.id).slice().sort(function (a, b) { return (b.addedAt || 0) - (a.addedAt || 0); });
     if (lines.length) return JSON.parse(JSON.stringify(lines[0].modifiers || {}));
     var selected = {};
@@ -215,7 +223,7 @@
     var inputType = group.type === 'multiple' ? 'checkbox' : 'radio';
     var current = selected[group.id] || [];
     if (group.type === 'single' && !current.length) current = [group.options[0].id];
-    return '<fieldset class="cafe-modifier-group" data-modifier-group="' + esc(group.id) + '"' + (state.groupVisible(group, selected) ? '' : ' hidden') + '><legend>' + esc(group.name) + (group.required ? '<span class="cafe-modifier-required">Bắt buộc</span>' : '<span class="cafe-modifier-required">' + (group.type === 'multiple' ? 'Chọn nhiều' : 'Tùy chọn') + '</span>') + '</legend><div class="cafe-modifier-options">' + group.options.map(function (option) {
+    return '<fieldset class="cafe-modifier-group" data-modifier-group="' + esc(group.id) + '"' + (state.groupVisible(group, selected) ? '' : ' hidden') + '><legend>' + esc(group.name) + (group.required ? '<span class="cafe-modifier-required">Bắt buộc</span>' : '<span class="cafe-modifier-required">' + (group.type === 'multiple' ? 'Chọn nhiều' : 'Tuỳ chọn') + '</span>') + '</legend><div class="cafe-modifier-options">' + group.options.map(function (option) {
       var checked = current.indexOf(option.id) !== -1;
       return '<label class="cafe-modifier-option"><input type="' + inputType + '" name="modifier-' + esc(group.id) + '" value="' + esc(option.id) + '"' + (checked ? ' checked' : '') + '><span class="cafe-modifier-option-label">' + esc(option.name) + '</span>' + (option.price ? '<span class="cafe-modifier-option-price">+' + fmt(option.price) + '</span>' : '') + '</label>';
     }).join('') + '</div></fieldset>';
@@ -239,7 +247,7 @@
     var unit = state.lineUnitPrice({ productId: activeItem.id, modifiers: readSelections() });
     document.getElementById('modifierQty').textContent = sheetQty;
     document.getElementById('modifierQtyMinus').disabled = sheetQty <= 1;
-    addButton.textContent = 'Thêm vào giỏ · ' + fmt(unit * sheetQty);
+    addButton.textContent = 'Thêm · ' + fmt(unit * sheetQty); /* Figma 53:30814 */
   }
   function openModifier(productId, trigger) {
     activeItem = state.itemById(productId); if (!activeItem) return;
@@ -255,7 +263,7 @@
     document.getElementById('modifierBase').innerHTML = '<span class="c8-mod-desc">' + esc(activeItem.description || '') + '</span><strong class="c8-mod-price">' + fmt(activeItem.price) + '</strong>' + (inCart ? ' <span class="cafe-modifier-incart">Đã có ' + inCart + ' trong giỏ</span>' : '');
     document.getElementById('modifierGroups').innerHTML = activeItem.modifiers.length
       ? activeItem.modifiers.map(function (groupId) { return groupMarkup(state.groupById(groupId), selected); }).join('')
-      : '<p class="cafe-variant-hint">Món này không có tùy chọn thêm.</p>';
+      : '<p class="cafe-variant-hint">Món này không có tuỳ chọn thêm.</p>';
     document.getElementById('modifierNote').value = '';
     refreshAddPrice();
     sheet.removeAttribute('inert');

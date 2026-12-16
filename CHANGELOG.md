@@ -1,5 +1,14 @@
 # COSMO8 User App — Changelog
 ## Vercel connect
+## 2.5.0 (16/12/2026)
+**Rà soát Figma – App – SRS: đợt 1 (Đặt món tại quán + thanh toán) và đợt 2 (Đặt nước)**
+- Quy trình mới: bảng đối chiếu `docs/doi-chieu.md` (125 màn Figma, 7 đợt, trạng thái từng màn, mục Cần chốt) và bộ hồi quy cố định `test/regressions.py` (28 kiểm tra).
+- Đặt món tại quán: bỏ tiền mặt (SRS BR-SIL-12, BR-PAY-02); phiên 15 phút không thao tác / tối đa 1 giờ 30 (BR-SIL-08); Xác nhận đơn theo Figma (khối Ưu đãi, 1 dòng thanh toán mở sheet, ô ghi chú 0/100); thực đơn: tab, thanh giỏ, nút GỌI NV; quầy tầng 1 ghi "Quầy T1"; trạng thái đơn bước "Đã đặt", "(VietQR)".
+- Thanh toán dùng chung: VietQR tại quán, chờ MoMo xác nhận, thanh toán chưa thành công (giữ đơn), nhập thẻ, OTP 6 ô — theo Figma; sheet phương thức cao theo nội dung.
+- Đặt nước: chọn cửa hàng, xin quyền vị trí, thực đơn (tab Bán chạy), sheet tuỳ chọn món dạng danh sách chọn, hẹn giờ lấy, xác nhận đổi điểm, hoá đơn VAT chuyển thành sheet, theo dõi đơn (nhãn, dòng phụ, CHỈ ĐƯỜNG / GỌI CỬA HÀNG, ghi chú quyền huỷ).
+- Sửa lỗi: dòng "Voucher / Voucher đổi điểm" trống hiện ở Xác nhận đơn; vòng focus đen quanh nút đóng sheet.
+- Chính tả theo Figma: huỷ, hoá, xoá, tuỳ, khoẻ.
+
 ## 2.4.4 (16/12/2026)
 **Đổi/trả theo Figma + quét mã mô phỏng Đặt món tại quán**
 - Lịch sử đơn hàng: 3 tab đều nhau Đang xử lý (n) · Hoàn tất · Đổi/trả theo Figma. Tab Đổi/trả liệt kê mọi hồ sơ đổi/trả (mã RT, loại, trạng thái, sản phẩm, đơn gốc, lý do) + nút CHI TIẾT mở hồ sơ. Đơn đã hủy chuyển vào tab Hoàn tất (nhãn Đã hủy). Bỏ hàng chip Cafe/Mỹ phẩm (Figma không có). Tên sản phẩm dài không tràn khỏi thẻ.
